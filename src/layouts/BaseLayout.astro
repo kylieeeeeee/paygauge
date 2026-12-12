@@ -15,7 +15,7 @@ const {
   country,
 } = Astro.props;
 const isZh = lang === 'zh-TW';
-const brandName = 'PayMetric';
+const brandName = 'PayGauge';
 const hasCountryInTitle = country
   ? title.toLowerCase().includes(country.toLowerCase())
   : false;
@@ -445,8 +445,8 @@ const fullTitle = title.includes(brandName)
     <footer>
       <span data-fy-footer>
         {isZh
-          ? '以 ATO 2026–27 公開稅率試算，未計入 HECS-HELP 學貸、MLS 與個人抵稅項目。'
-          : 'FY 2026–27 ATO rates. Excludes HECS-HELP, MLS & individual offsets.'}
+          ? '以 ATO 2026–27 公開稅率試算（含 LITO、HECS-HELP、MLS 與 Super 上限），僅供參考。'
+          : 'FY 2026–27 ATO rates · Includes LITO, HECS-HELP, MLS & Super caps. Estimate only.'}
       </span>
       <a href="https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents" target="_blank" rel="noopener">
         ato.gov.au ↗

@@ -2,14 +2,24 @@
 import {
   ATO_SOURCES,
   AU_TAX_TABLES,
+  CONCESSIONAL_CONTRIBUTIONS_CAPS,
   DEFAULT_FINANCIAL_YEAR,
+  HELP_REPAYMENT_SCHEDULES,
   LATEST_MEDICARE_LEVY_REDUCTION_YEAR,
   MEDICARE_LEVY_REDUCTION_THRESHOLDS,
+  MLS_SCHEDULES,
   SUPPORTED_FINANCIAL_YEARS,
   getTaxTable,
 } from './au-tax-tables.js';
 
-export { DEFAULT_FINANCIAL_YEAR, AU_TAX_TABLES, getTaxTable };
+export {
+  DEFAULT_FINANCIAL_YEAR,
+  AU_TAX_TABLES,
+  HELP_REPAYMENT_SCHEDULES,
+  MLS_SCHEDULES,
+  CONCESSIONAL_CONTRIBUTIONS_CAPS,
+  getTaxTable,
+};
 
 /** Primary financial years exposed in the calculator UI (2020-21 to 2026-27). */
 export const CALCULATOR_FINANCIAL_YEARS = Object.freeze(
@@ -132,11 +142,132 @@ export function calculateMedicareLevy(taxableIncome, table, options = {}) {
 }
 
 /**
- * Calculate gross annual salary and statutory employer superannuation,
- * respecting the financial year's Maximum Contribution Base (MCB) cap.
+ * Calculate compulsory HECS-HELP / study & training loan repayment.
+ * Supports both:
+ * - Marginal system (2025-26 onwards): marginal rate over threshold, switching to
+ *   10% of total repayment income at the top tier.
+ * - Total-income rate system (2024-25 and earlier): flat % of total repayment income.
  */
-export function calculateSuperannuation(rawAnnual, table, includesSuper = false) {
-  const rate = table.superGuarantee?.rate ?? table.superRate ?? 0;
+export function calculateHelpRepayment(repaymentIncome, helpSchedule) {
+  if (!helpSchedule) {
+    return { amount: 0, rate: 0, system: null };
+  }
+  const whole = Math.max(0, Math.floor(repaymentIncome));
+  if (whole <= 0) {
+    return { amount: 0, rate: 0, system: helpSchedule.system };
+  }
+
+  for (const tier of helpSchedule.tiers) {
+    const withinMax = tier.max === null || whole <= tier.max;
+    if (whole >= tier.min && withinMax) {
+      if (helpSchedule.system === 'marginal') {
+        if (tier.type === 'nil') {
+          return { amount: 0, rate: 0, system: 'marginal' };
+        }
+        if (tier.type === 'marginal') {
+          const amount = round2(tier.base + (whole - tier.threshold) * tier.rate);
+          return { amount, rate: tier.rate, system: 'marginal' };
+        }
+        // flat_total (top tier: 10% of total repayment income)
+        return { amount: round2(whole * tier.rate), rate: tier.rate, system: 'marginal' };
+      }
+
+      // total_income system (2024-25 and earlier)
+      return {
+        amount: round2(whole * tier.rate),
+        rate: tier.rate,
+        system: 'total_income',
+      };
+    }
+  }
+
+  return { amount: 0, rate: 0, system: helpSchedule.system };
+}
+
+/**
+ * Calculate Medicare Levy Surcharge (MLS).
+ * Per ATO rules:
+ * - Threshold tier & rate are determined using "Income for MLS purposes"
+ *   (taxable income + reportable super contributions such as salary sacrifice).
+ * - Actual surcharge liability is levied on taxable income (plus reportable
+ *   fringe benefits if applicable; not reportable super contributions).
+ * - Family threshold applies if `isFamily` is true OR `dependentsCount > 0`,
+ *   increasing by $1,500 for each dependent child after the first.
+ */
+export function calculateMedicareLevySurcharge(
+  mlsIncome,
+  taxableIncome,
+  mlsSchedule,
+  options = {}
+) {
+  const hasPrivateHospitalCover =
+    options.hasPrivateHospitalCover === undefined ? true : Boolean(options.hasPrivateHospitalCover);
+
+  if (!mlsSchedule || hasPrivateHospitalCover) {
+    return {
+      amount: 0,
+      rate: 0,
+      tier: 'exempt',
+      thresholdUsed: null,
+      isFamilyThreshold: false,
+    };
+  }
+
+  const dependents = Math.max(0, Math.floor(Number(options.dependentsCount) || 0));
+  const isFamilyThreshold = Boolean(options.isFamily) || dependents > 0;
+  const childAdjustment = isFamilyThreshold
+    ? Math.max(0, dependents - 1) * (mlsSchedule.dependentChildIncrement ?? 1500)
+    : 0;
+
+  const baseThresholds = isFamilyThreshold ? mlsSchedule.family : mlsSchedule.single;
+  const baseMax = baseThresholds.baseMax + childAdjustment;
+  const tier1Max = baseThresholds.tier1Max + childAdjustment;
+  const tier2Max = baseThresholds.tier2Max + childAdjustment;
+
+  const wholeMlsIncome = Math.max(0, Math.floor(mlsIncome));
+  const wholeTaxableIncome = Math.max(0, Math.floor(taxableIncome));
+
+  let tier = 'base';
+  let rate = mlsSchedule.rates.base;
+
+  if (wholeMlsIncome > tier2Max) {
+    tier = 'tier3';
+    rate = mlsSchedule.rates.tier3;
+  } else if (wholeMlsIncome > tier1Max) {
+    tier = 'tier2';
+    rate = mlsSchedule.rates.tier2;
+  } else if (wholeMlsIncome > baseMax) {
+    tier = 'tier1';
+    rate = mlsSchedule.rates.tier1;
+  }
+
+  return {
+    amount: rate > 0 ? round2(wholeTaxableIncome * rate) : 0,
+    rate,
+    tier,
+    thresholdUsed: baseMax,
+    isFamilyThreshold,
+  };
+}
+
+/**
+ * Calculate gross annual salary and employer superannuation,
+ * respecting the financial year's Maximum Contribution Base (MCB) cap
+ * and optional custom super rate override.
+ */
+export function calculateSuperannuation(
+  rawAnnual,
+  table,
+  includesSuper = false,
+  customSuperRate = null
+) {
+  const statutoryRate = table.superGuarantee?.rate ?? table.superRate ?? 0;
+  const hasCustomRate =
+    customSuperRate !== null &&
+    customSuperRate !== undefined &&
+    customSuperRate !== '' &&
+    Number.isFinite(Number(customSuperRate));
+  const rate = hasCustomRate ? Math.max(0, Number(customSuperRate)) : statutoryRate;
   const mcb = table.superGuarantee?.maxContributionBase ?? null;
 
   let annualCap = null;
@@ -148,7 +279,9 @@ export function calculateSuperannuation(rawAnnual, table, includesSuper = false)
       maxSuperAnnual = round2(annualCap * rate);
     } else if (mcb.period === 'quarterly') {
       annualCap = mcb.amount * 4;
-      maxSuperAnnual = round2((mcb.maxSuperPerQuarter ?? mcb.amount * rate) * 4);
+      maxSuperAnnual = hasCustomRate
+        ? round2(annualCap * rate)
+        : round2((mcb.maxSuperPerQuarter ?? mcb.amount * rate) * 4);
     }
   }
 
@@ -159,6 +292,8 @@ export function calculateSuperannuation(rawAnnual, table, includesSuper = false)
         superAnnual: maxSuperAnnual,
         superCapped: true,
         annualCap,
+        superRate: rate,
+        customSuperRateApplied: hasCustomRate,
       };
     }
     const grossAnnual = rawAnnual / (1 + rate);
@@ -167,6 +302,8 @@ export function calculateSuperannuation(rawAnnual, table, includesSuper = false)
       superAnnual: round2(grossAnnual * rate),
       superCapped: false,
       annualCap,
+      superRate: rate,
+      customSuperRateApplied: hasCustomRate,
     };
   }
 
@@ -177,6 +314,8 @@ export function calculateSuperannuation(rawAnnual, table, includesSuper = false)
       superAnnual: maxSuperAnnual,
       superCapped: true,
       annualCap,
+      superRate: rate,
+      customSuperRateApplied: hasCustomRate,
     };
   }
 
@@ -185,6 +324,8 @@ export function calculateSuperannuation(rawAnnual, table, includesSuper = false)
     superAnnual: round2(grossAnnual * rate),
     superCapped: false,
     annualCap,
+    superRate: rate,
+    customSuperRateApplied: hasCustomRate,
   };
 }
 
@@ -197,25 +338,51 @@ export function calculateAuSalary(input, config) {
   const residency = input.residency || 'resident';
 
   const rawAnnual = mode === 'hourly' ? amount * (1 + casual) * hours * 52 : amount;
-  const { grossAnnual, superAnnual, superCapped, annualCap } = calculateSuperannuation(
+  const {
+    grossAnnual,
+    superAnnual,
+    superCapped,
+    annualCap,
+    superRate,
+    customSuperRateApplied,
+  } = calculateSuperannuation(
     rawAnnual,
     table,
-    Boolean(input.includesSuper)
+    Boolean(input.includesSuper),
+    input.customSuperRate
   );
 
+  // Advanced optional inputs (defaults preserve baseline calculations)
+  const salarySacrifice = round2(
+    Math.min(grossAnnual, Math.max(0, Number(input.salarySacrifice) || 0))
+  );
+  const deductions = round2(Math.max(0, Number(input.deductions) || 0));
+  const hasHelpDebt = Boolean(input.hasHelpDebt);
+  const hasPrivateHospitalCover =
+    input.hasPrivateHospitalCover === undefined ? true : Boolean(input.hasPrivateHospitalCover);
+  const isFamily = Boolean(input.isFamily);
+  const dependentsCount = Math.max(0, Math.floor(Number(input.dependentsCount) || 0));
+
+  // Income bases per ATO rules:
+  // - Taxable income is reduced by both pre-tax salary sacrifice and deductions.
+  // - HECS-HELP Repayment Income and MLS Income add back reportable super contributions (salary sacrifice).
+  const taxableIncome = round2(Math.max(0, grossAnnual - salarySacrifice - deductions));
+  const repaymentIncome = round2(taxableIncome + salarySacrifice);
+  const mlsIncome = round2(taxableIncome + salarySacrifice);
+
   const brackets = table.brackets[residency] || table.brackets.resident;
-  const grossIncomeTax = calculateBracketTax(grossAnnual, brackets);
+  const grossIncomeTax = calculateBracketTax(taxableIncome, brackets);
 
   // LITO: resident only, non-refundable, offsets income tax only (never Medicare Levy)
   const litoEntitlement =
-    residency === 'resident' ? calculateLito(grossAnnual, table.lito) : 0;
+    residency === 'resident' ? calculateLito(taxableIncome, table.lito) : 0;
   const litoOffset = round2(Math.min(grossIncomeTax, litoEntitlement));
   const incomeTax = round2(Math.max(0, grossIncomeTax - litoOffset));
 
   // Medicare Levy: resident only (unless exempt), with low-income reduction
   const appliesMedicare = residency === 'resident' && !input.medicareExempt;
   const medicareResult = appliesMedicare
-    ? calculateMedicareLevy(grossAnnual, table, { sapto: Boolean(input.sapto) })
+    ? calculateMedicareLevy(taxableIncome, table, { sapto: Boolean(input.sapto) })
     : {
         amount: 0,
         fullLevy: 0,
@@ -225,18 +392,58 @@ export function calculateAuSalary(input, config) {
       };
   const medicareLevy = medicareResult.amount;
 
-  const totalTax = round2(incomeTax + medicareLevy);
-  const netAnnual = round2(grossAnnual - totalTax);
+  // Medicare Levy Surcharge (MLS): resident only, non-exempt, without private hospital cover
+  const mlsResult =
+    appliesMedicare && !hasPrivateHospitalCover
+      ? calculateMedicareLevySurcharge(mlsIncome, taxableIncome, table.medicareLevySurcharge, {
+          hasPrivateHospitalCover,
+          isFamily,
+          dependentsCount,
+        })
+      : {
+          amount: 0,
+          rate: 0,
+          tier: 'exempt',
+          thresholdUsed: null,
+          isFamilyThreshold: false,
+        };
+  const medicareLevySurcharge = mlsResult.amount;
+
+  // HECS-HELP compulsory repayment
+  const helpResult = hasHelpDebt
+    ? calculateHelpRepayment(repaymentIncome, table.helpRepayment)
+    : { amount: 0, rate: 0, system: null };
+  const helpRepayment = helpResult.amount;
+
+  // Concessional super cap tracking (employer SG + pre-tax salary sacrifice)
+  const totalSuperAnnual = round2(superAnnual + salarySacrifice);
+  const concessionalCap = table.superGuarantee?.concessionalCap ?? null;
+  const concessionalCapExceeded =
+    concessionalCap !== null && totalSuperAnnual > concessionalCap;
+  const concessionalCapExcess = concessionalCapExceeded
+    ? round2(totalSuperAnnual - concessionalCap)
+    : 0;
+
+  const totalTax = round2(incomeTax + medicareLevy + medicareLevySurcharge + helpRepayment);
+  const netAnnual = round2(grossAnnual - salarySacrifice - totalTax);
 
   const period = (d) => ({
     gross: round2(grossAnnual / d),
+    salarySacrifice: round2(salarySacrifice / d),
+    deductions: round2(deductions / d),
+    taxableIncome: round2(taxableIncome / d),
+    repaymentIncome: round2(repaymentIncome / d),
+    mlsIncome: round2(mlsIncome / d),
     grossIncomeTax: round2(grossIncomeTax / d),
     lito: round2(litoOffset / d),
     incomeTax: round2(incomeTax / d),
     medicareLevy: round2(medicareLevy / d),
+    medicareLevySurcharge: round2(medicareLevySurcharge / d),
+    helpRepayment: round2(helpRepayment / d),
     totalTax: round2(totalTax / d),
     netPay: round2(netAnnual / d),
     superannuation: round2(superAnnual / d),
+    totalSuperannuation: round2(totalSuperAnnual / d),
   });
 
   return {
@@ -253,6 +460,19 @@ export function calculateAuSalary(input, config) {
       whmProvisionalFrom: residency === 'whm' ? (table.notes?.whmProvisionalFrom ?? null) : null,
       superCapped,
       superAnnualCap: annualCap,
+      superRateUsed: superRate,
+      customSuperRateApplied,
+      concessionalCap,
+      concessionalCapExceeded,
+      concessionalCapExcess,
+      helpApplied: hasHelpDebt && helpRepayment > 0,
+      helpSystem: helpResult.system,
+      helpRate: helpResult.rate,
+      mlsApplied: medicareLevySurcharge > 0,
+      mlsTier: mlsResult.tier,
+      mlsRate: mlsResult.rate,
+      mlsThresholdUsed: mlsResult.thresholdUsed,
+      mlsIsFamilyThreshold: mlsResult.isFamilyThreshold,
     },
   };
 }

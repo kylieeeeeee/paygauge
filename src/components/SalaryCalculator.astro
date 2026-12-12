@@ -67,10 +67,27 @@ const labels = isZh
       colFortnight: '雙週',
       colWeek: '週',
       rowGross: '稅前薪資',
+      rowSacrifice: '稅前薪資犧牲',
       rowTax: '所得稅',
       rowMedicare: '健保稅',
+      rowMls: 'MLS 醫保附加費',
+      rowHelp: 'HECS-HELP 學貸還款',
       rowNet: '稅後實領',
       rowSuper: `退休金 Super (${superPct}%)`,
+      advTitle: '進階設定',
+      advHelp: 'HECS-HELP 學貸',
+      advPrivateCover: '私人住院保險',
+      advMlsType: 'MLS 家庭狀態',
+      advSingle: '單身',
+      advFamily: '家庭',
+      advDependents: '受扶養子女數',
+      advMlsExemptVisa: '非居民與打工度假簽證免徵 MLS',
+      advMlsExemptMed: '免繳健保稅身分同時免徵 MLS',
+      advSacrifice: '稅前薪資犧牲（撥入 Super）',
+      advUnitYear: 'AUD / 年',
+      advCustomSuper: '自訂 Super 比例',
+      advDeductions: '年度可扣抵支出',
+      advStdDeduction: '套用 $1,000 標準扣除額',
     }
   : {
       taxYear: 'Tax year',
@@ -100,10 +117,27 @@ const labels = isZh
       colFortnight: 'Fortnight',
       colWeek: 'Week',
       rowGross: 'Gross',
+      rowSacrifice: 'Salary sacrifice',
       rowTax: 'Income tax',
       rowMedicare: 'Medicare',
+      rowMls: 'Medicare Levy Surcharge',
+      rowHelp: 'HECS-HELP repayment',
       rowNet: 'Take-home',
       rowSuper: `Super (${superPct}%)`,
+      advTitle: 'Advanced Settings',
+      advHelp: 'HECS-HELP loan',
+      advPrivateCover: 'Private hospital cover',
+      advMlsType: 'MLS status',
+      advSingle: 'Single',
+      advFamily: 'Family',
+      advDependents: 'Dependent children',
+      advMlsExemptVisa: 'MLS exempt for WHM & non-residents',
+      advMlsExemptMed: 'MLS exempt while Medicare exempt',
+      advSacrifice: 'Salary sacrifice to super',
+      advUnitYear: 'AUD / yr',
+      advCustomSuper: 'Custom super rate',
+      advDeductions: 'Work deductions',
+      advStdDeduction: 'Apply $1,000 standard deduction',
     };
 ---
 
@@ -209,6 +243,108 @@ const labels = isZh
         </span>
       </label>
     </div>
+
+    <details class="adv-details" data-el="adv-details">
+      <summary class="adv-summary">
+        <span>{labels.advTitle}</span>
+        <svg class="adv-chevron" width="14" height="14" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </summary>
+
+      <div class="adv-body">
+        <div class="adv-switches">
+          <label class="switch-row">
+            <span>{labels.advHelp}</span>
+            <span class="ios-switch">
+              <input type="checkbox" data-el="hasHelpDebt" />
+              <span class="slider"></span>
+            </span>
+          </label>
+
+          <label class="switch-row">
+            <span>{labels.advPrivateCover}</span>
+            <span class="ios-switch">
+              <input type="checkbox" data-el="hasPrivateHospitalCover" checked />
+              <span class="slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <p
+          class="adv-note"
+          data-el="mls-exempt-note"
+          data-msg-visa={labels.advMlsExemptVisa}
+          data-msg-med={labels.advMlsExemptMed}
+          style="display:none;"
+        ></p>
+
+        <div class="mls-panel" data-el="mls-panel" style="display:none;">
+          <div class="adv-field">
+            <div class="label-row">
+              <label>{labels.advMlsType}</label>
+            </div>
+            <div class="pill-group" data-el="mls-family-group">
+              <button type="button" class="choice-pill active" data-mls-family="false">
+                {labels.advSingle}
+              </button>
+              <button type="button" class="choice-pill" data-mls-family="true">
+                {labels.advFamily}
+              </button>
+            </div>
+          </div>
+
+          <div class="adv-field">
+            <div class="label-row">
+              <label>{labels.advDependents}</label>
+            </div>
+            <input class="sub-input compact-input" type="number" min="0" max="20" step="1" value="0" data-el="dependentsCount" />
+          </div>
+        </div>
+
+        <div class="adv-field">
+          <div class="label-row">
+            <label>{labels.advSacrifice}</label>
+            <span class="unit-tag">{labels.advUnitYear}</span>
+          </div>
+          <div class="affix-input-wrap">
+            <span class="affix-prefix">$</span>
+            <input type="number" min="0" step="any" placeholder="0" data-el="salarySacrifice" />
+          </div>
+          <p class="adv-warn" data-el="concessional-warn" style="display:none;"></p>
+        </div>
+
+        <div class="adv-field">
+          <div class="label-row">
+            <label>{labels.advCustomSuper}</label>
+            <span class="unit-tag">%</span>
+          </div>
+          <div class="affix-input-wrap">
+            <input type="number" min="0" max="100" step="0.1" value={superPct} data-el="customSuperRate" />
+            <span class="affix-suffix">%</span>
+          </div>
+        </div>
+
+        <div class="adv-field">
+          <div class="label-row">
+            <label>{labels.advDeductions}</label>
+            <span class="unit-tag">{labels.advUnitYear}</span>
+          </div>
+          <div class="affix-input-wrap">
+            <span class="affix-prefix">$</span>
+            <input type="number" min="0" step="any" placeholder="0" data-el="deductions" />
+          </div>
+          <button
+            type="button"
+            class="std-deduct-btn"
+            data-el="std-deduction-btn"
+            style={activeFinancialYear === '2026-27' && initialResidency === 'resident' ? '' : 'display:none;'}
+          >
+            {labels.advStdDeduction}
+          </button>
+        </div>
+      </div>
+    </details>
   </div>
 
   <!-- Right: Output Bento -->
@@ -265,6 +401,13 @@ const labels = isZh
               <td data-out="gross-f">{formatAud(initRes.fortnightly.gross)}</td>
               <td data-out="gross-w">{formatAud(initRes.weekly.gross)}</td>
             </tr>
+            <tr class="t-deduct" data-row="sac" style="display:none;">
+              <td>{labels.rowSacrifice}</td>
+              <td data-out="sac-y">-$0</td>
+              <td data-out="sac-m">-$0</td>
+              <td data-out="sac-f">-$0</td>
+              <td data-out="sac-w">-$0</td>
+            </tr>
             <tr class="t-deduct">
               <td>{labels.rowTax}</td>
               <td data-out="tax-y">-{formatAud(initRes.annual.incomeTax)}</td>
@@ -278,6 +421,20 @@ const labels = isZh
               <td data-out="med-m">-{formatAud(initRes.monthly.medicareLevy)}</td>
               <td data-out="med-f">-{formatAud(initRes.fortnightly.medicareLevy)}</td>
               <td data-out="med-w">-{formatAud(initRes.weekly.medicareLevy)}</td>
+            </tr>
+            <tr class="t-deduct" data-row="mls" style="display:none;">
+              <td>{labels.rowMls}</td>
+              <td data-out="mls-y">-$0</td>
+              <td data-out="mls-m">-$0</td>
+              <td data-out="mls-f">-$0</td>
+              <td data-out="mls-w">-$0</td>
+            </tr>
+            <tr class="t-deduct" data-row="help" style="display:none;">
+              <td>{labels.rowHelp}</td>
+              <td data-out="help-y">-$0</td>
+              <td data-out="help-m">-$0</td>
+              <td data-out="help-f">-$0</td>
+              <td data-out="help-w">-$0</td>
             </tr>
             <tr class="t-net">
               <td>{labels.rowNet}</td>
@@ -600,6 +757,156 @@ const labels = isZh
   .ios-switch input:checked + .slider { background: var(--accent); }
   .ios-switch input:checked + .slider::before { transform: translateX(19px); }
 
+  /* Collapsible Advanced Settings */
+  .adv-details {
+    margin-top: 18px;
+    border-top: 1px solid var(--divider);
+    padding-top: 14px;
+  }
+
+  .adv-summary {
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+    cursor: pointer;
+    user-select: none;
+    padding: 2px 0;
+    transition: color 0.15s;
+  }
+  .adv-summary::-webkit-details-marker { display: none; }
+  .adv-summary:hover { color: var(--text); }
+
+  .adv-chevron {
+    color: var(--text-3);
+    transition: transform 0.2s ease, color 0.15s;
+  }
+  .adv-details[open] .adv-chevron {
+    transform: rotate(180deg);
+    color: var(--text-2);
+  }
+
+  .adv-body {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .adv-switches {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .mls-panel {
+    background: var(--surface-2);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .mls-panel .choice-pill {
+    background: var(--surface);
+  }
+  .mls-panel .choice-pill.active {
+    background: var(--pill-active-bg);
+    color: var(--pill-active-text);
+  }
+  .mls-panel .compact-input {
+    background: var(--surface);
+    padding: 8px 12px;
+    font-size: 15px;
+    border-radius: 10px;
+  }
+
+  .adv-field {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .affix-input-wrap {
+    display: flex;
+    align-items: center;
+    background: var(--surface-2);
+    border: 1px solid transparent;
+    border-radius: 13px;
+    padding: 9px 14px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .affix-input-wrap:focus-within {
+    background: var(--surface-hover);
+    border-color: var(--card-border-strong);
+  }
+
+  .affix-prefix,
+  .affix-suffix {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-3);
+    user-select: none;
+  }
+  .affix-prefix { margin-right: 6px; }
+  .affix-suffix { margin-left: 6px; }
+
+  .affix-input-wrap input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+  }
+  .affix-input-wrap input::placeholder {
+    color: var(--text-3);
+    font-weight: 500;
+  }
+
+  .adv-note {
+    font-size: 12px;
+    color: var(--text-3);
+    line-height: 1.45;
+    margin-top: -6px;
+  }
+
+  .adv-warn {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--warn);
+    line-height: 1.45;
+    margin-top: 6px;
+  }
+
+  .std-deduct-btn {
+    align-self: flex-start;
+    margin-top: 8px;
+    border: 1px solid var(--card-border);
+    background: transparent;
+    color: var(--text-2);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .std-deduct-btn:hover {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--card-border-strong);
+  }
+
   .hero-card { padding: 26px 28px; }
 
   .hero-kicker {
@@ -804,6 +1111,8 @@ const labels = isZh
     let mode = root.querySelector('.seg-btn.active')?.getAttribute('data-mode') || 'annual';
     let residency = root.getAttribute('data-residency') || 'resident';
     let financialYear = root.getAttribute('data-financial-year') || DEFAULT_FINANCIAL_YEAR;
+    let isFamily = false;
+    let customSuperEdited = false;
     let hasUserEdited = false;
     let recordTimer = null;
 
@@ -820,24 +1129,44 @@ const labels = isZh
     const elMedWrap = root.querySelector('[data-el="medicare-wrap"]');
     const elMedExempt = root.querySelector('[data-el="medicareExempt"]');
 
+    // Advanced Settings elements
+    const elHasHelp = root.querySelector('[data-el="hasHelpDebt"]');
+    const elPrivateCover = root.querySelector('[data-el="hasPrivateHospitalCover"]');
+    const elMlsPanel = root.querySelector('[data-el="mls-panel"]');
+    const elMlsExemptNote = root.querySelector('[data-el="mls-exempt-note"]');
+    const elDependents = root.querySelector('[data-el="dependentsCount"]');
+    const elSalarySacrifice = root.querySelector('[data-el="salarySacrifice"]');
+    const elConcessionalWarn = root.querySelector('[data-el="concessional-warn"]');
+    const elCustomSuper = root.querySelector('[data-el="customSuperRate"]');
+    const elDeductions = root.querySelector('[data-el="deductions"]');
+    const elStdDeductionBtn = root.querySelector('[data-el="std-deduction-btn"]');
+
+    // Dynamic breakdown rows
+    const rowSac = root.querySelector('[data-row="sac"]');
+    const rowMls = root.querySelector('[data-row="mls"]');
+    const rowHelp = root.querySelector('[data-row="help"]');
+
     if (elFinancialYear && elFinancialYear.value) {
       financialYear = elFinancialYear.value;
     }
 
-    function syncYearLabels(fy) {
+    function syncYearLabels(fy, activeSuperRate) {
       const table = getTaxTable(fy);
       const fyDisplay = fy.replace('-', '–');
-      const superPct = formatRatePct(table.superRate);
+      const statutorySuperPct = formatRatePct(table.superRate);
+      const effectiveSuperPct = formatRatePct(
+        activeSuperRate !== undefined ? activeSuperRate : table.superRate
+      );
       const firstBracketPct = formatRatePct(table.brackets.resident[1]?.rate ?? 0.15);
 
       if (elIncSuperLabel) {
         elIncSuperLabel.textContent = isZh
-          ? `金額已含 ${superPct}% Super`
-          : `Includes ${superPct}% super`;
+          ? `金額已含 ${effectiveSuperPct}% Super`
+          : `Includes ${effectiveSuperPct}% super`;
       }
       setOut(
         'row-super-label',
-        isZh ? `退休金 Super (${superPct}%)` : `Super (${superPct}%)`
+        isZh ? `退休金 Super (${effectiveSuperPct}%)` : `Super (${effectiveSuperPct}%)`
       );
 
       document.querySelectorAll('[data-fy-eyebrow]').forEach((el) => {
@@ -848,14 +1177,14 @@ const labels = isZh
 
       document.querySelectorAll('[data-fy-sub]').forEach((el) => {
         el.textContent = isZh
-          ? `ATO ${fyDisplay} 稅率 · ${firstBracketPct}% 稅階 · ${superPct}% Super`
-          : `ATO ${fyDisplay} rates · ${firstBracketPct}% bracket · ${superPct}% super`;
+          ? `ATO ${fyDisplay} 稅率 · ${firstBracketPct}% 稅階 · ${statutorySuperPct}% Super`
+          : `ATO ${fyDisplay} rates · ${firstBracketPct}% bracket · ${statutorySuperPct}% super`;
       });
 
       document.querySelectorAll('[data-fy-footer]').forEach((el) => {
         el.textContent = isZh
-          ? `以 ATO ${fyDisplay} 公開稅率試算，未計入 HECS-HELP 學貸、MLS 與個人抵稅項目。`
-          : `FY ${fyDisplay} ATO rates. Excludes HECS-HELP, MLS & individual offsets.`;
+          ? `以 ATO ${fyDisplay} 公開稅率試算（含 LITO、HECS-HELP、MLS 與 Super 上限），僅供參考。`
+          : `FY ${fyDisplay} ATO rates · Includes LITO, HECS-HELP, MLS & Super caps. Estimate only.`;
       });
 
       if (/\d{4}–\d{2}/.test(document.title)) {
@@ -924,6 +1253,46 @@ const labels = isZh
       elCasualWrap.style.display = isHourly ? '' : 'none';
       elMedWrap.style.display = residency === 'resident' ? '' : 'none';
 
+      const table = getTaxTable(financialYear);
+      const hasPrivateCover = elPrivateCover ? elPrivateCover.checked : true;
+      const isResident = residency === 'resident';
+      const isMedExempt = isResident && elMedExempt.checked;
+
+      // MLS sub-panel & exempt note visibility
+      if (elMlsPanel && elMlsExemptNote) {
+        if (!hasPrivateCover && isResident && !isMedExempt) {
+          elMlsPanel.style.display = '';
+          elMlsExemptNote.style.display = 'none';
+        } else if (!hasPrivateCover && (!isResident || isMedExempt)) {
+          elMlsPanel.style.display = 'none';
+          elMlsExemptNote.textContent = !isResident
+            ? elMlsExemptNote.getAttribute('data-msg-visa')
+            : elMlsExemptNote.getAttribute('data-msg-med');
+          elMlsExemptNote.style.display = '';
+        } else {
+          elMlsPanel.style.display = 'none';
+          elMlsExemptNote.style.display = 'none';
+        }
+      }
+
+      // Standard $1,000 deduction shortcut: 2026-27 residents only
+      if (elStdDeductionBtn) {
+        elStdDeductionBtn.style.display =
+          financialYear === '2026-27' && isResident ? '' : 'none';
+      }
+
+      // Parse optional custom super rate (%)
+      let customSuperRate;
+      if (elCustomSuper && elCustomSuper.value.trim() !== '') {
+        const parsedPct = Number(elCustomSuper.value);
+        if (Number.isFinite(parsedPct) && parsedPct >= 0) {
+          const parsedDecimal = parsedPct / 100;
+          if (Math.abs(parsedDecimal - table.superRate) > 1e-6) {
+            customSuperRate = parsedDecimal;
+          }
+        }
+      }
+
       const res = calculateAuSalary({
         financialYear,
         mode,
@@ -933,9 +1302,31 @@ const labels = isZh
         includesSuper: elIncSuper.checked,
         residency,
         medicareExempt: elMedExempt.checked,
+        hasHelpDebt: elHasHelp ? elHasHelp.checked : false,
+        hasPrivateHospitalCover: hasPrivateCover,
+        isFamily,
+        dependentsCount: elDependents ? elDependents.value : 0,
+        salarySacrifice: elSalarySacrifice ? elSalarySacrifice.value : 0,
+        customSuperRate,
+        deductions: elDeductions ? elDeductions.value : 0,
       });
 
-      syncYearLabels(financialYear);
+      syncYearLabels(financialYear, res.flags.superRateUsed);
+
+      // Concessional super cap gentle reminder
+      if (elConcessionalWarn) {
+        if (res.flags.concessionalCapExceeded && res.flags.concessionalCap) {
+          const fyDisplay = financialYear.replace('-', '–');
+          const capFmt = formatAud(res.flags.concessionalCap);
+          const excessFmt = formatAud(res.flags.concessionalCapExcess);
+          elConcessionalWarn.textContent = isZh
+            ? `提醒：雇主提撥加薪資犧牲已超過 ${fyDisplay} 年度優惠提撥上限 ${capFmt}（超出 ${excessFmt}）。`
+            : `Note: Total concessional super exceeds the ${fyDisplay} cap of ${capFmt} by ${excessFmt}.`;
+          elConcessionalWarn.style.display = '';
+        } else {
+          elConcessionalWarn.style.display = 'none';
+        }
+      }
 
       setOut('hero-net', formatAud(res.annual.netPay));
       setOut('hero-fn', formatAud(res.fortnightly.netPay));
@@ -945,8 +1336,8 @@ const labels = isZh
       const gross = res.annual.gross;
       if (gross > 0) {
         const pNet = (res.annual.netPay / gross) * 100;
-        const pTax = (res.annual.incomeTax / gross) * 100;
-        const pMed = (res.annual.medicareLevy / gross) * 100;
+        const pTax = ((res.annual.incomeTax + res.annual.helpRepayment) / gross) * 100;
+        const pMed = ((res.annual.medicareLevy + res.annual.medicareLevySurcharge) / gross) * 100;
         root.querySelector('[data-out="bar-net"]').style.width = `${pNet}%`;
         root.querySelector('[data-out="bar-tax"]').style.width = `${pTax}%`;
         root.querySelector('[data-out="bar-med"]').style.width = `${pMed}%`;
@@ -962,6 +1353,11 @@ const labels = isZh
         setOut('pct-med', '0%');
       }
 
+      // Dynamic breakdown rows: only show when annual amount > 0
+      if (rowSac) rowSac.style.display = res.annual.salarySacrifice > 0 ? '' : 'none';
+      if (rowMls) rowMls.style.display = res.annual.medicareLevySurcharge > 0 ? '' : 'none';
+      if (rowHelp) rowHelp.style.display = res.annual.helpRepayment > 0 ? '' : 'none';
+
       const map = [
         ['y', res.annual],
         ['m', res.monthly],
@@ -970,8 +1366,11 @@ const labels = isZh
       ];
       for (const [k, p] of map) {
         setOut(`gross-${k}`, formatAud(p.gross));
+        setOut(`sac-${k}`, '-' + formatAud(p.salarySacrifice));
         setOut(`tax-${k}`, '-' + formatAud(p.incomeTax));
         setOut(`med-${k}`, '-' + formatAud(p.medicareLevy));
+        setOut(`mls-${k}`, '-' + formatAud(p.medicareLevySurcharge));
+        setOut(`help-${k}`, '-' + formatAud(p.helpRepayment));
         setOut(`net-${k}`, formatAud(p.netPay));
         setOut(`sup-${k}`, formatAud(p.superannuation));
       }
@@ -995,10 +1394,22 @@ const labels = isZh
       });
     });
 
-    root.querySelectorAll('.choice-pill').forEach((btn) => {
+    root.querySelectorAll('[data-el="residency-group"] .choice-pill').forEach((btn) => {
       btn.addEventListener('click', () => {
         residency = btn.getAttribute('data-res');
-        root.querySelectorAll('.choice-pill').forEach((b) => b.classList.toggle('active', b === btn));
+        root
+          .querySelectorAll('[data-el="residency-group"] .choice-pill')
+          .forEach((b) => b.classList.toggle('active', b === btn));
+        update();
+      });
+    });
+
+    root.querySelectorAll('[data-el="mls-family-group"] .choice-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        isFamily = btn.getAttribute('data-mls-family') === 'true';
+        root
+          .querySelectorAll('[data-el="mls-family-group"] .choice-pill')
+          .forEach((b) => b.classList.toggle('active', b === btn));
         update();
       });
     });
@@ -1032,14 +1443,46 @@ const labels = isZh
       elFinancialYear.addEventListener('change', () => {
         financialYear = elFinancialYear.value;
         root.setAttribute('data-financial-year', financialYear);
+        if (elCustomSuper && !customSuperEdited) {
+          elCustomSuper.value = formatRatePct(getTaxTable(financialYear).superRate);
+        }
         update();
       });
     }
 
-    [elHours, elCasual, elIncSuper, elMedExempt].forEach((el) => {
-      el.addEventListener('input', update);
-      el.addEventListener('change', update);
-    });
+    if (elCustomSuper) {
+      elCustomSuper.addEventListener('input', () => {
+        const statutoryPct = formatRatePct(getTaxTable(financialYear).superRate);
+        customSuperEdited =
+          elCustomSuper.value.trim() !== '' && elCustomSuper.value.trim() !== statutoryPct;
+        update();
+      });
+      elCustomSuper.addEventListener('change', update);
+    }
+
+    if (elStdDeductionBtn && elDeductions) {
+      elStdDeductionBtn.addEventListener('click', () => {
+        elDeductions.value = '1000';
+        update();
+      });
+    }
+
+    [
+      elHours,
+      elCasual,
+      elIncSuper,
+      elMedExempt,
+      elHasHelp,
+      elPrivateCover,
+      elDependents,
+      elSalarySacrifice,
+      elDeductions,
+    ]
+      .filter(Boolean)
+      .forEach((el) => {
+        el.addEventListener('input', update);
+        el.addEventListener('change', update);
+      });
 
     renderRecent();
     update();
