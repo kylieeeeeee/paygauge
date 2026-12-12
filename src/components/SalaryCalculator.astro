@@ -1,0 +1,793 @@
+---
+import { calculateAuSalary, formatAud, AU_TAX_CONFIG } from '../lib/au-tax.js';
+
+interface Props {
+  lang?: 'en' | 'zh-TW';
+  initialAmount?: number;
+  initialMode?: 'annual' | 'hourly';
+  initialResidency?: 'resident' | 'whm' | 'non_resident';
+}
+
+const {
+  lang = 'en',
+  initialAmount = 80000,
+  initialMode = 'annual',
+  initialResidency = 'resident',
+} = Astro.props;
+
+const isZh = lang === 'zh-TW';
+const superPct = Math.round(AU_TAX_CONFIG.superRate * 100);
+
+const initRes = calculateAuSalary({
+  mode: initialMode,
+  amount: initialAmount,
+  hoursPerWeek: initialMode === 'hourly' ? 24 : 38,
+  residency: initialResidency,
+});
+
+const labels = isZh
+  ? {
+      annualBtn: '年薪',
+      hourlyBtn: '時薪',
+      amountAnnual: '稅前年薪',
+      amountHourly: '稅前時薪',
+      hours: '每週工時',
+      hoursHint: '學生簽 24h · 全職 38h',
+      casual: '加上 25% Casual 加給',
+      incSuper: `金額已含 ${superPct}% Super`,
+      residency: '稅務身分',
+      optResident: '稅務居民',
+      optWhm: '打工度假 417·462',
+      optNonRes: '非居民',
+      medicareExempt: '免繳 2% 健保稅',
+      takeHome: '預估年實領',
+      perFn: '每兩週',
+      perWk: '每週',
+      effective: '實際稅率',
+      barNet: '實領',
+      barTax: '所得稅',
+      barMed: '健保稅',
+      colItem: '項目',
+      colYear: '年',
+      colMonth: '月',
+      colFortnight: '雙週',
+      colWeek: '週',
+      rowGross: '稅前薪資',
+      rowTax: '所得稅',
+      rowMedicare: '健保稅',
+      rowNet: '稅後實領',
+      rowSuper: `退休金 Super (${superPct}%)`,
+    }
+  : {
+      annualBtn: 'Annual',
+      hourlyBtn: 'Hourly',
+      amountAnnual: 'Gross salary',
+      amountHourly: 'Hourly rate',
+      hours: 'Hours / week',
+      hoursHint: '24h student · 38h full-time',
+      casual: '+25% casual loading',
+      incSuper: `Includes ${superPct}% super`,
+      residency: 'Tax status',
+      optResident: 'Resident',
+      optWhm: 'WHM 417/462',
+      optNonRes: 'Non-resident',
+      medicareExempt: 'Medicare exempt',
+      takeHome: 'Take-home pay',
+      perFn: 'Fortnightly',
+      perWk: 'Weekly',
+      effective: 'Effective tax',
+      barNet: 'Take-home',
+      barTax: 'Income tax',
+      barMed: 'Medicare',
+      colItem: 'Breakdown',
+      colYear: 'Year',
+      colMonth: 'Month',
+      colFortnight: 'Fortnight',
+      colWeek: 'Week',
+      rowGross: 'Gross',
+      rowTax: 'Income tax',
+      rowMedicare: 'Medicare',
+      rowNet: 'Take-home',
+      rowSuper: `Super (${superPct}%)`,
+    };
+---
+
+<section
+  class="calc-bento"
+  data-calc-root
+  data-lang={lang}
+  data-residency={initialResidency}
+  data-label-annual={labels.amountAnnual}
+  data-label-hourly={labels.amountHourly}
+>
+  <!-- Left: Controls -->
+  <div class="card controls-card">
+    <div class="seg-control">
+      <button type="button" class={initialMode === 'annual' ? 'seg-btn active' : 'seg-btn'} data-mode="annual">
+        {labels.annualBtn}
+      </button>
+      <button type="button" class={initialMode === 'hourly' ? 'seg-btn active' : 'seg-btn'} data-mode="hourly">
+        {labels.hourlyBtn}
+      </button>
+    </div>
+
+    <div class="input-group">
+      <div class="label-row">
+        <label data-el="amount-label">
+          {initialMode === 'hourly' ? labels.amountHourly : labels.amountAnnual}
+        </label>
+        <span class="unit-tag">AUD</span>
+      </div>
+      <div class="big-input-wrap">
+        <span class="big-currency">$</span>
+        <input type="number" min="0" step="any" value={initialAmount} data-el="amount" />
+      </div>
+
+      <!-- 快捷薪資點選 -->
+      <div class="quick-row" data-el="quick-annual" style={initialMode === 'annual' ? '' : 'display:none;'}>
+        <button type="button" class="quick-chip" data-preset="60000">$60k</button>
+        <button type="button" class="quick-chip" data-preset="80000">$80k</button>
+        <button type="button" class="quick-chip" data-preset="100000">$100k</button>
+        <button type="button" class="quick-chip" data-preset="120000">$120k</button>
+      </div>
+      <div class="quick-row" data-el="quick-hourly" style={initialMode === 'hourly' ? '' : 'display:none;'}>
+        <button type="button" class="quick-chip" data-preset="25">$25</button>
+        <button type="button" class="quick-chip" data-preset="28">$28</button>
+        <button type="button" class="quick-chip" data-preset="32">$32</button>
+        <button type="button" class="quick-chip" data-preset="38">$38</button>
+      </div>
+    </div>
+
+    <div class="input-group" data-el="hourly-fields" style={initialMode === 'hourly' ? '' : 'display:none;'}>
+      <div class="label-row">
+        <label>{labels.hours}</label>
+        <span class="unit-tag">{labels.hoursHint}</span>
+      </div>
+      <input class="sub-input" type="number" min="1" max="100" value={initialMode === 'hourly' ? 24 : 38} data-el="hours" />
+    </div>
+
+    <div class="input-group">
+      <div class="label-row">
+        <label>{labels.residency}</label>
+      </div>
+      <div class="pill-group" data-el="residency-group">
+        <button type="button" class={initialResidency === 'resident' ? 'choice-pill active' : 'choice-pill'} data-res="resident">
+          {labels.optResident}
+        </button>
+        <button type="button" class={initialResidency === 'whm' ? 'choice-pill active' : 'choice-pill'} data-res="whm">
+          {labels.optWhm}
+        </button>
+        <button type="button" class={initialResidency === 'non_resident' ? 'choice-pill active' : 'choice-pill'} data-res="non_resident">
+          {labels.optNonRes}
+        </button>
+      </div>
+    </div>
+
+    <div class="switches">
+      <label class="switch-row" data-el="casual-wrap" style={initialMode === 'hourly' ? '' : 'display:none;'}>
+        <span>{labels.casual}</span>
+        <span class="ios-switch">
+          <input type="checkbox" data-el="casual" />
+          <span class="slider"></span>
+        </span>
+      </label>
+
+      <label class="switch-row">
+        <span>{labels.incSuper}</span>
+        <span class="ios-switch">
+          <input type="checkbox" data-el="includesSuper" />
+          <span class="slider"></span>
+        </span>
+      </label>
+
+      <label class="switch-row" data-el="medicare-wrap" style={initialResidency === 'resident' ? '' : 'display:none;'}>
+        <span>{labels.medicareExempt}</span>
+        <span class="ios-switch">
+          <input type="checkbox" data-el="medicareExempt" />
+          <span class="slider"></span>
+        </span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Right: Output Bento -->
+  <div class="output-stack">
+    <div class="card hero-card">
+      <div class="hero-kicker">{labels.takeHome}</div>
+      <div class="hero-figure" data-out="hero-net">{formatAud(initRes.annual.netPay)}</div>
+
+      <div class="split-bar">
+        <div class="bar-net" data-out="bar-net" style="width:80%;"></div>
+        <div class="bar-tax" data-out="bar-tax" style="width:18%;"></div>
+        <div class="bar-med" data-out="bar-med" style="width:2%;"></div>
+      </div>
+
+      <div class="bar-legend">
+        <span><i class="dot net"></i>{labels.barNet} <b data-out="pct-net">79.9%</b></span>
+        <span><i class="dot tax"></i>{labels.barTax} <b data-out="pct-tax">18.1%</b></span>
+        <span><i class="dot med"></i>{labels.barMed} <b data-out="pct-med">2.0%</b></span>
+      </div>
+
+      <div class="mini-metrics">
+        <div class="mini-box">
+          <span>{labels.perFn}</span>
+          <strong data-out="hero-fn">{formatAud(initRes.fortnightly.netPay)}</strong>
+        </div>
+        <div class="mini-box">
+          <span>{labels.perWk}</span>
+          <strong data-out="hero-wk">{formatAud(initRes.weekly.netPay)}</strong>
+        </div>
+        <div class="mini-box">
+          <span>{labels.effective}</span>
+          <strong data-out="eff-rate">{initRes.effectiveTaxRate}%</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="card table-card">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{labels.colItem}</th>
+              <th>{labels.colYear}</th>
+              <th>{labels.colMonth}</th>
+              <th>{labels.colFortnight}</th>
+              <th>{labels.colWeek}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{labels.rowGross}</td>
+              <td data-out="gross-y">{formatAud(initRes.annual.gross)}</td>
+              <td data-out="gross-m">{formatAud(initRes.monthly.gross)}</td>
+              <td data-out="gross-f">{formatAud(initRes.fortnightly.gross)}</td>
+              <td data-out="gross-w">{formatAud(initRes.weekly.gross)}</td>
+            </tr>
+            <tr class="t-deduct">
+              <td>{labels.rowTax}</td>
+              <td data-out="tax-y">-{formatAud(initRes.annual.incomeTax)}</td>
+              <td data-out="tax-m">-{formatAud(initRes.monthly.incomeTax)}</td>
+              <td data-out="tax-f">-{formatAud(initRes.fortnightly.incomeTax)}</td>
+              <td data-out="tax-w">-{formatAud(initRes.weekly.incomeTax)}</td>
+            </tr>
+            <tr class="t-deduct">
+              <td>{labels.rowMedicare}</td>
+              <td data-out="med-y">-{formatAud(initRes.annual.medicareLevy)}</td>
+              <td data-out="med-m">-{formatAud(initRes.monthly.medicareLevy)}</td>
+              <td data-out="med-f">-{formatAud(initRes.fortnightly.medicareLevy)}</td>
+              <td data-out="med-w">-{formatAud(initRes.weekly.medicareLevy)}</td>
+            </tr>
+            <tr class="t-net">
+              <td>{labels.rowNet}</td>
+              <td data-out="net-y">{formatAud(initRes.annual.netPay)}</td>
+              <td data-out="net-m">{formatAud(initRes.monthly.netPay)}</td>
+              <td data-out="net-f">{formatAud(initRes.fortnightly.netPay)}</td>
+              <td data-out="net-w">{formatAud(initRes.weekly.netPay)}</td>
+            </tr>
+            <tr class="t-super">
+              <td>{labels.rowSuper}</td>
+              <td data-out="sup-y">{formatAud(initRes.annual.superannuation)}</td>
+              <td data-out="sup-m">{formatAud(initRes.monthly.superannuation)}</td>
+              <td data-out="sup-f">{formatAud(initRes.fortnightly.superannuation)}</td>
+              <td data-out="sup-w">{formatAud(initRes.weekly.superannuation)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .calc-bento {
+    display: grid;
+    grid-template-columns: 356px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .calc-bento { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    padding: 24px;
+  }
+
+  .output-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .seg-control {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 999px;
+    margin-bottom: 22px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    padding: 9px 14px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    letter-spacing: inherit;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .seg-btn.active {
+    background: var(--pill-active-bg);
+    color: var(--pill-active-text);
+  }
+
+  .input-group { margin-bottom: 20px; }
+
+  .label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+
+  .label-row label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .unit-tag {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-3);
+    letter-spacing: 0.01em;
+  }
+
+  .big-input-wrap {
+    display: flex;
+    align-items: center;
+    background: var(--surface-2);
+    border: 1px solid transparent;
+    border-radius: 15px;
+    padding: 11px 16px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .big-input-wrap:focus-within {
+    background: var(--surface-hover);
+    border-color: var(--card-border-strong);
+  }
+
+  .big-currency {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-3);
+    margin-right: 6px;
+    user-select: none;
+  }
+
+  .big-input-wrap input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+  }
+
+  .quick-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .quick-chip {
+    border: 1px solid var(--card-border);
+    background: transparent;
+    color: var(--text-2);
+    border-radius: 10px;
+    padding: 6px 4px;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+
+  .quick-chip:hover {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--card-border-strong);
+  }
+
+  .sub-input {
+    width: 100%;
+    border: 1px solid transparent;
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 13px;
+    padding: 11px 15px;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .sub-input:focus {
+    background: var(--surface-hover);
+    border-color: var(--card-border-strong);
+  }
+
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .choice-pill {
+    border: 1px solid transparent;
+    background: var(--surface-2);
+    color: var(--text-2);
+    padding: 8px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    letter-spacing: inherit;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .choice-pill:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
+  .choice-pill.active {
+    background: var(--pill-active-bg);
+    color: var(--pill-active-text);
+  }
+
+  .switches {
+    border-top: 1px solid var(--divider);
+    padding-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .switch-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .ios-switch {
+    position: relative;
+    width: 44px;
+    height: 25px;
+    flex-shrink: 0;
+  }
+
+  .ios-switch input { opacity: 0; width: 0; height: 0; }
+
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: var(--switch-off);
+    border-radius: 999px;
+    transition: background 0.2s ease;
+  }
+
+  .slider::before {
+    content: '';
+    position: absolute;
+    width: 21px;
+    height: 21px;
+    left: 2px;
+    top: 2px;
+    background: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.24);
+    transition: transform 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+
+  .ios-switch input:checked + .slider { background: var(--accent); }
+  .ios-switch input:checked + .slider::before { transform: translateX(19px); }
+
+  .hero-card { padding: 26px 28px; }
+
+  .hero-kicker {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .hero-figure {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: clamp(42px, 6vw, 60px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.06;
+    color: var(--accent);
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .split-bar {
+    height: 7px;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    gap: 2px;
+    background: var(--surface-2);
+    margin-top: 20px;
+  }
+
+  .bar-net { background: var(--accent); transition: width 0.2s ease; }
+  .bar-tax { background: var(--danger); transition: width 0.2s ease; }
+  .bar-med { background: var(--warn); transition: width 0.2s ease; }
+
+  .bar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 10px 0 20px;
+    font-size: 12px;
+    color: var(--text-2);
+  }
+
+  .bar-legend b {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-weight: 600;
+    color: var(--text);
+    margin-left: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .dot.net { background: var(--accent); }
+  .dot.tax { background: var(--danger); }
+  .dot.med { background: var(--warn); }
+
+  .mini-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .mini-box {
+    background: var(--surface-2);
+    border-radius: 15px;
+    padding: 13px 15px;
+  }
+
+  .mini-box span {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+
+  .mini-box strong {
+    display: block;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: clamp(18px, 2.2vw, 21px);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--text);
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 520px) {
+    .mini-metrics { grid-template-columns: 1fr; }
+    .hero-card { padding: 22px 20px; }
+  }
+
+  .table-card { padding: 16px 24px; }
+  .table-scroll { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  th, td {
+    padding: 13px 8px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  td:not(:first-child) {
+    font-family: 'Inter', -apple-system, sans-serif;
+    letter-spacing: -0.01em;
+  }
+
+  th:first-child, td:first-child { text-align: left; }
+
+  th {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-3);
+    border-bottom: 1px solid var(--divider);
+  }
+
+  td {
+    font-weight: 500;
+    color: var(--text);
+    border-bottom: 1px solid var(--divider);
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  .t-deduct td:not(:first-child) { color: var(--text-2); }
+
+  .t-net td {
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .t-net td:first-child { border-radius: 10px 0 0 10px; padding-left: 12px; }
+  .t-net td:last-child { border-radius: 0 10px 10px 0; padding-right: 12px; }
+
+  .t-super td { color: var(--text-3); font-weight: 400; }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] { -moz-appearance: textfield; }
+</style>
+
+<script>
+  import { calculateAuSalary, formatAud } from '../lib/au-tax.js';
+
+  document.querySelectorAll('[data-calc-root]').forEach((root) => {
+    let mode = root.querySelector('.seg-btn.active')?.getAttribute('data-mode') || 'annual';
+    let residency = root.getAttribute('data-residency') || 'resident';
+
+    const elAmount = root.querySelector('[data-el="amount"]');
+    const elAmountLabel = root.querySelector('[data-el="amount-label"]');
+    const elQuickAnnual = root.querySelector('[data-el="quick-annual"]');
+    const elQuickHourly = root.querySelector('[data-el="quick-hourly"]');
+    const elHourlyFields = root.querySelector('[data-el="hourly-fields"]');
+    const elCasualWrap = root.querySelector('[data-el="casual-wrap"]');
+    const elHours = root.querySelector('[data-el="hours"]');
+    const elCasual = root.querySelector('[data-el="casual"]');
+    const elIncSuper = root.querySelector('[data-el="includesSuper"]');
+    const elMedWrap = root.querySelector('[data-el="medicare-wrap"]');
+    const elMedExempt = root.querySelector('[data-el="medicareExempt"]');
+
+    const setOut = (key, val) => {
+      const node = root.querySelector(`[data-out="${key}"]`);
+      if (node) node.textContent = val;
+    };
+
+    function update() {
+      const isHourly = mode === 'hourly';
+      elHourlyFields.style.display = isHourly ? '' : 'none';
+      elCasualWrap.style.display = isHourly ? '' : 'none';
+      elQuickAnnual.style.display = isHourly ? 'none' : '';
+      elQuickHourly.style.display = isHourly ? '' : 'none';
+      elMedWrap.style.display = residency === 'resident' ? '' : 'none';
+
+      const res = calculateAuSalary({
+        mode,
+        amount: elAmount.value,
+        hoursPerWeek: elHours.value,
+        casualLoading: elCasual.checked,
+        includesSuper: elIncSuper.checked,
+        residency,
+        medicareExempt: elMedExempt.checked,
+      });
+
+      setOut('hero-net', formatAud(res.annual.netPay));
+      setOut('hero-fn', formatAud(res.fortnightly.netPay));
+      setOut('hero-wk', formatAud(res.weekly.netPay));
+      setOut('eff-rate', res.effectiveTaxRate + '%');
+
+      const gross = res.annual.gross;
+      if (gross > 0) {
+        const pNet = (res.annual.netPay / gross) * 100;
+        const pTax = (res.annual.incomeTax / gross) * 100;
+        const pMed = (res.annual.medicareLevy / gross) * 100;
+        root.querySelector('[data-out="bar-net"]').style.width = `${pNet}%`;
+        root.querySelector('[data-out="bar-tax"]').style.width = `${pTax}%`;
+        root.querySelector('[data-out="bar-med"]').style.width = `${pMed}%`;
+        setOut('pct-net', pNet.toFixed(1) + '%');
+        setOut('pct-tax', pTax.toFixed(1) + '%');
+        setOut('pct-med', pMed.toFixed(1) + '%');
+      } else {
+        root.querySelector('[data-out="bar-net"]').style.width = '0%';
+        root.querySelector('[data-out="bar-tax"]').style.width = '0%';
+        root.querySelector('[data-out="bar-med"]').style.width = '0%';
+        setOut('pct-net', '0%');
+        setOut('pct-tax', '0%');
+        setOut('pct-med', '0%');
+      }
+
+      const map = [
+        ['y', res.annual],
+        ['m', res.monthly],
+        ['f', res.fortnightly],
+        ['w', res.weekly],
+      ];
+      for (const [k, p] of map) {
+        setOut(`gross-${k}`, formatAud(p.gross));
+        setOut(`tax-${k}`, '-' + formatAud(p.incomeTax));
+        setOut(`med-${k}`, '-' + formatAud(p.medicareLevy));
+        setOut(`net-${k}`, formatAud(p.netPay));
+        setOut(`sup-${k}`, formatAud(p.superannuation));
+      }
+    }
+
+    root.querySelectorAll('.seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        mode = btn.getAttribute('data-mode');
+        root.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        elAmountLabel.textContent =
+          mode === 'hourly'
+            ? root.getAttribute('data-label-hourly')
+            : root.getAttribute('data-label-annual');
+        if (mode === 'hourly' && Number(elAmount.value) > 500) elAmount.value = '26';
+        if (mode === 'annual' && Number(elAmount.value) < 500) elAmount.value = '80000';
+        update();
+      });
+    });
+
+    root.querySelectorAll('.choice-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        residency = btn.getAttribute('data-res');
+        root.querySelectorAll('.choice-pill').forEach((b) => b.classList.toggle('active', b === btn));
+        update();
+      });
+    });
+
+    root.querySelectorAll('.quick-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        elAmount.value = btn.getAttribute('data-preset');
+        update();
+      });
+    });
+
+    [elAmount, elHours, elCasual, elIncSuper, elMedExempt].forEach((el) => {
+      el.addEventListener('input', update);
+      el.addEventListener('change', update);
+    });
+
+    update();
+  });
+</script>
