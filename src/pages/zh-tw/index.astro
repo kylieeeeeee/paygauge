@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SalaryCalculator from '../../components/SalaryCalculator.astro';
-const popular = [40000, 50000, 60000, 70000, 80000, 90000, 100000, 120000, 150000, 180000];
 ---
 <BaseLayout
   title="澳洲稅後薪資試算（2026–27）｜留學生時薪、打工度假實領計算機"
@@ -10,25 +9,14 @@ const popular = [40000, 50000, 60000, 70000, 80000, 90000, 100000, 120000, 15000
   canonicalPath="/zh-tw"
 >
   <div class="hero-block">
-    <div class="eyebrow">2026–27 澳洲財年</div>
+    <div class="eyebrow" data-fy-eyebrow>2026–27 澳洲財年</div>
     <h1>澳洲稅後薪資試算</h1>
-    <p class="hero-sub">
+    <p class="hero-sub" data-fy-sub>
       ATO 2026–27 稅率 · 15% 稅階 · 12% Super
     </p>
   </div>
 
   <SalaryCalculator lang="zh-TW" initialMode="hourly" initialAmount={26} initialResidency="resident" />
-
-  <section class="section">
-    <h2 class="section-title">常見年薪</h2>
-    <div class="pill-links">
-      {popular.map((amt) => (
-        <a class="pill-link" href={`/zh-tw/salary/${amt}-after-tax-australia`}>
-          ${(amt / 1000).toFixed(0)}k
-        </a>
-      ))}
-    </div>
-  </section>
 
   <section class="feature-showcase">
     <article class="feature-item">

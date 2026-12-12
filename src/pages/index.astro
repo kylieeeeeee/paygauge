@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SalaryCalculator from '../components/SalaryCalculator.astro';
-const popular = [40000, 50000, 60000, 70000, 80000, 90000, 100000, 120000, 150000, 180000];
 ---
 <BaseLayout
   title="Australia Pay Calculator (2026–27) | Take-Home Salary"
@@ -10,23 +9,12 @@ const popular = [40000, 50000, 60000, 70000, 80000, 90000, 100000, 120000, 15000
   canonicalPath="/"
 >
   <div class="hero-block">
-    <div class="eyebrow">FY 2026–27 · Australia</div>
+    <div class="eyebrow" data-fy-eyebrow>FY 2026–27 · Australia</div>
     <h1>Know what you keep.</h1>
-    <p class="hero-sub">
+    <p class="hero-sub" data-fy-sub>
       ATO 2026–27 rates · 15% bracket · 12% super
     </p>
   </div>
 
   <SalaryCalculator lang="en" initialAmount={80000} />
-
-  <section class="section">
-    <h2 class="section-title">Common salaries</h2>
-    <div class="pill-links">
-      {popular.map((amt) => (
-        <a class="pill-link" href={`/salary/${amt}-after-tax-australia`}>
-          ${(amt / 1000).toFixed(0)}k
-        </a>
-      ))}
-    </div>
-  </section>
 </BaseLayout>

@@ -7,11 +7,11 @@ export function getStaticPaths() {
   const salaries = [40000, 50000, 60000, 70000, 80000, 90000, 100000, 120000, 150000, 180000];
   return salaries.map((amount) => ({
     params: { amount: String(amount) },
-    props: { amount, salaries },
+    props: { amount },
   }));
 }
 
-const { amount, salaries } = Astro.props;
+const { amount } = Astro.props;
 const res = calculateAuSalary({ mode: 'annual', amount, residency: 'resident' });
 const formatted = amount.toLocaleString('en-AU');
 ---
@@ -22,23 +22,12 @@ const formatted = amount.toLocaleString('en-AU');
   canonicalPath={`/salary/${amount}-after-tax-australia`}
 >
   <div class="hero-block">
-    <div class="eyebrow">FY 2026–27 · Australia</div>
+    <div class="eyebrow" data-fy-eyebrow>FY 2026–27 · Australia</div>
     <h1>Know what you keep.</h1>
-    <p class="hero-sub">
+    <p class="hero-sub" data-fy-sub>
       ATO 2026–27 rates · 15% bracket · 12% super
     </p>
   </div>
 
   <SalaryCalculator lang="en" initialAmount={amount} />
-
-  <section class="section">
-    <h2 class="section-title">Compare other salaries</h2>
-    <div class="pill-links">
-      {salaries.filter((s) => s !== amount).map((amt) => (
-        <a class="pill-link" href={`/salary/${amt}-after-tax-australia`}>
-          ${(amt / 1000).toFixed(0)}k
-        </a>
-      ))}
-    </div>
-  </section>
 </BaseLayout>

@@ -7,11 +7,11 @@ export function getStaticPaths() {
   const salaries = [40000, 50000, 60000, 70000, 80000, 90000, 100000, 120000, 150000, 180000];
   return salaries.map((amount) => ({
     params: { amount: String(amount) },
-    props: { amount, salaries },
+    props: { amount },
   }));
 }
 
-const { amount, salaries } = Astro.props;
+const { amount } = Astro.props;
 const res = calculateAuSalary({ mode: 'annual', amount, residency: 'resident' });
 const formatted = amount.toLocaleString('en-AU');
 ---
@@ -22,25 +22,14 @@ const formatted = amount.toLocaleString('en-AU');
   canonicalPath={`/zh-tw/salary/${amount}-after-tax-australia`}
 >
   <div class="hero-block">
-    <div class="eyebrow">2026–27 澳洲財年</div>
+    <div class="eyebrow" data-fy-eyebrow>2026–27 澳洲財年</div>
     <h1>澳洲稅後薪資試算</h1>
-    <p class="hero-sub">
+    <p class="hero-sub" data-fy-sub>
       ATO 2026–27 稅率 · 15% 稅階 · 12% Super
     </p>
   </div>
 
   <SalaryCalculator lang="zh-TW" initialMode="annual" initialAmount={amount} initialResidency="resident" />
-
-  <section class="section">
-    <h2 class="section-title">其他常見年薪</h2>
-    <div class="pill-links">
-      {salaries.filter((s) => s !== amount).map((amt) => (
-        <a class="pill-link" href={`/zh-tw/salary/${amt}-after-tax-australia`}>
-          ${(amt / 1000).toFixed(0)}k
-        </a>
-      ))}
-    </div>
-  </section>
 
   <section class="feature-showcase">
     <article class="feature-item">
