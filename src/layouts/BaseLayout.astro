@@ -4,6 +4,7 @@ interface Props {
   description: string;
   lang?: 'en' | 'zh-TW';
   canonicalPath?: string;
+  country?: string;
 }
 
 const {
@@ -11,15 +12,25 @@ const {
   description,
   lang = 'en',
   canonicalPath = '/',
+  country,
 } = Astro.props;
 const isZh = lang === 'zh-TW';
+const brandName = 'PayMetric';
+const hasCountryInTitle = country
+  ? title.toLowerCase().includes(country.toLowerCase())
+  : false;
+const fullTitle = title.includes(brandName)
+  ? title
+  : country && !hasCountryInTitle
+    ? `${title} · ${country} | ${brandName}`
+    : `${title} | ${brandName}`;
 ---
 <!doctype html>
 <html lang={lang} data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{title}</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="alternate" hreflang="en" href="/" />
     <link rel="alternate" hreflang="zh-Hant" href="/zh-tw" />
@@ -409,7 +420,7 @@ const isZh = lang === 'zh-TW';
       <div class="nav-inner">
         <a class="brand" href={isZh ? '/zh-tw' : '/'}>
           <span class="brand-dot"></span>
-          <span>PayCalc AU</span>
+          <span>{brandName}</span>
         </a>
         <div class="nav-right">
           <a href="/" class={canonicalPath === '/' ? 'nav-pill active' : 'nav-pill'}>EN</a>

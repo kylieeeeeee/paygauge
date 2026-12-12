@@ -20,6 +20,7 @@ const formatted = amount.toLocaleString('en-AU');
   description={`澳洲年薪 $${formatted} 澳幣，依 ATO 2026–27 稅率估算稅後實領約每年 ${formatAud(res.annual.netPay)}（每兩週 ${formatAud(res.fortnightly.netPay)}）。`}
   lang="zh-TW"
   canonicalPath={`/zh-tw/salary/${amount}-after-tax-australia`}
+  country="Australia"
 >
   <div class="hero-block">
     <div class="eyebrow" data-fy-eyebrow>2026–27 澳洲財年</div>

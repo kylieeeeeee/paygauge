@@ -20,10 +20,11 @@ const formatted = amount.toLocaleString('en-AU');
   description={`On $${formatted} a year in Australia, you take home ${formatAud(res.annual.netPay)} per year (${formatAud(res.fortnightly.netPay)} fortnightly).`}
   lang="en"
   canonicalPath={`/salary/${amount}-after-tax-australia`}
+  country="Australia"
 >
   <div class="hero-block">
     <div class="eyebrow" data-fy-eyebrow>FY 2026–27 · Australia</div>
-    <h1>Know what you keep.</h1>
+    <h1>Australia Pay Calculator</h1>
     <p class="hero-sub" data-fy-sub>
       ATO 2026–27 rates · 15% bracket · 12% super
     </p>
