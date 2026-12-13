@@ -6,6 +6,7 @@ import {
   DEFAULT_FINANCIAL_YEAR,
   getTaxTable,
 } from '../lib/au-tax.js';
+import { getCalculatorLabels } from '../lib/i18n.js';
 
 interface Props {
   lang?: 'en' | 'zh-TW';
@@ -23,7 +24,6 @@ const {
   initialFinancialYear = DEFAULT_FINANCIAL_YEAR,
 } = Astro.props;
 
-const isZh = lang === 'zh-TW';
 const activeFinancialYear = CALCULATOR_FINANCIAL_YEARS.includes(initialFinancialYear)
   ? initialFinancialYear
   : DEFAULT_FINANCIAL_YEAR;
@@ -38,107 +38,7 @@ const initRes = calculateAuSalary({
   residency: initialResidency,
 });
 
-const labels = isZh
-  ? {
-      taxYear: '財年',
-      annualBtn: '年薪',
-      hourlyBtn: '時薪',
-      amountAnnual: '稅前年薪',
-      amountHourly: '稅前時薪',
-      hours: '每週工時',
-      hoursHint: '學生簽 24h · 全職 38h',
-      casual: '加上 25% Casual 加給',
-      incSuper: `金額已含 ${superPct}% Super`,
-      residency: '稅務身分',
-      optResident: '稅務居民',
-      optWhm: '打工度假 417·462',
-      optNonRes: '非居民',
-      medicareExempt: '免繳 2% 健保稅',
-      takeHome: '預估年實領',
-      perFn: '每兩週',
-      perWk: '每週',
-      effective: '實際稅率',
-      barNet: '實領',
-      barTax: '所得稅',
-      barMed: '健保稅',
-      colItem: '項目',
-      colYear: '年',
-      colMonth: '月',
-      colFortnight: '雙週',
-      colWeek: '週',
-      rowGross: '稅前薪資',
-      rowSacrifice: '稅前薪資犧牲',
-      rowTax: '所得稅',
-      rowMedicare: '健保稅',
-      rowMls: 'MLS 醫保附加費',
-      rowHelp: 'HECS-HELP 學貸還款',
-      rowNet: '稅後實領',
-      rowSuper: `退休金 Super (${superPct}%)`,
-      advTitle: '進階設定',
-      advHelp: 'HECS-HELP 學貸',
-      advPrivateCover: '私人住院保險',
-      advMlsType: 'MLS 家庭狀態',
-      advSingle: '單身',
-      advFamily: '家庭',
-      advDependents: '受扶養子女數',
-      advMlsExemptVisa: '非居民與打工度假簽證免徵 MLS',
-      advMlsExemptMed: '免繳健保稅身分同時免徵 MLS',
-      advSacrifice: '稅前薪資犧牲（撥入 Super）',
-      advUnitYear: 'AUD / 年',
-      advCustomSuper: '自訂 Super 比例',
-      advDeductions: '年度可扣抵支出',
-      advStdDeduction: '套用 $1,000 標準扣除額',
-    }
-  : {
-      taxYear: 'Tax year',
-      annualBtn: 'Annual',
-      hourlyBtn: 'Hourly',
-      amountAnnual: 'Gross salary',
-      amountHourly: 'Hourly rate',
-      hours: 'Hours / week',
-      hoursHint: '24h student · 38h full-time',
-      casual: '+25% casual loading',
-      incSuper: `Includes ${superPct}% super`,
-      residency: 'Tax status',
-      optResident: 'Resident',
-      optWhm: 'WHM 417/462',
-      optNonRes: 'Non-resident',
-      medicareExempt: 'Medicare exempt',
-      takeHome: 'Take-home pay',
-      perFn: 'Fortnightly',
-      perWk: 'Weekly',
-      effective: 'Effective tax',
-      barNet: 'Take-home',
-      barTax: 'Income tax',
-      barMed: 'Medicare',
-      colItem: 'Breakdown',
-      colYear: 'Year',
-      colMonth: 'Month',
-      colFortnight: 'Fortnight',
-      colWeek: 'Week',
-      rowGross: 'Gross',
-      rowSacrifice: 'Salary sacrifice',
-      rowTax: 'Income tax',
-      rowMedicare: 'Medicare',
-      rowMls: 'Medicare Levy Surcharge',
-      rowHelp: 'HECS-HELP repayment',
-      rowNet: 'Take-home',
-      rowSuper: `Super (${superPct}%)`,
-      advTitle: 'Advanced Settings',
-      advHelp: 'HECS-HELP loan',
-      advPrivateCover: 'Private hospital cover',
-      advMlsType: 'MLS status',
-      advSingle: 'Single',
-      advFamily: 'Family',
-      advDependents: 'Dependent children',
-      advMlsExemptVisa: 'MLS exempt for WHM & non-residents',
-      advMlsExemptMed: 'MLS exempt while Medicare exempt',
-      advSacrifice: 'Salary sacrifice to super',
-      advUnitYear: 'AUD / yr',
-      advCustomSuper: 'Custom super rate',
-      advDeductions: 'Work deductions',
-      advStdDeduction: 'Apply $1,000 standard deduction',
-    };
+const labels = getCalculatorLabels(lang, superPct);
 ---
 
 <section
@@ -153,7 +53,7 @@ const labels = isZh
   <!-- Left: Controls -->
   <div class="card controls-card">
     <div class="fy-row">
-      <label class="fy-label" for="au-tax-year-select">{labels.taxYear}</label>
+      <label class="fy-label" for="au-tax-year-select" data-i18n="taxYear">{labels.taxYear}</label>
       <div class="fy-select-wrap">
         <select id="au-tax-year-select" class="fy-select" data-el="financialYear" aria-label={labels.taxYear}>
           {CALCULATOR_FINANCIAL_YEARS.map((fy) => (
@@ -169,10 +69,10 @@ const labels = isZh
     </div>
 
     <div class="seg-control">
-      <button type="button" class={initialMode === 'annual' ? 'seg-btn active' : 'seg-btn'} data-mode="annual">
+      <button type="button" class={initialMode === 'annual' ? 'seg-btn active' : 'seg-btn'} data-mode="annual" data-i18n="annualBtn">
         {labels.annualBtn}
       </button>
-      <button type="button" class={initialMode === 'hourly' ? 'seg-btn active' : 'seg-btn'} data-mode="hourly">
+      <button type="button" class={initialMode === 'hourly' ? 'seg-btn active' : 'seg-btn'} data-mode="hourly" data-i18n="hourlyBtn">
         {labels.hourlyBtn}
       </button>
     </div>
@@ -195,24 +95,24 @@ const labels = isZh
 
     <div class="input-group" data-el="hourly-fields" style={initialMode === 'hourly' ? '' : 'display:none;'}>
       <div class="label-row">
-        <label>{labels.hours}</label>
-        <span class="unit-tag">{labels.hoursHint}</span>
+        <label data-i18n="hours">{labels.hours}</label>
+        <span class="unit-tag" data-i18n="hoursHint">{labels.hoursHint}</span>
       </div>
       <input class="sub-input" type="number" min="1" max="100" value={initialMode === 'hourly' ? 24 : 38} data-el="hours" />
     </div>
 
     <div class="input-group">
       <div class="label-row">
-        <label>{labels.residency}</label>
+        <label data-i18n="residency">{labels.residency}</label>
       </div>
       <div class="pill-group" data-el="residency-group">
-        <button type="button" class={initialResidency === 'resident' ? 'choice-pill active' : 'choice-pill'} data-res="resident">
+        <button type="button" class={initialResidency === 'resident' ? 'choice-pill active' : 'choice-pill'} data-res="resident" data-i18n="optResident">
           {labels.optResident}
         </button>
-        <button type="button" class={initialResidency === 'whm' ? 'choice-pill active' : 'choice-pill'} data-res="whm">
+        <button type="button" class={initialResidency === 'whm' ? 'choice-pill active' : 'choice-pill'} data-res="whm" data-i18n="optWhm">
           {labels.optWhm}
         </button>
-        <button type="button" class={initialResidency === 'non_resident' ? 'choice-pill active' : 'choice-pill'} data-res="non_resident">
+        <button type="button" class={initialResidency === 'non_resident' ? 'choice-pill active' : 'choice-pill'} data-res="non_resident" data-i18n="optNonRes">
           {labels.optNonRes}
         </button>
       </div>
@@ -220,7 +120,7 @@ const labels = isZh
 
     <div class="switches">
       <label class="switch-row" data-el="casual-wrap" style={initialMode === 'hourly' ? '' : 'display:none;'}>
-        <span>{labels.casual}</span>
+        <span data-i18n="casual">{labels.casual}</span>
         <span class="ios-switch">
           <input type="checkbox" data-el="casual" />
           <span class="slider"></span>
@@ -236,7 +136,7 @@ const labels = isZh
       </label>
 
       <label class="switch-row" data-el="medicare-wrap" style={initialResidency === 'resident' ? '' : 'display:none;'}>
-        <span>{labels.medicareExempt}</span>
+        <span data-i18n="medicareExempt">{labels.medicareExempt}</span>
         <span class="ios-switch">
           <input type="checkbox" data-el="medicareExempt" />
           <span class="slider"></span>
@@ -246,7 +146,7 @@ const labels = isZh
 
     <details class="adv-details" data-el="adv-details">
       <summary class="adv-summary">
-        <span>{labels.advTitle}</span>
+        <span data-i18n="advTitle">{labels.advTitle}</span>
         <svg class="adv-chevron" width="14" height="14" viewBox="0 0 12 12" fill="none" aria-hidden="true">
           <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
@@ -255,7 +155,7 @@ const labels = isZh
       <div class="adv-body">
         <div class="adv-switches">
           <label class="switch-row">
-            <span>{labels.advHelp}</span>
+            <span data-i18n="advHelp">{labels.advHelp}</span>
             <span class="ios-switch">
               <input type="checkbox" data-el="hasHelpDebt" />
               <span class="slider"></span>
@@ -263,7 +163,7 @@ const labels = isZh
           </label>
 
           <label class="switch-row">
-            <span>{labels.advPrivateCover}</span>
+            <span data-i18n="advPrivateCover">{labels.advPrivateCover}</span>
             <span class="ios-switch">
               <input type="checkbox" data-el="hasPrivateHospitalCover" checked />
               <span class="slider"></span>
@@ -274,21 +174,19 @@ const labels = isZh
         <p
           class="adv-note"
           data-el="mls-exempt-note"
-          data-msg-visa={labels.advMlsExemptVisa}
-          data-msg-med={labels.advMlsExemptMed}
           style="display:none;"
         ></p>
 
         <div class="mls-panel" data-el="mls-panel" style="display:none;">
           <div class="adv-field">
             <div class="label-row">
-              <label>{labels.advMlsType}</label>
+              <label data-i18n="advMlsType">{labels.advMlsType}</label>
             </div>
             <div class="pill-group" data-el="mls-family-group">
-              <button type="button" class="choice-pill active" data-mls-family="false">
+              <button type="button" class="choice-pill active" data-mls-family="false" data-i18n="advSingle">
                 {labels.advSingle}
               </button>
-              <button type="button" class="choice-pill" data-mls-family="true">
+              <button type="button" class="choice-pill" data-mls-family="true" data-i18n="advFamily">
                 {labels.advFamily}
               </button>
             </div>
@@ -296,7 +194,7 @@ const labels = isZh
 
           <div class="adv-field">
             <div class="label-row">
-              <label>{labels.advDependents}</label>
+              <label data-i18n="advDependents">{labels.advDependents}</label>
             </div>
             <input class="sub-input compact-input" type="number" min="0" max="20" step="1" value="0" data-el="dependentsCount" />
           </div>
@@ -304,8 +202,8 @@ const labels = isZh
 
         <div class="adv-field">
           <div class="label-row">
-            <label>{labels.advSacrifice}</label>
-            <span class="unit-tag">{labels.advUnitYear}</span>
+            <label data-i18n="advSacrifice">{labels.advSacrifice}</label>
+            <span class="unit-tag" data-i18n="advUnitYear">{labels.advUnitYear}</span>
           </div>
           <div class="affix-input-wrap">
             <span class="affix-prefix">$</span>
@@ -316,7 +214,7 @@ const labels = isZh
 
         <div class="adv-field">
           <div class="label-row">
-            <label>{labels.advCustomSuper}</label>
+            <label data-i18n="advCustomSuper">{labels.advCustomSuper}</label>
             <span class="unit-tag">%</span>
           </div>
           <div class="affix-input-wrap">
@@ -327,8 +225,8 @@ const labels = isZh
 
         <div class="adv-field">
           <div class="label-row">
-            <label>{labels.advDeductions}</label>
-            <span class="unit-tag">{labels.advUnitYear}</span>
+            <label data-i18n="advDeductions">{labels.advDeductions}</label>
+            <span class="unit-tag" data-i18n="advUnitYear">{labels.advUnitYear}</span>
           </div>
           <div class="affix-input-wrap">
             <span class="affix-prefix">$</span>
@@ -338,6 +236,7 @@ const labels = isZh
             type="button"
             class="std-deduct-btn"
             data-el="std-deduction-btn"
+            data-i18n="advStdDeduction"
             style={activeFinancialYear === '2026-27' && initialResidency === 'resident' ? '' : 'display:none;'}
           >
             {labels.advStdDeduction}
@@ -350,7 +249,7 @@ const labels = isZh
   <!-- Right: Output Bento -->
   <div class="output-stack">
     <div class="card hero-card">
-      <div class="hero-kicker">{labels.takeHome}</div>
+      <div class="hero-kicker" data-i18n="takeHome">{labels.takeHome}</div>
       <div class="hero-figure" data-out="hero-net">{formatAud(initRes.annual.netPay)}</div>
 
       <div class="split-bar">
@@ -360,22 +259,22 @@ const labels = isZh
       </div>
 
       <div class="bar-legend">
-        <span><i class="dot net"></i>{labels.barNet} <b data-out="pct-net">79.9%</b></span>
-        <span><i class="dot tax"></i>{labels.barTax} <b data-out="pct-tax">18.1%</b></span>
-        <span><i class="dot med"></i>{labels.barMed} <b data-out="pct-med">2.0%</b></span>
+        <span><i class="dot net"></i><span data-i18n="barNet">{labels.barNet}</span> <b data-out="pct-net">79.9%</b></span>
+        <span><i class="dot tax"></i><span data-i18n="barTax">{labels.barTax}</span> <b data-out="pct-tax">18.1%</b></span>
+        <span><i class="dot med"></i><span data-i18n="barMed">{labels.barMed}</span> <b data-out="pct-med">2.0%</b></span>
       </div>
 
       <div class="mini-metrics">
         <div class="mini-box">
-          <span>{labels.perFn}</span>
+          <span data-i18n="perFn">{labels.perFn}</span>
           <strong data-out="hero-fn">{formatAud(initRes.fortnightly.netPay)}</strong>
         </div>
         <div class="mini-box">
-          <span>{labels.perWk}</span>
+          <span data-i18n="perWk">{labels.perWk}</span>
           <strong data-out="hero-wk">{formatAud(initRes.weekly.netPay)}</strong>
         </div>
         <div class="mini-box">
-          <span>{labels.effective}</span>
+          <span data-i18n="effective">{labels.effective}</span>
           <strong data-out="eff-rate">{initRes.effectiveTaxRate}%</strong>
         </div>
       </div>
@@ -386,58 +285,58 @@ const labels = isZh
         <table>
           <thead>
             <tr>
-              <th>{labels.colItem}</th>
-              <th>{labels.colYear}</th>
-              <th>{labels.colMonth}</th>
-              <th>{labels.colFortnight}</th>
-              <th>{labels.colWeek}</th>
+              <th data-i18n="colItem">{labels.colItem}</th>
+              <th data-i18n="colYear">{labels.colYear}</th>
+              <th data-i18n="colMonth">{labels.colMonth}</th>
+              <th data-i18n="colFortnight">{labels.colFortnight}</th>
+              <th data-i18n="colWeek">{labels.colWeek}</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>{labels.rowGross}</td>
+              <td data-i18n="rowGross">{labels.rowGross}</td>
               <td data-out="gross-y">{formatAud(initRes.annual.gross)}</td>
               <td data-out="gross-m">{formatAud(initRes.monthly.gross)}</td>
               <td data-out="gross-f">{formatAud(initRes.fortnightly.gross)}</td>
               <td data-out="gross-w">{formatAud(initRes.weekly.gross)}</td>
             </tr>
             <tr class="t-deduct" data-row="sac" style="display:none;">
-              <td>{labels.rowSacrifice}</td>
+              <td data-i18n="rowSacrifice">{labels.rowSacrifice}</td>
               <td data-out="sac-y">-$0</td>
               <td data-out="sac-m">-$0</td>
               <td data-out="sac-f">-$0</td>
               <td data-out="sac-w">-$0</td>
             </tr>
             <tr class="t-deduct">
-              <td>{labels.rowTax}</td>
+              <td data-i18n="rowTax">{labels.rowTax}</td>
               <td data-out="tax-y">-{formatAud(initRes.annual.incomeTax)}</td>
               <td data-out="tax-m">-{formatAud(initRes.monthly.incomeTax)}</td>
               <td data-out="tax-f">-{formatAud(initRes.fortnightly.incomeTax)}</td>
               <td data-out="tax-w">-{formatAud(initRes.weekly.incomeTax)}</td>
             </tr>
             <tr class="t-deduct">
-              <td>{labels.rowMedicare}</td>
+              <td data-i18n="rowMedicare">{labels.rowMedicare}</td>
               <td data-out="med-y">-{formatAud(initRes.annual.medicareLevy)}</td>
               <td data-out="med-m">-{formatAud(initRes.monthly.medicareLevy)}</td>
               <td data-out="med-f">-{formatAud(initRes.fortnightly.medicareLevy)}</td>
               <td data-out="med-w">-{formatAud(initRes.weekly.medicareLevy)}</td>
             </tr>
             <tr class="t-deduct" data-row="mls" style="display:none;">
-              <td>{labels.rowMls}</td>
+              <td data-i18n="rowMls">{labels.rowMls}</td>
               <td data-out="mls-y">-$0</td>
               <td data-out="mls-m">-$0</td>
               <td data-out="mls-f">-$0</td>
               <td data-out="mls-w">-$0</td>
             </tr>
             <tr class="t-deduct" data-row="help" style="display:none;">
-              <td>{labels.rowHelp}</td>
+              <td data-i18n="rowHelp">{labels.rowHelp}</td>
               <td data-out="help-y">-$0</td>
               <td data-out="help-m">-$0</td>
               <td data-out="help-f">-$0</td>
               <td data-out="help-w">-$0</td>
             </tr>
             <tr class="t-net">
-              <td>{labels.rowNet}</td>
+              <td data-i18n="rowNet">{labels.rowNet}</td>
               <td data-out="net-y">{formatAud(initRes.annual.netPay)}</td>
               <td data-out="net-m">{formatAud(initRes.monthly.netPay)}</td>
               <td data-out="net-f">{formatAud(initRes.fortnightly.netPay)}</td>
@@ -1068,6 +967,7 @@ const labels = isZh
     DEFAULT_FINANCIAL_YEAR,
     getTaxTable,
   } from '../lib/au-tax.js';
+  import { getCalculatorLabels, getPageCopy } from '../lib/i18n.js';
 
   const RECENT_STORAGE_KEY = 'au-pay-recent-salaries';
   const MAX_RECENT = 4;
@@ -1107,7 +1007,8 @@ const labels = isZh
   }
 
   document.querySelectorAll('[data-calc-root]').forEach((root) => {
-    const isZh = root.getAttribute('data-lang') === 'zh-TW';
+    let currentLang = root.getAttribute('data-lang') === 'zh-TW' ? 'zh-TW' : 'en';
+    let isZh = currentLang === 'zh-TW';
     let mode = root.querySelector('.seg-btn.active')?.getAttribute('data-mode') || 'annual';
     let residency = root.getAttribute('data-residency') || 'resident';
     let financialYear = root.getAttribute('data-financial-year') || DEFAULT_FINANCIAL_YEAR;
@@ -1150,6 +1051,39 @@ const labels = isZh
       financialYear = elFinancialYear.value;
     }
 
+    function getSalaryRouteAmount() {
+      const m = window.location.pathname.match(/\/salary\/(\d+)-after-tax-australia/);
+      return m ? Number(m[1]) : null;
+    }
+
+    function applyLanguage(nextLang) {
+      currentLang = nextLang === 'zh-TW' ? 'zh-TW' : 'en';
+      isZh = currentLang === 'zh-TW';
+      root.setAttribute('data-lang', currentLang);
+
+      const table = getTaxTable(financialYear);
+      const labels = getCalculatorLabels(currentLang, formatRatePct(table.superRate));
+
+      root.setAttribute('data-label-annual', labels.amountAnnual);
+      root.setAttribute('data-label-hourly', labels.amountHourly);
+      if (elAmountLabel) {
+        elAmountLabel.textContent =
+          mode === 'hourly' ? labels.amountHourly : labels.amountAnnual;
+      }
+      if (elFinancialYear) {
+        elFinancialYear.setAttribute('aria-label', labels.taxYear);
+      }
+
+      root.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (key && labels[key] !== undefined) {
+          el.textContent = labels[key];
+        }
+      });
+
+      update();
+    }
+
     function syncYearLabels(fy, activeSuperRate) {
       const table = getTaxTable(fy);
       const fyDisplay = fy.replace('-', '–');
@@ -1158,6 +1092,13 @@ const labels = isZh
         activeSuperRate !== undefined ? activeSuperRate : table.superRate
       );
       const firstBracketPct = formatRatePct(table.brackets.resident[1]?.rate ?? 0.15);
+      const pageCopy = getPageCopy(
+        currentLang,
+        fyDisplay,
+        firstBracketPct,
+        statutorySuperPct,
+        getSalaryRouteAmount()
+      );
 
       if (elIncSuperLabel) {
         elIncSuperLabel.textContent = isZh
@@ -1170,26 +1111,22 @@ const labels = isZh
       );
 
       document.querySelectorAll('[data-fy-eyebrow]').forEach((el) => {
-        el.textContent = isZh
-          ? `${fyDisplay} 澳洲財年`
-          : `FY ${fyDisplay} · Australia`;
+        el.textContent = pageCopy.eyebrow;
+      });
+
+      document.querySelectorAll('[data-fy-heading]').forEach((el) => {
+        el.textContent = pageCopy.heading;
       });
 
       document.querySelectorAll('[data-fy-sub]').forEach((el) => {
-        el.textContent = isZh
-          ? `ATO ${fyDisplay} 稅率 · ${firstBracketPct}% 稅階 · ${statutorySuperPct}% Super`
-          : `ATO ${fyDisplay} rates · ${firstBracketPct}% bracket · ${statutorySuperPct}% super`;
+        el.textContent = pageCopy.sub;
       });
 
       document.querySelectorAll('[data-fy-footer]').forEach((el) => {
-        el.textContent = isZh
-          ? `以 ATO ${fyDisplay} 公開稅率試算（含 LITO、HECS-HELP、MLS 與 Super 上限），僅供參考。`
-          : `FY ${fyDisplay} ATO rates · Includes LITO, HECS-HELP, MLS & Super caps. Estimate only.`;
+        el.textContent = pageCopy.footer;
       });
 
-      if (/\d{4}–\d{2}/.test(document.title)) {
-        document.title = document.title.replace(/\d{4}–\d{2}/, fyDisplay);
-      }
+      document.title = pageCopy.title;
     }
 
     const setOut = (key, val) => {
@@ -1264,10 +1201,11 @@ const labels = isZh
           elMlsPanel.style.display = '';
           elMlsExemptNote.style.display = 'none';
         } else if (!hasPrivateCover && (!isResident || isMedExempt)) {
+          const labels = getCalculatorLabels(currentLang);
           elMlsPanel.style.display = 'none';
           elMlsExemptNote.textContent = !isResident
-            ? elMlsExemptNote.getAttribute('data-msg-visa')
-            : elMlsExemptNote.getAttribute('data-msg-med');
+            ? labels.advMlsExemptVisa
+            : labels.advMlsExemptMed;
           elMlsExemptNote.style.display = '';
         } else {
           elMlsPanel.style.display = 'none';
@@ -1483,6 +1421,12 @@ const labels = isZh
         el.addEventListener('input', update);
         el.addEventListener('change', update);
       });
+
+    window.addEventListener('paygauge:langchange', (e) => {
+      if (e?.detail?.lang) {
+        applyLanguage(e.detail.lang);
+      }
+    });
 
     renderRecent();
     update();

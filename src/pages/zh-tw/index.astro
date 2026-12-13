@@ -11,7 +11,7 @@ import SalaryCalculator from '../../components/SalaryCalculator.astro';
 >
   <div class="hero-block">
     <div class="eyebrow" data-fy-eyebrow>2026–27 澳洲財年</div>
-    <h1>澳洲稅後薪資試算</h1>
+    <h1 data-fy-heading>澳洲稅後薪資試算</h1>
     <p class="hero-sub" data-fy-sub>
       ATO 2026–27 稅率 · 15% 稅階 · 12% Super
     </p>
@@ -19,7 +19,7 @@ import SalaryCalculator from '../../components/SalaryCalculator.astro';
 
   <SalaryCalculator lang="zh-TW" initialMode="hourly" initialAmount={26} initialResidency="resident" />
 
-  <section class="feature-showcase">
+  <section class="feature-showcase" data-lang-only="zh-TW">
     <article class="feature-item">
       <h2 class="feature-headline">看清 ＋Super 還是含 Super</h2>
       <p class="feature-body">

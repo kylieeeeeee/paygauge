@@ -16,6 +16,11 @@ const {
 } = Astro.props;
 const isZh = lang === 'zh-TW';
 const brandName = 'PayGauge';
+const strippedPath = canonicalPath.startsWith('/zh-tw')
+  ? canonicalPath.slice(6) || '/'
+  : canonicalPath;
+const enHref = strippedPath;
+const zhHref = strippedPath === '/' ? '/zh-tw' : `/zh-tw${strippedPath}`;
 const hasCountryInTitle = country
   ? title.toLowerCase().includes(country.toLowerCase())
   : false;
@@ -418,13 +423,23 @@ const fullTitle = title.includes(brandName)
   <body>
     <header>
       <div class="nav-inner">
-        <a class="brand" href={isZh ? '/zh-tw' : '/'}>
+        <a class="brand" href={isZh ? '/zh-tw' : '/'} data-brand-link>
           <span class="brand-dot"></span>
           <span>{brandName}</span>
         </a>
         <div class="nav-right">
-          <a href="/" class={canonicalPath === '/' ? 'nav-pill active' : 'nav-pill'}>EN</a>
-          <a href="/zh-tw" class={canonicalPath === '/zh-tw' ? 'nav-pill active' : 'nav-pill'}>繁中</a>
+          <a
+            href={enHref}
+            class={!isZh ? 'nav-pill active' : 'nav-pill'}
+            data-lang-switch="en"
+            aria-current={!isZh ? 'page' : undefined}
+          >EN</a>
+          <a
+            href={zhHref}
+            class={isZh ? 'nav-pill active' : 'nav-pill'}
+            data-lang-switch="zh-TW"
+            aria-current={isZh ? 'page' : undefined}
+          >繁中</a>
           <button type="button" class="theme-btn" id="theme-toggle" aria-label="Toggle theme">
             <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
               <circle cx="12" cy="12" r="4"/>
@@ -459,6 +474,42 @@ const fullTitle = title.includes(brandName)
         const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
         root.setAttribute('data-theme', next);
         localStorage.setItem('theme', next);
+      });
+
+      document.querySelectorAll('[data-lang-switch]').forEach((link) => {
+        link.addEventListener('click', (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          const nextLang = link.getAttribute('data-lang-switch');
+          if (!nextLang) return;
+          e.preventDefault();
+
+          if (document.documentElement.lang === nextLang) return;
+          document.documentElement.lang = nextLang;
+
+          document.querySelectorAll('[data-lang-switch]').forEach((el) => {
+            const active = el.getAttribute('data-lang-switch') === nextLang;
+            el.classList.toggle('active', active);
+            if (active) el.setAttribute('aria-current', 'page');
+            else el.removeAttribute('aria-current');
+          });
+
+          const brandLink = document.querySelector('[data-brand-link]');
+          if (brandLink) {
+            brandLink.setAttribute('href', nextLang === 'zh-TW' ? '/zh-tw' : '/');
+          }
+
+          document.querySelectorAll('[data-lang-only]').forEach((el) => {
+            el.style.display = el.getAttribute('data-lang-only') === nextLang ? '' : 'none';
+          });
+
+          const targetHref = link.getAttribute('href');
+          if (targetHref && window.history?.replaceState) {
+            const nextUrl = targetHref + window.location.search + window.location.hash;
+            window.history.replaceState({ lang: nextLang }, '', nextUrl);
+          }
+
+          window.dispatchEvent(new CustomEvent('paygauge:langchange', { detail: { lang: nextLang } }));
+        });
       });
     </script>
   </body>
