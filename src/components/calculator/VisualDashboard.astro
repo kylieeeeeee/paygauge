@@ -1,0 +1,758 @@
+---
+import { formatAud } from '../../lib/au-tax.js';
+import {
+  formatRatePct,
+  getMarginalBracketInfo,
+  getTotalPackageBreakdown,
+} from '../../lib/au-insights.js';
+import { formatSuperBandCopy, formatTaxBandCopy } from '../../lib/i18n.js';
+
+interface Props {
+  lang: 'en' | 'zh-TW';
+  financialYear: string;
+  residency: 'resident' | 'whm' | 'non_resident';
+  initRes: any;
+  initialAnnualInput: number;
+  labels: Record<string, string>;
+}
+
+const { lang, financialYear, residency, initRes, initialAnnualInput, labels } = Astro.props;
+
+const pkg = getTotalPackageBreakdown(initRes);
+const bracketInfo = getMarginalBracketInfo(initRes.annual.taxableIncome, financialYear, residency);
+const taxBandCopy = formatTaxBandCopy(lang, bracketInfo);
+const superBandCopy = formatSuperBandCopy(lang, pkg);
+
+const sliderMax = Math.max(300000, Math.ceil((Math.max(initialAnnualInput, initRes.annual.gross) * 1.1) / 50000) * 50000);
+const sliderVal = Math.min(sliderMax, Math.max(0, Math.round(initialAnnualInput)));
+const sliderPct = sliderMax > 0 ? Math.min(100, (sliderVal / sliderMax) * 100) : 0;
+
+// Donut geometry (r = 72)
+const R = 72;
+const C = 2 * Math.PI * R;
+const nonZeroCount = [pkg.netPay, pkg.totalTax, pkg.totalSuper].filter((v) => v > 0).length;
+const gap = nonZeroCount > 1 ? 2.5 : 0;
+const lenNet = (pkg.netPct / 100) * C;
+const lenTax = (pkg.taxPct / 100) * C;
+const lenSuper = (pkg.superPct / 100) * C;
+const dashNet = pkg.netPay > 0 ? Math.max(1, lenNet - gap) : 0;
+const dashTax = pkg.totalTax > 0 ? Math.max(1, lenTax - gap) : 0;
+const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
+---
+
+<section class="visual-dashboard" data-dashboard aria-label={labels.dashEyebrow}>
+  <!-- Adjust Salary Slider Bar -->
+  <div class="card slider-card">
+    <div class="slider-top">
+      <div class="slider-heading">
+        <label class="slider-title" for="paygauge-salary-slider" data-i18n="sliderLabel">
+          {labels.sliderLabel}
+        </label>
+        <span class="slider-hint" data-i18n="sliderHint">{labels.sliderHint}</span>
+      </div>
+      <div class="slider-readout" data-dash="slider-value">{formatAud(sliderVal)}</div>
+    </div>
+
+    <div class="slider-track-wrap">
+      <input
+        id="paygauge-salary-slider"
+        class="salary-range"
+        type="range"
+        min="0"
+        max={sliderMax}
+        step="1000"
+        value={sliderVal}
+        style={`--range-pct: ${sliderPct.toFixed(2)}%;`}
+        data-dash="slider"
+      />
+      <div class="slider-ticks" data-dash="slider-ticks">
+        <span>$0</span>
+        <span>${Math.round(sliderMax / 3 / 1000)}k</span>
+        <span>${Math.round((sliderMax * 2) / 3 / 1000)}k</span>
+        <span>${Math.round(sliderMax / 1000)}k</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Donut + Bands 2-column grid -->
+  <div class="dash-grid">
+    <!-- Left: Total Compensation Donut Chart -->
+    <div class="card donut-card">
+      <div class="dash-card-header">
+        <h2 class="dash-card-title" data-i18n="donutTitle">{labels.donutTitle}</h2>
+      </div>
+
+      <div class="donut-layout">
+        <div class="donut-svg-wrap">
+          <svg
+            class="donut-svg"
+            viewBox="0 0 184 184"
+            width="176"
+            height="176"
+            role="img"
+            aria-label={labels.donutTitle}
+          >
+            <circle
+              class="donut-track"
+              cx="92"
+              cy="92"
+              r={R}
+              fill="none"
+              stroke-width="18"
+            />
+            <circle
+              class="donut-seg seg-net"
+              data-dash="donut-net"
+              cx="92"
+              cy="92"
+              r={R}
+              fill="none"
+              stroke-width="18"
+              stroke-dasharray={`${dashNet.toFixed(2)} ${C.toFixed(2)}`}
+              stroke-dashoffset="0"
+              transform="rotate(-90 92 92)"
+            />
+            <circle
+              class="donut-seg seg-tax"
+              data-dash="donut-tax"
+              cx="92"
+              cy="92"
+              r={R}
+              fill="none"
+              stroke-width="18"
+              stroke-dasharray={`${dashTax.toFixed(2)} ${C.toFixed(2)}`}
+              stroke-dashoffset={(-lenNet).toFixed(2)}
+              transform="rotate(-90 92 92)"
+            />
+            <circle
+              class="donut-seg seg-super"
+              data-dash="donut-super"
+              cx="92"
+              cy="92"
+              r={R}
+              fill="none"
+              stroke-width="18"
+              stroke-dasharray={`${dashSuper.toFixed(2)} ${C.toFixed(2)}`}
+              stroke-dashoffset={(-(lenNet + lenTax)).toFixed(2)}
+              transform="rotate(-90 92 92)"
+            />
+          </svg>
+
+          <div class="donut-center">
+            <span class="donut-center-kicker" data-i18n="donutCenterLabel">
+              {labels.donutCenterLabel}
+            </span>
+            <strong class="donut-center-val" data-dash="total-package">
+              {formatAud(pkg.totalPackage)}
+            </strong>
+          </div>
+        </div>
+
+        <div class="donut-side">
+          <ul class="donut-legend">
+            <li>
+              <div class="dl-left">
+                <i class="dl-dot net"></i>
+                <span data-i18n="donutNet">{labels.donutNet}</span>
+              </div>
+              <div class="dl-right">
+                <strong data-dash="val-net">{formatAud(pkg.netPay)}</strong>
+                <span data-dash="pct-net">{pkg.netPct.toFixed(1)}%</span>
+              </div>
+            </li>
+            <li>
+              <div class="dl-left">
+                <i class="dl-dot tax"></i>
+                <span data-i18n="donutTax">{labels.donutTax}</span>
+              </div>
+              <div class="dl-right">
+                <strong data-dash="val-tax">{formatAud(pkg.totalTax)}</strong>
+                <span data-dash="pct-tax">{pkg.taxPct.toFixed(1)}%</span>
+              </div>
+            </li>
+            <li>
+              <div class="dl-left">
+                <i class="dl-dot super"></i>
+                <span data-i18n="donutSuper">{labels.donutSuper}</span>
+              </div>
+              <div class="dl-right">
+                <strong data-dash="val-super">{formatAud(pkg.totalSuper)}</strong>
+                <span data-dash="pct-super">{pkg.superPct.toFixed(1)}%</span>
+              </div>
+            </li>
+          </ul>
+
+          <div class={pkg.capExceeded ? 'cap-callout is-warn' : 'cap-callout'} data-dash="cap-callout">
+            <span class="cap-callout-label" data-dash="cap-callout-label">
+              {pkg.capExceeded ? labels.donutCapExcessLabel : labels.donutCapRemLabel}
+            </span>
+            <strong class="cap-callout-val" data-dash="cap-callout-val">
+              {pkg.capExceeded ? `+${formatAud(pkg.excessCap)}` : formatAud(pkg.remainingCap)}
+            </strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Tax Band & Superannuation Band -->
+    <div class="card bands-card">
+      <!-- (a) Tax Band -->
+      <div class="band-block">
+        <div class="band-header">
+          <div>
+            <h2 class="dash-card-title" data-i18n="taxBandTitle">{labels.taxBandTitle}</h2>
+            <p class="band-sub" data-dash="tax-band-sub">{taxBandCopy.taxableSub}</p>
+          </div>
+        </div>
+
+        <div class="tax-band-segments" data-dash="tax-band-segments">
+          {bracketInfo.brackets.map((b, idx) => {
+            const isPassed = idx < bracketInfo.currentIndex && bracketInfo.taxableIncome > 0;
+            const isCurrent = idx === bracketInfo.currentIndex && bracketInfo.taxableIncome > 0;
+            const fillWidth = isPassed
+              ? 100
+              : isCurrent
+                ? Math.max(10, bracketInfo.progressInBracket)
+                : 0;
+            return (
+              <div class={`tb-seg${isCurrent ? ' is-current' : ''}${isPassed ? ' is-passed' : ''}`}>
+                <div class="tb-track">
+                  <div class="tb-fill" style={`width:${fillWidth.toFixed(1)}%;`} />
+                </div>
+                <span class="tb-rate">{formatRatePct(b.rate)}%</span>
+              </div>
+            );
+          })}
+        </div>
+
+        <div class="band-footer">
+          <span class="band-foot-left" data-dash="tax-band-range">{taxBandCopy.rangeText}</span>
+          <span class="band-foot-right" data-dash="tax-band-next">{taxBandCopy.nextText}</span>
+        </div>
+      </div>
+
+      <div class="band-divider" aria-hidden="true"></div>
+
+      <!-- (b) Superannuation Band -->
+      <div class="band-block">
+        <div class="band-header">
+          <div>
+            <h2 class="dash-card-title" data-i18n="superBandTitle">{labels.superBandTitle}</h2>
+            <p class="band-sub" data-dash="super-band-badge">{superBandCopy.badge}</p>
+          </div>
+          <strong
+            class={pkg.capExceeded ? 'band-stat is-warn' : 'band-stat'}
+            data-dash="super-band-total"
+          >
+            {formatAud(pkg.totalSuper)}
+          </strong>
+        </div>
+
+        <div
+          class={`super-bar-track${pkg.capExceeded ? ' is-exceeded' : ''}${pkg.employerPctOfCap > 0 && pkg.sacrificePctOfCap > 0 ? ' has-both' : ''}`}
+          data-dash="super-bar-track"
+        >
+          <div
+            class="super-bar-sg"
+            data-dash="super-bar-sg"
+            style={`width:${pkg.employerPctOfCap.toFixed(2)}%;${pkg.employerPctOfCap <= 0 ? 'display:none;' : ''}`}
+          ></div>
+          <div
+            class="super-bar-sac"
+            data-dash="super-bar-sac"
+            style={`width:${pkg.sacrificePctOfCap.toFixed(2)}%;${pkg.sacrificePctOfCap <= 0 ? 'display:none;' : ''}`}
+          ></div>
+        </div>
+
+        <div class="band-footer">
+          <span class="band-foot-left" data-dash="super-band-left">{superBandCopy.leftText}</span>
+          <span
+            class={pkg.capExceeded ? 'band-foot-right is-warn' : 'band-foot-right'}
+            data-dash="super-band-right"
+          >
+            {superBandCopy.rightText}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .visual-dashboard {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 22px 24px;
+  }
+
+  /* Slider Card */
+  .slider-card {
+    padding: 18px 24px 16px;
+  }
+
+  .slider-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .slider-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .slider-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .slider-hint {
+    font-size: 12px;
+    color: var(--text-3);
+  }
+
+  .slider-readout {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .salary-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      var(--accent) 0%,
+      var(--accent) var(--range-pct, 26%),
+      var(--surface-2) var(--range-pct, 26%),
+      var(--surface-2) 100%
+    );
+    outline: none;
+    cursor: pointer;
+  }
+
+  .salary-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--pill-active-bg);
+    border: 2px solid var(--surface);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+    cursor: grab;
+    transition: transform 0.14s ease;
+  }
+
+  .salary-range::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+  }
+
+  .salary-range::-webkit-slider-thumb:active {
+    cursor: grabbing;
+    transform: scale(1.15);
+  }
+
+  .salary-range::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--pill-active-bg);
+    border: 2px solid var(--surface);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+    cursor: grab;
+    transition: transform 0.14s ease;
+  }
+
+  .slider-ticks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 2-col Dashboard Grid — exact 50/50 symmetry with Layer 3 Bento grid */
+  .dash-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 780px) {
+    .dash-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .dash-card-header {
+    margin-bottom: 16px;
+  }
+
+  .dash-card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  /* Donut Card */
+  .donut-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .donut-layout {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .donut-svg-wrap {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    flex-shrink: 0;
+  }
+
+  .donut-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .donut-track {
+    stroke: var(--surface-2);
+  }
+
+  .donut-seg {
+    transition: stroke-dasharray 0.25s ease, stroke-dashoffset 0.25s ease;
+  }
+
+  .seg-net {
+    stroke: var(--accent);
+  }
+  .seg-tax {
+    stroke: var(--danger);
+  }
+  .seg-super {
+    stroke: var(--chart-super);
+  }
+
+  .donut-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 18px;
+    pointer-events: none;
+  }
+
+  .donut-center-kicker {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-2);
+    line-height: 1.25;
+  }
+
+  .donut-center-val {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+  }
+
+  .donut-side {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .donut-legend {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .donut-legend li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .dl-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--text-2);
+    font-weight: 500;
+    white-space: nowrap;
+    min-width: 0;
+  }
+
+  .dl-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dl-dot.net {
+    background: var(--accent);
+  }
+  .dl-dot.tax {
+    background: var(--danger);
+  }
+  .dl-dot.super {
+    background: var(--chart-super);
+  }
+
+  .dl-right {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    white-space: nowrap;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dl-right strong {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .dl-right span {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-3);
+    min-width: 38px;
+    text-align: right;
+  }
+
+  .cap-callout {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    border-top: 1px solid var(--divider);
+    padding-top: 12px;
+  }
+
+  .cap-callout-label {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+
+  .cap-callout-val {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .cap-callout.is-warn .cap-callout-label,
+  .cap-callout.is-warn .cap-callout-val {
+    color: var(--warn);
+  }
+
+  @media (max-width: 560px) {
+    .donut-layout {
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    .donut-side {
+      width: 100%;
+    }
+    .card {
+      padding: 18px 18px;
+    }
+  }
+
+  /* Bands Card */
+  .bands-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .band-block {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .band-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .band-sub {
+    font-size: 12px;
+    color: var(--text-3);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .band-stat {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .band-stat.is-warn {
+    color: var(--warn);
+  }
+
+  .tax-band-segments {
+    display: flex;
+    gap: 6px;
+    align-items: flex-end;
+  }
+
+  .tax-band-segments :global(.tb-seg) {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .tax-band-segments :global(.tb-track) {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+
+  .tax-band-segments :global(.tb-fill) {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--text-3);
+    opacity: 0.45;
+    transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, opacity 0.2s ease;
+  }
+
+  .tax-band-segments :global(.tb-seg.is-current .tb-fill) {
+    background: var(--danger);
+    opacity: 1;
+  }
+
+  .tax-band-segments :global(.tb-rate) {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-3);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tax-band-segments :global(.tb-seg.is-current .tb-rate) {
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  .band-divider {
+    height: 1px;
+    background: var(--divider);
+  }
+
+  /* Superannuation Bar */
+  .super-bar-track {
+    height: 9px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+    display: flex;
+  }
+
+  .super-bar-sg {
+    height: 100%;
+    flex: 0 0 auto;
+    min-width: 0;
+    background: var(--chart-super);
+    transition: width 0.22s ease, background 0.2s ease;
+  }
+
+  .super-bar-sac {
+    height: 100%;
+    flex: 0 0 auto;
+    min-width: 0;
+    background: var(--chart-super-sac);
+    transition: width 0.22s ease, background 0.2s ease;
+  }
+
+  .super-bar-track.has-both .super-bar-sac {
+    border-left: 1.5px solid var(--surface);
+  }
+
+  .super-bar-track.is-exceeded .super-bar-sg,
+  .super-bar-track.is-exceeded .super-bar-sac {
+    background: var(--warn);
+  }
+
+  .band-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--text-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .band-foot-right {
+    color: var(--text-3);
+  }
+
+  .band-foot-right.is-warn {
+    color: var(--warn);
+    font-weight: 600;
+  }
+</style>

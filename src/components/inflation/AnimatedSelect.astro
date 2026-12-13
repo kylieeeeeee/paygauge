@@ -1,0 +1,244 @@
+---
+interface OptionItem {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  id?: string;
+  dataAttr: string;
+  dataName: string;
+  ariaLabel: string;
+  value: string;
+  options: OptionItem[];
+  align?: 'left' | 'right';
+}
+
+const {
+  id,
+  dataAttr,
+  dataName,
+  ariaLabel,
+  value,
+  options,
+  align = 'left',
+} = Astro.props;
+
+const selectedOption = options.find((o) => o.value === value) ?? options[0];
+const inputProps = { [dataAttr]: dataName };
+---
+
+<div class={`pg-dd pg-dd-${align}`} data-pg-dropdown={dataName}>
+  <input type="hidden" value={selectedOption?.value ?? value} {...inputProps} />
+  <button
+    type="button"
+    id={id}
+    class="pg-dd-trigger"
+    data-pg-trigger
+    aria-haspopup="listbox"
+    aria-expanded="false"
+    aria-label={ariaLabel}
+  >
+    <span class="pg-dd-text" data-pg-text>{selectedOption?.label ?? value}</span>
+    <svg class="pg-dd-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+      <path
+        d="M3 4.5L6 7.5L9 4.5"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </button>
+  <ul class="pg-dd-menu" role="listbox" data-pg-menu aria-label={ariaLabel} tabindex="-1">
+    {options.map((opt) => {
+      const active = opt.value === (selectedOption?.value ?? value);
+      return (
+        <li role="presentation">
+          <button
+            type="button"
+            role="option"
+            class={active ? 'pg-dd-option active' : 'pg-dd-option'}
+            data-pg-option={opt.value}
+            aria-selected={active ? 'true' : 'false'}
+          >
+            <span>{opt.label}</span>
+            <svg class="pg-dd-check" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d="M3.5 8.5L6.5 11.5L12.5 4.5"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </li>
+      );
+    })}
+  </ul>
+</div>
+
+<style>
+  .pg-dd {
+    position: relative;
+    width: 100%;
+  }
+
+  .pg-dd-trigger {
+    width: 100%;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    border: 1px solid transparent;
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 0 11px 0 12px;
+    border-radius: 6px;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    outline: none;
+    text-align: left;
+    transition: background 0.15s, border-color 0.15s, transform 0.12s;
+  }
+
+  .pg-dd-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pg-dd-trigger:hover {
+    background: var(--surface-hover);
+  }
+
+  .pg-dd-trigger:active {
+    transform: scale(0.98);
+  }
+
+  .pg-dd-trigger:focus-visible,
+  .pg-dd.is-open .pg-dd-trigger {
+    background: var(--surface-hover);
+    border-color: var(--card-border-strong);
+  }
+
+  .pg-dd-chevron {
+    flex-shrink: 0;
+    color: var(--text-2);
+    pointer-events: none;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), color 0.15s;
+  }
+
+  .pg-dd.is-open .pg-dd-chevron {
+    transform: rotate(180deg);
+    color: var(--text);
+  }
+
+  .pg-dd-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 100%;
+    max-height: 232px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--card-border-strong) transparent;
+    list-style: none;
+    background: var(--surface);
+    border: 1px solid var(--card-border-strong);
+    border-radius: 10px;
+    padding: 4px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+    z-index: 45;
+    transform-origin: top left;
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+    pointer-events: none;
+    visibility: hidden;
+    transition:
+      opacity 0.16s ease,
+      transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0.18s;
+  }
+
+  .pg-dd-right .pg-dd-menu {
+    left: auto;
+    right: 0;
+    transform-origin: top right;
+  }
+
+  :global([data-theme='light']) .pg-dd-menu {
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+  }
+
+  .pg-dd.is-open .pg-dd-menu {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+    visibility: visible;
+  }
+
+  .pg-dd-menu :global(.pg-dd-option) {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    padding: 7px 9px;
+    border-radius: 7px;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    text-align: left;
+    white-space: nowrap;
+    transition: background 0.12s, color 0.12s;
+  }
+
+  .pg-dd-menu :global(.pg-dd-option:hover),
+  .pg-dd-menu :global(.pg-dd-option:focus-visible) {
+    outline: none;
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .pg-dd-menu :global(.pg-dd-option.active) {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+
+  .pg-dd-menu :global(.pg-dd-check) {
+    flex-shrink: 0;
+    color: var(--accent);
+    opacity: 0;
+    transform: scale(0.75);
+    transition: opacity 0.14s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pg-dd-menu :global(.pg-dd-option.active .pg-dd-check) {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pg-dd-chevron,
+    .pg-dd-menu,
+    .pg-dd-menu :global(.pg-dd-check) {
+      transition: none;
+    }
+  }
+</style>

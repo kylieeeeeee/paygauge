@@ -1,0 +1,52 @@
+---
+import TaxBracketCard from './TaxBracketCard.astro';
+import InflationPreviewCard from './InflationPreviewCard.astro';
+
+interface Props {
+  lang: 'en' | 'zh-TW';
+  financialYear: string;
+  residency: 'resident' | 'whm' | 'non_resident';
+  taxableIncome: number;
+  annualGross: number;
+  labels: Record<string, string>;
+}
+
+const { lang, financialYear, residency, taxableIncome, annualGross, labels } = Astro.props;
+---
+
+<section class="insights-section" aria-label={labels.insightsEyebrow}>
+  <!-- Two-column Bento preview grid: Income Tax + Inflation Impact -->
+  <div class="insights-bento-grid">
+    <TaxBracketCard
+      lang={lang}
+      financialYear={financialYear}
+      residency={residency}
+      taxableIncome={taxableIncome}
+      labels={labels}
+    />
+    <InflationPreviewCard
+      lang={lang}
+      annualSalary={annualGross}
+      labels={labels}
+    />
+  </div>
+</section>
+
+<style>
+  .insights-section {
+    margin-top: 14px;
+  }
+
+  .insights-bento-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 780px) {
+    .insights-bento-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

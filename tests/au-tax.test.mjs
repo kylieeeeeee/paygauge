@@ -390,3 +390,112 @@ describe('Salary Sacrifice, Deductions, Custom Super Rate & Concessional Cap', (
     assert.equal(zeroSuper.flags.customSuperRateApplied, true);
   });
 });
+
+describe('Advanced toggle switches: Medicare Exemption, No SG (ABN), Maximise Concessional Super', () => {
+  it('sets both 2% Medicare Levy and MLS to $0 when medicareExempt is enabled for a resident', () => {
+    // High-income temporary visa tax resident (e.g. 482/485/student) without private hospital cover
+    const exempt = calculateAuSalary({
+      amount: 150000,
+      financialYear: '2026-27',
+      residency: 'resident',
+      hasPrivateHospitalCover: false,
+      medicareExempt: true,
+    });
+
+    // Income tax unchanged: 31020 + (150000 - 135000) * 0.37 = 36570
+    assert.equal(exempt.annual.incomeTax, 36570);
+    assert.equal(exempt.annual.medicareLevy, 0);
+    assert.equal(exempt.annual.medicareLevySurcharge, 0);
+    assert.equal(exempt.annual.totalTax, 36570);
+    assert.equal(exempt.annual.netPay, 113430);
+    assert.equal(exempt.flags.mlsApplied, false);
+  });
+
+  it('zeros employer SG in No Superannuation Guarantee (ABN / self-employed) mode', () => {
+    const abn = calculateAuSalary({
+      amount: 120000,
+      financialYear: '2026-27',
+      residency: 'resident',
+      noSuperGuarantee: true,
+    });
+
+    assert.equal(abn.annual.gross, 120000);
+    assert.equal(abn.annual.superannuation, 0);
+    assert.equal(abn.annual.totalSuperannuation, 0);
+    assert.equal(abn.annual.incomeTax, 26520);
+    assert.equal(abn.annual.medicareLevy, 2400);
+    assert.equal(abn.annual.netPay, 91080);
+    assert.equal(abn.flags.noSuperGuarantee, true);
+    assert.equal(abn.flags.superRateUsed, 0);
+    assert.equal(abn.flags.customSuperRateApplied, false);
+
+    // Takes precedence over includesSuper & customSuperRate
+    const abnIncl = calculateAuSalary({
+      amount: 120000,
+      financialYear: '2026-27',
+      includesSuper: true,
+      customSuperRate: 0.15,
+      noSuperGuarantee: true,
+    });
+    assert.equal(abnIncl.annual.gross, 120000);
+    assert.equal(abnIncl.annual.superannuation, 0);
+    assert.equal(abnIncl.flags.noSuperGuarantee, true);
+  });
+
+  it('auto-fills remaining concessional cap when maximiseConcessionalSuper is enabled', () => {
+    // FY 2026-27: Cap $32,500; Gross $120,000 -> Employer SG $14,400 -> Max sacrifice $18,100
+    const max27 = calculateAuSalary({
+      amount: 120000,
+      financialYear: '2026-27',
+      residency: 'resident',
+      maximiseConcessionalSuper: true,
+    });
+    assert.equal(max27.annual.superannuation, 14400);
+    assert.equal(max27.annual.salarySacrifice, 18100);
+    assert.equal(max27.annual.totalSuperannuation, 32500);
+    assert.equal(max27.flags.maximiseConcessionalSuper, true);
+    assert.equal(max27.flags.concessionalCapExceeded, false);
+    assert.equal(max27.flags.concessionalCapExcess, 0);
+
+    // FY 2025-26: Cap $30,000; Gross $100,000 -> Employer SG $12,000 -> Max sacrifice $18,000
+    const max26 = calculateAuSalary({
+      amount: 100000,
+      financialYear: '2025-26',
+      residency: 'resident',
+      maximiseConcessionalSuper: true,
+    });
+    assert.equal(max26.annual.salarySacrifice, 18000);
+    assert.equal(max26.annual.totalSuperannuation, 30000);
+
+    // Combined with ABN / No SG mode: full $32,500 cap available
+    const maxAbn = calculateAuSalary({
+      amount: 120000,
+      financialYear: '2026-27',
+      residency: 'resident',
+      noSuperGuarantee: true,
+      maximiseConcessionalSuper: true,
+    });
+    assert.equal(maxAbn.annual.superannuation, 0);
+    assert.equal(maxAbn.annual.salarySacrifice, 32500);
+    assert.equal(maxAbn.annual.totalSuperannuation, 32500);
+
+    // Edge case 1: Employer SG already exceeds cap -> sacrifice clamps to $0
+    const alreadyOver = calculateAuSalary({
+      amount: 300000,
+      financialYear: '2026-27',
+      customSuperRate: 0.15,
+      maximiseConcessionalSuper: true,
+    });
+    assert.equal(alreadyOver.annual.salarySacrifice, 0);
+
+    // Edge case 2: Gross lower than remaining cap -> sacrifice clamps to gross
+    const lowGrossAbn = calculateAuSalary({
+      amount: 20000,
+      financialYear: '2026-27',
+      noSuperGuarantee: true,
+      maximiseConcessionalSuper: true,
+    });
+    assert.equal(lowGrossAbn.annual.salarySacrifice, 20000);
+    assert.equal(lowGrossAbn.annual.taxableIncome, 0);
+  });
+});

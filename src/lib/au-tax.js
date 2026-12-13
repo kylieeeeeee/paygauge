@@ -252,15 +252,27 @@ export function calculateMedicareLevySurcharge(
 
 /**
  * Calculate gross annual salary and employer superannuation,
- * respecting the financial year's Maximum Contribution Base (MCB) cap
- * and optional custom super rate override.
+ * respecting the financial year's Maximum Contribution Base (MCB) cap,
+ * optional custom super rate override, and no-SG (ABN / self-employed) mode.
  */
 export function calculateSuperannuation(
   rawAnnual,
   table,
   includesSuper = false,
-  customSuperRate = null
+  customSuperRate = null,
+  noSuperGuarantee = false
 ) {
+  if (noSuperGuarantee) {
+    return {
+      grossAnnual: rawAnnual,
+      superAnnual: 0,
+      superCapped: false,
+      annualCap: null,
+      superRate: 0,
+      customSuperRateApplied: false,
+    };
+  }
+
   const statutoryRate = table.superGuarantee?.rate ?? table.superRate ?? 0;
   const hasCustomRate =
     customSuperRate !== null &&
@@ -338,6 +350,7 @@ export function calculateAuSalary(input, config) {
   const residency = input.residency || 'resident';
 
   const rawAnnual = mode === 'hourly' ? amount * (1 + casual) * hours * 52 : amount;
+  const noSuperGuarantee = Boolean(input.noSuperGuarantee);
   const {
     grossAnnual,
     superAnnual,
@@ -349,13 +362,19 @@ export function calculateAuSalary(input, config) {
     rawAnnual,
     table,
     Boolean(input.includesSuper),
-    input.customSuperRate
+    input.customSuperRate,
+    noSuperGuarantee
   );
 
   // Advanced optional inputs (defaults preserve baseline calculations)
-  const salarySacrifice = round2(
-    Math.min(grossAnnual, Math.max(0, Number(input.salarySacrifice) || 0))
-  );
+  const concessionalCap = table.superGuarantee?.concessionalCap ?? null;
+  const maximiseConcessionalSuper = Boolean(input.maximiseConcessionalSuper);
+  const rawSalarySacrifice = maximiseConcessionalSuper
+    ? concessionalCap !== null
+      ? Math.max(0, round2(concessionalCap - superAnnual))
+      : 0
+    : Math.max(0, Number(input.salarySacrifice) || 0);
+  const salarySacrifice = round2(Math.min(grossAnnual, rawSalarySacrifice));
   const deductions = round2(Math.max(0, Number(input.deductions) || 0));
   const hasHelpDebt = Boolean(input.hasHelpDebt);
   const hasPrivateHospitalCover =
@@ -417,7 +436,6 @@ export function calculateAuSalary(input, config) {
 
   // Concessional super cap tracking (employer SG + pre-tax salary sacrifice)
   const totalSuperAnnual = round2(superAnnual + salarySacrifice);
-  const concessionalCap = table.superGuarantee?.concessionalCap ?? null;
   const concessionalCapExceeded =
     concessionalCap !== null && totalSuperAnnual > concessionalCap;
   const concessionalCapExcess = concessionalCapExceeded
@@ -462,6 +480,8 @@ export function calculateAuSalary(input, config) {
       superAnnualCap: annualCap,
       superRateUsed: superRate,
       customSuperRateApplied,
+      noSuperGuarantee,
+      maximiseConcessionalSuper,
       concessionalCap,
       concessionalCapExceeded,
       concessionalCapExcess,

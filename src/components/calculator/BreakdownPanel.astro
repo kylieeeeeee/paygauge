@@ -1,0 +1,371 @@
+---
+import { formatAud } from '../../lib/au-tax.js';
+
+interface Props {
+  initRes: any;
+  labels: Record<string, string>;
+}
+
+const { initRes, labels } = Astro.props;
+const gross = initRes.annual.gross;
+const pNet = gross > 0 ? (initRes.annual.netPay / gross) * 100 : 0;
+const pTax = gross > 0 ? ((initRes.annual.incomeTax + initRes.annual.helpRepayment) / gross) * 100 : 0;
+const pMed =
+  gross > 0
+    ? ((initRes.annual.medicareLevy + initRes.annual.medicareLevySurcharge) / gross) * 100
+    : 0;
+---
+
+<div class="output-stack">
+  <div class="card hero-card">
+    <div class="hero-kicker" data-i18n="takeHome">{labels.takeHome}</div>
+    <div class="hero-figure" data-out="hero-net">{formatAud(initRes.annual.netPay)}</div>
+
+    <div class="split-bar">
+      <div class="bar-net" data-out="bar-net" style={`width:${pNet.toFixed(2)}%;`}></div>
+      <div class="bar-tax" data-out="bar-tax" style={`width:${pTax.toFixed(2)}%;`}></div>
+      <div class="bar-med" data-out="bar-med" style={`width:${pMed.toFixed(2)}%;`}></div>
+    </div>
+
+    <div class="bar-legend">
+      <span>
+        <i class="dot net"></i>
+        <span data-i18n="barNet">{labels.barNet}</span>
+        <b data-out="pct-net">{pNet.toFixed(1)}%</b>
+      </span>
+      <span>
+        <i class="dot tax"></i>
+        <span data-i18n="barTax">{labels.barTax}</span>
+        <b data-out="pct-tax">{pTax.toFixed(1)}%</b>
+      </span>
+      <span>
+        <i class="dot med"></i>
+        <span data-i18n="barMed">{labels.barMed}</span>
+        <b data-out="pct-med">{pMed.toFixed(1)}%</b>
+      </span>
+    </div>
+
+    <div class="mini-metrics">
+      <div class="mini-box">
+        <span data-i18n="perFn">{labels.perFn}</span>
+        <strong data-out="hero-fn">{formatAud(initRes.fortnightly.netPay)}</strong>
+      </div>
+      <div class="mini-box">
+        <span data-i18n="perWk">{labels.perWk}</span>
+        <strong data-out="hero-wk">{formatAud(initRes.weekly.netPay)}</strong>
+      </div>
+      <div class="mini-box">
+        <span data-i18n="effective">{labels.effective}</span>
+        <strong data-out="eff-rate">{initRes.effectiveTaxRate}%</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="card table-card">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="colItem">{labels.colItem}</th>
+            <th data-i18n="colYear">{labels.colYear}</th>
+            <th data-i18n="colMonth">{labels.colMonth}</th>
+            <th data-i18n="colFortnight">{labels.colFortnight}</th>
+            <th data-i18n="colWeek">{labels.colWeek}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-i18n="rowGross">{labels.rowGross}</td>
+            <td data-out="gross-y">{formatAud(initRes.annual.gross)}</td>
+            <td data-out="gross-m">{formatAud(initRes.monthly.gross)}</td>
+            <td data-out="gross-f">{formatAud(initRes.fortnightly.gross)}</td>
+            <td data-out="gross-w">{formatAud(initRes.weekly.gross)}</td>
+          </tr>
+          <tr class="t-deduct" data-row="sac" style="display:none;">
+            <td data-i18n="rowSacrifice">{labels.rowSacrifice}</td>
+            <td data-out="sac-y">-$0</td>
+            <td data-out="sac-m">-$0</td>
+            <td data-out="sac-f">-$0</td>
+            <td data-out="sac-w">-$0</td>
+          </tr>
+          <tr class="t-deduct">
+            <td data-i18n="rowTax">{labels.rowTax}</td>
+            <td data-out="tax-y">-{formatAud(initRes.annual.incomeTax)}</td>
+            <td data-out="tax-m">-{formatAud(initRes.monthly.incomeTax)}</td>
+            <td data-out="tax-f">-{formatAud(initRes.fortnightly.incomeTax)}</td>
+            <td data-out="tax-w">-{formatAud(initRes.weekly.incomeTax)}</td>
+          </tr>
+          <tr class="t-deduct">
+            <td data-i18n="rowMedicare">{labels.rowMedicare}</td>
+            <td data-out="med-y">-{formatAud(initRes.annual.medicareLevy)}</td>
+            <td data-out="med-m">-{formatAud(initRes.monthly.medicareLevy)}</td>
+            <td data-out="med-f">-{formatAud(initRes.fortnightly.medicareLevy)}</td>
+            <td data-out="med-w">-{formatAud(initRes.weekly.medicareLevy)}</td>
+          </tr>
+          <tr class="t-deduct" data-row="mls" style="display:none;">
+            <td data-i18n="rowMls">{labels.rowMls}</td>
+            <td data-out="mls-y">-$0</td>
+            <td data-out="mls-m">-$0</td>
+            <td data-out="mls-f">-$0</td>
+            <td data-out="mls-w">-$0</td>
+          </tr>
+          <tr class="t-deduct" data-row="help" style="display:none;">
+            <td data-i18n="rowHelp">{labels.rowHelp}</td>
+            <td data-out="help-y">-$0</td>
+            <td data-out="help-m">-$0</td>
+            <td data-out="help-f">-$0</td>
+            <td data-out="help-w">-$0</td>
+          </tr>
+          <tr class="t-net">
+            <td data-i18n="rowNet">{labels.rowNet}</td>
+            <td data-out="net-y">{formatAud(initRes.annual.netPay)}</td>
+            <td data-out="net-m">{formatAud(initRes.monthly.netPay)}</td>
+            <td data-out="net-f">{formatAud(initRes.fortnightly.netPay)}</td>
+            <td data-out="net-w">{formatAud(initRes.weekly.netPay)}</td>
+          </tr>
+          <tr class="t-super">
+            <td data-out="row-super-label">{labels.rowSuper}</td>
+            <td data-out="sup-y">{formatAud(initRes.annual.superannuation)}</td>
+            <td data-out="sup-m">{formatAud(initRes.monthly.superannuation)}</td>
+            <td data-out="sup-f">{formatAud(initRes.fortnightly.superannuation)}</td>
+            <td data-out="sup-w">{formatAud(initRes.weekly.superannuation)}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<style>
+  .output-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 24px;
+    min-width: 0;
+  }
+
+  .hero-card {
+    padding: 26px 28px;
+  }
+
+  .hero-kicker {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .hero-figure {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: clamp(42px, 6vw, 60px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.06;
+    color: var(--accent);
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+    transform-origin: left center;
+  }
+
+  .hero-figure.is-fy-flash {
+    animation: heroFyFlash 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes heroFyFlash {
+    0% {
+      opacity: 0.55;
+      transform: translateY(2px) scale(0.99);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-figure.is-fy-flash {
+      animation: none;
+    }
+  }
+
+  .split-bar {
+    height: 7px;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    gap: 2px;
+    background: var(--surface-2);
+    margin-top: 20px;
+  }
+
+  .bar-net {
+    background: var(--accent);
+    transition: width 0.2s ease;
+  }
+  .bar-tax {
+    background: var(--danger);
+    transition: width 0.2s ease;
+  }
+  .bar-med {
+    background: var(--warn);
+    transition: width 0.2s ease;
+  }
+
+  .bar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 10px 0 20px;
+    font-size: 12px;
+    color: var(--text-2);
+  }
+
+  .bar-legend b {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-weight: 600;
+    color: var(--text);
+    margin-left: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .dot.net {
+    background: var(--accent);
+  }
+  .dot.tax {
+    background: var(--danger);
+  }
+  .dot.med {
+    background: var(--warn);
+  }
+
+  .mini-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .mini-box {
+    background: var(--surface-2);
+    border-radius: 6px;
+    padding: 13px 15px;
+  }
+
+  .mini-box span {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+
+  .mini-box strong {
+    display: block;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: clamp(18px, 2.2vw, 21px);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--text);
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 520px) {
+    .mini-metrics {
+      grid-template-columns: 1fr;
+    }
+    .hero-card {
+      padding: 22px 20px;
+    }
+  }
+
+  .table-card {
+    padding: 16px 24px;
+  }
+
+  @media (max-width: 520px) {
+    .table-card {
+      padding: 14px 16px;
+    }
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  th,
+  td {
+    padding: 13px 8px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  td:not(:first-child) {
+    font-family: 'Inter', -apple-system, sans-serif;
+    letter-spacing: -0.01em;
+  }
+
+  th:first-child,
+  td:first-child {
+    text-align: left;
+  }
+
+  th {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-3);
+    border-bottom: 1px solid var(--divider);
+  }
+
+  td {
+    font-weight: 500;
+    color: var(--text);
+    border-bottom: 1px solid var(--divider);
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  .t-deduct td:not(:first-child) {
+    color: var(--text-2);
+  }
+
+  .t-net td {
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .t-net td:first-child {
+    border-radius: 4px 0 0 4px;
+    padding-left: 12px;
+  }
+  .t-net td:last-child {
+    border-radius: 0 4px 4px 0;
+    padding-right: 12px;
+  }
+
+  .t-super td {
+    color: var(--text-3);
+    font-weight: 400;
+  }
+</style>

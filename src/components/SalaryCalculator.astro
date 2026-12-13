@@ -1,12 +1,19 @@
 ---
 import {
   calculateAuSalary,
-  formatAud,
   CALCULATOR_FINANCIAL_YEARS,
   DEFAULT_FINANCIAL_YEAR,
   getTaxTable,
 } from '../lib/au-tax.js';
+import { formatRatePct } from '../lib/au-insights.js';
+import { formatNumberWithCommas } from '../lib/format-number-input.js';
 import { getCalculatorLabels } from '../lib/i18n.js';
+
+import StickySalaryBar from './calculator/StickySalaryBar.astro';
+import AdvancedSettingsDrawer from './calculator/AdvancedSettingsDrawer.astro';
+import BreakdownPanel from './calculator/BreakdownPanel.astro';
+import VisualDashboard from './calculator/VisualDashboard.astro';
+import BentoInsightsSection from './calculator/BentoInsightsSection.astro';
 
 interface Props {
   lang?: 'en' | 'zh-TW';
@@ -28,7 +35,7 @@ const activeFinancialYear = CALCULATOR_FINANCIAL_YEARS.includes(initialFinancial
   ? initialFinancialYear
   : DEFAULT_FINANCIAL_YEAR;
 const initTable = getTaxTable(activeFinancialYear);
-const superPct = String(Number((initTable.superRate * 100).toFixed(2)));
+const superPct = formatRatePct(initTable.superRate);
 
 const initRes = calculateAuSalary({
   financialYear: activeFinancialYear,
@@ -39,10 +46,12 @@ const initRes = calculateAuSalary({
 });
 
 const labels = getCalculatorLabels(lang, superPct);
+const initialAnnualForSlider =
+  initialMode === 'annual' ? initialAmount : Math.round(initRes.annual.gross);
 ---
 
-<section
-  class="calc-bento"
+<div
+  class="calc-workspace"
   data-calc-root
   data-lang={lang}
   data-residency={initialResidency}
@@ -50,334 +59,254 @@ const labels = getCalculatorLabels(lang, superPct);
   data-label-annual={labels.amountAnnual}
   data-label-hourly={labels.amountHourly}
 >
-  <!-- Left: Controls -->
-  <div class="card controls-card">
-    <div class="fy-row">
-      <label class="fy-label" for="au-tax-year-select" data-i18n="taxYear">{labels.taxYear}</label>
-      <div class="fy-select-wrap">
-        <select id="au-tax-year-select" class="fy-select" data-el="financialYear" aria-label={labels.taxYear}>
-          {CALCULATOR_FINANCIAL_YEARS.map((fy) => (
-            <option value={fy} selected={fy === activeFinancialYear}>
-              {fy.replace('-', '–')}
-            </option>
-          ))}
-        </select>
-        <svg class="fy-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-          <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </div>
-    </div>
+  <!-- Top Sticky Salary Bar (appears when scrolled past main controls) -->
+  <StickySalaryBar
+    lang={lang}
+    financialYear={activeFinancialYear}
+    annualGross={initRes.annual.gross}
+    annualNet={initRes.annual.netPay}
+    labels={labels}
+  />
 
-    <div class="seg-control">
-      <button type="button" class={initialMode === 'annual' ? 'seg-btn active' : 'seg-btn'} data-mode="annual" data-i18n="annualBtn">
-        {labels.annualBtn}
-      </button>
-      <button type="button" class={initialMode === 'hourly' ? 'seg-btn active' : 'seg-btn'} data-mode="hourly" data-i18n="hourlyBtn">
-        {labels.hourlyBtn}
-      </button>
-    </div>
-
-    <div class="input-group">
-      <div class="label-row">
-        <label data-el="amount-label">
-          {initialMode === 'hourly' ? labels.amountHourly : labels.amountAnnual}
-        </label>
-        <span class="unit-tag">AUD</span>
-      </div>
-      <div class="big-input-wrap">
-        <span class="big-currency">$</span>
-        <input type="number" min="0" step="any" value={initialAmount} data-el="amount" />
-      </div>
-
-      <!-- 最近輸入的薪資紀錄（上限 4 筆，最新在最左邊） -->
-      <div class="quick-row" data-el="recent-row" style="display:none;"></div>
-    </div>
-
-    <div class="input-group" data-el="hourly-fields" style={initialMode === 'hourly' ? '' : 'display:none;'}>
-      <div class="label-row">
-        <label data-i18n="hours">{labels.hours}</label>
-        <span class="unit-tag" data-i18n="hoursHint">{labels.hoursHint}</span>
-      </div>
-      <input class="sub-input" type="number" min="1" max="100" value={initialMode === 'hourly' ? 24 : 38} data-el="hours" />
-    </div>
-
-    <div class="input-group">
-      <div class="label-row">
-        <label data-i18n="residency">{labels.residency}</label>
-      </div>
-      <div class="pill-group" data-el="residency-group">
-        <button type="button" class={initialResidency === 'resident' ? 'choice-pill active' : 'choice-pill'} data-res="resident" data-i18n="optResident">
-          {labels.optResident}
-        </button>
-        <button type="button" class={initialResidency === 'whm' ? 'choice-pill active' : 'choice-pill'} data-res="whm" data-i18n="optWhm">
-          {labels.optWhm}
-        </button>
-        <button type="button" class={initialResidency === 'non_resident' ? 'choice-pill active' : 'choice-pill'} data-res="non_resident" data-i18n="optNonRes">
-          {labels.optNonRes}
-        </button>
-      </div>
-    </div>
-
-    <div class="switches">
-      <label class="switch-row" data-el="casual-wrap" style={initialMode === 'hourly' ? '' : 'display:none;'}>
-        <span data-i18n="casual">{labels.casual}</span>
-        <span class="ios-switch">
-          <input type="checkbox" data-el="casual" />
-          <span class="slider"></span>
-        </span>
-      </label>
-
-      <label class="switch-row">
-        <span data-el="inc-super-label">{labels.incSuper}</span>
-        <span class="ios-switch">
-          <input type="checkbox" data-el="includesSuper" />
-          <span class="slider"></span>
-        </span>
-      </label>
-
-      <label class="switch-row" data-el="medicare-wrap" style={initialResidency === 'resident' ? '' : 'display:none;'}>
-        <span data-i18n="medicareExempt">{labels.medicareExempt}</span>
-        <span class="ios-switch">
-          <input type="checkbox" data-el="medicareExempt" />
-          <span class="slider"></span>
-        </span>
-      </label>
-    </div>
-
-    <details class="adv-details" data-el="adv-details">
-      <summary class="adv-summary">
-        <span data-i18n="advTitle">{labels.advTitle}</span>
-        <svg class="adv-chevron" width="14" height="14" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-          <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </summary>
-
-      <div class="adv-body">
-        <div class="adv-switches">
-          <label class="switch-row">
-            <span data-i18n="advHelp">{labels.advHelp}</span>
-            <span class="ios-switch">
-              <input type="checkbox" data-el="hasHelpDebt" />
-              <span class="slider"></span>
-            </span>
-          </label>
-
-          <label class="switch-row">
-            <span data-i18n="advPrivateCover">{labels.advPrivateCover}</span>
-            <span class="ios-switch">
-              <input type="checkbox" data-el="hasPrivateHospitalCover" checked />
-              <span class="slider"></span>
-            </span>
-          </label>
-        </div>
-
-        <p
-          class="adv-note"
-          data-el="mls-exempt-note"
-          style="display:none;"
-        ></p>
-
-        <div class="mls-panel" data-el="mls-panel" style="display:none;">
-          <div class="adv-field">
-            <div class="label-row">
-              <label data-i18n="advMlsType">{labels.advMlsType}</label>
-            </div>
-            <div class="pill-group" data-el="mls-family-group">
-              <button type="button" class="choice-pill active" data-mls-family="false" data-i18n="advSingle">
-                {labels.advSingle}
-              </button>
-              <button type="button" class="choice-pill" data-mls-family="true" data-i18n="advFamily">
-                {labels.advFamily}
-              </button>
-            </div>
-          </div>
-
-          <div class="adv-field">
-            <div class="label-row">
-              <label data-i18n="advDependents">{labels.advDependents}</label>
-            </div>
-            <input class="sub-input compact-input" type="number" min="0" max="20" step="1" value="0" data-el="dependentsCount" />
-          </div>
-        </div>
-
-        <div class="adv-field">
-          <div class="label-row">
-            <label data-i18n="advSacrifice">{labels.advSacrifice}</label>
-            <span class="unit-tag" data-i18n="advUnitYear">{labels.advUnitYear}</span>
-          </div>
-          <div class="affix-input-wrap">
-            <span class="affix-prefix">$</span>
-            <input type="number" min="0" step="any" placeholder="0" data-el="salarySacrifice" />
-          </div>
-          <p class="adv-warn" data-el="concessional-warn" style="display:none;"></p>
-        </div>
-
-        <div class="adv-field">
-          <div class="label-row">
-            <label data-i18n="advCustomSuper">{labels.advCustomSuper}</label>
-            <span class="unit-tag">%</span>
-          </div>
-          <div class="affix-input-wrap">
-            <input type="number" min="0" max="100" step="0.1" value={superPct} data-el="customSuperRate" />
-            <span class="affix-suffix">%</span>
-          </div>
-        </div>
-
-        <div class="adv-field">
-          <div class="label-row">
-            <label data-i18n="advDeductions">{labels.advDeductions}</label>
-            <span class="unit-tag" data-i18n="advUnitYear">{labels.advUnitYear}</span>
-          </div>
-          <div class="affix-input-wrap">
-            <span class="affix-prefix">$</span>
-            <input type="number" min="0" step="any" placeholder="0" data-el="deductions" />
-          </div>
+  <!-- Layer 1: Primary Input Controls + Take-Home Breakdown -->
+  <section class="calc-bento">
+    <div class="card controls-card" data-el="controls-card">
+      <div class="fy-row">
+        <span class="fy-label" id="au-tax-year-label" data-i18n="taxYear">{labels.taxYear}</span>
+        <div class="fy-dropdown" data-el="fy-dropdown">
+          <input type="hidden" value={activeFinancialYear} data-el="financialYear" />
           <button
             type="button"
-            class="std-deduct-btn"
-            data-el="std-deduction-btn"
-            data-i18n="advStdDeduction"
-            style={activeFinancialYear === '2026-27' && initialResidency === 'resident' ? '' : 'display:none;'}
+            class="fy-trigger"
+            id="au-tax-year-select"
+            data-el="fy-trigger"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            aria-labelledby="au-tax-year-label au-tax-year-select"
           >
-            {labels.advStdDeduction}
+            <span data-el="fy-trigger-text">{activeFinancialYear.replace('-', '–')}</span>
+            <svg class="fy-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <path
+                d="M3 4.5L6 7.5L9 4.5"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+          <ul
+            class="fy-menu"
+            role="listbox"
+            data-el="fy-menu"
+            aria-labelledby="au-tax-year-label"
+            tabindex="-1"
+          >
+            {CALCULATOR_FINANCIAL_YEARS.map((fy) => {
+              const isSelected = fy === activeFinancialYear;
+              return (
+                <li role="presentation">
+                  <button
+                    type="button"
+                    role="option"
+                    class={isSelected ? 'fy-option active' : 'fy-option'}
+                    data-fy-option={fy}
+                    aria-selected={isSelected ? 'true' : 'false'}
+                  >
+                    <span>{fy.replace('-', '–')}</span>
+                    <svg class="fy-check" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path
+                        d="M3.5 8.5L6.5 11.5L12.5 4.5"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+
+      <div class="seg-control" data-el="mode-seg" data-active-index={initialMode === 'hourly' ? '1' : '0'}>
+        <span class="seg-thumb" aria-hidden="true"></span>
+        <button
+          type="button"
+          class={initialMode === 'annual' ? 'seg-btn active' : 'seg-btn'}
+          data-mode="annual"
+          data-i18n="annualBtn"
+        >
+          {labels.annualBtn}
+        </button>
+        <button
+          type="button"
+          class={initialMode === 'hourly' ? 'seg-btn active' : 'seg-btn'}
+          data-mode="hourly"
+          data-i18n="hourlyBtn"
+        >
+          {labels.hourlyBtn}
+        </button>
+      </div>
+
+      <div class="input-group">
+        <div class="label-row">
+          <label data-el="amount-label">
+            {initialMode === 'hourly' ? labels.amountHourly : labels.amountAnnual}
+          </label>
+          <span class="unit-tag">AUD</span>
+        </div>
+        <div class="big-input-wrap">
+          <span class="big-currency">$</span>
+          <input
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            spellcheck="false"
+            value={formatNumberWithCommas(initialAmount)}
+            data-el="amount"
+          />
+        </div>
+
+        <!-- Recent salary quick chips (up to 4, newest first) -->
+        <div class="quick-row" data-el="recent-row" style="display:none;"></div>
+      </div>
+
+      <div class="input-group" data-el="hourly-fields" style={initialMode === 'hourly' ? '' : 'display:none;'}>
+        <div class="label-row">
+          <label data-i18n="hours">{labels.hours}</label>
+          <span class="unit-tag" data-i18n="hoursHint">{labels.hoursHint}</span>
+        </div>
+        <input
+          class="sub-input"
+          type="number"
+          min="1"
+          max="100"
+          value={initialMode === 'hourly' ? 24 : 38}
+          data-el="hours"
+        />
+      </div>
+
+      <div class="input-group">
+        <div class="label-row">
+          <label data-i18n="residency">{labels.residency}</label>
+        </div>
+        <div class="pill-group" data-el="residency-group">
+          <button
+            type="button"
+            class={initialResidency === 'resident' ? 'choice-pill active' : 'choice-pill'}
+            data-res="resident"
+            data-i18n="optResident"
+          >
+            {labels.optResident}
+          </button>
+          <button
+            type="button"
+            class={initialResidency === 'whm' ? 'choice-pill active' : 'choice-pill'}
+            data-res="whm"
+            data-i18n="optWhm"
+          >
+            {labels.optWhm}
+          </button>
+          <button
+            type="button"
+            class={initialResidency === 'non_resident' ? 'choice-pill active' : 'choice-pill'}
+            data-res="non_resident"
+            data-i18n="optNonRes"
+          >
+            {labels.optNonRes}
           </button>
         </div>
       </div>
-    </details>
-  </div>
 
-  <!-- Right: Output Bento -->
-  <div class="output-stack">
-    <div class="card hero-card">
-      <div class="hero-kicker" data-i18n="takeHome">{labels.takeHome}</div>
-      <div class="hero-figure" data-out="hero-net">{formatAud(initRes.annual.netPay)}</div>
+      <div class="switches">
+        <label class="switch-row" data-el="casual-wrap" style={initialMode === 'hourly' ? '' : 'display:none;'}>
+          <span data-i18n="casual">{labels.casual}</span>
+          <span class="ios-switch">
+            <input type="checkbox" data-el="casual" />
+            <span class="slider"></span>
+          </span>
+        </label>
 
-      <div class="split-bar">
-        <div class="bar-net" data-out="bar-net" style="width:80%;"></div>
-        <div class="bar-tax" data-out="bar-tax" style="width:18%;"></div>
-        <div class="bar-med" data-out="bar-med" style="width:2%;"></div>
+        <label class="switch-row">
+          <span data-el="inc-super-label">{labels.incSuper}</span>
+          <span class="ios-switch">
+            <input type="checkbox" data-el="includesSuper" />
+            <span class="slider"></span>
+          </span>
+        </label>
+
+        <label class="switch-row" data-el="medicare-wrap" style={initialResidency === 'resident' ? '' : 'display:none;'}>
+          <span class="switch-label-group">
+            <span data-i18n="medicareExempt">{labels.medicareExempt}</span>
+            <small class="switch-sub" data-i18n="medicareExemptHint">{labels.medicareExemptHint}</small>
+          </span>
+          <span class="ios-switch">
+            <input type="checkbox" data-el="medicareExempt" />
+            <span class="slider"></span>
+          </span>
+        </label>
       </div>
 
-      <div class="bar-legend">
-        <span><i class="dot net"></i><span data-i18n="barNet">{labels.barNet}</span> <b data-out="pct-net">79.9%</b></span>
-        <span><i class="dot tax"></i><span data-i18n="barTax">{labels.barTax}</span> <b data-out="pct-tax">18.1%</b></span>
-        <span><i class="dot med"></i><span data-i18n="barMed">{labels.barMed}</span> <b data-out="pct-med">2.0%</b></span>
-      </div>
-
-      <div class="mini-metrics">
-        <div class="mini-box">
-          <span data-i18n="perFn">{labels.perFn}</span>
-          <strong data-out="hero-fn">{formatAud(initRes.fortnightly.netPay)}</strong>
-        </div>
-        <div class="mini-box">
-          <span data-i18n="perWk">{labels.perWk}</span>
-          <strong data-out="hero-wk">{formatAud(initRes.weekly.netPay)}</strong>
-        </div>
-        <div class="mini-box">
-          <span data-i18n="effective">{labels.effective}</span>
-          <strong data-out="eff-rate">{initRes.effectiveTaxRate}%</strong>
-        </div>
-      </div>
+      <AdvancedSettingsDrawer
+        activeFinancialYear={activeFinancialYear}
+        initialResidency={initialResidency}
+        superPct={superPct}
+        labels={labels}
+      />
     </div>
 
-    <div class="card table-card">
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th data-i18n="colItem">{labels.colItem}</th>
-              <th data-i18n="colYear">{labels.colYear}</th>
-              <th data-i18n="colMonth">{labels.colMonth}</th>
-              <th data-i18n="colFortnight">{labels.colFortnight}</th>
-              <th data-i18n="colWeek">{labels.colWeek}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td data-i18n="rowGross">{labels.rowGross}</td>
-              <td data-out="gross-y">{formatAud(initRes.annual.gross)}</td>
-              <td data-out="gross-m">{formatAud(initRes.monthly.gross)}</td>
-              <td data-out="gross-f">{formatAud(initRes.fortnightly.gross)}</td>
-              <td data-out="gross-w">{formatAud(initRes.weekly.gross)}</td>
-            </tr>
-            <tr class="t-deduct" data-row="sac" style="display:none;">
-              <td data-i18n="rowSacrifice">{labels.rowSacrifice}</td>
-              <td data-out="sac-y">-$0</td>
-              <td data-out="sac-m">-$0</td>
-              <td data-out="sac-f">-$0</td>
-              <td data-out="sac-w">-$0</td>
-            </tr>
-            <tr class="t-deduct">
-              <td data-i18n="rowTax">{labels.rowTax}</td>
-              <td data-out="tax-y">-{formatAud(initRes.annual.incomeTax)}</td>
-              <td data-out="tax-m">-{formatAud(initRes.monthly.incomeTax)}</td>
-              <td data-out="tax-f">-{formatAud(initRes.fortnightly.incomeTax)}</td>
-              <td data-out="tax-w">-{formatAud(initRes.weekly.incomeTax)}</td>
-            </tr>
-            <tr class="t-deduct">
-              <td data-i18n="rowMedicare">{labels.rowMedicare}</td>
-              <td data-out="med-y">-{formatAud(initRes.annual.medicareLevy)}</td>
-              <td data-out="med-m">-{formatAud(initRes.monthly.medicareLevy)}</td>
-              <td data-out="med-f">-{formatAud(initRes.fortnightly.medicareLevy)}</td>
-              <td data-out="med-w">-{formatAud(initRes.weekly.medicareLevy)}</td>
-            </tr>
-            <tr class="t-deduct" data-row="mls" style="display:none;">
-              <td data-i18n="rowMls">{labels.rowMls}</td>
-              <td data-out="mls-y">-$0</td>
-              <td data-out="mls-m">-$0</td>
-              <td data-out="mls-f">-$0</td>
-              <td data-out="mls-w">-$0</td>
-            </tr>
-            <tr class="t-deduct" data-row="help" style="display:none;">
-              <td data-i18n="rowHelp">{labels.rowHelp}</td>
-              <td data-out="help-y">-$0</td>
-              <td data-out="help-m">-$0</td>
-              <td data-out="help-f">-$0</td>
-              <td data-out="help-w">-$0</td>
-            </tr>
-            <tr class="t-net">
-              <td data-i18n="rowNet">{labels.rowNet}</td>
-              <td data-out="net-y">{formatAud(initRes.annual.netPay)}</td>
-              <td data-out="net-m">{formatAud(initRes.monthly.netPay)}</td>
-              <td data-out="net-f">{formatAud(initRes.fortnightly.netPay)}</td>
-              <td data-out="net-w">{formatAud(initRes.weekly.netPay)}</td>
-            </tr>
-            <tr class="t-super">
-              <td data-out="row-super-label">{labels.rowSuper}</td>
-              <td data-out="sup-y">{formatAud(initRes.annual.superannuation)}</td>
-              <td data-out="sup-m">{formatAud(initRes.monthly.superannuation)}</td>
-              <td data-out="sup-f">{formatAud(initRes.fortnightly.superannuation)}</td>
-              <td data-out="sup-w">{formatAud(initRes.weekly.superannuation)}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</section>
+    <BreakdownPanel initRes={initRes} labels={labels} />
+  </section>
+
+  <!-- Layer 2: Personalized Visual Dashboard (Slider, Donut, Tax Band, Super Band) -->
+  <VisualDashboard
+    lang={lang}
+    financialYear={activeFinancialYear}
+    residency={initialResidency}
+    initRes={initRes}
+    initialAnnualInput={initialAnnualForSlider}
+    labels={labels}
+  />
+
+  <!-- Layer 3: Two-Column Bento Insights Grid (Income Tax + Inflation Impact) -->
+  <BentoInsightsSection
+    lang={lang}
+    financialYear={activeFinancialYear}
+    residency={initialResidency}
+    taxableIncome={initRes.annual.taxableIncome}
+    annualGross={initRes.annual.gross}
+    labels={labels}
+  />
+</div>
 
 <style>
+  .calc-workspace {
+    display: flex;
+    flex-direction: column;
+  }
+
   .calc-bento {
     display: grid;
-    grid-template-columns: 356px 1fr;
+    grid-template-columns: 356px minmax(0, 1fr);
     gap: 14px;
     align-items: start;
   }
+
   @media (max-width: 860px) {
-    .calc-bento { grid-template-columns: 1fr; }
+    .calc-bento {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .card {
     background: var(--surface);
     border: 1px solid var(--card-border);
-    border-radius: 22px;
+    border-radius: 8px;
     padding: 24px;
-  }
-
-  .output-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+    min-width: 0;
   }
 
   .fy-row {
@@ -393,19 +322,20 @@ const labels = getCalculatorLabels(lang, superPct);
     color: var(--text-2);
   }
 
-  .fy-select-wrap {
+  .fy-dropdown {
     position: relative;
     display: inline-flex;
     align-items: center;
   }
 
-  .fy-select {
-    appearance: none;
-    -webkit-appearance: none;
+  .fy-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     border: 1px solid transparent;
     background: var(--surface-2);
     color: var(--text);
-    padding: 6px 30px 6px 13px;
+    padding: 6px 12px 6px 13px;
     border-radius: 999px;
     font-family: 'Inter', -apple-system, sans-serif;
     font-size: 13px;
@@ -414,31 +344,123 @@ const labels = getCalculatorLabels(lang, superPct);
     letter-spacing: -0.01em;
     cursor: pointer;
     outline: none;
-    transition: background 0.15s, border-color 0.15s;
+    transition: background 0.15s, border-color 0.15s, transform 0.12s;
   }
 
-  .fy-select:hover {
+  .fy-trigger:hover {
     background: var(--surface-hover);
   }
 
-  .fy-select:focus-visible {
+  .fy-trigger:active {
+    transform: scale(0.97);
+  }
+
+  .fy-trigger:focus-visible,
+  .fy-dropdown.is-open .fy-trigger {
     background: var(--surface-hover);
     border-color: var(--card-border-strong);
   }
 
-  .fy-select option {
-    background: var(--surface);
+  .fy-chevron {
+    color: var(--text-2);
+    pointer-events: none;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), color 0.15s;
+  }
+
+  .fy-dropdown.is-open .fy-chevron {
+    transform: rotate(180deg);
     color: var(--text);
   }
 
-  .fy-chevron {
+  .fy-menu {
     position: absolute;
-    right: 11px;
-    color: var(--text-2);
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 132px;
+    list-style: none;
+    background: var(--surface);
+    border: 1px solid var(--card-border-strong);
+    border-radius: 10px;
+    padding: 4px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+    z-index: 40;
+    transform-origin: top right;
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
     pointer-events: none;
+    visibility: hidden;
+    transition:
+      opacity 0.16s ease,
+      transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0.18s;
+  }
+
+  :global([data-theme='light']) .fy-menu {
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+  }
+
+  .fy-dropdown.is-open .fy-menu {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+    visibility: visible;
+  }
+
+  .fy-option {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    padding: 7px 10px;
+    border-radius: 7px;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.12s, color 0.12s;
+  }
+
+  .fy-option:hover,
+  .fy-option:focus-visible {
+    outline: none;
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .fy-option.active {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+
+  .fy-check {
+    color: var(--accent);
+    opacity: 0;
+    transform: scale(0.75);
+    transition: opacity 0.14s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .fy-option.active .fy-check {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fy-chevron,
+    .fy-menu,
+    .fy-check {
+      transition: none;
+    }
   }
 
   .seg-control {
+    position: relative;
     display: grid;
     grid-template-columns: 1fr 1fr;
     background: var(--surface-2);
@@ -447,7 +469,26 @@ const labels = getCalculatorLabels(lang, superPct);
     margin-bottom: 22px;
   }
 
+  .seg-thumb {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+    border-radius: 999px;
+    background: var(--pill-active-bg);
+    pointer-events: none;
+    z-index: 0;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .seg-control[data-active-index='1'] .seg-thumb {
+    transform: translateX(100%);
+  }
+
   .seg-btn {
+    position: relative;
+    z-index: 1;
     border: none;
     background: transparent;
     color: var(--text-2);
@@ -458,15 +499,26 @@ const labels = getCalculatorLabels(lang, superPct);
     cursor: pointer;
     font-family: inherit;
     letter-spacing: inherit;
-    transition: background 0.15s, color 0.15s;
+    transition: color 0.18s ease;
+  }
+
+  .seg-btn:hover:not(.active) {
+    color: var(--text);
   }
 
   .seg-btn.active {
-    background: var(--pill-active-bg);
     color: var(--pill-active-text);
   }
 
-  .input-group { margin-bottom: 20px; }
+  @media (prefers-reduced-motion: reduce) {
+    .seg-thumb {
+      transition: none;
+    }
+  }
+
+  .input-group {
+    margin-bottom: 20px;
+  }
 
   .label-row {
     display: flex;
@@ -493,7 +545,7 @@ const labels = getCalculatorLabels(lang, superPct);
     align-items: center;
     background: var(--surface-2);
     border: 1px solid transparent;
-    border-radius: 15px;
+    border-radius: 6px;
     padding: 11px 16px;
     transition: background 0.15s, border-color 0.15s;
   }
@@ -535,7 +587,7 @@ const labels = getCalculatorLabels(lang, superPct);
     border: 1px solid var(--card-border);
     background: transparent;
     color: var(--text-2);
-    border-radius: 10px;
+    border-radius: 4px;
     padding: 6px 4px;
     font-family: 'Inter', -apple-system, sans-serif;
     font-size: 12px;
@@ -559,7 +611,7 @@ const labels = getCalculatorLabels(lang, superPct);
     border: 1px solid transparent;
     background: var(--surface-2);
     color: var(--text);
-    border-radius: 13px;
+    border-radius: 6px;
     padding: 11px 15px;
     font-family: 'Inter', -apple-system, sans-serif;
     font-size: 17px;
@@ -568,6 +620,7 @@ const labels = getCalculatorLabels(lang, superPct);
     outline: none;
     transition: background 0.15s, border-color 0.15s;
   }
+
   .sub-input:focus {
     background: var(--surface-hover);
     border-color: var(--card-border-strong);
@@ -623,6 +676,20 @@ const labels = getCalculatorLabels(lang, superPct);
     user-select: none;
   }
 
+  .switch-label-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .switch-sub {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--text-3);
+    line-height: 1.35;
+  }
+
   .ios-switch {
     position: relative;
     width: 44px;
@@ -630,7 +697,11 @@ const labels = getCalculatorLabels(lang, superPct);
     flex-shrink: 0;
   }
 
-  .ios-switch input { opacity: 0; width: 0; height: 0; }
+  .ios-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
 
   .slider {
     position: absolute;
@@ -653,782 +724,30 @@ const labels = getCalculatorLabels(lang, superPct);
     transition: transform 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
   }
 
-  .ios-switch input:checked + .slider { background: var(--accent); }
-  .ios-switch input:checked + .slider::before { transform: translateX(19px); }
-
-  /* Collapsible Advanced Settings */
-  .adv-details {
-    margin-top: 18px;
-    border-top: 1px solid var(--divider);
-    padding-top: 14px;
+  .ios-switch input:checked + .slider {
+    background: var(--accent);
+  }
+  .ios-switch input:checked + .slider::before {
+    transform: translateX(19px);
   }
 
-  .adv-summary {
-    list-style: none;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-2);
-    cursor: pointer;
-    user-select: none;
-    padding: 2px 0;
-    transition: color 0.15s;
-  }
-  .adv-summary::-webkit-details-marker { display: none; }
-  .adv-summary:hover { color: var(--text); }
-
-  .adv-chevron {
-    color: var(--text-3);
-    transition: transform 0.2s ease, color 0.15s;
-  }
-  .adv-details[open] .adv-chevron {
-    transform: rotate(180deg);
-    color: var(--text-2);
-  }
-
-  .adv-body {
-    margin-top: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .adv-switches {
-    display: flex;
-    flex-direction: column;
-    gap: 13px;
-  }
-
-  .mls-panel {
-    background: var(--surface-2);
-    border: 1px solid var(--card-border);
-    border-radius: 14px;
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .mls-panel .choice-pill {
-    background: var(--surface);
-  }
-  .mls-panel .choice-pill.active {
-    background: var(--pill-active-bg);
-    color: var(--pill-active-text);
-  }
-  .mls-panel .compact-input {
-    background: var(--surface);
-    padding: 8px 12px;
-    font-size: 15px;
-    border-radius: 10px;
-  }
-
-  .adv-field {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .affix-input-wrap {
-    display: flex;
-    align-items: center;
-    background: var(--surface-2);
-    border: 1px solid transparent;
-    border-radius: 13px;
-    padding: 9px 14px;
-    transition: background 0.15s, border-color 0.15s;
-  }
-  .affix-input-wrap:focus-within {
-    background: var(--surface-hover);
-    border-color: var(--card-border-strong);
-  }
-
-  .affix-prefix,
-  .affix-suffix {
-    font-family: 'Inter', -apple-system, sans-serif;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--text-3);
-    user-select: none;
-  }
-  .affix-prefix { margin-right: 6px; }
-  .affix-suffix { margin-left: 6px; }
-
-  .affix-input-wrap input {
-    width: 100%;
-    border: none;
-    background: transparent;
-    color: var(--text);
-    font-family: 'Inter', -apple-system, sans-serif;
-    font-size: 16px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    outline: none;
-  }
-  .affix-input-wrap input::placeholder {
-    color: var(--text-3);
-    font-weight: 500;
-  }
-
-  .adv-note {
-    font-size: 12px;
-    color: var(--text-3);
-    line-height: 1.45;
-    margin-top: -6px;
-  }
-
-  .adv-warn {
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--warn);
-    line-height: 1.45;
-    margin-top: 6px;
-  }
-
-  .std-deduct-btn {
-    align-self: flex-start;
-    margin-top: 8px;
-    border: 1px solid var(--card-border);
-    background: transparent;
-    color: var(--text-2);
-    border-radius: 999px;
-    padding: 5px 12px;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.15s, color 0.15s, border-color 0.15s;
-  }
-  .std-deduct-btn:hover {
-    background: var(--surface-2);
-    color: var(--text);
-    border-color: var(--card-border-strong);
-  }
-
-  .hero-card { padding: 26px 28px; }
-
-  .hero-kicker {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-2);
-  }
-
-  .hero-figure {
-    font-family: 'Inter', -apple-system, sans-serif;
-    font-size: clamp(42px, 6vw, 60px);
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    line-height: 1.06;
-    color: var(--accent);
-    margin-top: 6px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .split-bar {
-    height: 7px;
-    border-radius: 999px;
-    overflow: hidden;
-    display: flex;
-    gap: 2px;
-    background: var(--surface-2);
-    margin-top: 20px;
-  }
-
-  .bar-net { background: var(--accent); transition: width 0.2s ease; }
-  .bar-tax { background: var(--danger); transition: width 0.2s ease; }
-  .bar-med { background: var(--warn); transition: width 0.2s ease; }
-
-  .bar-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin: 10px 0 20px;
-    font-size: 12px;
-    color: var(--text-2);
-  }
-
-  .bar-legend b {
-    font-family: 'Inter', -apple-system, sans-serif;
-    font-weight: 600;
-    color: var(--text);
-    margin-left: 3px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .dot {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    margin-right: 6px;
-    vertical-align: middle;
-  }
-  .dot.net { background: var(--accent); }
-  .dot.tax { background: var(--danger); }
-  .dot.med { background: var(--warn); }
-
-  .mini-metrics {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-  }
-
-  .mini-box {
-    background: var(--surface-2);
-    border-radius: 15px;
-    padding: 13px 15px;
-  }
-
-  .mini-box span {
-    display: block;
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--text-2);
-  }
-
-  .mini-box strong {
-    display: block;
-    font-family: 'Inter', -apple-system, sans-serif;
-    font-size: clamp(18px, 2.2vw, 21px);
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    color: var(--text);
-    margin-top: 4px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  @media (max-width: 520px) {
-    .mini-metrics { grid-template-columns: 1fr; }
-    .hero-card { padding: 22px 20px; }
-  }
-
-  .table-card { padding: 16px 24px; }
-  .table-scroll { overflow-x: auto; }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13.5px;
-  }
-
-  th, td {
-    padding: 13px 8px;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-  }
-
-  td:not(:first-child) {
-    font-family: 'Inter', -apple-system, sans-serif;
-    letter-spacing: -0.01em;
-  }
-
-  th:first-child, td:first-child { text-align: left; }
-
-  th {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-3);
-    border-bottom: 1px solid var(--divider);
-  }
-
-  td {
-    font-weight: 500;
-    color: var(--text);
-    border-bottom: 1px solid var(--divider);
-  }
-
-  tr:last-child td { border-bottom: none; }
-
-  .t-deduct td:not(:first-child) { color: var(--text-2); }
-
-  .t-net td {
-    font-weight: 700;
-    color: var(--accent);
-    background: var(--accent-soft);
-  }
-  .t-net td:first-child { border-radius: 10px 0 0 10px; padding-left: 12px; }
-  .t-net td:last-child { border-radius: 0 10px 10px 0; padding-right: 12px; }
-
-  .t-super td { color: var(--text-3); font-weight: 400; }
-
-  input[type="number"]::-webkit-outer-spin-button,
-  input[type="number"]::-webkit-inner-spin-button {
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button {
     -webkit-appearance: none;
     margin: 0;
   }
-  input[type="number"] { -moz-appearance: textfield; }
+  input[type='number'] {
+    -moz-appearance: textfield;
+  }
+
+  @media (max-width: 520px) {
+    .card {
+      padding: 20px 18px;
+    }
+  }
 </style>
 
 <script>
-  import {
-    calculateAuSalary,
-    formatAud,
-    DEFAULT_FINANCIAL_YEAR,
-    getTaxTable,
-  } from '../lib/au-tax.js';
-  import { getCalculatorLabels, getPageCopy } from '../lib/i18n.js';
-
-  const RECENT_STORAGE_KEY = 'au-pay-recent-salaries';
-  const MAX_RECENT = 4;
-
-  function formatRatePct(rate) {
-    return String(Number((rate * 100).toFixed(2)));
-  }
-
-  function loadRecentHistory() {
-    try {
-      const raw = localStorage.getItem(RECENT_STORAGE_KEY);
-      if (!raw) return { annual: [], hourly: [] };
-      const parsed = JSON.parse(raw);
-      return {
-        annual: Array.isArray(parsed?.annual)
-          ? parsed.annual.filter((n) => typeof n === 'number' && Number.isFinite(n) && n > 0).slice(0, MAX_RECENT)
-          : [],
-        hourly: Array.isArray(parsed?.hourly)
-          ? parsed.hourly.filter((n) => typeof n === 'number' && Number.isFinite(n) && n > 0).slice(0, MAX_RECENT)
-          : [],
-      };
-    } catch {
-      return { annual: [], hourly: [] };
-    }
-  }
-
-  function saveRecentHistory(history) {
-    try {
-      localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(history));
-    } catch {
-      // Ignore storage errors (e.g. private mode)
-    }
-  }
-
-  function formatChipAmount(val) {
-    return '$' + val.toLocaleString('en-AU', { maximumFractionDigits: 2 });
-  }
-
-  document.querySelectorAll('[data-calc-root]').forEach((root) => {
-    let currentLang = root.getAttribute('data-lang') === 'zh-TW' ? 'zh-TW' : 'en';
-    let isZh = currentLang === 'zh-TW';
-    let mode = root.querySelector('.seg-btn.active')?.getAttribute('data-mode') || 'annual';
-    let residency = root.getAttribute('data-residency') || 'resident';
-    let financialYear = root.getAttribute('data-financial-year') || DEFAULT_FINANCIAL_YEAR;
-    let isFamily = false;
-    let customSuperEdited = false;
-    let hasUserEdited = false;
-    let recordTimer = null;
-
-    const elFinancialYear = root.querySelector('[data-el="financialYear"]');
-    const elAmount = root.querySelector('[data-el="amount"]');
-    const elAmountLabel = root.querySelector('[data-el="amount-label"]');
-    const elRecentRow = root.querySelector('[data-el="recent-row"]');
-    const elHourlyFields = root.querySelector('[data-el="hourly-fields"]');
-    const elCasualWrap = root.querySelector('[data-el="casual-wrap"]');
-    const elHours = root.querySelector('[data-el="hours"]');
-    const elCasual = root.querySelector('[data-el="casual"]');
-    const elIncSuper = root.querySelector('[data-el="includesSuper"]');
-    const elIncSuperLabel = root.querySelector('[data-el="inc-super-label"]');
-    const elMedWrap = root.querySelector('[data-el="medicare-wrap"]');
-    const elMedExempt = root.querySelector('[data-el="medicareExempt"]');
-
-    // Advanced Settings elements
-    const elHasHelp = root.querySelector('[data-el="hasHelpDebt"]');
-    const elPrivateCover = root.querySelector('[data-el="hasPrivateHospitalCover"]');
-    const elMlsPanel = root.querySelector('[data-el="mls-panel"]');
-    const elMlsExemptNote = root.querySelector('[data-el="mls-exempt-note"]');
-    const elDependents = root.querySelector('[data-el="dependentsCount"]');
-    const elSalarySacrifice = root.querySelector('[data-el="salarySacrifice"]');
-    const elConcessionalWarn = root.querySelector('[data-el="concessional-warn"]');
-    const elCustomSuper = root.querySelector('[data-el="customSuperRate"]');
-    const elDeductions = root.querySelector('[data-el="deductions"]');
-    const elStdDeductionBtn = root.querySelector('[data-el="std-deduction-btn"]');
-
-    // Dynamic breakdown rows
-    const rowSac = root.querySelector('[data-row="sac"]');
-    const rowMls = root.querySelector('[data-row="mls"]');
-    const rowHelp = root.querySelector('[data-row="help"]');
-
-    if (elFinancialYear && elFinancialYear.value) {
-      financialYear = elFinancialYear.value;
-    }
-
-    function getSalaryRouteAmount() {
-      const m = window.location.pathname.match(/\/salary\/(\d+)-after-tax-australia/);
-      return m ? Number(m[1]) : null;
-    }
-
-    function applyLanguage(nextLang) {
-      currentLang = nextLang === 'zh-TW' ? 'zh-TW' : 'en';
-      isZh = currentLang === 'zh-TW';
-      root.setAttribute('data-lang', currentLang);
-
-      const table = getTaxTable(financialYear);
-      const labels = getCalculatorLabels(currentLang, formatRatePct(table.superRate));
-
-      root.setAttribute('data-label-annual', labels.amountAnnual);
-      root.setAttribute('data-label-hourly', labels.amountHourly);
-      if (elAmountLabel) {
-        elAmountLabel.textContent =
-          mode === 'hourly' ? labels.amountHourly : labels.amountAnnual;
-      }
-      if (elFinancialYear) {
-        elFinancialYear.setAttribute('aria-label', labels.taxYear);
-      }
-
-      root.querySelectorAll('[data-i18n]').forEach((el) => {
-        const key = el.getAttribute('data-i18n');
-        if (key && labels[key] !== undefined) {
-          el.textContent = labels[key];
-        }
-      });
-
-      update();
-    }
-
-    function syncYearLabels(fy, activeSuperRate) {
-      const table = getTaxTable(fy);
-      const fyDisplay = fy.replace('-', '–');
-      const statutorySuperPct = formatRatePct(table.superRate);
-      const effectiveSuperPct = formatRatePct(
-        activeSuperRate !== undefined ? activeSuperRate : table.superRate
-      );
-      const firstBracketPct = formatRatePct(table.brackets.resident[1]?.rate ?? 0.15);
-      const pageCopy = getPageCopy(
-        currentLang,
-        fyDisplay,
-        firstBracketPct,
-        statutorySuperPct,
-        getSalaryRouteAmount()
-      );
-
-      if (elIncSuperLabel) {
-        elIncSuperLabel.textContent = isZh
-          ? `金額已含 ${effectiveSuperPct}% Super`
-          : `Includes ${effectiveSuperPct}% super`;
-      }
-      setOut(
-        'row-super-label',
-        isZh ? `退休金 Super (${effectiveSuperPct}%)` : `Super (${effectiveSuperPct}%)`
-      );
-
-      document.querySelectorAll('[data-fy-eyebrow]').forEach((el) => {
-        el.textContent = pageCopy.eyebrow;
-      });
-
-      document.querySelectorAll('[data-fy-heading]').forEach((el) => {
-        el.textContent = pageCopy.heading;
-      });
-
-      document.querySelectorAll('[data-fy-sub]').forEach((el) => {
-        el.textContent = pageCopy.sub;
-      });
-
-      document.querySelectorAll('[data-fy-footer]').forEach((el) => {
-        el.textContent = pageCopy.footer;
-      });
-
-      document.title = pageCopy.title;
-    }
-
-    const setOut = (key, val) => {
-      const node = root.querySelector(`[data-out="${key}"]`);
-      if (node) node.textContent = val;
-    };
-
-    function renderRecent() {
-      const history = loadRecentHistory();
-      const list = history[mode] || [];
-      elRecentRow.innerHTML = '';
-
-      if (list.length === 0) {
-        elRecentRow.style.display = 'none';
-        return;
-      }
-
-      list.forEach((val) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'quick-chip';
-        const formatted = formatChipAmount(val);
-        btn.textContent = formatted;
-        btn.title = formatted;
-        btn.addEventListener('click', () => {
-          clearTimeout(recordTimer);
-          hasUserEdited = false;
-          elAmount.value = String(val);
-          update();
-        });
-        elRecentRow.appendChild(btn);
-      });
-
-      elRecentRow.style.display = '';
-    }
-
-    function commitRecent(targetMode, rawVal) {
-      const num = Number(rawVal);
-      if (!Number.isFinite(num) || num <= 0) return;
-
-      const history = loadRecentHistory();
-      const prev = history[targetMode] || [];
-      history[targetMode] = [num, ...prev.filter((n) => n !== num)].slice(0, MAX_RECENT);
-      saveRecentHistory(history);
-
-      if (targetMode === mode) {
-        renderRecent();
-      }
-    }
-
-    function flushPendingRecord(targetMode = mode) {
-      clearTimeout(recordTimer);
-      if (!hasUserEdited) return;
-      hasUserEdited = false;
-      commitRecent(targetMode, elAmount.value);
-    }
-
-    function update() {
-      const isHourly = mode === 'hourly';
-      elHourlyFields.style.display = isHourly ? '' : 'none';
-      elCasualWrap.style.display = isHourly ? '' : 'none';
-      elMedWrap.style.display = residency === 'resident' ? '' : 'none';
-
-      const table = getTaxTable(financialYear);
-      const hasPrivateCover = elPrivateCover ? elPrivateCover.checked : true;
-      const isResident = residency === 'resident';
-      const isMedExempt = isResident && elMedExempt.checked;
-
-      // MLS sub-panel & exempt note visibility
-      if (elMlsPanel && elMlsExemptNote) {
-        if (!hasPrivateCover && isResident && !isMedExempt) {
-          elMlsPanel.style.display = '';
-          elMlsExemptNote.style.display = 'none';
-        } else if (!hasPrivateCover && (!isResident || isMedExempt)) {
-          const labels = getCalculatorLabels(currentLang);
-          elMlsPanel.style.display = 'none';
-          elMlsExemptNote.textContent = !isResident
-            ? labels.advMlsExemptVisa
-            : labels.advMlsExemptMed;
-          elMlsExemptNote.style.display = '';
-        } else {
-          elMlsPanel.style.display = 'none';
-          elMlsExemptNote.style.display = 'none';
-        }
-      }
-
-      // Standard $1,000 deduction shortcut: 2026-27 residents only
-      if (elStdDeductionBtn) {
-        elStdDeductionBtn.style.display =
-          financialYear === '2026-27' && isResident ? '' : 'none';
-      }
-
-      // Parse optional custom super rate (%)
-      let customSuperRate;
-      if (elCustomSuper && elCustomSuper.value.trim() !== '') {
-        const parsedPct = Number(elCustomSuper.value);
-        if (Number.isFinite(parsedPct) && parsedPct >= 0) {
-          const parsedDecimal = parsedPct / 100;
-          if (Math.abs(parsedDecimal - table.superRate) > 1e-6) {
-            customSuperRate = parsedDecimal;
-          }
-        }
-      }
-
-      const res = calculateAuSalary({
-        financialYear,
-        mode,
-        amount: elAmount.value,
-        hoursPerWeek: elHours.value,
-        casualLoading: elCasual.checked,
-        includesSuper: elIncSuper.checked,
-        residency,
-        medicareExempt: elMedExempt.checked,
-        hasHelpDebt: elHasHelp ? elHasHelp.checked : false,
-        hasPrivateHospitalCover: hasPrivateCover,
-        isFamily,
-        dependentsCount: elDependents ? elDependents.value : 0,
-        salarySacrifice: elSalarySacrifice ? elSalarySacrifice.value : 0,
-        customSuperRate,
-        deductions: elDeductions ? elDeductions.value : 0,
-      });
-
-      syncYearLabels(financialYear, res.flags.superRateUsed);
-
-      // Concessional super cap gentle reminder
-      if (elConcessionalWarn) {
-        if (res.flags.concessionalCapExceeded && res.flags.concessionalCap) {
-          const fyDisplay = financialYear.replace('-', '–');
-          const capFmt = formatAud(res.flags.concessionalCap);
-          const excessFmt = formatAud(res.flags.concessionalCapExcess);
-          elConcessionalWarn.textContent = isZh
-            ? `提醒：雇主提撥加薪資犧牲已超過 ${fyDisplay} 年度優惠提撥上限 ${capFmt}（超出 ${excessFmt}）。`
-            : `Note: Total concessional super exceeds the ${fyDisplay} cap of ${capFmt} by ${excessFmt}.`;
-          elConcessionalWarn.style.display = '';
-        } else {
-          elConcessionalWarn.style.display = 'none';
-        }
-      }
-
-      setOut('hero-net', formatAud(res.annual.netPay));
-      setOut('hero-fn', formatAud(res.fortnightly.netPay));
-      setOut('hero-wk', formatAud(res.weekly.netPay));
-      setOut('eff-rate', res.effectiveTaxRate + '%');
-
-      const gross = res.annual.gross;
-      if (gross > 0) {
-        const pNet = (res.annual.netPay / gross) * 100;
-        const pTax = ((res.annual.incomeTax + res.annual.helpRepayment) / gross) * 100;
-        const pMed = ((res.annual.medicareLevy + res.annual.medicareLevySurcharge) / gross) * 100;
-        root.querySelector('[data-out="bar-net"]').style.width = `${pNet}%`;
-        root.querySelector('[data-out="bar-tax"]').style.width = `${pTax}%`;
-        root.querySelector('[data-out="bar-med"]').style.width = `${pMed}%`;
-        setOut('pct-net', pNet.toFixed(1) + '%');
-        setOut('pct-tax', pTax.toFixed(1) + '%');
-        setOut('pct-med', pMed.toFixed(1) + '%');
-      } else {
-        root.querySelector('[data-out="bar-net"]').style.width = '0%';
-        root.querySelector('[data-out="bar-tax"]').style.width = '0%';
-        root.querySelector('[data-out="bar-med"]').style.width = '0%';
-        setOut('pct-net', '0%');
-        setOut('pct-tax', '0%');
-        setOut('pct-med', '0%');
-      }
-
-      // Dynamic breakdown rows: only show when annual amount > 0
-      if (rowSac) rowSac.style.display = res.annual.salarySacrifice > 0 ? '' : 'none';
-      if (rowMls) rowMls.style.display = res.annual.medicareLevySurcharge > 0 ? '' : 'none';
-      if (rowHelp) rowHelp.style.display = res.annual.helpRepayment > 0 ? '' : 'none';
-
-      const map = [
-        ['y', res.annual],
-        ['m', res.monthly],
-        ['f', res.fortnightly],
-        ['w', res.weekly],
-      ];
-      for (const [k, p] of map) {
-        setOut(`gross-${k}`, formatAud(p.gross));
-        setOut(`sac-${k}`, '-' + formatAud(p.salarySacrifice));
-        setOut(`tax-${k}`, '-' + formatAud(p.incomeTax));
-        setOut(`med-${k}`, '-' + formatAud(p.medicareLevy));
-        setOut(`mls-${k}`, '-' + formatAud(p.medicareLevySurcharge));
-        setOut(`help-${k}`, '-' + formatAud(p.helpRepayment));
-        setOut(`net-${k}`, formatAud(p.netPay));
-        setOut(`sup-${k}`, formatAud(p.superannuation));
-      }
-    }
-
-    root.querySelectorAll('.seg-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const nextMode = btn.getAttribute('data-mode');
-        if (nextMode === mode) return;
-        flushPendingRecord(mode);
-        mode = nextMode;
-        root.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
-        elAmountLabel.textContent =
-          mode === 'hourly'
-            ? root.getAttribute('data-label-hourly')
-            : root.getAttribute('data-label-annual');
-        if (mode === 'hourly' && Number(elAmount.value) > 500) elAmount.value = '26';
-        if (mode === 'annual' && Number(elAmount.value) < 500) elAmount.value = '80000';
-        renderRecent();
-        update();
-      });
-    });
-
-    root.querySelectorAll('[data-el="residency-group"] .choice-pill').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        residency = btn.getAttribute('data-res');
-        root
-          .querySelectorAll('[data-el="residency-group"] .choice-pill')
-          .forEach((b) => b.classList.toggle('active', b === btn));
-        update();
-      });
-    });
-
-    root.querySelectorAll('[data-el="mls-family-group"] .choice-pill').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        isFamily = btn.getAttribute('data-mls-family') === 'true';
-        root
-          .querySelectorAll('[data-el="mls-family-group"] .choice-pill')
-          .forEach((b) => b.classList.toggle('active', b === btn));
-        update();
-      });
-    });
-
-    elAmount.addEventListener('input', () => {
-      hasUserEdited = true;
-      update();
-      clearTimeout(recordTimer);
-      const currentMode = mode;
-      recordTimer = setTimeout(() => {
-        flushPendingRecord(currentMode);
-      }, 1200);
-    });
-
-    elAmount.addEventListener('change', () => {
-      update();
-      flushPendingRecord(mode);
-    });
-
-    elAmount.addEventListener('blur', () => {
-      flushPendingRecord(mode);
-    });
-
-    elAmount.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        flushPendingRecord(mode);
-      }
-    });
-
-    if (elFinancialYear) {
-      elFinancialYear.addEventListener('change', () => {
-        financialYear = elFinancialYear.value;
-        root.setAttribute('data-financial-year', financialYear);
-        if (elCustomSuper && !customSuperEdited) {
-          elCustomSuper.value = formatRatePct(getTaxTable(financialYear).superRate);
-        }
-        update();
-      });
-    }
-
-    if (elCustomSuper) {
-      elCustomSuper.addEventListener('input', () => {
-        const statutoryPct = formatRatePct(getTaxTable(financialYear).superRate);
-        customSuperEdited =
-          elCustomSuper.value.trim() !== '' && elCustomSuper.value.trim() !== statutoryPct;
-        update();
-      });
-      elCustomSuper.addEventListener('change', update);
-    }
-
-    if (elStdDeductionBtn && elDeductions) {
-      elStdDeductionBtn.addEventListener('click', () => {
-        elDeductions.value = '1000';
-        update();
-      });
-    }
-
-    [
-      elHours,
-      elCasual,
-      elIncSuper,
-      elMedExempt,
-      elHasHelp,
-      elPrivateCover,
-      elDependents,
-      elSalarySacrifice,
-      elDeductions,
-    ]
-      .filter(Boolean)
-      .forEach((el) => {
-        el.addEventListener('input', update);
-        el.addEventListener('change', update);
-      });
-
-    window.addEventListener('paygauge:langchange', (e) => {
-      if (e?.detail?.lang) {
-        applyLanguage(e.detail.lang);
-      }
-    });
-
-    renderRecent();
-    update();
-  });
+  import { initSalaryCalculators } from '../lib/calculator-ui/controller.js';
+  initSalaryCalculators();
 </script>
