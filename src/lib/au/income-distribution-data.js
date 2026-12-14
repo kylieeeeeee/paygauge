@@ -1,0 +1,218 @@
+// src/lib/au/income-distribution-data.js
+// AUTO-GENERATED from official ABS 6337.0 Employee Earnings workbooks via:
+//   node scripts/build-income-data.mjs
+//
+// Source: Australian Bureau of Statistics (ABS) — 6337.0 Employee Earnings, August 2025
+// Survey Period: August 2025 (Released at 11:30 am (Canberra time) Friday 12 December 2025)
+// Scope: Australian employees — weekly earnings in main job (excluding owner managers of incorporated enterprises), annualised at 52 weeks/year
+// Total Sampled Population: 12,257,650 employees (8,450,044 full-time)
+
+export const AU_INCOME_METADATA = Object.freeze({
+  "source": "Australian Bureau of Statistics (ABS)",
+  "publication": "6337.0 Employee Earnings, August 2025",
+  "releaseDate": "Released at 11:30 am (Canberra time) Friday 12 December 2025",
+  "surveyPeriod": "August 2025",
+  "surveyMonthCode": "Aug-25",
+  "applicableFinancialYear": "2025-26",
+  "populationScope": "Australian employees — weekly earnings in main job (excluding owner managers of incorporated enterprises), annualised at 52 weeks/year",
+  "weeksPerYear": 52,
+  "sourceFiles": [
+    "docs/au-income/63370_Table01.xlsx",
+    "docs/au-income/63370_Table07.xlsx"
+  ],
+  "sourceUrl": "https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/employee-earnings/latest-release",
+  "defaultCohort": "all",
+  "totalEmployeesAll": 12257650,
+  "totalEmployeesFullTime": 8450044,
+  "table1EmployeesAll": 12261945,
+  "table1EmployeesFullTime": 8450560,
+  "table1EmployeesPartTime": 3811385,
+  "bracketCount": 51,
+  "benchmarks": {
+    "all": {
+      "medianWeekly": 1425,
+      "medianHourly": 42.86,
+      "meanWeekly": 1665.38,
+      "employeesThousands": 12261.945,
+      "medianAnnual": 74100,
+      "meanAnnual": 86599.76,
+      "employees": 12261945
+    },
+    "fullTime": {
+      "medianWeekly": 1741,
+      "medianHourly": 47.37,
+      "meanWeekly": 2041.78,
+      "employeesThousands": 8450.56,
+      "medianAnnual": 90532,
+      "meanAnnual": 106172.56,
+      "employees": 8450560
+    },
+    "partTime": {
+      "medianWeekly": 701.01,
+      "medianHourly": 35.71,
+      "meanWeekly": 830.84,
+      "employeesThousands": 3811.385,
+      "medianAnnual": 36452.52,
+      "meanAnnual": 43203.68,
+      "employees": 3811385
+    }
+  }
+});
+
+export const AU_INCOME_COHORTS = Object.freeze({
+  all: Object.freeze({
+  ...{
+    "totalEmployees": 12257650,
+    "publishedDistributionTotalEmployees": 12257647,
+    "table1TotalEmployees": 12261945,
+    "bracketCount": 51,
+    "officialMedianWeekly": 1425,
+    "officialMedianAnnual": 74100,
+    "officialMeanWeekly": 1665.38,
+    "officialMeanAnnual": 86599.76,
+    "officialMedianHourly": 42.86,
+    "paretoTail": {
+      "thresholdWeekly": 5000,
+      "thresholdAnnual": 260000,
+      "tailShare": 0.019441,
+      "alpha": 2.953251,
+      "rSquared": 0.972596,
+      "fitMinWeekly": 3000,
+      "fitMinAnnual": 156000,
+      "knotCount": 21
+    }
+  },
+  brackets: Object.freeze([
+    Object.freeze({"index":0,"weeklyLabel":"$1 - $99","weeklyMin":0,"weeklyMax":100,"annualMin":0,"annualMax":5200,"count":142013,"cumulativeCount":142013,"bracketPct":1.158566,"cumulativePct":1.158566}),
+    Object.freeze({"index":1,"weeklyLabel":"$100 - $199","weeklyMin":100,"weeklyMax":200,"annualMin":5200,"annualMax":10400,"count":342441,"cumulativeCount":484454,"bracketPct":2.793692,"cumulativePct":3.952258}),
+    Object.freeze({"index":2,"weeklyLabel":"$200 - $299","weeklyMin":200,"weeklyMax":300,"annualMin":10400,"annualMax":15600,"count":239358,"cumulativeCount":723812,"bracketPct":1.952723,"cumulativePct":5.904982}),
+    Object.freeze({"index":3,"weeklyLabel":"$300 - $399","weeklyMin":300,"weeklyMax":400,"annualMin":15600,"annualMax":20800,"count":236202,"cumulativeCount":960014,"bracketPct":1.926976,"cumulativePct":7.831958}),
+    Object.freeze({"index":4,"weeklyLabel":"$400 - $499","weeklyMin":400,"weeklyMax":500,"annualMin":20800,"annualMax":26000,"count":365053,"cumulativeCount":1325067,"bracketPct":2.978165,"cumulativePct":10.810123}),
+    Object.freeze({"index":5,"weeklyLabel":"$500 - $599","weeklyMin":500,"weeklyMax":600,"annualMin":26000,"annualMax":31200,"count":321005,"cumulativeCount":1646072,"bracketPct":2.618814,"cumulativePct":13.428936}),
+    Object.freeze({"index":6,"weeklyLabel":"$600 - $699","weeklyMin":600,"weeklyMax":700,"annualMin":31200,"annualMax":36400,"count":350539,"cumulativeCount":1996611,"bracketPct":2.859757,"cumulativePct":16.288693}),
+    Object.freeze({"index":7,"weeklyLabel":"$700 - $799","weeklyMin":700,"weeklyMax":800,"annualMin":36400,"annualMax":41600,"count":491713,"cumulativeCount":2488324,"bracketPct":4.011479,"cumulativePct":20.300172}),
+    Object.freeze({"index":8,"weeklyLabel":"$800 - $899","weeklyMin":800,"weeklyMax":900,"annualMin":41600,"annualMax":46800,"count":378199,"cumulativeCount":2866523,"bracketPct":3.085412,"cumulativePct":23.385584}),
+    Object.freeze({"index":9,"weeklyLabel":"$900 - $999","weeklyMin":900,"weeklyMax":1000,"annualMin":46800,"annualMax":52000,"count":569773,"cumulativeCount":3436296,"bracketPct":4.648305,"cumulativePct":28.033889}),
+    Object.freeze({"index":10,"weeklyLabel":"$1,000 - $1,099","weeklyMin":1000,"weeklyMax":1100,"annualMin":52000,"annualMax":57200,"count":627562,"cumulativeCount":4063858,"bracketPct":5.119758,"cumulativePct":33.153647}),
+    Object.freeze({"index":11,"weeklyLabel":"$1,100 - $1,199","weeklyMin":1100,"weeklyMax":1200,"annualMin":57200,"annualMax":62400,"count":633561,"cumulativeCount":4697419,"bracketPct":5.168699,"cumulativePct":38.322346}),
+    Object.freeze({"index":12,"weeklyLabel":"$1,200 - $1,299","weeklyMin":1200,"weeklyMax":1300,"annualMin":62400,"annualMax":67600,"count":614269,"cumulativeCount":5311688,"bracketPct":5.011311,"cumulativePct":43.333657}),
+    Object.freeze({"index":13,"weeklyLabel":"$1,300 - $1,399","weeklyMin":1300,"weeklyMax":1400,"annualMin":67600,"annualMax":72800,"count":611841,"cumulativeCount":5923529,"bracketPct":4.991503,"cumulativePct":48.32516}),
+    Object.freeze({"index":14,"weeklyLabel":"$1,400 - $1,499","weeklyMin":1400,"weeklyMax":1500,"annualMin":72800,"annualMax":78000,"count":454777,"cumulativeCount":6378306,"bracketPct":3.710148,"cumulativePct":52.035309}),
+    Object.freeze({"index":15,"weeklyLabel":"$1,500 - $1,599","weeklyMin":1500,"weeklyMax":1600,"annualMin":78000,"annualMax":83200,"count":674768,"cumulativeCount":7053074,"bracketPct":5.504872,"cumulativePct":57.540181}),
+    Object.freeze({"index":16,"weeklyLabel":"$1,600 - $1,699","weeklyMin":1600,"weeklyMax":1700,"annualMin":83200,"annualMax":88400,"count":401723,"cumulativeCount":7454797,"bracketPct":3.277325,"cumulativePct":60.817506}),
+    Object.freeze({"index":17,"weeklyLabel":"$1,700 - $1,799","weeklyMin":1700,"weeklyMax":1800,"annualMin":88400,"annualMax":93600,"count":526388,"cumulativeCount":7981185,"bracketPct":4.294363,"cumulativePct":65.111869}),
+    Object.freeze({"index":18,"weeklyLabel":"$1,800 - $1,899","weeklyMin":1800,"weeklyMax":1900,"annualMin":93600,"annualMax":98800,"count":311719,"cumulativeCount":8292904,"bracketPct":2.543057,"cumulativePct":67.654926}),
+    Object.freeze({"index":19,"weeklyLabel":"$1,900 - $1,999","weeklyMin":1900,"weeklyMax":2000,"annualMin":98800,"annualMax":104000,"count":377075,"cumulativeCount":8669979,"bracketPct":3.076242,"cumulativePct":70.731168}),
+    Object.freeze({"index":20,"weeklyLabel":"$2,000 - $2,099","weeklyMin":2000,"weeklyMax":2100,"annualMin":104000,"annualMax":109200,"count":416656,"cumulativeCount":9086635,"bracketPct":3.399151,"cumulativePct":74.130319}),
+    Object.freeze({"index":21,"weeklyLabel":"$2,100 - $2,199","weeklyMin":2100,"weeklyMax":2200,"annualMin":109200,"annualMax":114400,"count":243915,"cumulativeCount":9330550,"bracketPct":1.9899,"cumulativePct":76.120219}),
+    Object.freeze({"index":22,"weeklyLabel":"$2,200 - $2,299","weeklyMin":2200,"weeklyMax":2300,"annualMin":114400,"annualMax":119600,"count":381079,"cumulativeCount":9711629,"bracketPct":3.108907,"cumulativePct":79.229126}),
+    Object.freeze({"index":23,"weeklyLabel":"$2,300 - $2,399","weeklyMin":2300,"weeklyMax":2400,"annualMin":119600,"annualMax":124800,"count":216074,"cumulativeCount":9927703,"bracketPct":1.762769,"cumulativePct":80.991895}),
+    Object.freeze({"index":24,"weeklyLabel":"$2,400 - $2,499","weeklyMin":2400,"weeklyMax":2500,"annualMin":124800,"annualMax":130000,"count":169975,"cumulativeCount":10097678,"bracketPct":1.386685,"cumulativePct":82.37858}),
+    Object.freeze({"index":25,"weeklyLabel":"$2,500 - $2,599","weeklyMin":2500,"weeklyMax":2600,"annualMin":130000,"annualMax":135200,"count":263679,"cumulativeCount":10361357,"bracketPct":2.151138,"cumulativePct":84.529718}),
+    Object.freeze({"index":26,"weeklyLabel":"$2,600 - $2,699","weeklyMin":2600,"weeklyMax":2700,"annualMin":135200,"annualMax":140400,"count":136889,"cumulativeCount":10498246,"bracketPct":1.116764,"cumulativePct":85.646482}),
+    Object.freeze({"index":27,"weeklyLabel":"$2,700 - $2,799","weeklyMin":2700,"weeklyMax":2800,"annualMin":140400,"annualMax":145600,"count":276127,"cumulativeCount":10774373,"bracketPct":2.252691,"cumulativePct":87.899173}),
+    Object.freeze({"index":28,"weeklyLabel":"$2,800 - $2,899","weeklyMin":2800,"weeklyMax":2900,"annualMin":145600,"annualMax":150800,"count":102243,"cumulativeCount":10876616,"bracketPct":0.834116,"cumulativePct":88.733289}),
+    Object.freeze({"index":29,"weeklyLabel":"$2,900 - $2,999","weeklyMin":2900,"weeklyMax":3000,"annualMin":150800,"annualMax":156000,"count":78263,"cumulativeCount":10954879,"bracketPct":0.638483,"cumulativePct":89.371772}),
+    Object.freeze({"index":30,"weeklyLabel":"$3,000 - $3,099","weeklyMin":3000,"weeklyMax":3100,"annualMin":156000,"annualMax":161200,"count":143611,"cumulativeCount":11098490,"bracketPct":1.171603,"cumulativePct":90.543375}),
+    Object.freeze({"index":31,"weeklyLabel":"$3,100 - $3,199","weeklyMin":3100,"weeklyMax":3200,"annualMin":161200,"annualMax":166400,"count":66397,"cumulativeCount":11164887,"bracketPct":0.541678,"cumulativePct":91.085053}),
+    Object.freeze({"index":32,"weeklyLabel":"$3,200 - $3,299","weeklyMin":3200,"weeklyMax":3300,"annualMin":166400,"annualMax":171600,"count":155563,"cumulativeCount":11320450,"bracketPct":1.269109,"cumulativePct":92.354163}),
+    Object.freeze({"index":33,"weeklyLabel":"$3,300 - $3,399","weeklyMin":3300,"weeklyMax":3400,"annualMin":171600,"annualMax":176800,"count":55561,"cumulativeCount":11376011,"bracketPct":0.453276,"cumulativePct":92.807439}),
+    Object.freeze({"index":34,"weeklyLabel":"$3,400 - $3,499","weeklyMin":3400,"weeklyMax":3500,"annualMin":176800,"annualMax":182000,"count":64423,"cumulativeCount":11440434,"bracketPct":0.525574,"cumulativePct":93.333012}),
+    Object.freeze({"index":35,"weeklyLabel":"$3,500 - $3,599","weeklyMin":3500,"weeklyMax":3600,"annualMin":182000,"annualMax":187200,"count":76362,"cumulativeCount":11516796,"bracketPct":0.622974,"cumulativePct":93.955987}),
+    Object.freeze({"index":36,"weeklyLabel":"$3,600 - $3,699","weeklyMin":3600,"weeklyMax":3700,"annualMin":187200,"annualMax":192400,"count":55774,"cumulativeCount":11572570,"bracketPct":0.455014,"cumulativePct":94.411}),
+    Object.freeze({"index":37,"weeklyLabel":"$3,700 - $3,799","weeklyMin":3700,"weeklyMax":3800,"annualMin":192400,"annualMax":197600,"count":36648,"cumulativeCount":11609218,"bracketPct":0.298981,"cumulativePct":94.709981}),
+    Object.freeze({"index":38,"weeklyLabel":"$3,800 - $3,899","weeklyMin":3800,"weeklyMax":3900,"annualMin":197600,"annualMax":202800,"count":38213,"cumulativeCount":11647431,"bracketPct":0.311748,"cumulativePct":95.021729}),
+    Object.freeze({"index":39,"weeklyLabel":"$3,900 - $3,999","weeklyMin":3900,"weeklyMax":4000,"annualMin":202800,"annualMax":208000,"count":36853,"cumulativeCount":11684284,"bracketPct":0.300653,"cumulativePct":95.322382}),
+    Object.freeze({"index":40,"weeklyLabel":"$4,000 - $4,099","weeklyMin":4000,"weeklyMax":4100,"annualMin":208000,"annualMax":213200,"count":50752,"cumulativeCount":11735036,"bracketPct":0.414043,"cumulativePct":95.736426}),
+    Object.freeze({"index":41,"weeklyLabel":"$4,100 - $4,199","weeklyMin":4100,"weeklyMax":4200,"annualMin":213200,"annualMax":218400,"count":28762,"cumulativeCount":11763798,"bracketPct":0.234645,"cumulativePct":95.971071}),
+    Object.freeze({"index":42,"weeklyLabel":"$4,200 - $4,299","weeklyMin":4200,"weeklyMax":4300,"annualMin":218400,"annualMax":223600,"count":27087,"cumulativeCount":11790885,"bracketPct":0.22098,"cumulativePct":96.192051}),
+    Object.freeze({"index":43,"weeklyLabel":"$4,300 - $4,399","weeklyMin":4300,"weeklyMax":4400,"annualMin":223600,"annualMax":228800,"count":23882,"cumulativeCount":11814767,"bracketPct":0.194833,"cumulativePct":96.386885}),
+    Object.freeze({"index":44,"weeklyLabel":"$4,400 - $4,499","weeklyMin":4400,"weeklyMax":4500,"annualMin":228800,"annualMax":234000,"count":19141,"cumulativeCount":11833908,"bracketPct":0.156156,"cumulativePct":96.54304}),
+    Object.freeze({"index":45,"weeklyLabel":"$4,500 - $4,599","weeklyMin":4500,"weeklyMax":4600,"annualMin":234000,"annualMax":239200,"count":27769,"cumulativeCount":11861677,"bracketPct":0.226544,"cumulativePct":96.769585}),
+    Object.freeze({"index":46,"weeklyLabel":"$4,600 - $4,699","weeklyMin":4600,"weeklyMax":4700,"annualMin":239200,"annualMax":244400,"count":18451,"cumulativeCount":11880128,"bracketPct":0.150526,"cumulativePct":96.920111}),
+    Object.freeze({"index":47,"weeklyLabel":"$4,700 - $4,799","weeklyMin":4700,"weeklyMax":4800,"annualMin":244400,"annualMax":249600,"count":9888,"cumulativeCount":11890016,"bracketPct":0.080668,"cumulativePct":97.000779}),
+    Object.freeze({"index":48,"weeklyLabel":"$4,800 - $4,899","weeklyMin":4800,"weeklyMax":4900,"annualMin":249600,"annualMax":254800,"count":118534,"cumulativeCount":12008550,"bracketPct":0.967021,"cumulativePct":97.9678}),
+    Object.freeze({"index":49,"weeklyLabel":"$4,900 - $4,999","weeklyMin":4900,"weeklyMax":5000,"annualMin":254800,"annualMax":260000,"count":10803,"cumulativeCount":12019353,"bracketPct":0.088133,"cumulativePct":98.055932}),
+    Object.freeze({"index":50,"weeklyLabel":"$5,000 and over","weeklyMin":5000,"weeklyMax":null,"annualMin":260000,"annualMax":null,"count":238297,"cumulativeCount":12257650,"bracketPct":1.944068,"cumulativePct":100})
+  ]),
+}),
+  fullTime: Object.freeze({
+  ...{
+    "totalEmployees": 8450044,
+    "publishedDistributionTotalEmployees": 8450043,
+    "table1TotalEmployees": 8450560,
+    "bracketCount": 51,
+    "officialMedianWeekly": 1741,
+    "officialMedianAnnual": 90532,
+    "officialMeanWeekly": 2041.78,
+    "officialMeanAnnual": 106172.56,
+    "officialMedianHourly": 47.37,
+    "paretoTail": {
+      "thresholdWeekly": 5000,
+      "thresholdAnnual": 260000,
+      "tailShare": 0.027296,
+      "alpha": 2.968196,
+      "rSquared": 0.974156,
+      "fitMinWeekly": 3000,
+      "fitMinAnnual": 156000,
+      "knotCount": 21
+    }
+  },
+  brackets: Object.freeze([
+    Object.freeze({"index":0,"weeklyLabel":"$1 - $99","weeklyMin":0,"weeklyMax":100,"annualMin":0,"annualMax":5200,"count":5495,"cumulativeCount":5495,"bracketPct":0.065029,"cumulativePct":0.065029}),
+    Object.freeze({"index":1,"weeklyLabel":"$100 - $199","weeklyMin":100,"weeklyMax":200,"annualMin":5200,"annualMax":10400,"count":8794,"cumulativeCount":14289,"bracketPct":0.10407,"cumulativePct":0.1691}),
+    Object.freeze({"index":2,"weeklyLabel":"$200 - $299","weeklyMin":200,"weeklyMax":300,"annualMin":10400,"annualMax":15600,"count":14816,"cumulativeCount":29105,"bracketPct":0.175336,"cumulativePct":0.344436}),
+    Object.freeze({"index":3,"weeklyLabel":"$300 - $399","weeklyMin":300,"weeklyMax":400,"annualMin":15600,"annualMax":20800,"count":15504,"cumulativeCount":44609,"bracketPct":0.183478,"cumulativePct":0.527914}),
+    Object.freeze({"index":4,"weeklyLabel":"$400 - $499","weeklyMin":400,"weeklyMax":500,"annualMin":20800,"annualMax":26000,"count":44768,"cumulativeCount":89377,"bracketPct":0.529796,"cumulativePct":1.05771}),
+    Object.freeze({"index":5,"weeklyLabel":"$500 - $599","weeklyMin":500,"weeklyMax":600,"annualMin":26000,"annualMax":31200,"count":60150,"cumulativeCount":149527,"bracketPct":0.711831,"cumulativePct":1.769541}),
+    Object.freeze({"index":6,"weeklyLabel":"$600 - $699","weeklyMin":600,"weeklyMax":700,"annualMin":31200,"annualMax":36400,"count":69297,"cumulativeCount":218824,"bracketPct":0.820079,"cumulativePct":2.58962}),
+    Object.freeze({"index":7,"weeklyLabel":"$700 - $799","weeklyMin":700,"weeklyMax":800,"annualMin":36400,"annualMax":41600,"count":135380,"cumulativeCount":354204,"bracketPct":1.602122,"cumulativePct":4.191741}),
+    Object.freeze({"index":8,"weeklyLabel":"$800 - $899","weeklyMin":800,"weeklyMax":900,"annualMin":41600,"annualMax":46800,"count":148542,"cumulativeCount":502746,"bracketPct":1.757884,"cumulativePct":5.949626}),
+    Object.freeze({"index":9,"weeklyLabel":"$900 - $999","weeklyMin":900,"weeklyMax":1000,"annualMin":46800,"annualMax":52000,"count":303170,"cumulativeCount":805916,"bracketPct":3.587792,"cumulativePct":9.537418}),
+    Object.freeze({"index":10,"weeklyLabel":"$1,000 - $1,099","weeklyMin":1000,"weeklyMax":1100,"annualMin":52000,"annualMax":57200,"count":405824,"cumulativeCount":1211740,"bracketPct":4.802626,"cumulativePct":14.340044}),
+    Object.freeze({"index":11,"weeklyLabel":"$1,100 - $1,199","weeklyMin":1100,"weeklyMax":1200,"annualMin":57200,"annualMax":62400,"count":464819,"cumulativeCount":1676559,"bracketPct":5.500788,"cumulativePct":19.840832}),
+    Object.freeze({"index":12,"weeklyLabel":"$1,200 - $1,299","weeklyMin":1200,"weeklyMax":1300,"annualMin":62400,"annualMax":67600,"count":468424,"cumulativeCount":2144983,"bracketPct":5.54345,"cumulativePct":25.384282}),
+    Object.freeze({"index":13,"weeklyLabel":"$1,300 - $1,399","weeklyMin":1300,"weeklyMax":1400,"annualMin":67600,"annualMax":72800,"count":505482,"cumulativeCount":2650465,"bracketPct":5.982004,"cumulativePct":31.366286}),
+    Object.freeze({"index":14,"weeklyLabel":"$1,400 - $1,499","weeklyMin":1400,"weeklyMax":1500,"annualMin":72800,"annualMax":78000,"count":387443,"cumulativeCount":3037908,"bracketPct":4.5851,"cumulativePct":35.951387}),
+    Object.freeze({"index":15,"weeklyLabel":"$1,500 - $1,599","weeklyMin":1500,"weeklyMax":1600,"annualMin":78000,"annualMax":83200,"count":575635,"cumulativeCount":3613543,"bracketPct":6.812213,"cumulativePct":42.7636}),
+    Object.freeze({"index":16,"weeklyLabel":"$1,600 - $1,699","weeklyMin":1600,"weeklyMax":1700,"annualMin":83200,"annualMax":88400,"count":351148,"cumulativeCount":3964691,"bracketPct":4.155576,"cumulativePct":46.919176}),
+    Object.freeze({"index":17,"weeklyLabel":"$1,700 - $1,799","weeklyMin":1700,"weeklyMax":1800,"annualMin":88400,"annualMax":93600,"count":468431,"cumulativeCount":4433122,"bracketPct":5.543533,"cumulativePct":52.462709}),
+    Object.freeze({"index":18,"weeklyLabel":"$1,800 - $1,899","weeklyMin":1800,"weeklyMax":1900,"annualMin":93600,"annualMax":98800,"count":286646,"cumulativeCount":4719768,"bracketPct":3.392243,"cumulativePct":55.854952}),
+    Object.freeze({"index":19,"weeklyLabel":"$1,900 - $1,999","weeklyMin":1900,"weeklyMax":2000,"annualMin":98800,"annualMax":104000,"count":344856,"cumulativeCount":5064624,"bracketPct":4.081115,"cumulativePct":59.936067}),
+    Object.freeze({"index":20,"weeklyLabel":"$2,000 - $2,099","weeklyMin":2000,"weeklyMax":2100,"annualMin":104000,"annualMax":109200,"count":381476,"cumulativeCount":5446100,"bracketPct":4.514485,"cumulativePct":64.450552}),
+    Object.freeze({"index":21,"weeklyLabel":"$2,100 - $2,199","weeklyMin":2100,"weeklyMax":2200,"annualMin":109200,"annualMax":114400,"count":221975,"cumulativeCount":5668075,"bracketPct":2.626909,"cumulativePct":67.077461}),
+    Object.freeze({"index":22,"weeklyLabel":"$2,200 - $2,299","weeklyMin":2200,"weeklyMax":2300,"annualMin":114400,"annualMax":119600,"count":354652,"cumulativeCount":6022727,"bracketPct":4.197043,"cumulativePct":71.274505}),
+    Object.freeze({"index":23,"weeklyLabel":"$2,300 - $2,399","weeklyMin":2300,"weeklyMax":2400,"annualMin":119600,"annualMax":124800,"count":202733,"cumulativeCount":6225460,"bracketPct":2.399195,"cumulativePct":73.673699}),
+    Object.freeze({"index":24,"weeklyLabel":"$2,400 - $2,499","weeklyMin":2400,"weeklyMax":2500,"annualMin":124800,"annualMax":130000,"count":155675,"cumulativeCount":6381135,"bracketPct":1.842298,"cumulativePct":75.515997}),
+    Object.freeze({"index":25,"weeklyLabel":"$2,500 - $2,599","weeklyMin":2500,"weeklyMax":2600,"annualMin":130000,"annualMax":135200,"count":245806,"cumulativeCount":6626941,"bracketPct":2.908932,"cumulativePct":78.424929}),
+    Object.freeze({"index":26,"weeklyLabel":"$2,600 - $2,699","weeklyMin":2600,"weeklyMax":2700,"annualMin":135200,"annualMax":140400,"count":123397,"cumulativeCount":6750338,"bracketPct":1.460312,"cumulativePct":79.885241}),
+    Object.freeze({"index":27,"weeklyLabel":"$2,700 - $2,799","weeklyMin":2700,"weeklyMax":2800,"annualMin":140400,"annualMax":145600,"count":261319,"cumulativeCount":7011657,"bracketPct":3.092516,"cumulativePct":82.977757}),
+    Object.freeze({"index":28,"weeklyLabel":"$2,800 - $2,899","weeklyMin":2800,"weeklyMax":2900,"annualMin":145600,"annualMax":150800,"count":99331,"cumulativeCount":7110988,"bracketPct":1.175509,"cumulativePct":84.153266}),
+    Object.freeze({"index":29,"weeklyLabel":"$2,900 - $2,999","weeklyMin":2900,"weeklyMax":3000,"annualMin":150800,"annualMax":156000,"count":75589,"cumulativeCount":7186577,"bracketPct":0.89454,"cumulativePct":85.047806}),
+    Object.freeze({"index":30,"weeklyLabel":"$3,000 - $3,099","weeklyMin":3000,"weeklyMax":3100,"annualMin":156000,"annualMax":161200,"count":138914,"cumulativeCount":7325491,"bracketPct":1.643944,"cumulativePct":86.69175}),
+    Object.freeze({"index":31,"weeklyLabel":"$3,100 - $3,199","weeklyMin":3100,"weeklyMax":3200,"annualMin":161200,"annualMax":166400,"count":64754,"cumulativeCount":7390245,"bracketPct":0.766316,"cumulativePct":87.458065}),
+    Object.freeze({"index":32,"weeklyLabel":"$3,200 - $3,299","weeklyMin":3200,"weeklyMax":3300,"annualMin":166400,"annualMax":171600,"count":153555,"cumulativeCount":7543800,"bracketPct":1.817209,"cumulativePct":89.275275}),
+    Object.freeze({"index":33,"weeklyLabel":"$3,300 - $3,399","weeklyMin":3300,"weeklyMax":3400,"annualMin":171600,"annualMax":176800,"count":53931,"cumulativeCount":7597731,"bracketPct":0.638233,"cumulativePct":89.913508}),
+    Object.freeze({"index":34,"weeklyLabel":"$3,400 - $3,499","weeklyMin":3400,"weeklyMax":3500,"annualMin":176800,"annualMax":182000,"count":62040,"cumulativeCount":7659771,"bracketPct":0.734197,"cumulativePct":90.647706}),
+    Object.freeze({"index":35,"weeklyLabel":"$3,500 - $3,599","weeklyMin":3500,"weeklyMax":3600,"annualMin":182000,"annualMax":187200,"count":74826,"cumulativeCount":7734597,"bracketPct":0.88551,"cumulativePct":91.533216}),
+    Object.freeze({"index":36,"weeklyLabel":"$3,600 - $3,699","weeklyMin":3600,"weeklyMax":3700,"annualMin":187200,"annualMax":192400,"count":55002,"cumulativeCount":7789599,"bracketPct":0.650908,"cumulativePct":92.184124}),
+    Object.freeze({"index":37,"weeklyLabel":"$3,700 - $3,799","weeklyMin":3700,"weeklyMax":3800,"annualMin":192400,"annualMax":197600,"count":35846,"cumulativeCount":7825445,"bracketPct":0.424211,"cumulativePct":92.608334}),
+    Object.freeze({"index":38,"weeklyLabel":"$3,800 - $3,899","weeklyMin":3800,"weeklyMax":3900,"annualMin":197600,"annualMax":202800,"count":37116,"cumulativeCount":7862561,"bracketPct":0.43924,"cumulativePct":93.047575}),
+    Object.freeze({"index":39,"weeklyLabel":"$3,900 - $3,999","weeklyMin":3900,"weeklyMax":4000,"annualMin":202800,"annualMax":208000,"count":35983,"cumulativeCount":7898544,"bracketPct":0.425832,"cumulativePct":93.473407}),
+    Object.freeze({"index":40,"weeklyLabel":"$4,000 - $4,099","weeklyMin":4000,"weeklyMax":4100,"annualMin":208000,"annualMax":213200,"count":48472,"cumulativeCount":7947016,"bracketPct":0.57363,"cumulativePct":94.047037}),
+    Object.freeze({"index":41,"weeklyLabel":"$4,100 - $4,199","weeklyMin":4100,"weeklyMax":4200,"annualMin":213200,"annualMax":218400,"count":27682,"cumulativeCount":7974698,"bracketPct":0.327596,"cumulativePct":94.374633}),
+    Object.freeze({"index":42,"weeklyLabel":"$4,200 - $4,299","weeklyMin":4200,"weeklyMax":4300,"annualMin":218400,"annualMax":223600,"count":26476,"cumulativeCount":8001174,"bracketPct":0.313324,"cumulativePct":94.687957}),
+    Object.freeze({"index":43,"weeklyLabel":"$4,300 - $4,399","weeklyMin":4300,"weeklyMax":4400,"annualMin":223600,"annualMax":228800,"count":22516,"cumulativeCount":8023690,"bracketPct":0.26646,"cumulativePct":94.954417}),
+    Object.freeze({"index":44,"weeklyLabel":"$4,400 - $4,499","weeklyMin":4400,"weeklyMax":4500,"annualMin":228800,"annualMax":234000,"count":19141,"cumulativeCount":8042831,"bracketPct":0.22652,"cumulativePct":95.180936}),
+    Object.freeze({"index":45,"weeklyLabel":"$4,500 - $4,599","weeklyMin":4500,"weeklyMax":4600,"annualMin":234000,"annualMax":239200,"count":27327,"cumulativeCount":8070158,"bracketPct":0.323395,"cumulativePct":95.504331}),
+    Object.freeze({"index":46,"weeklyLabel":"$4,600 - $4,699","weeklyMin":4600,"weeklyMax":4700,"annualMin":239200,"annualMax":244400,"count":16988,"cumulativeCount":8087146,"bracketPct":0.20104,"cumulativePct":95.705371}),
+    Object.freeze({"index":47,"weeklyLabel":"$4,700 - $4,799","weeklyMin":4700,"weeklyMax":4800,"annualMin":244400,"annualMax":249600,"count":9744,"cumulativeCount":8096890,"bracketPct":0.115313,"cumulativePct":95.820684}),
+    Object.freeze({"index":48,"weeklyLabel":"$4,800 - $4,899","weeklyMin":4800,"weeklyMax":4900,"annualMin":249600,"annualMax":254800,"count":112557,"cumulativeCount":8209447,"bracketPct":1.332029,"cumulativePct":97.152713}),
+    Object.freeze({"index":49,"weeklyLabel":"$4,900 - $4,999","weeklyMin":4900,"weeklyMax":5000,"annualMin":254800,"annualMax":260000,"count":9941,"cumulativeCount":8219388,"bracketPct":0.117644,"cumulativePct":97.270357}),
+    Object.freeze({"index":50,"weeklyLabel":"$5,000 and over","weeklyMin":5000,"weeklyMax":null,"annualMin":260000,"annualMax":null,"count":230656,"cumulativeCount":8450044,"bracketPct":2.729643,"cumulativePct":100})
+  ]),
+}),
+});
+
+/** Default national distribution (All Australian employees, 51 brackets). */
+export const AU_INCOME_BRACKETS = AU_INCOME_COHORTS.all.brackets;
