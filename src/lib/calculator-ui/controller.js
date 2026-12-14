@@ -1,6 +1,6 @@
 // src/lib/calculator-ui/controller.js
 // Main orchestrator for SalaryCalculator: manages inputs, recent history,
-// Advanced Settings drawer, Breakdown table, Sticky Bar, Visual Dashboard,
+// Advanced Settings drawer, Breakdown table, Visual Dashboard,
 // and Layer 3 Income Tax Bento card.
 
 import {
@@ -23,7 +23,6 @@ import {
   getCalculatorLabels,
   getPageCopy,
 } from '../i18n.js';
-import { createStickyBarController } from './sticky-bar.js';
 import { createVisualDashboardController } from './visual-dashboard.js';
 import { createTaxBracketCardController } from './tax-bracket-card.js';
 import { createInflationPreviewCardController } from './inflation-preview-card.js';
@@ -80,7 +79,6 @@ function initSingleCalculator(root) {
   let hasUserEdited = false;
   let recordTimer = null;
 
-  const elControlsCard = root.querySelector('[data-el="controls-card"]');
   const elFinancialYear = root.querySelector('[data-el="financialYear"]');
   const elFyDropdown = root.querySelector('[data-pg-dropdown="financialYear"]');
   const elFyTrigger = elFyDropdown?.querySelector('[data-pg-trigger]');
@@ -135,11 +133,6 @@ function initSingleCalculator(root) {
   attachCurrencyInputFormatting(elDeductions);
 
   // Child sub-controllers
-  const stickyBar = createStickyBarController(root, {
-    controlsEl: elControlsCard,
-    amountInputEl: elAmount,
-  });
-
   const taxCard = createTaxBracketCardController(root);
   const inflationCard = createInflationPreviewCardController(root);
   const taxAllocCard = createTaxAllocationPreviewCardController(root);
@@ -505,14 +498,6 @@ function initSingleCalculator(root) {
       setOut(`net-${k}`, formatAud(p.netPay));
       setOut(`sup-${k}`, formatAud(p.superannuation));
     }
-
-    // Sticky Bar
-    stickyBar.update({
-      lang: currentLang,
-      financialYear,
-      annualGross: res.annual.gross,
-      annualNet: res.annual.netPay,
-    });
 
     // Layer 2: Visual Dashboard (slider mirrors annual input directly when in annual mode)
     const sliderValue =

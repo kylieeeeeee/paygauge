@@ -9,7 +9,6 @@ import { formatRatePct } from '../lib/au-insights.js';
 import { formatNumberWithCommas } from '../lib/format-number-input.js';
 import { getCalculatorLabels } from '../lib/i18n.js';
 
-import StickySalaryBar from './calculator/StickySalaryBar.astro';
 import AdvancedSettingsDrawer from './calculator/AdvancedSettingsDrawer.astro';
 import BreakdownPanel from './calculator/BreakdownPanel.astro';
 import VisualDashboard from './calculator/VisualDashboard.astro';
@@ -64,15 +63,6 @@ const initialAnnualForSlider =
   data-label-annual={labels.amountAnnual}
   data-label-hourly={labels.amountHourly}
 >
-  <!-- Top Sticky Salary Bar (appears when scrolled past main controls) -->
-  <StickySalaryBar
-    lang={lang}
-    financialYear={activeFinancialYear}
-    annualGross={initRes.annual.gross}
-    annualNet={initRes.annual.netPay}
-    labels={labels}
-  />
-
   <!-- Top Residency Capsule Segmented Tabs (aligned with /au/tax-rates & /au/tax-allocation) -->
   <div
     class="calc-res-tabs"
