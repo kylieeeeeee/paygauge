@@ -276,7 +276,7 @@ export function createVisualDashboardController(root, { onSliderInput, onSliderC
     const superCopy = formatSuperBandCopy(lang, pkg);
     if (elSuperBadge) elSuperBadge.textContent = superCopy.badge;
     if (elSuperTotal) {
-      elSuperTotal.textContent = formatAud(pkg.totalSuper);
+      elSuperTotal.textContent = `${pkg.usedPct.toFixed(1)}%`;
       elSuperTotal.classList.toggle('is-warn', pkg.capExceeded);
     }
     const hasBothSuper = pkg.employerPctOfCap > 0 && pkg.sacrificePctOfCap > 0;
@@ -309,7 +309,7 @@ export function createVisualDashboardController(root, { onSliderInput, onSliderC
         : dict.calculator.donutCapRemLabel;
     }
     if (elSuperRemVal) {
-      elSuperRemVal.textContent = formatAud(pkg.capExceeded ? pkg.capExcess : pkg.remainingCap);
+      elSuperRemVal.textContent = formatAud(pkg.capExceeded ? pkg.excessCap : pkg.remainingCap);
       elSuperRemVal.classList.toggle('is-warn', pkg.capExceeded);
     }
   }

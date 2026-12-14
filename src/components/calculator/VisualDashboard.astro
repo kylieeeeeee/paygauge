@@ -188,15 +188,12 @@ const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
     <div class="card bands-card">
       <div class="band-block">
         <div class="band-header">
-          <div>
-            <h2 class="dash-card-title" data-i18n="superBandTitle">{labels.superBandTitle}</h2>
-            <p class="band-sub" data-dash="super-band-badge">{superBandCopy.badge}</p>
-          </div>
+          <h2 class="dash-card-title" data-i18n="superBandTitle">{labels.superBandTitle}</h2>
           <strong
             class={pkg.capExceeded ? 'band-stat is-warn' : 'band-stat'}
             data-dash="super-band-total"
           >
-            {formatAud(pkg.totalSuper)}
+            {`${pkg.usedPct.toFixed(1)}%`}
           </strong>
         </div>
 
@@ -230,7 +227,7 @@ const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
             class={pkg.capExceeded ? 'is-warn' : ''}
             data-dash="super-rem-val"
           >
-            {formatAud(pkg.capExceeded ? pkg.capExcess : pkg.remainingCap)}
+            {formatAud(pkg.capExceeded ? pkg.excessCap : pkg.remainingCap)}
           </strong>
         </div>
       </div>
@@ -610,7 +607,7 @@ const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
   .band-header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: baseline;
     gap: 10px;
   }
 
@@ -625,7 +622,7 @@ const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
     font-family: 'Inter', -apple-system, sans-serif;
     font-size: 16px;
     font-weight: 700;
-    color: var(--text);
+    color: var(--chart-super);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }

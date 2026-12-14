@@ -37,8 +37,8 @@ export const LOCALES = Object.freeze([
     nativeLabel: '繁體中文',
     shortLabel: '繁中',
     isDefault: false,
-    defaultSalaryMode: 'hourly',
-    defaultSalaryAmount: 26,
+    defaultSalaryMode: 'annual',
+    defaultSalaryAmount: 80000,
   }),
   Object.freeze({
     code: 'zh-CN',
@@ -49,8 +49,8 @@ export const LOCALES = Object.freeze([
     nativeLabel: '简体中文',
     shortLabel: '简中',
     isDefault: false,
-    defaultSalaryMode: 'hourly',
-    defaultSalaryAmount: 26,
+    defaultSalaryMode: 'annual',
+    defaultSalaryAmount: 80000,
   }),
   Object.freeze({
     code: 'ko',
@@ -61,8 +61,8 @@ export const LOCALES = Object.freeze([
     nativeLabel: '한국어',
     shortLabel: 'KO',
     isDefault: false,
-    defaultSalaryMode: 'hourly',
-    defaultSalaryAmount: 26,
+    defaultSalaryMode: 'annual',
+    defaultSalaryAmount: 80000,
   }),
   Object.freeze({
     code: 'ja',
@@ -73,8 +73,8 @@ export const LOCALES = Object.freeze([
     nativeLabel: '日本語',
     shortLabel: 'JA',
     isDefault: false,
-    defaultSalaryMode: 'hourly',
-    defaultSalaryAmount: 26,
+    defaultSalaryMode: 'annual',
+    defaultSalaryAmount: 80000,
   }),
   Object.freeze({
     code: 'es',
@@ -85,8 +85,8 @@ export const LOCALES = Object.freeze([
     nativeLabel: 'Español',
     shortLabel: 'ES',
     isDefault: false,
-    defaultSalaryMode: 'hourly',
-    defaultSalaryAmount: 26,
+    defaultSalaryMode: 'annual',
+    defaultSalaryAmount: 80000,
   }),
   Object.freeze({
     code: 'vi',
@@ -97,8 +97,8 @@ export const LOCALES = Object.freeze([
     nativeLabel: 'Tiếng Việt',
     shortLabel: 'VI',
     isDefault: false,
-    defaultSalaryMode: 'hourly',
-    defaultSalaryAmount: 26,
+    defaultSalaryMode: 'annual',
+    defaultSalaryAmount: 80000,
   }),
   Object.freeze({
     code: 'th',
@@ -109,8 +109,8 @@ export const LOCALES = Object.freeze([
     nativeLabel: 'ไทย',
     shortLabel: 'TH',
     isDefault: false,
-    defaultSalaryMode: 'hourly',
-    defaultSalaryAmount: 26,
+    defaultSalaryMode: 'annual',
+    defaultSalaryAmount: 80000,
   }),
   Object.freeze({
     code: 'id',
@@ -121,8 +121,8 @@ export const LOCALES = Object.freeze([
     nativeLabel: 'Bahasa Indonesia',
     shortLabel: 'ID',
     isDefault: false,
-    defaultSalaryMode: 'hourly',
-    defaultSalaryAmount: 26,
+    defaultSalaryMode: 'annual',
+    defaultSalaryAmount: 80000,
   }),
 ]);
 
