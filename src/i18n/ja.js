@@ -25,6 +25,15 @@ export const ja = Object.freeze({
     incomePercentileTitle: 'オーストラリア所得パーセンタイル試算 (ABS 公式賃金分布) | PayGauge',
     incomePercentileDescription:
       'ABS 6337.0（2025年8月）公式賃金分布に基づき、全雇用者・フルタイム雇用者における年収パーセンタイル、週給区分、中央値・平均値との差、P10–P99 基準を確認できます。',
+    privacyTitle: 'プライバシーポリシー | PayGauge',
+    privacyDescription:
+      'PayGauge プライバシーポリシー：すべての給与・税金計算はお使いのブラウザ内で完結し、サーバーへの個人情報送信は一切ありません。localStorage および Google AdSense・Analytics の Cookie について。',
+    termsTitle: '利用規約・免責事項 | PayGauge',
+    termsDescription:
+      'PayGauge 利用規約・免責事項：対応各国の公的データ出典、一般情報提供の免責、統計補間の誤差範囲および知的財産権について。',
+    aboutTitle: 'PayGauge について・お問い合わせ | PayGauge',
+    aboutDescription:
+      '無料・登録不要・プライバシー重視で各国の公的データに基づく給与・税金・インフレ・所得パーセンタイル計算ツール PayGauge のご案内。',
   }),
 
   nav: Object.freeze({
@@ -53,6 +62,12 @@ export const ja = Object.freeze({
       '出典: オーストラリア連邦予算 FY 2026–27（Budget Paper No. 1, Statement 6, Table 6.3）および ATO 公表税率。個人所得税（任意で 2% メディケア税 Medicare Levy を含む）を対象とし、HECS-HELP 返済額は含みません。',
     incomePercentile:
       '出典: オーストラリア統計局 ABS 6337.0 Employee Earnings（2025年8月、豪州全雇用者対象）。週給 $100 刻みの公式分布から線形補間（高所得帯は Pareto 推計）し週給 × 52 で年換算しているため、元標本の中央値と約 1% の差が生じる場合があります。',
+    legalPage: 'PayGauge — 無料・プライバシー重視の公的データに基づく給与・税務計算ツール。',
+    legal: Object.freeze({
+      about: 'サイトについて',
+      privacy: 'プライバシー',
+      terms: '利用規約',
+    }),
   }),
 
   // Optional audience-specific explanatory notes (tailored for Japanese WHM & international students)
@@ -433,5 +448,81 @@ export const ja = Object.freeze({
     previewTitle: '所得パーセンタイル',
     previewCta: '全体分布と P10–P99 を見る',
     aboveChartNote: '$364k グラフ上限を超過（高所得 Pareto 帯）',
+  }),
+
+  legal: Object.freeze({
+    lastUpdatedLabel: '最終更新日：{lastUpdated}',
+    contactLabel: 'お問い合わせメール',
+    backToCalculator: '給与計算機に戻る',
+    privacy: Object.freeze({
+      heading: 'プライバシーポリシー',
+      intro:
+        'PayGauge は、個人の財務プライバシーを守りながら、対応各国の手取り給与、所得税、年金拠出、インフレ購買力、所得パーセンタイルを素早く試算できるよう設計されています。',
+      localCalcTitle: '100% ブラウザ内完結計算 — サーバーへの個人情報送信なし',
+      localCalcBody:
+        '年収、時給、年金、税率、インフレ、所得パーセンタイルのすべての計算はお使いのブラウザ内の JavaScript で完結します。入力された給与額、税務区分、ローン返済、控除額、税引前拠出などの数値が PayGauge のサーバーへ送信または保存されることは一切ありません。',
+      storageTitle: 'ブラウザのローカルストレージ（localStorage）',
+      storageBody:
+        'PayGauge は、ダーク／ライトテーマ、表示言語、サイドバー開閉状態、および端末内に保存される最近の計算ショートカットなど、表示設定の保持のみを目的としてブラウザの localStorage を使用します。これらはブラウザの設定からいつでも消去できます。',
+      adsAnalyticsTitle: 'サードパーティ Cookie、Google AdSense および Google Analytics について',
+      adsAnalyticsBody:
+        'PayGauge を無料で提供し全体の匿名利用状況を把握するため、Google Analytics および Google AdSense などのサードパーティサービスを利用する場合があります。Google を含む第三者配信事業者は、Cookie または類似の識別子を使用して集計トラフィックを計測し、ユーザーの当サイトや他サイトへの過去のアクセス情報に基づいて広告を配信します。Google が広告 Cookie を使用することにより、Google やそのパートナーは PayGauge および他サイトへのアクセス情報に基づき適切な広告を表示できます。',
+      adsOptOutLead:
+        'パーソナライズ広告は、Google 広告設定ページからいつでも管理・無効化できます：',
+      adsOptOutLinkText: 'Google 広告設定（adssettings.google.com）',
+      contactTitle: 'プライバシーに関するお問い合わせ',
+      contactBody:
+        '本プライバシーポリシーやサードパーティ Cookie の取り扱いに関するご質問は、{contactEmail} までご連絡ください。',
+    }),
+    terms: Object.freeze({
+      heading: '利用規約・免責事項',
+      intro:
+        'PayGauge にアクセスまたは利用することにより、以下の利用規約および免責事項に同意したものとみなされます。',
+      notAdviceTitle: '一般情報提供のみ — 税務・会計・法律・金融助言ではありません',
+      notAdviceBody:
+        'PayGauge が提供するすべての計算機、税率表、グラフ、試算値は一般的な情報提供および教育目的の参考値であり、正式な税務、会計、法律、年金、または金融アドバイスを構成するものではありません。実際の確定申告や財務判断にあたっては、各国の登録税理士、公認会計士、または税務当局にご確認ください。',
+      sourcesTitle: '公的データ出典および統計推計誤差に関する免責',
+      sourcesBody:
+        '当サイトの計算は、対応各国の政府機関が公表する公的データに基づいています（各国の税務当局による税率・控除基準、統計局による消費者物価指数や賃金分布、政府予算書など。オーストラリアでは ATO・ABS・連邦予算書を参照）。期間間のインフレ換算、週給・月給の年額換算、区分線形補間や高所得帯の Pareto 推計には、個別の課税決定や元マイクロデータと比較して合理的な端数処理および統計誤差が含まれます。',
+      ipTitle: '知的財産権',
+      ipBody:
+        '公的政府データの著作権は各国の政府機関に帰属し、各公開ライセンスに基づき利用しています。PayGauge 独自の UI デザイン、チャート、計算コードおよび多言語テキストは著作権法で保護されており、無断での商業転載・複製を禁じます。',
+      liabilityTitle: '免責・責任の制限',
+      liabilityBody:
+        '法定税率および公的データの正確性と最新性の維持に努めておりますが、PayGauge はいかなる明示または黙示の保証もなく「現状有姿」で提供されます。当サイトの試算結果に依拠して生じた一切の損害について、PayGauge および運営者は責任を負いません。お問い合わせ：{contactEmail}',
+    }),
+    about: Object.freeze({
+      heading: 'PayGauge について',
+      intro:
+        'PayGauge は、各国の公的データに基づき、分かりやすさ・高速動作・プライバシー保護を重視して作られた無料の給与・税率・インフレ・税金の使い道・所得パーセンタイル計算ツールです。',
+      principlesTitle: 'PayGauge の基本方針',
+      principleFreeTitle: '完全無料・登録不要',
+      principleFreeBody:
+        'アカウント登録やログイン、課金なしで、すべての計算ツールと公的データビューアをすぐにご利用いただけます。',
+      principlePrivacyTitle: 'プライバシー・バイ・デザイン',
+      principlePrivacyBody:
+        '給与・税金計算はすべてお使いのブラウザ内で完結します。氏名や納税者番号、勤務先情報の入力を求めず、給与数値をサーバーへ送信することもありません。',
+      principleDataTitle: '公的データに基づく透明性',
+      principleDataBody:
+        '対応各国の税率、控除基準、物価指数、政府予算配分比、賃金分布はすべて各国の税務当局・統計局・財務省の公表資料から整備しています。',
+      contactTitle: 'お問い合わせ・フィードバック',
+      contactBody:
+        '税率改定情報、翻訳の改善提案、対応国や新機能のご要望などは {contactEmail} までお気軽にご連絡ください。',
+      faqTitle: 'よくある質問',
+      faqQ1: 'PayGauge は無料で、アカウント登録は不要ですか？',
+      faqA1: 'はい。PayGauge のすべての計算ツールは登録・ログイン不要で完全無料にてご利用いただけます。',
+      faqQ2: '入力した給与情報がサーバーに保存・送信されることはありますか？',
+      faqA2: 'いいえ。給与、税金、年金、インフレの計算は 100% ブラウザ内で実行され、入力データが PayGauge サーバーへ送信されることはありません。',
+      faqQ3: '各国の税務・経済データの出典は何ですか？',
+      faqA3: '対応各国の税務当局、統計局、財務省の公式公表資料を出典としています（例：オーストラリアでは ATO、ABS、連邦予算書 Budget Paper No. 1）。',
+      faqQ4: 'PayGauge の試算結果は公式な税務・金融アドバイスになりますか？',
+      faqA4: 'いいえ。一般的な情報提供および試算参考用であり、各国の税理士・会計士や税務当局の正式な査定に代わるものではありません。',
+    }),
+    salaryFaq: Object.freeze({
+      q1: 'オーストラリア FY {fyDisplay} で年収 ${amount} の手取り額はいくらですか？',
+      a1: 'FY {fyDisplay} の税務居住者基準（HECS-HELP・MLS 除く）で年収 ${amount} の場合、推定手取り額は年間 {netAnnual}（隔週 {netFortnightly}）です。所得税 {incomeTax} と Medicare Levy {medicareLevy} が差し引かれます。',
+      q2: 'オーストラリア FY {fyDisplay} で年収 ${amount} のスーパー（Super）はいくらですか？',
+      a2: 'FY {fyDisplay} の法定 Superannuation Guarantee 率 {superPct}% により、年収 ${amount} に上乗せして雇用主が拠出するスーパーは年間 {superAnnual} です。',
+    }),
   }),
 });

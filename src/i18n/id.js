@@ -26,6 +26,15 @@ export const id = Object.freeze({
     incomePercentileTitle: 'Persentil Pendapatan Australia (Distribusi Gaji ABS) | PayGauge',
     incomePercentileDescription:
       'Cek posisi persentil gaji Anda di antara pekerja Australia (semua atau penuh waktu) berdasarkan data resmi ABS 6337.0 Agustus 2025, median, rata-rata, dan batas P10–P99.',
+    privacyTitle: 'Kebijakan Privasi | PayGauge',
+    privacyDescription:
+      'Kebijakan Privasi PayGauge: 100% perhitungan gaji dan pajak berjalan lokal di browser tanpa unggah data pribadi ke server, penggunaan minimal localStorage, serta keterbukaan cookie Google AdSense & Analytics.',
+    termsTitle: 'Ketentuan Penggunaan & Penafian | PayGauge',
+    termsDescription:
+      'Ketentuan Penggunaan & Penafian PayGauge: sumber data publik resmi di negara yang didukung, penafian informasi umum, toleransi estimasi statistik, dan hak kekayaan intelektual.',
+    aboutTitle: 'Tentang PayGauge & Kontak | PayGauge',
+    aboutDescription:
+      'Kenali PayGauge — rangkaian kalkulator gaji, pajak, inflasi, dan persentil pendapatan yang gratis, tanpa registrasi, mengutamakan privasi, dan berbasis data publik resmi.',
   }),
 
   nav: Object.freeze({
@@ -54,6 +63,12 @@ export const id = Object.freeze({
       'Sumber: Anggaran Federal Australia FY 2026–27 (Budget Paper No. 1, Statement 6, Table 6.3) & tarif ATO. Mengalokasikan pajak penghasilan pribadi (opsional termasuk 2% Medicare Levy); tidak termasuk HECS-HELP.',
     incomePercentile:
       'Sumber: ABS 6337.0 Employee Earnings (Agustus 2025, pekerja di Australia). Interpolasi linear bertahap per rentang mingguan $100 (ekor kanan Pareto), disetahunkan mingguan × 52 (selisih ~1% dari median survei).',
+    legalPage: 'PayGauge — Kalkulator gaji dan pajak gratis yang mengutamakan privasi, berbasis data publik resmi.',
+    legal: Object.freeze({
+      about: 'Tentang',
+      privacy: 'Privasi',
+      terms: 'Ketentuan',
+    }),
   }),
 
   audienceNotes: Object.freeze({
@@ -141,7 +156,7 @@ export const id = Object.freeze({
     donutTitle: 'Pembagian Paket Total',
     donutCenterLabel: 'Paket total',
     donutNet: 'Gaji bersih',
-    donutTax: 'Pajak & pungutan',
+    donutTax: 'Pajak & levy',
     donutSuper: 'Total Super',
     donutCapRemLabel: 'Sisa kuota Super',
     donutCapExcessLabel: 'Melebihi batas konsesional',
@@ -433,5 +448,81 @@ export const id = Object.freeze({
     previewTitle: 'Persentil Pendapatan',
     previewCta: 'Lihat kurva lengkap & P10–P99',
     aboveChartNote: 'Melebihi rentang grafik $364k (ekor kanan Pareto)',
+  }),
+
+  legal: Object.freeze({
+    lastUpdatedLabel: 'Terakhir diperbarui: {lastUpdated}',
+    contactLabel: 'Email kontak',
+    backToCalculator: 'Kembali ke Kalkulator Gaji',
+    privacy: Object.freeze({
+      heading: 'Kebijakan Privasi',
+      intro:
+        'PayGauge dirancang untuk membantu Anda memperkirakan gaji bersih, pajak, iuran pensiun, inflasi, dan persentil pendapatan di negara-negara yang didukung tanpa mengorbankan privasi finansial Anda.',
+      localCalcTitle: '100% Perhitungan Lokal di Browser — Tanpa Unggah Data Pribadi ke Server',
+      localCalcBody:
+        'Seluruh perhitungan gaji tahunan, upah per jam, dana pensiun, tarif pajak, inflasi, dan persentil pendapatan dijalankan sepenuhnya di browser Anda menggunakan JavaScript sisi klien. Angka gaji, status pajak, pinjaman pendidikan, potongan kerja, dan iuran sebelum pajak yang Anda masukkan tidak pernah dikirim atau disimpan di server PayGauge.',
+      storageTitle: 'Penyimpanan Lokal Browser (localStorage)',
+      storageBody:
+        'PayGauge hanya menggunakan localStorage browser untuk menyimpan preferensi tampilan Anda — yaitu tema terang/gelap, bahasa antarmuka, status bilah samping, serta pintasan angka gaji terbaru yang tersimpan lokal di perangkat Anda. Anda dapat menghapus data ini kapan saja melalui pengaturan browser.',
+      adsAnalyticsTitle: 'Cookie Pihak Ketiga, Google AdSense & Google Analytics',
+      adsAnalyticsBody:
+        'Untuk menjaga PayGauge tetap gratis dan memahami tren kunjungan secara agregat, kami dapat menggunakan layanan pihak ketiga seperti Google Analytics dan Google AdSense. Vendor pihak ketiga, termasuk Google, menggunakan cookie atau pengenal serupa untuk mengukur lalu lintas agregat dan menayangkan iklan berdasarkan kunjungan pengguna sebelumnya ke situs ini atau situs web lain di internet. Penggunaan cookie periklanan oleh Google memungkinkan Google dan mitranya menayangkan iklan berdasarkan kunjungan Anda ke PayGauge dan/atau situs lain.',
+      adsOptOutLead:
+        'Anda dapat meninjau atau menonaktifkan iklan yang dipersonalisasi kapan saja melalui Pengaturan Iklan Google:',
+      adsOptOutLinkText: 'Pengaturan Iklan Google (adssettings.google.com)',
+      contactTitle: 'Pertanyaan Privasi',
+      contactBody:
+        'Jika Anda memiliki pertanyaan tentang Kebijakan Privasi ini atau pengelolaan cookie pihak ketiga di PayGauge, silakan hubungi kami melalui email di {contactEmail}.',
+    }),
+    terms: Object.freeze({
+      heading: 'Ketentuan Penggunaan & Penafian',
+      intro:
+        'Dengan mengakses atau menggunakan PayGauge, Anda menyetujui ketentuan penggunaan dan penafian informasi umum berikut ini.',
+      notAdviceTitle: 'Hanya Informasi Umum — Bukan Nasihat Profesional',
+      notAdviceBody:
+        'Semua kalkulator, tabel tarif, grafik, dan estimasi di PayGauge disediakan semata-mata untuk tujuan informasi umum dan edukasi. Tidak ada bagian dari situs ini yang merupakan nasihat pajak, akuntansi, hukum, dana pensiun, atau keuangan resmi. Sebelum mengambil keputusan pajak atau finansial, konsultasikan dengan konsultan pajak terdaftar, akuntan berlisensi, atau otoritas pajak negara terkait.',
+      sourcesTitle: 'Sumber Data Publik Resmi & Toleransi Estimasi Statistik',
+      sourcesBody:
+        'Perhitungan disusun dari publikasi resmi pemerintah di setiap negara yang didukung, termasuk tabel pajak dari otoritas pajak nasional, indeks harga konsumen (CPI) dan statistik gaji dari badan statistik resmi, serta dokumen anggaran negara (seperti ATO, ABS, dan Departemen Keuangan untuk Australia). Konversi daya beli lintas periode, penyetahunan gaji berkala, serta interpolasi linear bertahap dan estimasi ekor kanan Pareto secara alami memiliki toleransi pembulatan dan statistik yang wajar dibandingkan penetapan pajak individual atau data mikro mentah.',
+      ipTitle: 'Hak Kekayaan Intelektual',
+      ipBody:
+        'Hak cipta data publik pemerintah tetap menjadi milik pemerintah dan lembaga resmi masing-masing negara sesuai lisensi publiknya. Desain antarmuka, visualisasi, perangkat lunak perhitungan, dan salinan multibahasa asli PayGauge dilindungi hukum hak cipta dan tidak boleh dipublikasikan ulang secara komersial tanpa izin.',
+      liabilityTitle: 'Batasan Tanggung Jawab',
+      liabilityBody:
+        'Meskipun kami berupaya menjaga tarif dan data publik tetap akurat dan mutakhir, PayGauge disediakan "sebagaimana adanya" tanpa jaminan apa pun. PayGauge dan pengelolanya tidak bertanggung jawab atas kerugian atau kerusakan akibat ketergantungan pada estimasi dari situs ini. Pertanyaan: {contactEmail}.',
+    }),
+    about: Object.freeze({
+      heading: 'Tentang PayGauge',
+      intro:
+        'PayGauge adalah rangkaian kalkulator gratis untuk menghitung gaji, pajak, inflasi, alokasi anggaran publik, dan persentil pendapatan, dibangun dari data publik resmi setiap negara dengan fokus pada kejelasan, kecepatan, dan privasi.',
+      principlesTitle: 'Prinsip Utama Kami',
+      principleFreeTitle: 'Gratis & Tanpa Registrasi',
+      principleFreeBody:
+        'Semua kalkulator dan penjelajah data resmi langsung dapat digunakan tanpa membuat akun, berlangganan, atau membayar.',
+      principlePrivacyTitle: 'Privasi Sejak Awal',
+      principlePrivacyBody:
+        'Seluruh perhitungan gaji dan pajak dijalankan secara lokal di browser Anda. Kami tidak pernah meminta nama, nomor wajib pajak, atau detail pemberi kerja, dan tidak pernah mengunggah data gaji ke server.',
+      principleDataTitle: 'Berlandaskan Data Publik Resmi',
+      principleDataBody:
+        'Tarif pajak, ambang batas, seri inflasi, porsi belanja anggaran pemerintah, dan distribusi gaji disusun langsung dari dokumen resmi otoritas pajak, badan statistik, dan kementerian keuangan di setiap negara yang didukung.',
+      contactTitle: 'Kontak & Masukan',
+      contactBody:
+        'Menemukan pembaruan tarif pajak, saran terjemahan, atau usulan negara/fitur baru? Hubungi kami kapan saja di {contactEmail}.',
+      faqTitle: 'Pertanyaan yang Sering Diajukan',
+      faqQ1: 'Apakah PayGauge gratis dan tidak memerlukan akun?',
+      faqA1: 'Ya. Semua kalkulator dan alat referensi PayGauge sepenuhnya gratis tanpa perlu mendaftar atau masuk.',
+      faqQ2: 'Apakah PayGauge menyimpan atau mengunggah informasi gaji saya?',
+      faqA2: 'Tidak. Semua perhitungan gaji, pajak, dana pensiun, dan inflasi berjalan 100% lokal di browser Anda dan tidak pernah diunggah ke server PayGauge.',
+      faqQ3: 'Dari mana asal data pajak dan ekonomi berbagai negara di PayGauge?',
+      faqA3: 'Bersumber langsung dari otoritas pajak, badan statistik nasional, dan dokumen anggaran resmi di setiap negara yang didukung (misalnya ATO, ABS, dan Budget Paper No. 1 untuk Australia).',
+      faqQ4: 'Apakah hasil PayGauge merupakan nasihat pajak atau keuangan resmi?',
+      faqA4: 'Bukan. PayGauge hanya menyediakan estimasi umum untuk informasi dan perencanaan, bukan pengganti konsultan pajak terdaftar, akuntan, atau penetapan resmi otoritas pajak.',
+    }),
+    salaryFaq: Object.freeze({
+      q1: 'Berapa gaji bersih dari ${amount} setelah pajak di Australia pada FY {fyDisplay}?',
+      a1: 'Untuk gaji kotor ${amount} per tahun di Australia pada FY {fyDisplay} (residen pajak, tanpa HECS-HELP dan MLS), perkiraan gaji bersih adalah {netAnnual} per tahun ({netFortnightly} per dua minggu), setelah pajak penghasilan {incomeTax} dan Medicare Levy {medicareLevy}.',
+      q2: 'Berapa dana pensiun (Super) untuk gaji ${amount} pada FY {fyDisplay}?',
+      a2: 'Dengan tarif wajib Superannuation Guarantee {superPct}% pada FY {fyDisplay}, pemberi kerja membayarkan {superAnnual} per tahun ke dana Super di luar gaji pokok ${amount}.',
+    }),
   }),
 });

@@ -149,7 +149,8 @@ const initialClipWidth = !chart.hasUserMarker
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 4px 12px;
   }
 
   .tc-title {
@@ -157,6 +158,7 @@ const initialClipWidth = !chart.hasUserMarker
     font-weight: 700;
     letter-spacing: -0.015em;
     color: var(--text);
+    min-width: 0;
   }
 
   .tc-chart-wrap {

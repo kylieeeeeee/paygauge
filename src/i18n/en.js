@@ -24,6 +24,15 @@ export const en = Object.freeze({
     incomePercentileTitle: 'Australia Income Percentile Calculator (ABS Earnings Distribution) | PayGauge',
     incomePercentileDescription:
       'Find your income percentile among Australian employees (all or full-time) using official ABS 6337.0 August 2025 earnings brackets, median/mean benchmarks, and P10–P99 thresholds.',
+    privacyTitle: 'Privacy Policy | PayGauge',
+    privacyDescription:
+      'PayGauge Privacy Policy: 100% browser-side salary and tax calculations with zero server uploads, minimal localStorage preferences, and Google AdSense & Analytics cookie disclosures.',
+    termsTitle: 'Terms of Use & Disclaimer | PayGauge',
+    termsDescription:
+      'PayGauge Terms of Use and Disclaimer: official public government data sources across supported countries, informational-use disclaimer, estimation tolerances, and intellectual property terms.',
+    aboutTitle: 'About PayGauge & Contact | PayGauge',
+    aboutDescription:
+      'Learn about PayGauge — free, no-registration, privacy-first salary, tax, inflation, and income distribution calculators built on official public datasets.',
   }),
 
   nav: Object.freeze({
@@ -52,6 +61,12 @@ export const en = Object.freeze({
       'Source: Australian Federal Budget FY 2026–27 (Budget Paper No. 1, Statement 6, Table 6.3) & ATO statutory tax rates. Allocates personal income tax (optionally incl. 2% Medicare Levy); excludes HECS-HELP.',
     incomePercentile:
       'Source: ABS 6337.0 Employee Earnings (Aug 2025, Australian employees). Piecewise-linear interpolation across $100 weekly brackets (Pareto right tail), annualised at weekly × 52 (~1% variance vs survey median).',
+    legalPage: 'PayGauge — Free, privacy-first pay & tax calculators built on official public data.',
+    legal: Object.freeze({
+      about: 'About',
+      privacy: 'Privacy',
+      terms: 'Terms',
+    }),
   }),
 
   // Optional audience-specific explanatory notes (configurable per locale)
@@ -138,7 +153,7 @@ export const en = Object.freeze({
     sliderHint: 'Drag to preview annual changes live',
     donutTitle: 'Total Package Split',
     donutCenterLabel: 'Total package',
-    donutNet: 'Take-home pay',
+    donutNet: 'Take-home',
     donutTax: 'Tax & levies',
     donutSuper: 'Total super',
     donutCapRemLabel: 'Remaining super cap',
@@ -431,5 +446,85 @@ export const en = Object.freeze({
     previewTitle: 'Income Percentile',
     previewCta: 'Explore full curve & P10–P99',
     aboveChartNote: 'Beyond $364k chart domain (Pareto right tail)',
+  }),
+
+  legal: Object.freeze({
+    lastUpdatedLabel: 'Last updated: {lastUpdated}',
+    contactLabel: 'Contact email',
+    backToCalculator: 'Back to Pay Calculator',
+    privacy: Object.freeze({
+      heading: 'Privacy Policy',
+      intro:
+        'PayGauge is designed to help you estimate take-home pay, taxes, retirement contributions, inflation, and income percentiles across supported countries without compromising your personal financial privacy.',
+      localCalcTitle: '100% Local Browser Calculations — Zero Personal Data Uploads',
+      localCalcBody:
+        'Every salary, hourly wage, retirement contribution, tax rate, inflation, and income percentile calculation runs entirely inside your web browser using client-side JavaScript. Your entered income figures, tax status, loan repayments, deductions, and pre-tax contributions are never transmitted to or stored on PayGauge servers.',
+      storageTitle: 'Browser Local Storage',
+      storageBody:
+        'PayGauge uses your browser localStorage solely to remember your display preferences — specifically your selected light/dark theme, interface language, sidebar state, and optional recent calculator shortcuts stored locally on your own device. You can clear this data at any time through your browser settings.',
+      adsAnalyticsTitle: 'Third-Party Cookies, Google AdSense & Google Analytics',
+      adsAnalyticsBody:
+        'To keep PayGauge free to use and understand aggregate site usage, we may use third-party services such as Google Analytics and Google AdSense. Third-party vendors, including Google, use cookies or similar identifiers to measure aggregated traffic and serve ads based on a user’s prior visits to this website or other websites on the internet. Google’s use of advertising cookies enables it and its partners to serve ads to you based on your visits to PayGauge and/or other sites.',
+      adsOptOutLead:
+        'You may opt out of personalised advertising at any time by visiting Google Ads Settings:',
+      adsOptOutLinkText: 'Google Ads Settings (adssettings.google.com)',
+      contactTitle: 'Privacy Enquiries',
+      contactBody:
+        'If you have questions about this Privacy Policy or how third-party cookies are handled on PayGauge, please email us at {contactEmail}.',
+    }),
+    terms: Object.freeze({
+      heading: 'Terms of Use & Disclaimer',
+      intro:
+        'By accessing or using PayGauge, you agree to the following terms and informational-use disclaimers.',
+      notAdviceTitle: 'General Information Only — Not Professional Advice',
+      notAdviceBody:
+        'All calculators, tables, charts, and estimates on PayGauge are provided strictly for general informational and educational purposes. Nothing on this site constitutes formal taxation, accounting, financial, retirement, or legal advice. Before making financial or tax decisions, consult a qualified tax professional, accountant, or the relevant national tax authority.',
+      sourcesTitle: 'Official Public Data Sources & Estimation Tolerances',
+      sourcesBody:
+        'Calculations are derived from publicly available official government datasets in each supported country — for example, national tax authority schedules (such as the ATO in Australia), official statistical agencies (such as ABS CPI and Employee Earnings releases), and national government budget papers. Cross-period inflation projections, periodic-to-annual earnings conversions, and statistical interpolation (including piecewise-linear bracket interpolation and Pareto high-income tail estimates) inherently involve reasonable rounding and estimation tolerances compared with individual tax assessments or raw microdata.',
+      ipTitle: 'Intellectual Property',
+      ipBody:
+        'Official government data remains the copyright of the respective national governments and agencies under their public licences. PayGauge’s original interface design, visualizations, calculation software, and localized copy are protected by applicable copyright laws and may not be republished commercially without permission.',
+      liabilityTitle: 'Limitation of Liability',
+      liabilityBody:
+        'While we strive to keep statutory rates and datasets accurate and current, PayGauge is provided "as is" without warranties of any kind. PayGauge and its operators accept no liability for any loss or damage arising from reliance on estimates generated by this website. For enquiries, contact {contactEmail}.',
+    }),
+    about: Object.freeze({
+      heading: 'About PayGauge',
+      intro:
+        'PayGauge is an independent suite of free salary, tax, inflation, public budget allocation, and income percentile calculators built on official public data for clarity, speed, and privacy.',
+      principlesTitle: 'How PayGauge Works',
+      principleFreeTitle: 'Free & No Registration',
+      principleFreeBody:
+        'Every calculator and dataset explorer is immediately accessible without creating an account, subscribing, or hitting a paywall.',
+      principlePrivacyTitle: 'Privacy First',
+      principlePrivacyBody:
+        'All salary and tax calculations execute locally in your browser. We never ask for your name, tax ID, or employer details, and we never upload your salary inputs to a server.',
+      principleDataTitle: 'Grounded in Official Public Data',
+      principleDataBody:
+        'Tax brackets, thresholds, inflation indices, government spending shares, and earnings distributions are compiled directly from official public agencies in each supported country.',
+      contactTitle: 'Contact & Feedback',
+      contactBody:
+        'Spot an updated tax threshold, translation improvement, or country/feature suggestion? Reach out anytime at {contactEmail}.',
+      faqTitle: 'Frequently Asked Questions',
+      faqQ1: 'Is PayGauge free to use and does it require an account?',
+      faqA1:
+        'Yes. All PayGauge calculators and reference explorers are completely free to use with no account registration or login required.',
+      faqQ2: 'Does PayGauge store or upload my salary information?',
+      faqA2:
+        'No. All salary, tax, retirement, and inflation calculations run 100% locally in your web browser. Your entered numbers are never uploaded to PayGauge servers.',
+      faqQ3: 'Where do PayGauge’s tax and economic datasets come from?',
+      faqA3:
+        'All rates, brackets, inflation series, earnings distributions, and public spending breakdowns are sourced directly from official tax authorities, national statistical bureaus, and treasury budget documents for each supported country (e.g. ATO, ABS, and Treasury for Australia).',
+      faqQ4: 'Does PayGauge provide official tax or financial advice?',
+      faqA4:
+        'No. PayGauge provides general estimates for informational and planning purposes only and does not replace a qualified tax agent, accountant, or official tax authority assessment.',
+    }),
+    salaryFaq: Object.freeze({
+      q1: 'How much is ${amount} after tax in Australia in FY {fyDisplay}?',
+      a1: 'On an annual gross salary of ${amount} in Australia for FY {fyDisplay} (resident tax rate, excluding HECS-HELP and MLS), estimated take-home pay is {netAnnual} per year ({netFortnightly} fortnightly), after {incomeTax} in income tax and {medicareLevy} in Medicare Levy.',
+      q2: 'How much Superannuation do you get on a ${amount} salary in FY {fyDisplay}?',
+      a2: 'At the FY {fyDisplay} statutory Superannuation Guarantee rate of {superPct}%, an employer pays {superAnnual} per year in Super on top of a ${amount} base salary.',
+    }),
   }),
 });

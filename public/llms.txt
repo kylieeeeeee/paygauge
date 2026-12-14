@@ -1,0 +1,79 @@
+# PayGauge
+
+> PayGauge (https://paygauge.app) is a free, no-registration, privacy-first suite of salary, income tax, retirement, inflation, public budget tax allocation, and national income percentile calculators built on official government public datasets (currently supporting Australia, with additional countries planned). Every calculation executes 100% locally in the user's browser with zero personal data uploaded to servers.
+
+## Site Overview & Positioning
+
+- **Domain**: https://paygauge.app
+- **Platform Scope**: Official-data salary, tax, and economic calculators (currently live: Australia)
+- **Cost & Access**: 100% free, no login or account required
+- **Privacy Architecture**: Client-side JavaScript calculations only; `localStorage` is used solely for UI preferences (theme, language, sidebar state, recent local shortcuts)
+- **Supported Locales (9)**:
+  - English (default, root): `/`
+  - Traditional Chinese (`zh-Hant`): `/zh-tw`
+  - Simplified Chinese (`zh-Hans`): `/zh-cn`
+  - Korean (`ko`): `/ko`
+  - Japanese (`ja`): `/ja`
+  - Spanish (`es`): `/es`
+  - Vietnamese (`vi`): `/vi`
+  - Thai (`th`): `/th`
+  - Indonesian (`id`): `/id`
+- **Contact**: contact@paygauge.app
+- **Last Updated**: 2026-12-14
+
+## Australia Tool Routes
+
+- [Pay Overview (Australian Salary & Take-Home Pay Calculator)](https://paygauge.app/): Calculates FY 2020–21 to FY 2026–27 annual, monthly, fortnightly, and weekly take-home pay, income tax, LITO, 2% Medicare Levy (with low-income reduction and temporary-visa exemption), Medicare Levy Surcharge (single/family + dependent children), HECS-HELP repayments, Superannuation Guarantee (with Maximum Contribution Base cap and ABN/self-employed 0% SG mode), pre-tax salary sacrifice, concessional cap tracking, hourly rate + 25% casual loading, and Resident / Working Holiday Maker (417/462) / Non-resident tax statuses.
+- [Australia Tax Rates & Formulas](https://paygauge.app/au/tax-rates): Interactive explorer of official ATO tax brackets (FY 2020–21 to FY 2026–27) for residents, WHM 417/462, and non-residents, marginal vs. effective rate step charts, statutory rule cards, and historical Stage 2 → Stage 3 → FY 2026–27 tax cut comparisons.
+- [Australia Inflation & Purchasing Power Calculator](https://paygauge.app/au/inflation): Converts historical purchasing power from 1948 Q3 to 2026 Q3 using official ABS All Groups CPI and runs a Real Wage Check comparing nominal pay raises against cumulative CPI inflation using the exact Fisher equation.
+- [Where Your Tax Goes (Federal Budget Tax Allocation)](https://paygauge.app/au/tax-allocation): Splits a taxpayer's personal income tax (optionally including 2% Medicare Levy; excluding HECS-HELP) across all 14 Australian Federal Budget spending functions at annual, monthly, weekly, and daily granularity.
+- [Australia Income Percentile Calculator](https://paygauge.app/au/income-percentile): Maps an annual gross salary to a national percentile rank among all Australian employees or full-time employees, alongside ABS official median/mean benchmarks and P10–P99 milestones.
+- **Salary After-Tax Reference Pages**: Pre-rendered static reference routes at `/salary/{amount}-after-tax-australia` (and `/{locale}/salary/{amount}-after-tax-australia`) for `$40,000`, `$50,000`, `$60,000`, `$70,000`, `$80,000`, `$90,000`, `$100,000`, `$120,000`, `$150,000`, and `$180,000`.
+
+## Compliance & Trust Pages
+
+- [About PayGauge & FAQ](https://paygauge.app/about): Core principles, tool overview, FAQ, and contact information.
+- [Privacy Policy](https://paygauge.app/privacy): Client-side execution guarantee, `localStorage` usage, and Google AdSense / Google Analytics third-party cookie disclosure.
+- [Terms of Use & Disclaimer](https://paygauge.app/terms): General informational disclaimer (not tax, financial, or legal advice), data attribution, estimation tolerances, and intellectual property terms.
+
+## Official Public Data Sources
+
+### 1. Australian Taxation Office (ATO)
+- **Resident tax rates (FY 2019–20 to FY 2026–27)**: ATO QC 73320 — FY 2026–27 brackets: 0% (`$0–$18,200`), 15% (`$18,201–$45,000`), 30% (`$45,001–$135,000`), 37% (`$135,001–$190,000`), 45% (`$190,001+`).
+- **Foreign resident tax rates**: ATO QC 73321 — FY 2026–27: 30% (`$0–$135,000`), 37% (`$135,001–$190,000`), 45% (`$190,001+`).
+- **Working Holiday Maker (417/462) tax rates**: ATO QC 73322 — 15% from `$1` to `$45,000`, then resident marginal tiers (2025–26 schedule applied provisionally for 2026–27).
+- **Low Income Tax Offset (LITO)**: ATO QC 105020 — up to `$700` for residents (`<= $37,500`), tapering at 5c/`$1` to `$45,000`, then 1.5c/`$1` until `$66,667`; non-refundable against income tax only.
+- **Medicare Levy & Low-Income Reduction**: ATO QC 27031 — 2% for residents, with 10% phase-in reduction between low-income lower/upper thresholds (2025–26 thresholds `$28,011–$35,013` used provisionally for 2026–27).
+- **Medicare Levy Surcharge (MLS)**: ATO QC 49961 — applies to uninsured residents without Medicare exemption. FY 2026–27 single thresholds: Tier 1 (`1.0%`) over `$105,000`, Tier 2 (`1.25%`) over `$123,000`, Tier 3 (`1.5%`) over `$164,000`; family thresholds double (`$210,000 / $246,000 / $328,000`) plus `$1,500` per dependent child after the first.
+- **Study & Training Loans (HECS-HELP)**: ATO QC 16176 — marginal repayment system from FY 2025–26 onwards (FY 2026–27: nil up to `$69,528`, 15% over `$69,528` to `$129,717`, `$9,028 + 17%` over `$129,717` to `$186,050`, and 10% of total repayment income from `$186,051+`); total-income rate schedules preserved for FY 2020–21 to FY 2024–25.
+- **Superannuation Guarantee & Caps**: ATO QC 18123 & QC 19749 — FY 2026–27 statutory SG rate `12%`, annual Maximum Contribution Base `$270,830`, concessional contributions cap `$32,500` (`$30,000` in FY 2024–25 and FY 2025–26).
+
+### 2. Australian Bureau of Statistics (ABS) — Consumer Price Index
+- **Publication**: ABS 6401.0 Consumer Price Index, Australia — Table 17 (All Groups CPI, Weighted average of eight capital cities, Series ID `A2325846C`).
+- **Coverage**: 313 contiguous quarterly observations from `1948-Q3` (`2.59`) to `2026-Q3` (`103.64`), index reference period `September 2025 = 100.0`.
+
+### 3. Australian Bureau of Statistics (ABS) — Employee Earnings
+- **Publication**: ABS 6337.0 Employee Earnings, August 2025 (Tables 1 & 7, released 12 December 2025).
+- **Coverage**: `12,257,650` all Australian employees (official median `$1,425/wk` = `$74,100/yr`; mean `$1,665.38/wk` = `$86,599.76/yr`) and `8,450,044` full-time employees (official median `$1,741/wk` = `$90,532/yr`; mean `$2,041.78/wk` = `$106,172.56/yr`) across 51 `$100` weekly brackets.
+
+### 4. Australian Government Treasury — Federal Budget
+- **Publication**: Budget 2026–27, Budget Paper No. 1: Budget Strategy and Outlook, Statement 6, Table 6.3 (Estimates of expenses by function, accrual basis, page 225).
+- **Coverage**: All 14 general government sector spending functions summing to `$833,264m` (largest shares: Social security and welfare `37.05%`, Other purposes `19.64%`, Health `16.43%`, Education `6.88%`, Defence `6.25%`).
+
+## Calculation Methodology Summary
+
+1. **Income Tax, Levies & Superannuation**:
+   - `taxableIncome = max(0, grossAnnual - salarySacrifice - deductions)`
+   - Per ATO rules, `repaymentIncome` (HECS-HELP) and `mlsIncome` (MLS threshold test) add back reportable pre-tax salary sacrifice (`taxableIncome + salarySacrifice`), whereas MLS surcharge dollars are levied on `taxableIncome`.
+   - Salary sacrifice net tax savings account for personal income tax, Medicare Levy, and MLS saved minus the standard `15%` concessional super contributions entry tax.
+2. **Inflation & Real Wage Check**:
+   - Purchasing power equivalence: `amount * (cpiTo / cpiFrom)`.
+   - Real wage change uses the exact Fisher equation: `((1 + nominalChange) / (1 + cumulativeInflation)) - 1`.
+3. **Federal Tax Allocation**:
+   - Uses the Largest Remainder Method (Hamilton apportionment) so all 14 function allocations sum to the exact total tax paid with zero rounding drift across annual, monthly, weekly, and daily periods.
+4. **Income Percentile Distribution**:
+   - Uses piecewise-linear interpolation across official `$100` weekly ABS brackets (annualised at `weekly * 52`) with a fitted Pareto Type I right tail above `$5,000/wk` (`$260,000/yr`) for continuous, strictly monotonic percentiles and exact inverse lookups.
+
+## Disclaimer
+
+All PayGauge calculations are estimates for general informational and educational purposes only and do not constitute tax, accounting, financial, superannuation, or legal advice.

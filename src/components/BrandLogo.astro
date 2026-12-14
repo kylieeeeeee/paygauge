@@ -1,0 +1,123 @@
+---
+interface Props {
+  brandName?: string;
+  height?: number;
+  maskId?: string;
+}
+
+const {
+  brandName = 'PayGauge',
+  height = 22,
+  maskId = 'pg-brand-mask',
+} = Astro.props;
+
+const vbH = 42;
+const initialVbW = 166;
+const initialW = Number(((initialVbW / vbH) * height).toFixed(1));
+---
+
+<svg
+  class="pg-brand-logo"
+  data-pg-brand-svg
+  data-display-h={height}
+  width={initialW}
+  height={height}
+  viewBox={`0 0 ${initialVbW} ${vbH}`}
+  fill="none"
+  aria-hidden="true"
+>
+  <defs>
+    <mask id={maskId} maskUnits="userSpaceOnUse">
+      <rect x="-24" y="-10" width="320" height="80" fill="white" />
+      <text
+        class="pg-brand-text"
+        x="1"
+        y="30.5"
+        font-size="36"
+        font-weight="700"
+        letter-spacing="-0.038em"
+        fill="black"
+        stroke="black"
+        stroke-width="4.4"
+        stroke-linejoin="round"
+      >{brandName}</text>
+    </mask>
+  </defs>
+
+  <!-- Precision gauge baseline bar with true transparent descender cutouts -->
+  <g mask={`url(#${maskId})`}>
+    <rect data-pg-bar-green x="1" y="33.1" width="129" height="3.5" fill="var(--accent)" />
+    <rect data-pg-bar-rail x="130" y="33.1" width="35" height="3.5" fill="var(--brand-rail)" />
+  </g>
+
+  <!-- Crisp zero-stroke Inter wordmark -->
+  <text
+    data-pg-brand-text
+    class="pg-brand-text"
+    x="1"
+    y="30.5"
+    font-size="36"
+    font-weight="700"
+    letter-spacing="-0.038em"
+    fill="currentColor"
+  >{brandName}</text>
+</svg>
+
+<style is:global>
+  .pg-brand-logo {
+    display: block;
+    overflow: visible;
+    flex-shrink: 0;
+  }
+
+  .pg-brand-text {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+    font-feature-settings: "cv05" 1, "cv11" 1, "ss01" 1;
+    -webkit-font-smoothing: antialiased;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    if (window.__pgBrandLogoSynced) return;
+    window.__pgBrandLogoSynced = true;
+
+    function syncBrandLogos() {
+      document.querySelectorAll('svg[data-pg-brand-svg]').forEach(function (svg) {
+        var textEl = svg.querySelector('[data-pg-brand-text]');
+        if (!textEl || typeof textEl.getBBox !== 'function') return;
+        var bbox = textEl.getBBox();
+        if (!bbox || bbox.width <= 0) return;
+
+        var padX = 1;
+        var vbH = 42;
+        var left = bbox.x;
+        var width = bbox.width;
+        var totalW = width + padX * 2;
+        var displayH = parseFloat(svg.getAttribute('data-display-h')) || 22;
+
+        svg.setAttribute('viewBox', (left - padX).toFixed(2) + ' 0 ' + totalW.toFixed(2) + ' ' + vbH);
+        svg.setAttribute('width', ((totalW / vbH) * displayH).toFixed(1));
+
+        // Split cleanly at ~79% width (inside the lowercase 'g' descender cutout)
+        var splitW = width * 0.79;
+        var greenBar = svg.querySelector('[data-pg-bar-green]');
+        var railBar = svg.querySelector('[data-pg-bar-rail]');
+        if (greenBar) {
+          greenBar.setAttribute('x', left.toFixed(2));
+          greenBar.setAttribute('width', splitW.toFixed(2));
+        }
+        if (railBar) {
+          railBar.setAttribute('x', (left + splitW).toFixed(2));
+          railBar.setAttribute('width', Math.max(0, width - splitW).toFixed(2));
+        }
+      });
+    }
+
+    syncBrandLogos();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(syncBrandLogos);
+    }
+    document.addEventListener('astro:page-load', syncBrandLogos);
+  })();
+</script>

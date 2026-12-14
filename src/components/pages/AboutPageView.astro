@@ -1,0 +1,229 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  LEGAL_LAST_UPDATED,
+  SITE_CONTACT_EMAIL,
+  SITE_URL,
+  localizePath,
+  useTranslations,
+} from '../../i18n/index.js';
+import { buildFaqPageSchema, buildWebPageSchema } from '../../lib/seo-schema.js';
+
+interface Props {
+  lang?: string;
+}
+
+const { lang = 'en' } = Astro.props;
+const { lang: activeLang, locale, t } = useTranslations(lang);
+const canonicalPath = localizePath('/about', activeLang);
+const pageUrl = `${SITE_URL}${canonicalPath}`;
+
+const faqItems = [
+  { question: t('legal.about.faqQ1'), answer: t('legal.about.faqA1') },
+  { question: t('legal.about.faqQ2'), answer: t('legal.about.faqA2') },
+  { question: t('legal.about.faqQ3'), answer: t('legal.about.faqA3') },
+  { question: t('legal.about.faqQ4'), answer: t('legal.about.faqA4') },
+];
+
+const aboutSchema = buildWebPageSchema({
+  type: 'AboutPage',
+  name: t('meta.aboutTitle'),
+  description: t('meta.aboutDescription'),
+  url: pageUrl,
+  inLanguage: locale.htmlLang,
+  dateModified: LEGAL_LAST_UPDATED,
+});
+const faqSchema = buildFaqPageSchema(faqItems);
+---
+<BaseLayout
+  title={t('meta.aboutTitle')}
+  description={t('meta.aboutDescription')}
+  lang={activeLang}
+  canonicalPath={canonicalPath}
+  activeNav="none"
+  footerMode="legal"
+  includeWebAppSchema={false}
+  jsonLd={[aboutSchema, ...(faqSchema ? [faqSchema] : [])]}
+>
+  <div class="hero-block">
+    <h1>{t('legal.about.heading')}</h1>
+  </div>
+
+  <div class="legal-workspace">
+    <section class="legal-card">
+      <div class="legal-meta-row">
+        <span class="legal-meta-date">
+          {t('legal.lastUpdatedLabel', { lastUpdated: LEGAL_LAST_UPDATED })}
+        </span>
+        <a class="legal-link" href={`mailto:${SITE_CONTACT_EMAIL}`}>
+          {SITE_CONTACT_EMAIL}
+        </a>
+      </div>
+      <p>{t('legal.about.intro')}</p>
+    </section>
+
+    <section class="principles-section" aria-labelledby="about-principles-heading">
+      <h2 class="group-heading" id="about-principles-heading">
+        {t('legal.about.principlesTitle')}
+      </h2>
+      <div class="principles-grid">
+        <article class="legal-card">
+          <h3>{t('legal.about.principleFreeTitle')}</h3>
+          <p>{t('legal.about.principleFreeBody')}</p>
+        </article>
+        <article class="legal-card">
+          <h3>{t('legal.about.principlePrivacyTitle')}</h3>
+          <p>{t('legal.about.principlePrivacyBody')}</p>
+        </article>
+        <article class="legal-card">
+          <h3>{t('legal.about.principleDataTitle')}</h3>
+          <p>{t('legal.about.principleDataBody')}</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="legal-card" aria-labelledby="about-faq-heading">
+      <h2 id="about-faq-heading">{t('legal.about.faqTitle')}</h2>
+      <div class="faq-list">
+        {faqItems.map((item) => (
+          <div class="faq-row">
+            <h3>{item.question}</h3>
+            <p>{item.answer}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="legal-card">
+      <h2>{t('legal.about.contactTitle')}</h2>
+      <p>{t('legal.about.contactBody', { contactEmail: SITE_CONTACT_EMAIL })}</p>
+      <div class="legal-inline-links">
+        <a class="legal-link" href={`mailto:${SITE_CONTACT_EMAIL}`}>
+          {SITE_CONTACT_EMAIL}
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <script is:inline>
+    window.addEventListener('paygauge:langchange', () => {
+      window.location.reload();
+    });
+  </script>
+</BaseLayout>
+
+<style>
+  .legal-workspace {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .legal-card {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 24px;
+    min-width: 0;
+  }
+
+  .legal-card h2 {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .legal-card h3 {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .legal-card p {
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: var(--text-2);
+  }
+
+  .legal-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .legal-meta-date {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .principles-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 6px;
+  }
+
+  .group-heading {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+
+  .principles-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  @media (max-width: 820px) {
+    .principles-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .faq-row {
+    min-width: 0;
+  }
+
+  .legal-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  .legal-link:hover {
+    text-decoration: underline;
+  }
+
+  .legal-inline-links {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  @media (max-width: 560px) {
+    .legal-card {
+      padding: 20px 18px;
+    }
+  }
+</style>

@@ -32,6 +32,8 @@ export const AU_TAX_CONFIG = Object.freeze({
   sourceUrl: ATO_SOURCES.residentTaxRates.url,
 });
 
+export const SUPER_CONTRIBUTIONS_TAX_RATE = 0.15;
+
 function round2(n) {
   return Math.round((n + Number.EPSILON) * 100) / 100;
 }
@@ -398,8 +400,9 @@ export function calculateAuSalary(input, config) {
   const litoOffset = round2(Math.min(grossIncomeTax, litoEntitlement));
   const incomeTax = round2(Math.max(0, grossIncomeTax - litoOffset));
 
-  // Medicare Levy: resident only (unless exempt), with low-income reduction
-  const appliesMedicare = residency === 'resident' && !input.medicareExempt;
+  // Medicare Levy: resident only (unless exempt via medicareExempt / medicareExemption), with low-income reduction
+  const medicareExemption = Boolean(input.medicareExempt || input.medicareExemption);
+  const appliesMedicare = residency === 'resident' && !medicareExemption;
   const medicareResult = appliesMedicare
     ? calculateMedicareLevy(taxableIncome, table, { sapto: Boolean(input.sapto) })
     : {
@@ -436,11 +439,70 @@ export function calculateAuSalary(input, config) {
 
   // Concessional super cap tracking (employer SG + pre-tax salary sacrifice)
   const totalSuperAnnual = round2(superAnnual + salarySacrifice);
+  const availableConcessionalSacrificeCap =
+    concessionalCap !== null ? Math.max(0, round2(concessionalCap - superAnnual)) : null;
+  const remainingConcessionalCap =
+    concessionalCap !== null ? Math.max(0, round2(concessionalCap - totalSuperAnnual)) : null;
   const concessionalCapExceeded =
     concessionalCap !== null && totalSuperAnnual > concessionalCap;
   const concessionalCapExcess = concessionalCapExceeded
     ? round2(totalSuperAnnual - concessionalCap)
     : 0;
+
+  // Salary sacrifice tax savings vs baseline (salarySacrifice = 0) and net savings after 15% super contributions tax
+  let salarySacrificeSavings;
+  if (salarySacrifice > 0) {
+    const baseTaxableIncome = round2(Math.max(0, grossAnnual - deductions));
+    const baseGrossIncomeTax = calculateBracketTax(baseTaxableIncome, brackets);
+    const baseLitoEntitlement =
+      residency === 'resident' ? calculateLito(baseTaxableIncome, table.lito) : 0;
+    const baseLitoOffset = round2(Math.min(baseGrossIncomeTax, baseLitoEntitlement));
+    const baseIncomeTax = round2(Math.max(0, baseGrossIncomeTax - baseLitoOffset));
+    const baseMedicareLevy = appliesMedicare
+      ? calculateMedicareLevy(baseTaxableIncome, table, { sapto: Boolean(input.sapto) }).amount
+      : 0;
+    const baseMls =
+      appliesMedicare && !hasPrivateHospitalCover
+        ? calculateMedicareLevySurcharge(
+            baseTaxableIncome,
+            baseTaxableIncome,
+            table.medicareLevySurcharge,
+            { hasPrivateHospitalCover, isFamily, dependentsCount }
+          ).amount
+        : 0;
+
+    const incomeTaxSaved = round2(Math.max(0, baseIncomeTax - incomeTax));
+    const medicareLevySaved = round2(Math.max(0, baseMedicareLevy - medicareLevy));
+    const mlsSaved = round2(Math.max(0, baseMls - medicareLevySurcharge));
+    const totalTaxSaved = round2(incomeTaxSaved + medicareLevySaved + mlsSaved);
+    const superContributionsTax = round2(salarySacrifice * SUPER_CONTRIBUTIONS_TAX_RATE);
+    const netIncomeTaxSaved = round2(incomeTaxSaved - superContributionsTax);
+    const netTaxSaved = round2(totalTaxSaved - superContributionsTax);
+
+    salarySacrificeSavings = {
+      salarySacrifice,
+      incomeTaxSaved,
+      medicareLevySaved,
+      mlsSaved,
+      totalTaxSaved,
+      superContributionsTaxRate: SUPER_CONTRIBUTIONS_TAX_RATE,
+      superContributionsTax,
+      netIncomeTaxSaved,
+      netTaxSaved,
+    };
+  } else {
+    salarySacrificeSavings = {
+      salarySacrifice: 0,
+      incomeTaxSaved: 0,
+      medicareLevySaved: 0,
+      mlsSaved: 0,
+      totalTaxSaved: 0,
+      superContributionsTaxRate: SUPER_CONTRIBUTIONS_TAX_RATE,
+      superContributionsTax: 0,
+      netIncomeTaxSaved: 0,
+      netTaxSaved: 0,
+    };
+  }
 
   const totalTax = round2(incomeTax + medicareLevy + medicareLevySurcharge + helpRepayment);
   const netAnnual = round2(grossAnnual - salarySacrifice - totalTax);
@@ -471,7 +533,9 @@ export function calculateAuSalary(input, config) {
     monthly: period(12),
     fortnightly: period(26),
     weekly: period(52),
+    salarySacrificeSavings,
     flags: {
+      medicareExemption,
       medicareReductionProvisional: medicareResult.isProvisionalFallback,
       medicareReductionSourceYear: medicareResult.sourceYear,
       medicareReductionApplied: medicareResult.reductionApplied,
@@ -483,6 +547,8 @@ export function calculateAuSalary(input, config) {
       noSuperGuarantee,
       maximiseConcessionalSuper,
       concessionalCap,
+      availableConcessionalSacrificeCap,
+      remainingConcessionalCap,
       concessionalCapExceeded,
       concessionalCapExcess,
       helpApplied: hasHelpDebt && helpRepayment > 0,

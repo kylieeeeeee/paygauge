@@ -5,7 +5,37 @@
 // Zero external dependencies; matches PayGauge Inter 10-11px typography.
 
 import { formatAudWhole, getCategoryShortName } from './tax-allocation-i18n.js';
-import { normalizeLocale, useTranslations } from '../../i18n/index.js';
+import { useTranslations } from '../../i18n/index.js';
+
+/**
+ * Conservative SVG label pixel-width estimator across Latin, CJK, Hangul, Kana, and Thai
+ * so horizontal bars never collide with category labels in any registered locale.
+ */
+function estimateSvgLabelWidth(text, fontSize) {
+  let w = 0;
+  for (const ch of String(text || '')) {
+    const cp = ch.codePointAt(0);
+    if (cp >= 0x2e80 && cp <= 0x9fff) w += fontSize * 1.05; // CJK ideographs
+    else if (cp >= 0xac00 && cp <= 0xd7af) w += fontSize * 0.98; // Hangul
+    else if (cp >= 0x3040 && cp <= 0x30ff) w += fontSize * 1.0; // Kana
+    else if (cp >= 0x0e00 && cp <= 0x0e7f) {
+      // Thai above/below vowel & tone marks have 0 advance width
+      const isZeroWidth =
+        (cp >= 0x0e31 && cp <= 0x0e3a && cp !== 0x0e32 && cp !== 0x0e33) ||
+        (cp >= 0x0e47 && cp <= 0x0e4e);
+      w += isZeroWidth ? 0 : fontSize * 0.58;
+    } else if (ch === ' ') w += fontSize * 0.28;
+    else if ("ilI1|.,:;'!".includes(ch)) w += fontSize * 0.3;
+    else if ('mwMW@%&'.includes(ch)) w += fontSize * 0.86;
+    else w += fontSize * 0.58;
+  }
+  return w;
+}
+
+function computeBarStartX(items, { fontSize, gap = 12, minX, maxX }) {
+  const widest = Math.max(...items.map((item) => estimateSvgLabelWidth(item.label, fontSize)), 0);
+  return Math.max(minX, Math.min(maxX, Math.ceil(widest + gap)));
+}
 
 const BAR_TONES = Object.freeze([
   'var(--accent)',
@@ -40,8 +70,6 @@ export function buildTaxAllocationBarChartGeometry(allocation, lang = 'en') {
   }));
 
   const { t } = useTranslations(lang);
-  const code = normalizeLocale(lang);
-  const isCjk = code !== 'en';
 
   if (tailCats.length > 0) {
     const tailShare = Number(
@@ -67,7 +95,7 @@ export function buildTaxAllocationBarChartGeometry(allocation, lang = 'en') {
   const padT = 10;
   const padB = 10;
   const labelX = 0;
-  const barStartX = isCjk ? 168 : 186;
+  const barStartX = computeBarStartX(items, { fontSize: 11.5, gap: 16, minX: 160, maxX: 214 });
   const rightValuePad = 112;
   const barMaxW = vbW - barStartX - rightValuePad;
   const barH = 12;
@@ -120,8 +148,6 @@ export function buildTaxAllocationPreviewGeometry(allocation, lang = 'en') {
   }));
 
   const { t } = useTranslations(lang);
-  const code = normalizeLocale(lang);
-  const isCjk = code !== 'en';
 
   if (rest.length > 0) {
     const restShare = Number(rest.reduce((s, c) => s + c.displayPercentage, 0).toFixed(2));
@@ -143,7 +169,7 @@ export function buildTaxAllocationPreviewGeometry(allocation, lang = 'en') {
   const rowH = 26;
   const padT = 6;
   const padB = 4;
-  const barStartX = isCjk ? 118 : 132;
+  const barStartX = computeBarStartX(items, { fontSize: 10, gap: 12, minX: 118, maxX: 152 });
   const rightPad = 68;
   const barMaxW = vbW - barStartX - rightPad;
   const barH = 9;

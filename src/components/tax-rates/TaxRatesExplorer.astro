@@ -255,6 +255,9 @@ const initBackHref = `${baseCalcHref}?salary=${Math.round(initSnapshot.salary)}&
     border-radius: 999px;
     cursor: pointer;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
     text-align: center;
     transition: color 0.18s ease;
   }

@@ -25,6 +25,15 @@ export const zhCn = Object.freeze({
     incomePercentileTitle: '澳洲全国收入百分位测算（ABS 官方薪资分布） | PayGauge',
     incomePercentileDescription:
       '输入年薪查询你在澳洲雇员中的全国收入百分位（Top %）、ABS 周薪区间、与官方中位数及平均数对比，以及 P10–P99 薪资门槛曲线。',
+    privacyTitle: '隐私政策 | PayGauge',
+    privacyDescription:
+      'PayGauge 隐私政策：所有薪资与税务测算均在浏览器本地运行、服务器零个人数据上传；说明 localStorage 偏好设置及 Google AdSense / Analytics 第三方 Cookie 披露。',
+    termsTitle: '使用条款与免责声明 | PayGauge',
+    termsDescription:
+      'PayGauge 使用条款与免责声明：列明各支持国家官方公开数据来源、非专业税务或理财建议声明、统计插值误差说明与知识产权声明。',
+    aboutTitle: '关于 PayGauge 与联系方式 | PayGauge',
+    aboutDescription:
+      '了解 PayGauge — 免费、免注册、注重隐私，基于各国官方公开数据打造的薪资、税率、通胀与收入百分位测算工具。',
   }),
 
   nav: Object.freeze({
@@ -53,6 +62,12 @@ export const zhCn = Object.freeze({
       '数据来源：澳洲联邦预算 FY 2026–27（Budget Paper No. 1, Statement 6, Table 6.3）与 ATO 官方税率。仅分摊个人所得税（可选纳入 2% 医保税 Medicare Levy），不含 HECS-HELP 助学贷款还款。',
     incomePercentile:
       '数据来源：澳大利亚统计局 ABS 6337.0 Employee Earnings（2025 年 8 月，对象为全澳雇员）。按官方每周 $100 薪资区间分段线性插值（高薪右尾采用 Pareto 推估），以周薪 × 52 换算年薪，与原始样本中位数可能存在约 1% 统计落差。',
+    legalPage: 'PayGauge — 免费、注重隐私的薪资与税务公开数据测算工具。',
+    legal: Object.freeze({
+      about: '关于我们',
+      privacy: '隐私政策',
+      terms: '使用条款',
+    }),
   }),
 
   // Optional audience-specific explanatory notes (tailored for WHM & international students)
@@ -141,8 +156,8 @@ export const zhCn = Object.freeze({
     donutTitle: '总薪资构成',
     donutCenterLabel: '总薪资',
     donutNet: '税后实发',
-    donutTax: '税费与附加费',
-    donutSuper: '总养老金 Super',
+    donutTax: '税与附加费',
+    donutSuper: '养老金 Super',
     donutCapRemLabel: '剩余优惠缴纳额度',
     donutCapExcessLabel: '超出优惠缴纳上限',
     superEmpLabel: '雇主缴纳 (SG)',
@@ -433,5 +448,79 @@ export const zhCn = Object.freeze({
     previewTitle: '全国收入百分位',
     previewCta: '查看完整分布与 P10–P99',
     aboveChartNote: '超出 $364k 图表上限（Pareto 高薪右尾）',
+  }),
+
+  legal: Object.freeze({
+    lastUpdatedLabel: '最后更新日期：{lastUpdated}',
+    contactLabel: '联系邮箱',
+    backToCalculator: '返回薪资计算器',
+    privacy: Object.freeze({
+      heading: '隐私政策',
+      intro:
+        'PayGauge 致力于在保护个人财务隐私的前提下，帮助你快速测算各支持国家的税后工资、个人所得税、养老金缴存、通胀购买力及全国收入百分位。',
+      localCalcTitle: '100% 浏览器本地运算 — 服务器零个人数据上传',
+      localCalcBody:
+        '本站所有年薪、时薪、养老金、历年税率、通胀与收入百分位测算均完全在你的浏览器本地通过 JavaScript 执行。你输入的薪资金额、税务身份、助学贷款、抵扣额与税前缴存等财务数据绝不会传输至或存储于 PayGauge 服务器。',
+      storageTitle: '浏览器本地存储（localStorage）',
+      storageBody:
+        'PayGauge 仅使用浏览器的 localStorage 保存你的显示偏好，包括深色／浅色主题、界面语言、侧边栏折叠状态以及仅存于你设备本地的近期测算快捷记录。你可以随时通过浏览器设置清除这些数据。',
+      adsAnalyticsTitle: '第三方 Cookie、Google AdSense 与 Google Analytics 披露',
+      adsAnalyticsBody:
+        '为保持 PayGauge 免费运营并了解整体匿名访问趋势，本站可能使用 Google Analytics 与 Google AdSense 等第三方服务。包括 Google 在内的第三方供应商可能会使用 Cookie 或类似标识符来统计汇总访问量，并根据用户此前访问本网站或互联网上其他网站的记录展示相关广告。Google 使用广告 Cookie 使其及其合作伙伴能够基于你访问 PayGauge 及／或其他网站的记录为你提供广告。',
+      adsOptOutLead: '你可以随时访问 Google 广告设置页面管理或停用个性化广告：',
+      adsOptOutLinkText: '前往 Google 广告设置（adssettings.google.com）',
+      contactTitle: '隐私相关咨询',
+      contactBody:
+        '如对本隐私政策或第三方 Cookie 使用方式有任何疑问，请发送邮件至 {contactEmail} 联系我们。',
+    }),
+    terms: Object.freeze({
+      heading: '使用条款与免责声明',
+      intro: '访问或使用 PayGauge 即表示你同意以下使用条款与一般信息免责声明。',
+      notAdviceTitle: '仅供一般信息参考 — 不构成正式专业建议',
+      notAdviceBody:
+        'PayGauge 提供的所有测算结果、税率表、图表与分析均仅供一般信息参考与教育用途，不构成正式税务、会计、法律、养老金或理财建议。在做出实际报税或财务决策前，请咨询当地合格税务代理、专业会计师或所属国家税务机关。',
+      sourcesTitle: '官方公开数据来源与统计估算误差免责',
+      sourcesBody:
+        '本站所有计算均基于各支持国家官方公开数据构建，包括当地税务机关发布的所得税税阶与法定标准、官方统计机构发布的消费者物价指数（CPI）与雇员薪资统计，以及国家财政预算报告（例如澳洲的 ATO、ABS 与联邦预算书）。跨期通胀购买力换算、周期薪资换算年薪，以及分段线性插值与高薪 Pareto 右尾推估，与个人实际税单或未分组原始样本之间可能存在合理的舍入与统计误差。',
+      ipTitle: '知识产权声明',
+      ipBody:
+        '政府公开数据版权归属各所属国家政府机构并按其公开许可使用。PayGauge 的原创界面设计、可视化图表、计算代码与多语言文案均受知识产权法律保护，未经许可不得用于商业转载或复制。',
+      liabilityTitle: '责任限制',
+      liabilityBody:
+        '我们力求保持法定税率与公开数据准确及时，但本站按“现状”提供，不作任何明示或默示担保。PayGauge 及其运营方不对因依赖本站估算数据所产生的任何直接或间接损失承担责任。如有疑问请联系 {contactEmail}。',
+    }),
+    about: Object.freeze({
+      heading: '关于 PayGauge',
+      intro:
+        'PayGauge 是一套免费的薪资、税率、通胀、政府税金去向与收入百分位在线测算工具，基于各国官方公开数据构建，专注于清晰、高速与隐私保护。',
+      principlesTitle: '我们的核心原则',
+      principleFreeTitle: '免费且免注册',
+      principleFreeBody:
+        '所有计算器与官方数据查询工具均即开即用，无需注册账号、订阅或付费即可完整使用。',
+      principlePrivacyTitle: '隐私优先设计',
+      principlePrivacyBody:
+        '所有薪资与税务计算均在浏览器本地完成，从不索取姓名、税号或雇主信息，也绝不上传你的薪资数据。',
+      principleDataTitle: '立足官方公开数据',
+      principleDataBody:
+        '各支持国家的税率、门槛、通胀数列、财政预算支出占比与薪资分布数据均直接整理自当地税务局、统计局与财政部公开发布文件。',
+      contactTitle: '联系方式与反馈',
+      contactBody:
+        '如发现税率更新、翻译优化建议或希望支持更多国家／功能，欢迎随时发邮件至 {contactEmail}。',
+      faqTitle: '常见问题',
+      faqQ1: 'PayGauge 需要付费或注册账号吗？',
+      faqA1: '不需要。PayGauge 所有计算器和数据查询工具均完全免费，无需注册或登录即可使用。',
+      faqQ2: 'PayGauge 会保存或上传我的薪资信息吗？',
+      faqA2: '不会。所有薪资、税务、养老金和通胀计算均在浏览器本地执行，服务器不会接收或存储任何个人薪资数据。',
+      faqQ3: 'PayGauge 的各国税务与经济数据来自哪里？',
+      faqA3: '所有税阶、抵免额、通胀指数、收入分布与政府预算占比均来自各支持国家的官方税务机关、统计局与财政部公开文件（如澳洲采用 ATO、ABS 与联邦预算书 Budget Paper No. 1）。',
+      faqQ4: 'PayGauge 的测算结果可以作为正式报税或理财建议吗？',
+      faqA4: '不可以。所有结果仅供一般参考与个人规划，不能替代当地合格税务代理、会计师或官方税务机关的正式评税。',
+    }),
+    salaryFaq: Object.freeze({
+      q1: '澳洲 {fyDisplay} 财年年薪 ${amount} 税后实发是多少？',
+      a1: '按澳洲 {fyDisplay} 财年税务居民标准测算（不含 HECS-HELP 与 MLS），年薪 ${amount} 预计税后到手约每年 {netAnnual}（每两周约 {netFortnightly}），包含个人所得税 {incomeTax} 和医保税（Medicare Levy）{medicareLevy}。',
+      q2: '澳洲 {fyDisplay} 财年年薪 ${amount} 的雇主法定养老金（Super）有多少？',
+      a2: '按 {fyDisplay} 财年法定养老金缴存比例（Superannuation Guarantee）{superPct}% 计算，年薪 ${amount} 之外雇主需额外缴纳每年 {superAnnual} 的养老金。',
+    }),
   }),
 });

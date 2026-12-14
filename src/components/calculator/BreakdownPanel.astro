@@ -334,6 +334,11 @@ const pMed =
     font-variant-numeric: tabular-nums;
   }
 
+  th:not(:first-child),
+  td:not(:first-child) {
+    white-space: nowrap;
+  }
+
   td:not(:first-child) {
     font-family: 'Inter', -apple-system, sans-serif;
     letter-spacing: -0.01em;

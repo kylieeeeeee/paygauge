@@ -17,6 +17,14 @@ import {
   normalizeLocale,
   stripLocalePrefix,
 } from './locales.js';
+import {
+  GOOGLE_ADS_SETTINGS_URL,
+  LEGAL_LAST_UPDATED,
+  SITE_BRAND,
+  SITE_CONFIG,
+  SITE_CONTACT_EMAIL,
+  SITE_URL,
+} from '../lib/site-config.js';
 import { en } from './en.js';
 import { zhTw } from './zh-tw.js';
 import { zhCn } from './zh-cn.js';
@@ -112,10 +120,16 @@ export function useTranslations(lang = DEFAULT_LOCALE) {
 export {
   CURRENCY_LOCALE,
   DEFAULT_LOCALE,
+  GOOGLE_ADS_SETTINGS_URL,
   LANG_STORAGE_KEY,
+  LEGAL_LAST_UPDATED,
   LEGACY_THEME_STORAGE_KEY,
   LOCALES,
   SALARY_LONG_TAIL_AMOUNTS,
+  SITE_BRAND,
+  SITE_CONFIG,
+  SITE_CONTACT_EMAIL,
+  SITE_URL,
   SUPPORTED_LOCALE_CODES,
   THEME_STORAGE_KEY,
   detectLikelyCountry,

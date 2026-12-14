@@ -1,0 +1,159 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  LEGAL_LAST_UPDATED,
+  SITE_CONTACT_EMAIL,
+  SITE_URL,
+  localizePath,
+  useTranslations,
+} from '../../i18n/index.js';
+import { buildWebPageSchema } from '../../lib/seo-schema.js';
+
+interface Props {
+  lang?: string;
+}
+
+const { lang = 'en' } = Astro.props;
+const { lang: activeLang, locale, t } = useTranslations(lang);
+const canonicalPath = localizePath('/terms', activeLang);
+const pageUrl = `${SITE_URL}${canonicalPath}`;
+const pageSchema = buildWebPageSchema({
+  type: 'WebPage',
+  name: t('meta.termsTitle'),
+  description: t('meta.termsDescription'),
+  url: pageUrl,
+  inLanguage: locale.htmlLang,
+  dateModified: LEGAL_LAST_UPDATED,
+});
+---
+<BaseLayout
+  title={t('meta.termsTitle')}
+  description={t('meta.termsDescription')}
+  lang={activeLang}
+  canonicalPath={canonicalPath}
+  activeNav="none"
+  footerMode="legal"
+  includeWebAppSchema={false}
+  jsonLd={[pageSchema]}
+>
+  <div class="hero-block">
+    <h1>{t('legal.terms.heading')}</h1>
+  </div>
+
+  <div class="legal-workspace">
+    <section class="legal-card">
+      <div class="legal-meta-row">
+        <span class="legal-meta-date">
+          {t('legal.lastUpdatedLabel', { lastUpdated: LEGAL_LAST_UPDATED })}
+        </span>
+        <a class="legal-link" href={`mailto:${SITE_CONTACT_EMAIL}`}>
+          {SITE_CONTACT_EMAIL}
+        </a>
+      </div>
+      <p>{t('legal.terms.intro')}</p>
+    </section>
+
+    <section class="legal-card">
+      <h2>{t('legal.terms.notAdviceTitle')}</h2>
+      <p>{t('legal.terms.notAdviceBody')}</p>
+    </section>
+
+    <section class="legal-card">
+      <h2>{t('legal.terms.sourcesTitle')}</h2>
+      <p>{t('legal.terms.sourcesBody')}</p>
+    </section>
+
+    <section class="legal-card">
+      <h2>{t('legal.terms.ipTitle')}</h2>
+      <p>{t('legal.terms.ipBody')}</p>
+    </section>
+
+    <section class="legal-card">
+      <h2>{t('legal.terms.liabilityTitle')}</h2>
+      <p>{t('legal.terms.liabilityBody', { contactEmail: SITE_CONTACT_EMAIL })}</p>
+      <div class="legal-inline-links">
+        <a class="legal-link" href={`mailto:${SITE_CONTACT_EMAIL}`}>
+          {SITE_CONTACT_EMAIL}
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <script is:inline>
+    window.addEventListener('paygauge:langchange', () => {
+      window.location.reload();
+    });
+  </script>
+</BaseLayout>
+
+<style>
+  .legal-workspace {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .legal-card {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 24px;
+    min-width: 0;
+  }
+
+  .legal-card h2 {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .legal-card p {
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: var(--text-2);
+  }
+
+  .legal-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .legal-meta-date {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .legal-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  .legal-link:hover {
+    text-decoration: underline;
+  }
+
+  .legal-inline-links {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  @media (max-width: 560px) {
+    .legal-card {
+      padding: 20px 18px;
+    }
+  }
+</style>

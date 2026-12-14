@@ -1,4 +1,5 @@
 ---
+import BrandLogo from '../components/BrandLogo.astro';
 import CountryFlagSvg from '../components/CountryFlagSvg.astro';
 import {
   LANG_STORAGE_KEY,
@@ -19,6 +20,8 @@ import {
   getCountryNameForLocale,
   getToolsForCountry,
 } from '../lib/site-nav.js';
+import { buildWebApplicationSchema } from '../lib/seo-schema.js';
+import { SITE_URL } from '../lib/site-config.js';
 
 interface Props {
   title: string;
@@ -27,8 +30,10 @@ interface Props {
   canonicalPath?: string;
   country?: string;
   countryCode?: string;
-  activeNav?: 'salary' | 'inflation' | 'tax-rates' | 'tax-allocation' | 'income-percentile';
-  footerMode?: 'tax' | 'inflation' | 'tax-rates' | 'tax-allocation' | 'income-percentile';
+  activeNav?: 'salary' | 'inflation' | 'tax-rates' | 'tax-allocation' | 'income-percentile' | 'none';
+  footerMode?: 'tax' | 'inflation' | 'tax-rates' | 'tax-allocation' | 'income-percentile' | 'legal';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  includeWebAppSchema?: boolean;
 }
 
 const {
@@ -40,37 +45,43 @@ const {
   countryCode = 'au',
   activeNav,
   footerMode,
+  jsonLd,
+  includeWebAppSchema,
 } = Astro.props;
 
 const { lang: activeLang, locale: activeLangObj, dict, t } = useTranslations(lang);
 const brandName = dict.brand;
 const strippedPath = stripLocalePrefix(canonicalPath);
-const siteOrigin = Astro.site ? String(Astro.site).replace(/\/+$/, '') : '';
+const siteOrigin = Astro.site ? String(Astro.site).replace(/\/+$/, '') : SITE_URL;
 const canonicalHref = `${siteOrigin}${localizePath(strippedPath, activeLang)}`;
 const alternateLinks = getAlternateLinks(strippedPath, siteOrigin);
 
 const resolvedNav =
   activeNav ??
-  (strippedPath.startsWith('/au/tax-allocation')
-    ? 'tax-allocation'
-    : strippedPath.startsWith('/au/income-percentile')
-      ? 'income-percentile'
-      : strippedPath.startsWith('/au/tax-rates')
-        ? 'tax-rates'
-        : strippedPath.startsWith('/au/inflation')
-          ? 'inflation'
-          : 'salary');
+  (strippedPath === '/privacy' || strippedPath === '/terms' || strippedPath === '/about'
+    ? 'none'
+    : strippedPath.startsWith('/au/tax-allocation')
+      ? 'tax-allocation'
+      : strippedPath.startsWith('/au/income-percentile')
+        ? 'income-percentile'
+        : strippedPath.startsWith('/au/tax-rates')
+          ? 'tax-rates'
+          : strippedPath.startsWith('/au/inflation')
+            ? 'inflation'
+            : 'salary');
 const resolvedFooterMode =
   footerMode ??
-  (resolvedNav === 'inflation'
-    ? 'inflation'
-    : resolvedNav === 'tax-rates'
-      ? 'tax-rates'
-      : resolvedNav === 'tax-allocation'
-        ? 'tax-allocation'
-        : resolvedNav === 'income-percentile'
-          ? 'income-percentile'
-          : 'tax');
+  (resolvedNav === 'none'
+    ? 'legal'
+    : resolvedNav === 'inflation'
+      ? 'inflation'
+      : resolvedNav === 'tax-rates'
+        ? 'tax-rates'
+        : resolvedNav === 'tax-allocation'
+          ? 'tax-allocation'
+          : resolvedNav === 'income-percentile'
+            ? 'income-percentile'
+            : 'tax');
 
 const activeCountry = getCountryByCode(countryCode);
 const sidebarTools = getToolsForCountry(activeCountry.code);
@@ -89,15 +100,40 @@ const fullTitle = title.includes(brandName)
     : `${title} | ${brandName}`;
 
 const footerKey =
-  resolvedFooterMode === 'inflation'
-    ? 'inflation'
-    : resolvedFooterMode === 'tax-allocation'
-      ? 'taxAllocation'
-      : resolvedFooterMode === 'income-percentile'
-        ? 'incomePercentile'
-        : resolvedFooterMode === 'tax-rates'
-          ? 'taxRates'
-          : 'tax';
+  resolvedFooterMode === 'legal'
+    ? 'legalPage'
+    : resolvedFooterMode === 'inflation'
+      ? 'inflation'
+      : resolvedFooterMode === 'tax-allocation'
+        ? 'taxAllocation'
+        : resolvedFooterMode === 'income-percentile'
+          ? 'incomePercentile'
+          : resolvedFooterMode === 'tax-rates'
+            ? 'taxRates'
+            : 'tax';
+
+const legalPages = [
+  { id: 'about', basePath: '/about' },
+  { id: 'privacy', basePath: '/privacy' },
+  { id: 'terms', basePath: '/terms' },
+];
+
+const shouldEmitWebApp = includeWebAppSchema ?? resolvedNav !== 'none';
+const extraSchemas = Array.isArray(jsonLd) ? jsonLd.filter(Boolean) : jsonLd ? [jsonLd] : [];
+const hasCustomWebApp = extraSchemas.some((s) => s && s['@type'] === 'WebApplication');
+const jsonLdSchemas = [
+  ...(shouldEmitWebApp && !hasCustomWebApp
+    ? [
+        buildWebApplicationSchema({
+          name: fullTitle,
+          description,
+          url: canonicalHref,
+          inLanguage: activeLangObj.htmlLang,
+        }),
+      ]
+    : []),
+  ...extraSchemas,
+];
 
 const footerByLocale = Object.fromEntries(
   LOCALES.map((loc) => [
@@ -129,6 +165,15 @@ const clientLocaleMeta = Object.fromEntries(
             },
           ])
         ),
+        legalLinks: Object.fromEntries(
+          legalPages.map((p) => [
+            p.id,
+            {
+              href: localizePath(p.basePath, loc.code),
+              label: d.footers.legal[p.id],
+            },
+          ])
+        ),
         footer: footerByLocale[loc.code],
       },
     ];
@@ -147,11 +192,15 @@ const headLocales = LOCALES.map((l) => ({
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalHref} />
     {alternateLinks.map((alt) => (
       <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+    ))}
+    {jsonLdSchemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
     ))}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -299,6 +348,7 @@ const headLocales = LOCALES.map((l) => ({
         --pill-active-text: #000000;
         --accent: #1ed760;
         --accent-soft: rgba(30, 215, 96, 0.13);
+        --brand-rail: rgba(255, 255, 255, 0.20);
         --danger: #ff453a;
         --warn: #ff9f0a;
         --chart-super: #38bdf8;
@@ -326,6 +376,7 @@ const headLocales = LOCALES.map((l) => ({
         --pill-active-text: #ffffff;
         --accent: #15803d;
         --accent-soft: rgba(21, 128, 61, 0.1);
+        --brand-rail: rgba(0, 0, 0, 0.16);
         --danger: #dc2626;
         --warn: #d97706;
         --chart-super: #2563eb;
@@ -449,22 +500,17 @@ const headLocales = LOCALES.map((l) => ({
       }
 
       .brand {
-        font-weight: 700;
-        font-size: 15px;
-        letter-spacing: -0.02em;
         color: var(--text);
         text-decoration: none;
         display: inline-flex;
         align-items: center;
-        gap: 8px;
         flex-shrink: 0;
+        padding: 4px 2px 2px;
+        transition: opacity 0.15s ease;
       }
 
-      .brand-dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: var(--accent);
+      .brand:hover {
+        opacity: 0.86;
       }
 
       .nav-right {
@@ -1009,12 +1055,24 @@ const headLocales = LOCALES.map((l) => ({
         padding: 24px 24px 48px;
         border-top: 1px solid var(--divider);
         display: flex;
+        flex-direction: column;
+        gap: 12px;
+        font-size: 12px;
+        color: var(--text-3);
+      }
+
+      .footer-top,
+      .footer-bottom {
+        width: 100%;
+        display: flex;
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
         gap: 12px;
-        font-size: 12px;
-        color: var(--text-3);
+      }
+
+      .footer-bottom {
+        padding-top: 2px;
       }
 
       @media (max-width: 640px) {
@@ -1024,8 +1082,16 @@ const headLocales = LOCALES.map((l) => ({
       .footer-links {
         display: inline-flex;
         align-items: center;
+        flex-wrap: wrap;
         gap: 14px;
         flex-shrink: 0;
+      }
+
+      .footer-legal-nav {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
       }
 
       footer a {
@@ -1053,9 +1119,8 @@ const headLocales = LOCALES.map((l) => ({
               <path d="M4 17h16" />
             </svg>
           </button>
-          <a class="brand" href={homeHref} data-brand-link>
-            <span class="brand-dot"></span>
-            <span>{brandName}</span>
+          <a class="brand" href={homeHref} data-brand-link aria-label={brandName}>
+            <BrandLogo brandName={brandName} height={22} />
           </a>
         </div>
 
@@ -1229,66 +1294,86 @@ const headLocales = LOCALES.map((l) => ({
       </main>
 
       <footer>
-        {resolvedFooterMode === 'inflation' ? (
-          <>
-            <span data-inflation-footer data-static-footer>
-              {footerByLocale[activeLang]}
-            </span>
-            <div class="footer-links">
-              <a href="https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/consumer-price-index-australia" target="_blank" rel="noopener">
-                abs.gov.au ↗
-              </a>
-              <a href="https://www.rba.gov.au/calculator/" target="_blank" rel="noopener">
-                rba.gov.au ↗
-              </a>
-            </div>
-          </>
-        ) : resolvedFooterMode === 'tax-allocation' ? (
-          <>
+        <div class="footer-top">
+          {resolvedFooterMode === 'inflation' ? (
+            <>
+              <span data-inflation-footer data-static-footer>
+                {footerByLocale[activeLang]}
+              </span>
+              <div class="footer-links">
+                <a href="https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/consumer-price-index-australia" target="_blank" rel="noopener">
+                  abs.gov.au ↗
+                </a>
+                <a href="https://www.rba.gov.au/calculator/" target="_blank" rel="noopener">
+                  rba.gov.au ↗
+                </a>
+              </div>
+            </>
+          ) : resolvedFooterMode === 'tax-allocation' ? (
+            <>
+              <span data-static-footer>
+                {footerByLocale[activeLang]}
+              </span>
+              <div class="footer-links">
+                <a href="https://budget.gov.au/" target="_blank" rel="noopener">
+                  budget.gov.au ↗
+                </a>
+                <a href="https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents" target="_blank" rel="noopener">
+                  ato.gov.au ↗
+                </a>
+              </div>
+            </>
+          ) : resolvedFooterMode === 'income-percentile' ? (
+            <>
+              <span data-static-footer>
+                {footerByLocale[activeLang]}
+              </span>
+              <div class="footer-links">
+                <a href="https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/employee-earnings/latest-release" target="_blank" rel="noopener">
+                  abs.gov.au ↗
+                </a>
+              </div>
+            </>
+          ) : resolvedFooterMode === 'tax-rates' ? (
+            <>
+              <span data-fy-footer>
+                {footerByLocale[activeLang]}
+              </span>
+              <div class="footer-links">
+                <a href="https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents" target="_blank" rel="noopener">
+                  ato.gov.au ↗
+                </a>
+              </div>
+            </>
+          ) : resolvedFooterMode === 'legal' ? (
             <span data-static-footer>
               {footerByLocale[activeLang]}
             </span>
-            <div class="footer-links">
-              <a href="https://budget.gov.au/" target="_blank" rel="noopener">
-                budget.gov.au ↗
-              </a>
+          ) : (
+            <>
+              <span data-fy-footer>
+                {footerByLocale[activeLang]}
+              </span>
               <a href="https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents" target="_blank" rel="noopener">
                 ato.gov.au ↗
               </a>
-            </div>
-          </>
-        ) : resolvedFooterMode === 'income-percentile' ? (
-          <>
-            <span data-static-footer>
-              {footerByLocale[activeLang]}
-            </span>
-            <div class="footer-links">
-              <a href="https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/employee-earnings/latest-release" target="_blank" rel="noopener">
-                abs.gov.au ↗
+            </>
+          )}
+        </div>
+
+        <div class="footer-bottom">
+          <span>© {new Date().getFullYear()} {brandName}</span>
+          <nav class="footer-legal-nav" aria-label="Legal & Info">
+            {legalPages.map((p) => (
+              <a
+                href={localizePath(p.basePath, activeLang)}
+                data-footer-legal={p.id}
+              >
+                {dict.footers.legal[p.id]}
               </a>
-            </div>
-          </>
-        ) : resolvedFooterMode === 'tax-rates' ? (
-          <>
-            <span data-fy-footer>
-              {footerByLocale[activeLang]}
-            </span>
-            <div class="footer-links">
-              <a href="https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents" target="_blank" rel="noopener">
-                ato.gov.au ↗
-              </a>
-            </div>
-          </>
-        ) : (
-          <>
-            <span data-fy-footer>
-              {footerByLocale[activeLang]}
-            </span>
-            <a href="https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents" target="_blank" rel="noopener">
-              ato.gov.au ↗
-            </a>
-          </>
-        )}
+            ))}
+          </nav>
+        </div>
       </footer>
     </div>
 
@@ -1501,6 +1586,16 @@ const headLocales = LOCALES.map((l) => ({
             if (meta.footer) {
               document.querySelectorAll('[data-inflation-footer], [data-static-footer]').forEach((footerEl) => {
                 footerEl.textContent = meta.footer;
+              });
+            }
+
+            if (meta.legalLinks) {
+              document.querySelectorAll('[data-footer-legal]').forEach((el) => {
+                const key = el.getAttribute('data-footer-legal');
+                const info = key ? meta.legalLinks[key] : null;
+                if (!info) return;
+                el.setAttribute('href', info.href);
+                el.textContent = info.label;
               });
             }
           }

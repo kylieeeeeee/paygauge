@@ -26,6 +26,15 @@ export const vi = Object.freeze({
     incomePercentileTitle: 'Xếp Hạng Thu Nhập Toàn Quốc Úc (Phân Phối Lương ABS) | PayGauge',
     incomePercentileDescription:
       'Tra cứu thứ hạng phần trăm thu nhập của bạn trong lực lượng lao động Úc (tất cả hoặc toàn thời gian) theo số liệu chính thức ABS 6337.0 tháng 8/2025, trung vị, trung bình và các mốc P10–P99.',
+    privacyTitle: 'Chính Sách Quyền Riêng Tư | PayGauge',
+    privacyDescription:
+      'Chính sách quyền riêng tư của PayGauge: 100% tính toán lương và thuế chạy cục bộ trên trình duyệt, không tải dữ liệu cá nhân lên máy chủ; thông tin localStorage và Cookie bên thứ ba (Google AdSense & Analytics).',
+    termsTitle: 'Điều Khoản Sử Dụng & Miễn Trừ Trách Nhiệm | PayGauge',
+    termsDescription:
+      'Điều khoản sử dụng và miễn trừ trách nhiệm của PayGauge: nguồn dữ liệu công khai chính thức của các quốc gia hỗ trợ, tuyên bố chỉ mang tính tham khảo, sai số ước tính thống kê và quyền sở hữu trí tuệ.',
+    aboutTitle: 'Giới Thiệu PayGauge & Liên Hệ | PayGauge',
+    aboutDescription:
+      'Tìm hiểu về PayGauge — bộ công cụ tính lương, thuế, lạm phát và xếp hạng thu nhập miễn phí, không cần đăng ký, tôn trọng quyền riêng tư và dựa trên dữ liệu công khai chính thức.',
   }),
 
   nav: Object.freeze({
@@ -54,6 +63,12 @@ export const vi = Object.freeze({
       'Nguồn: Ngân sách Liên bang Úc FY 2026–27 (Budget Paper No. 1, Statement 6, Table 6.3) & biểu thuế ATO. Phân bổ thuế thu nhập cá nhân (tùy chọn gồm 2% Medicare Levy); không gồm HECS-HELP.',
     incomePercentile:
       'Nguồn: ABS 6337.0 Employee Earnings (tháng 8/2025, người lao động Úc). Nội suy tuyến tính từng đoạn theo khung lương tuần $100 (đuôi phải Pareto), quy đổi năm = tuần × 52 (chênh lệch ~1% so với trung vị gốc).',
+    legalPage: 'PayGauge — Công cụ tính lương và thuế miễn phí, ưu tiên quyền riêng tư, dựa trên dữ liệu công khai chính thức.',
+    legal: Object.freeze({
+      about: 'Giới thiệu',
+      privacy: 'Quyền riêng tư',
+      terms: 'Điều khoản',
+    }),
   }),
 
   audienceNotes: Object.freeze({
@@ -140,9 +155,9 @@ export const vi = Object.freeze({
     sliderHint: 'Kéo thanh trượt để xem kết quả thay đổi trực tiếp',
     donutTitle: 'Cơ Cấu Tổng Gói Lương',
     donutCenterLabel: 'Tổng gói lương',
-    donutNet: 'Lương thực nhận',
-    donutTax: 'Thuế & phụ phí',
-    donutSuper: 'Tổng quỹ Super',
+    donutNet: 'Thực nhận',
+    donutTax: 'Thuế & phí',
+    donutSuper: 'Tổng Super',
     donutCapRemLabel: 'Hạn mức Super còn lại',
     donutCapExcessLabel: 'Vượt trần ưu đãi thuế',
     superEmpLabel: 'Chủ đóng bắt buộc (SG)',
@@ -433,5 +448,81 @@ export const vi = Object.freeze({
     previewTitle: 'Xếp Hạng Thu Nhập',
     previewCta: 'Xem toàn bộ biểu đồ & P10–P99',
     aboveChartNote: 'Vượt ngưỡng $364k của biểu đồ (đuôi phải Pareto)',
+  }),
+
+  legal: Object.freeze({
+    lastUpdatedLabel: 'Cập nhật lần cuối: {lastUpdated}',
+    contactLabel: 'Email liên hệ',
+    backToCalculator: 'Quay lại Công Cụ Tính Lương',
+    privacy: Object.freeze({
+      heading: 'Chính Sách Quyền Riêng Tư',
+      intro:
+        'PayGauge được xây dựng để giúp bạn ước tính lương thực nhận, thuế thu nhập, đóng góp hưu trí, lạm phát và xếp hạng thu nhập tại các quốc gia được hỗ trợ mà không xâm phạm quyền riêng tư tài chính của bạn.',
+      localCalcTitle: '100% Tính Toán Trên Trình Duyệt — Không Tải Dữ Liệu Cá Nhân Lên Máy Chủ',
+      localCalcBody:
+        'Mọi phép tính lương năm, lương giờ, hưu trí, biểu thuế, lạm phát và phân vị thu nhập đều chạy hoàn toàn cục bộ trên trình duyệt của bạn bằng JavaScript. Con số thu nhập, tình trạng cư trú thuế, khoản vay học phí, khoản khấu trừ và khoản đóng góp trước thuế bạn nhập không bao giờ được gửi tới hoặc lưu trên máy chủ PayGauge.',
+      storageTitle: 'Bộ Nhớ Cục Bộ Trình Duyệt (localStorage)',
+      storageBody:
+        'PayGauge chỉ dùng localStorage của trình duyệt để ghi nhớ tùy chọn hiển thị của bạn — gồm giao diện sáng/tối, ngôn ngữ hiển thị, trạng thái thanh bên và các phím tắt mức lương gần đây lưu cục bộ trên thiết bị. Bạn có thể xóa dữ liệu này bất cứ lúc nào trong cài đặt trình duyệt.',
+      adsAnalyticsTitle: 'Cookie Bên Thứ Ba, Google AdSense & Google Analytics',
+      adsAnalyticsBody:
+        'Để duy trì PayGauge miễn phí và nắm bắt xu hướng truy cập ẩn danh tổng hợp, chúng tôi có thể sử dụng dịch vụ bên thứ ba như Google Analytics và Google AdSense. Các nhà cung cấp bên thứ ba, bao gồm Google, sử dụng cookie hoặc mã nhận dạng tương tự để đo lường lưu lượng tổng hợp và hiển thị quảng cáo dựa trên các lượt truy cập trước đây của người dùng vào trang web này hoặc các trang web khác. Việc Google sử dụng cookie quảng cáo cho phép Google và đối tác hiển thị quảng cáo dựa trên lịch sử truy cập PayGauge và/hoặc các trang khác.',
+      adsOptOutLead:
+        'Bạn có thể quản lý hoặc tắt quảng cáo được cá nhân hóa bất cứ lúc nào tại Cài đặt quảng cáo của Google:',
+      adsOptOutLinkText: 'Cài đặt quảng cáo Google (adssettings.google.com)',
+      contactTitle: 'Liên Hệ Về Quyền Riêng Tư',
+      contactBody:
+        'Nếu bạn có câu hỏi về Chính Sách Quyền Riêng Tư hoặc cách xử lý cookie bên thứ ba trên PayGauge, vui lòng gửi email tới {contactEmail}.',
+    }),
+    terms: Object.freeze({
+      heading: 'Điều Khoản Sử Dụng & Miễn Trừ Trách Nhiệm',
+      intro:
+        'Khi truy cập hoặc sử dụng PayGauge, bạn đồng ý với các điều khoản sử dụng và tuyên bố miễn trừ trách nhiệm dưới đây.',
+      notAdviceTitle: 'Chỉ Cung Cấp Thông Tin Chung — Không Phải Tư Vấn Chuyên Môn',
+      notAdviceBody:
+        'Tất cả công cụ tính toán, bảng thuế, biểu đồ và số liệu ước tính trên PayGauge chỉ phục vụ mục đích tham khảo thông tin chung và giáo dục, không cấu thành tư vấn chính thức về thuế, kế toán, pháp lý, hưu trí hay tài chính. Trước khi đưa ra quyết định thuế hoặc tài chính, hãy tham khảo chuyên gia thuế được cấp phép, kế toán viên hoặc cơ quan thuế tại quốc gia tương ứng.',
+      sourcesTitle: 'Nguồn Dữ Liệu Công Khai Chính Thức & Sai Số Ước Tính',
+      sourcesBody:
+        'Các phép tính dựa trên dữ liệu công khai của cơ quan nhà nước tại từng quốc gia được hỗ trợ, bao gồm biểu thuế từ cơ quan thuế quốc gia, chỉ số giá tiêu dùng (CPI) và thống kê thu nhập từ cơ quan thống kê, cùng tài liệu ngân sách chính phủ (ví dụ tại Úc là ATO, ABS và Ngân sách Liên bang). Quy đổi sức mua lạm phát nhiều giai đoạn, quy đổi lương theo kỳ sang năm và nội suy thống kê (nội suy tuyến tính từng đoạn và đuôi phải Pareto) luôn tồn tại sai số làm tròn và thống kê hợp lý so với quyết toán cá nhân hoặc dữ liệu vi mô gốc.',
+      ipTitle: 'Quyền Sở Hữu Trí Tuệ',
+      ipBody:
+        'Bản quyền dữ liệu công khai thuộc về chính phủ và cơ quan công quyền của từng quốc gia theo giấy phép mở tương ứng. Thiết kế giao diện, biểu đồ trực quan, mã nguồn tính toán và nội dung đa ngôn ngữ nguyên bản của PayGauge được bảo vệ theo luật bản quyền và không được sao chép thương mại khi chưa có sự đồng ý.',
+      liabilityTitle: 'Giới Hạn Trách Nhiệm',
+      liabilityBody:
+        'Dù luôn nỗ lực cập nhật chính xác biểu thuế và dữ liệu công khai, PayGauge được cung cấp theo nguyên trạng mà không kèm bảo đảm nào. PayGauge và đơn vị vận hành không chịu trách nhiệm đối với mọi tổn thất phát sinh từ việc phụ thuộc vào kết quả ước tính trên trang. Liên hệ: {contactEmail}.',
+    }),
+    about: Object.freeze({
+      heading: 'Giới Thiệu PayGauge',
+      intro:
+        'PayGauge là bộ công cụ miễn phí giúp tính lương, thuế, lạm phát, phân bổ ngân sách công và xếp hạng thu nhập, được xây dựng từ dữ liệu công khai chính thức của từng quốc gia với tiêu chí rõ ràng, nhanh chóng và bảo vệ quyền riêng tư.',
+      principlesTitle: 'Nguyên Tắc Cốt Lõi',
+      principleFreeTitle: 'Miễn Phí & Không Cần Đăng Ký',
+      principleFreeBody:
+        'Mọi công cụ tính và tra cứu dữ liệu đều sử dụng ngay lập tức mà không cần tạo tài khoản, đăng nhập hay trả phí.',
+      principlePrivacyTitle: 'Quyền Riêng Tư Là Ưu Tiên Hàng Đầu',
+      principlePrivacyBody:
+        'Mọi tính toán lương và thuế chạy cục bộ ngay trên trình duyệt của bạn. Chúng tôi không yêu cầu họ tên, mã số thuế hay thông tin chủ lao động, và không bao giờ tải mức lương của bạn lên máy chủ.',
+      principleDataTitle: 'Dựa Trên Dữ Liệu Công Khai Chính Thức',
+      principleDataBody:
+        'Biểu thuế, ngưỡng miễn giảm, chuỗi lạm phát, tỷ trọng ngân sách và phân phối lương được tổng hợp trực tiếp từ tài liệu công bố của cơ quan thuế, thống kê và tài chính của từng quốc gia hỗ trợ.',
+      contactTitle: 'Liên Hệ & Góp Ý',
+      contactBody:
+        'Nếu bạn phát hiện cập nhật thuế mới, muốn góp ý bản dịch hoặc đề xuất thêm quốc gia/tính năng, hãy gửi email tới {contactEmail}.',
+      faqTitle: 'Câu Hỏi Thường Gặp',
+      faqQ1: 'PayGauge có miễn phí và có cần đăng ký tài khoản không?',
+      faqA1: 'Có, hoàn toàn miễn phí và không cần tạo tài khoản hay đăng nhập.',
+      faqQ2: 'PayGauge có lưu trữ hay tải thông tin lương của tôi lên máy chủ không?',
+      faqA2: 'Không. Toàn bộ phép tính lương, thuế, hưu trí và lạm phát chạy 100% cục bộ trên trình duyệt của bạn và không gửi dữ liệu lên máy chủ PayGauge.',
+      faqQ3: 'Dữ liệu thuế và kinh tế các quốc gia trên PayGauge lấy từ đâu?',
+      faqA3: 'Từ biểu thuế chính thức của cơ quan thuế, số liệu lạm phát và thu nhập của cơ quan thống kê cùng tài liệu ngân sách của từng quốc gia hỗ trợ (ví dụ tại Úc là ATO, ABS và Budget Paper No. 1).',
+      faqQ4: 'Kết quả từ PayGauge có phải tư vấn thuế hay tài chính chính thức không?',
+      faqA4: 'Không. Kết quả chỉ mang tính ước tính tham khảo chung và không thay thế chuyên gia thuế được cấp phép, kế toán viên hoặc quyết toán chính thức của cơ quan thuế.',
+    }),
+    salaryFaq: Object.freeze({
+      q1: 'Lương ${amount} sau thuế tại Úc năm tài chính {fyDisplay} thực nhận bao nhiêu?',
+      a1: 'Với mức lương gộp ${amount}/năm tại Úc cho FY {fyDisplay} (cư dân thuế, chưa tính HECS-HELP và MLS), thu nhập thực nhận ước tính là {netAnnual}/năm ({netFortnightly} mỗi 2 tuần), sau khi trừ {incomeTax} thuế thu nhập và {medicareLevy} Medicare Levy.',
+      q2: 'Mức lương ${amount} năm tài chính {fyDisplay} được đóng bao nhiêu quỹ hưu trí (Super)?',
+      a2: 'Theo tỷ lệ Superannuation Guarantee bắt buộc {superPct}% của FY {fyDisplay}, chủ lao động sẽ đóng thêm {superAnnual}/năm vào quỹ Super ngoài mức lương cơ bản ${amount}.',
+    }),
   }),
 });
