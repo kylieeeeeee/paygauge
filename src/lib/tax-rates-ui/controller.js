@@ -833,17 +833,6 @@ function initSingleExplorer(root) {
     });
 
     // Historical Tax Reform Comparison
-    const elStage3 = root.querySelector('[data-tr-out="reformStage3"]');
-    if (elStage3) {
-      elStage3.textContent = `${formatSignedAud(comparison.highlights.stage3NetDiff)} ${labels.perYear}`;
-      elStage3.className = deltaClass(comparison.highlights.stage3NetDiff);
-    }
-    const elCut2627 = root.querySelector('[data-tr-out="reformCut2627"]');
-    if (elCut2627) {
-      elCut2627.textContent = `${formatSignedAud(comparison.highlights.cut2627NetDiff)} ${labels.perYear}`;
-      elCut2627.className = deltaClass(comparison.highlights.cut2627NetDiff);
-    }
-
     if (elReformTbody) {
       elReformTbody.innerHTML = comparison.rows
         .map((r) => {

@@ -159,6 +159,12 @@ const headLocales = LOCALES.map((l) => ({
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap"
       rel="stylesheet"
     />
+    {activeLang === 'th' && (
+      <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    )}
     <script
       is:inline
       define:vars={{
@@ -235,6 +241,7 @@ const headLocales = LOCALES.map((l) => ({
               }
             }
             var primary = low.split('-')[0];
+            if (primary === 'in') primary = 'id';
             for (var k = 0; k < headLocales.length; k++) {
               var loc = headLocales[k];
               var locPrimary = loc.code.toLowerCase().split('-')[0];
@@ -370,6 +377,11 @@ const headLocales = LOCALES.map((l) => ({
         font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Inter', 'Noto Sans JP', 'Yu Gothic UI', 'Meiryo', sans-serif;
         letter-spacing: 0.01em;
         line-height: 1.65;
+      }
+
+      html[lang="th"] body {
+        font-family: 'Noto Sans Thai', 'Thonburi', 'Leelawadee UI', 'Inter', sans-serif;
+        line-height: 1.7;
       }
 
       @view-transition {

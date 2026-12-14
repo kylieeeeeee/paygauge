@@ -25,6 +25,8 @@ import {
 } from '../src/i18n/index.js';
 import { AU_BUDGET_FUNCTIONS } from '../src/lib/au/budget-data.js';
 import { getCategoryDisplayName, getCategoryShortName } from '../src/lib/au/tax-allocation-i18n.js';
+import { getTaxRulesSummary } from '../src/lib/au/tax-rates-data.js';
+import { formatRuleCardsCopy } from '../src/lib/au/tax-rates-i18n.js';
 
 function collectLeafKeys(obj, prefix = '') {
   const keys = [];
@@ -40,7 +42,7 @@ function collectLeafKeys(obj, prefix = '') {
 }
 
 describe('Centralized locale registry & URL routing (src/i18n/locales.js)', () => {
-  it('defines en as default root locale and mounts zh-TW, zh-CN, ko, ja under prefixes', () => {
+  it('defines en as default root locale and mounts all non-default locales under prefixes', () => {
     assert.equal(DEFAULT_LOCALE, 'en');
     assert.equal(CURRENCY_LOCALE, 'en-AU');
     assert.equal(normalizeLocale('en'), 'en');
@@ -50,6 +52,10 @@ describe('Centralized locale registry & URL routing (src/i18n/locales.js)', () =
     assert.equal(normalizeLocale('zh-Hans'), 'zh-CN');
     assert.equal(normalizeLocale('ko'), 'ko');
     assert.equal(normalizeLocale('ja'), 'ja');
+    assert.equal(normalizeLocale('es'), 'es');
+    assert.equal(normalizeLocale('vi'), 'vi');
+    assert.equal(normalizeLocale('th'), 'th');
+    assert.equal(normalizeLocale('id'), 'id');
     assert.equal(normalizeLocale('unknown-locale'), 'en');
 
     const nonDefault = getNonDefaultLocales();
@@ -60,6 +66,10 @@ describe('Centralized locale registry & URL routing (src/i18n/locales.js)', () =
         ['zh-CN', 'zh-cn'],
         ['ko', 'ko'],
         ['ja', 'ja'],
+        ['es', 'es'],
+        ['vi', 'vi'],
+        ['th', 'th'],
+        ['id', 'id'],
       ]
     );
   });
@@ -70,18 +80,26 @@ describe('Centralized locale registry & URL routing (src/i18n/locales.js)', () =
     assert.equal(stripLocalePrefix('/zh-cn/au/tax-rates'), '/au/tax-rates');
     assert.equal(stripLocalePrefix('/ko/au/inflation'), '/au/inflation');
     assert.equal(stripLocalePrefix('/ja/salary/80000-after-tax-australia'), '/salary/80000-after-tax-australia');
+    assert.equal(stripLocalePrefix('/es/au/tax-allocation'), '/au/tax-allocation');
+    assert.equal(stripLocalePrefix('/vi/au/income-percentile'), '/au/income-percentile');
+    assert.equal(stripLocalePrefix('/th/au/inflation'), '/au/inflation');
+    assert.equal(stripLocalePrefix('/id/salary/80000-after-tax-australia'), '/salary/80000-after-tax-australia');
 
     assert.equal(localizePath('/', 'en'), '/');
     assert.equal(localizePath('/', 'zh-TW'), '/zh-tw');
     assert.equal(localizePath('/', 'zh-CN'), '/zh-cn');
     assert.equal(localizePath('/', 'ko'), '/ko');
     assert.equal(localizePath('/', 'ja'), '/ja');
+    assert.equal(localizePath('/', 'es'), '/es');
+    assert.equal(localizePath('/', 'vi'), '/vi');
+    assert.equal(localizePath('/', 'th'), '/th');
+    assert.equal(localizePath('/', 'id'), '/id');
     assert.equal(
-      localizePath('/au/tax-allocation', 'ko', { salary: 110000, year: '2026-27', residency: 'resident' }),
-      '/ko/au/tax-allocation?salary=110000&year=2026-27&residency=resident'
+      localizePath('/au/tax-allocation', 'es', { salary: 110000, year: '2026-27', residency: 'resident' }),
+      '/es/au/tax-allocation?salary=110000&year=2026-27&residency=resident'
     );
     assert.equal(
-      localizePath('/ja/au/income-percentile', 'en', { salary: 95000, basis: 'fullTime' }),
+      localizePath('/id/au/income-percentile', 'en', { salary: 95000, basis: 'fullTime' }),
       '/au/income-percentile?salary=95000&basis=fullTime'
     );
   });
@@ -97,6 +115,10 @@ describe('Centralized locale registry & URL routing (src/i18n/locales.js)', () =
         ['zh-Hans', '/zh-cn/au/tax-rates'],
         ['ko', '/ko/au/tax-rates'],
         ['ja', '/ja/au/tax-rates'],
+        ['es', '/es/au/tax-rates'],
+        ['vi', '/vi/au/tax-rates'],
+        ['th', '/th/au/tax-rates'],
+        ['id', '/id/au/tax-rates'],
         ['x-default', '/au/tax-rates'],
       ]
     );
@@ -131,19 +153,36 @@ describe('Dictionary key parity, interpolation & budget category mapping', () =>
     const zhCnT = useTranslations('zh-CN');
     const koT = useTranslations('ko');
     const jaT = useTranslations('ja');
+    const esT = useTranslations('es');
+    const viT = useTranslations('vi');
+    const thT = useTranslations('th');
+    const idT = useTranslations('id');
 
     assert.equal(enT.t('calculator.incSuper', { superPct: '12' }), 'Includes 12% super');
     assert.equal(zhTwT.t('calculator.incSuper', { superPct: '12' }), '金額已含 12% Super');
     assert.equal(zhCnT.t('calculator.incSuper', { superPct: '12' }), '金额已含 12% 养老金（Super）');
     assert.equal(koT.t('calculator.incSuper', { superPct: '12' }), '12% 연금(Super) 포함 금액');
     assert.equal(jaT.t('calculator.incSuper', { superPct: '12' }), '12% 年金（Super）込みの金額');
+    assert.equal(esT.t('calculator.incSuper', { superPct: '12' }), 'Incluye 12% de pensión (Super)');
+    assert.equal(viT.t('calculator.incSuper', { superPct: '12' }), 'Đã bao gồm 12% hưu trí (Super)');
+    assert.equal(thT.t('calculator.incSuper', { superPct: '12' }), 'รวมกองทุนเกษียณ 12% (Super) แล้ว');
+    assert.equal(idT.t('calculator.incSuper', { superPct: '12' }), 'Sudah termasuk 12% dana pensiun (Super)');
 
     assert.equal(enT.dict.audienceNotes.enabled, false);
-    for (const tr of [zhTwT, zhCnT, koT, jaT]) {
+    for (const tr of [zhTwT, zhCnT, koT, jaT, esT, viT, thT, idT]) {
       assert.equal(tr.dict.audienceNotes.enabled, true);
       assert.ok(tr.dict.audienceNotes.superInclVsPlus.includes('Super'));
       assert.ok(tr.dict.audienceNotes.medicareExemption.includes('Medicare Levy'));
       assert.ok(tr.dict.audienceNotes.whmNoThreshold.includes('417/462'));
+    }
+
+    const rules = getTaxRulesSummary('2026-27', 'resident', 80000);
+    for (const loc of LOCALES) {
+      const cards = formatRuleCardsCopy(loc.code, rules);
+      assert.equal(cards.length, 6, `Expected 6 statutory rule cards for ${loc.code}`);
+      for (const card of cards) {
+        assert.ok(card.title && card.headline && card.detail, `Missing rule card copy for ${card.id} (${loc.code})`);
+      }
     }
   });
 
@@ -172,7 +211,7 @@ describe('Silent locale detection, bot filtering & country heuristic (src/i18n/d
     );
   });
 
-  it('matches browser language lists accurately across Traditional/Simplified Chinese, Korean, Japanese, and English', () => {
+  it('matches browser language lists accurately across all 9 registered locales', () => {
     assert.equal(matchPreferredLocale(['zh-TW', 'en-AU']), 'zh-TW');
     assert.equal(matchPreferredLocale(['zh-HK']), 'zh-TW');
     assert.equal(matchPreferredLocale(['zh-Hant-TW']), 'zh-TW');
@@ -181,6 +220,11 @@ describe('Silent locale detection, bot filtering & country heuristic (src/i18n/d
     assert.equal(matchPreferredLocale(['zh-SG']), 'zh-CN');
     assert.equal(matchPreferredLocale(['ko-KR', 'en-US']), 'ko');
     assert.equal(matchPreferredLocale(['ja-JP']), 'ja');
+    assert.equal(matchPreferredLocale(['es-CO', 'en']), 'es');
+    assert.equal(matchPreferredLocale(['vi-VN']), 'vi');
+    assert.equal(matchPreferredLocale(['th-TH']), 'th');
+    assert.equal(matchPreferredLocale(['id-ID']), 'id');
+    assert.equal(matchPreferredLocale(['in-ID']), 'id');
     assert.equal(matchPreferredLocale(['en-AU', 'zh-TW']), 'en');
     assert.equal(matchPreferredLocale(['fr-FR', 'de-DE']), 'en');
   });

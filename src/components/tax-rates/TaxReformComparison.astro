@@ -14,7 +14,7 @@ interface Props {
 }
 
 const { lang, comparison, labels } = Astro.props;
-const { highlights, rows } = comparison;
+const { rows } = comparison;
 
 function deltaClass(val: number) {
   if (val > 0) return 'is-positive';
@@ -26,28 +26,6 @@ function deltaClass(val: number) {
 <section class="card tr-reform-card" data-tr="reform-card">
   <div class="tr-reform-head">
     <h2 class="tr-section-title" data-tr-i18n="reformTitle">{labels.reformTitle}</h2>
-  </div>
-
-  <!-- Pure-data Stage 3 & 2026-27 tax cut callouts -->
-  <div class="tr-highlight-grid">
-    <div class="mini-box">
-      <span data-tr-i18n="highlightStage3Label">{labels.highlightStage3Label}</span>
-      <strong
-        class={deltaClass(highlights.stage3NetDiff)}
-        data-tr-out="reformStage3"
-      >
-        {`${formatSignedAud(highlights.stage3NetDiff)} ${labels.perYear}`}
-      </strong>
-    </div>
-    <div class="mini-box">
-      <span data-tr-i18n="highlight2627Label">{labels.highlight2627Label}</span>
-      <strong
-        class={deltaClass(highlights.cut2627NetDiff)}
-        data-tr-out="reformCut2627"
-      >
-        {`${formatSignedAud(highlights.cut2627NetDiff)} ${labels.perYear}`}
-      </strong>
-    </div>
   </div>
 
   <div class="table-scroll">
@@ -119,50 +97,10 @@ function deltaClass(val: number) {
     color: var(--text);
   }
 
-  .tr-highlight-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  @media (max-width: 640px) {
-    .tr-highlight-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  .mini-box {
-    background: var(--surface-2);
-    border-radius: 6px;
-    padding: 15px 15px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 5px;
-    min-width: 0;
-  }
-
-  .mini-box span {
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--text-2);
-  }
-
-  .mini-box strong {
-    font-family: 'Inter', -apple-system, sans-serif;
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--text);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .mini-box strong.is-positive,
   .tr-reform-table :global(td.is-positive) {
     color: var(--accent);
   }
 
-  .mini-box strong.is-negative,
   .tr-reform-table :global(td.is-negative) {
     color: var(--danger);
   }

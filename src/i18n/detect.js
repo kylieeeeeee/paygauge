@@ -58,7 +58,12 @@ export function matchSingleLanguageTag(tag) {
     }
   }
 
-  // 3. Primary subtag match (e.g. 'ko-kr' -> 'ko', 'ja-jp' -> 'ja', 'en-au' -> 'en')
+  // 3. Legacy Indonesian tag ('in' / 'in-ID') -> 'id'
+  if ((low === 'in' || low.startsWith('in-')) && LOCALES.some((l) => l.code === 'id')) {
+    return 'id';
+  }
+
+  // 4. Primary subtag match (e.g. 'ko-kr' -> 'ko', 'ja-jp' -> 'ja', 'es-co' -> 'es', 'en-au' -> 'en')
   const primary = low.split('-')[0];
   for (const loc of LOCALES) {
     const locPrimary = loc.code.toLowerCase().split('-')[0];
@@ -146,14 +151,21 @@ const EXACT_TIMEZONE_COUNTRY = Object.freeze({
   'Asia/Bangkok': 'TH',
   'Asia/Ho_Chi_Minh': 'VN',
   'Asia/Jakarta': 'ID',
+  'Asia/Makassar': 'ID',
+  'Asia/Jayapura': 'ID',
   'Asia/Manila': 'PH',
   'Asia/Kolkata': 'IN',
   'Pacific/Auckland': 'NZ',
   'Pacific/Chatham': 'NZ',
   'Europe/London': 'GB',
   'Europe/Dublin': 'IE',
+  'Europe/Madrid': 'ES',
   'Europe/Paris': 'FR',
   'Europe/Berlin': 'DE',
+  'America/Mexico_City': 'MX',
+  'America/Bogota': 'CO',
+  'America/Santiago': 'CL',
+  'America/Argentina/Buenos_Aires': 'AR',
   'America/New_York': 'US',
   'America/Chicago': 'US',
   'America/Denver': 'US',

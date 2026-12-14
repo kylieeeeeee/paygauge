@@ -22,6 +22,10 @@ import { zhTw } from './zh-tw.js';
 import { zhCn } from './zh-cn.js';
 import { ko } from './ko.js';
 import { ja } from './ja.js';
+import { es } from './es.js';
+import { vi } from './vi.js';
+import { th } from './th.js';
+import { id } from './id.js';
 import {
   LANG_STORAGE_KEY,
   LEGACY_THEME_STORAGE_KEY,
@@ -39,6 +43,10 @@ export const DICTIONARIES = Object.freeze({
   'zh-CN': zhCn,
   ko,
   ja,
+  es,
+  vi,
+  th,
+  id,
 });
 
 function resolveDotPath(obj, keyPath) {
