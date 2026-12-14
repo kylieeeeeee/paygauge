@@ -14,6 +14,7 @@ import AdvancedSettingsDrawer from './calculator/AdvancedSettingsDrawer.astro';
 import BreakdownPanel from './calculator/BreakdownPanel.astro';
 import VisualDashboard from './calculator/VisualDashboard.astro';
 import BentoInsightsSection from './calculator/BentoInsightsSection.astro';
+import AnimatedSelect from './inflation/AnimatedSelect.astro';
 
 interface Props {
   lang?: 'en' | 'zh-TW';
@@ -34,6 +35,10 @@ const {
 const activeFinancialYear = CALCULATOR_FINANCIAL_YEARS.includes(initialFinancialYear)
   ? initialFinancialYear
   : DEFAULT_FINANCIAL_YEAR;
+const fyOptions = CALCULATOR_FINANCIAL_YEARS.map((fy) => ({
+  value: fy,
+  label: fy.replace('-', '–'),
+}));
 const initTable = getTaxTable(activeFinancialYear);
 const superPct = formatRatePct(initTable.superRate);
 
@@ -112,64 +117,21 @@ const initialAnnualForSlider =
   <!-- Layer 1: Primary Input Controls + Take-Home Breakdown -->
   <section class="calc-bento">
     <div class="card controls-card" data-el="controls-card">
-      <div class="fy-row">
-        <span class="fy-label" id="au-tax-year-label" data-i18n="taxYear">{labels.taxYear}</span>
-        <div class="fy-dropdown" data-el="fy-dropdown">
-          <input type="hidden" value={activeFinancialYear} data-el="financialYear" />
-          <button
-            type="button"
-            class="fy-trigger"
-            id="au-tax-year-select"
-            data-el="fy-trigger"
-            aria-haspopup="listbox"
-            aria-expanded="false"
-            aria-labelledby="au-tax-year-label au-tax-year-select"
-          >
-            <span data-el="fy-trigger-text">{activeFinancialYear.replace('-', '–')}</span>
-            <svg class="fy-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-              <path
-                d="M3 4.5L6 7.5L9 4.5"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-          </button>
-          <ul
-            class="fy-menu"
-            role="listbox"
-            data-el="fy-menu"
-            aria-labelledby="au-tax-year-label"
-            tabindex="-1"
-          >
-            {CALCULATOR_FINANCIAL_YEARS.map((fy) => {
-              const isSelected = fy === activeFinancialYear;
-              return (
-                <li role="presentation">
-                  <button
-                    type="button"
-                    role="option"
-                    class={isSelected ? 'fy-option active' : 'fy-option'}
-                    data-fy-option={fy}
-                    aria-selected={isSelected ? 'true' : 'false'}
-                  >
-                    <span>{fy.replace('-', '–')}</span>
-                    <svg class="fy-check" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                      <path
-                        d="M3.5 8.5L6.5 11.5L12.5 4.5"
-                        stroke="currentColor"
-                        stroke-width="1.9"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                    </svg>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+      <div class="input-group fy-input-group">
+        <div class="label-row">
+          <label for="au-tax-year-select" id="au-tax-year-label" data-i18n="taxYear">
+            {labels.taxYear}
+          </label>
         </div>
+        <AnimatedSelect
+          id="au-tax-year-select"
+          dataAttr="data-el"
+          dataName="financialYear"
+          ariaLabel={labels.taxYear}
+          value={activeFinancialYear}
+          options={fyOptions}
+          align="left"
+        />
       </div>
 
       <div class="seg-control" data-el="mode-seg" data-active-index={initialMode === 'hourly' ? '1' : '0'}>
@@ -197,7 +159,9 @@ const initialAnnualForSlider =
           <label data-el="amount-label">
             {initialMode === 'hourly' ? labels.amountHourly : labels.amountAnnual}
           </label>
-          <span class="unit-tag">AUD</span>
+          <span class="unit-tag" data-el="amount-unit">
+            {initialMode === 'hourly' ? 'AUD' : labels.advUnitYear}
+          </span>
         </div>
         <div class="big-input-wrap">
           <span class="big-currency">$</span>
@@ -397,154 +361,8 @@ const initialAnnualForSlider =
     flex-direction: column;
   }
 
-  .fy-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-  }
-
-  .fy-label {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-2);
-  }
-
-  .fy-dropdown {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-  }
-
-  .fy-trigger {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    border: 1px solid transparent;
-    background: var(--surface-2);
-    color: var(--text);
-    padding: 6px 12px 6px 13px;
-    border-radius: 999px;
-    font-family: 'Inter', -apple-system, sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.01em;
-    cursor: pointer;
-    outline: none;
-    transition: background 0.15s, border-color 0.15s, transform 0.12s;
-  }
-
-  .fy-trigger:hover {
-    background: var(--surface-hover);
-  }
-
-  .fy-trigger:active {
-    transform: scale(0.97);
-  }
-
-  .fy-trigger:focus-visible,
-  .fy-dropdown.is-open .fy-trigger {
-    background: var(--surface-hover);
-    border-color: var(--card-border-strong);
-  }
-
-  .fy-chevron {
-    color: var(--text-2);
-    pointer-events: none;
-    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), color 0.15s;
-  }
-
-  .fy-dropdown.is-open .fy-chevron {
-    transform: rotate(180deg);
-    color: var(--text);
-  }
-
-  .fy-menu {
-    position: absolute;
-    top: calc(100% + 6px);
-    right: 0;
-    min-width: 132px;
-    list-style: none;
-    background: var(--surface);
-    border: 1px solid var(--card-border-strong);
-    border-radius: 10px;
-    padding: 4px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
-    z-index: 40;
-    transform-origin: top right;
-    opacity: 0;
-    transform: translateY(-6px) scale(0.96);
-    pointer-events: none;
-    visibility: hidden;
-    transition:
-      opacity 0.16s ease,
-      transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-      visibility 0.18s;
-  }
-
-  :global([data-theme='light']) .fy-menu {
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
-  }
-
-  .fy-dropdown.is-open .fy-menu {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    pointer-events: auto;
-    visibility: visible;
-  }
-
-  .fy-option {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    border: none;
-    background: transparent;
-    color: var(--text-2);
-    padding: 7px 10px;
-    border-radius: 7px;
-    font-family: 'Inter', -apple-system, sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.01em;
-    cursor: pointer;
-    text-align: left;
-    transition: background 0.12s, color 0.12s;
-  }
-
-  .fy-option:hover,
-  .fy-option:focus-visible {
-    outline: none;
-    background: var(--surface-2);
-    color: var(--text);
-  }
-
-  .fy-option.active {
-    color: var(--text);
-    background: var(--surface-2);
-  }
-
-  .fy-check {
-    color: var(--accent);
-    opacity: 0;
-    transform: scale(0.75);
-    transition: opacity 0.14s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .fy-option.active .fy-check {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .fy-chevron,
-    .fy-menu,
-    .fy-check {
-      transition: none;
-    }
+  .fy-input-group {
+    margin-bottom: 18px;
   }
 
   .seg-control {

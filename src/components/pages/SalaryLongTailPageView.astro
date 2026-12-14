@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SalaryCalculator from '../SalaryCalculator.astro';
+import { DEFAULT_FINANCIAL_YEAR, calculateAuSalary, formatAud } from '../../lib/au-tax.js';
+import { CURRENCY_LOCALE, localizePath, useTranslations } from '../../i18n/index.js';
+
+interface Props {
+  lang?: string;
+  amount: number;
+}
+
+const { lang = 'en', amount } = Astro.props;
+const { lang: activeLang, t } = useTranslations(lang);
+const fyDisplay = DEFAULT_FINANCIAL_YEAR.replace('-', '–');
+const res = calculateAuSalary({ mode: 'annual', amount, residency: 'resident' });
+const formatted = Number(amount).toLocaleString(CURRENCY_LOCALE);
+const basePath = `/salary/${amount}-after-tax-australia`;
+---
+<BaseLayout
+  title={t('meta.salaryLongTailTitle', { amount: formatted, fyDisplay })}
+  description={t('meta.salaryLongTailDescription', {
+    amount: formatted,
+    netAnnual: formatAud(res.annual.netPay),
+    netFortnightly: formatAud(res.fortnightly.netPay),
+  })}
+  lang={activeLang}
+  canonicalPath={localizePath(basePath, activeLang)}
+  country="Australia"
+  activeNav="salary"
+  footerMode="tax"
+>
+  <div class="hero-block">
+    <h1 data-fy-heading>{t('calculator.heading')}</h1>
+  </div>
+
+  <SalaryCalculator
+    lang={activeLang as any}
+    initialMode="annual"
+    initialAmount={amount}
+    initialResidency="resident"
+  />
+</BaseLayout>

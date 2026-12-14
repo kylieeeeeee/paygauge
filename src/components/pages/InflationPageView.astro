@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import InflationCalculator from '../inflation/InflationCalculator.astro';
+import { localizePath, useTranslations } from '../../i18n/index.js';
+
+interface Props {
+  lang?: string;
+}
+
+const { lang = 'en' } = Astro.props;
+const { lang: activeLang, t } = useTranslations(lang);
+---
+<BaseLayout
+  title={t('meta.inflationTitle')}
+  description={t('meta.inflationDescription')}
+  lang={activeLang}
+  canonicalPath={localizePath('/au/inflation', activeLang)}
+  country="Australia"
+  activeNav="inflation"
+  footerMode="inflation"
+>
+  <div class="hero-block">
+    <h1 data-inf-page="heading">{t('inflation.heading')}</h1>
+  </div>
+
+  <InflationCalculator lang={activeLang as any} />
+</BaseLayout>

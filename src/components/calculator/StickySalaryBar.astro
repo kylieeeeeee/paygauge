@@ -1,8 +1,9 @@
 ---
 import { formatAud } from '../../lib/au-tax.js';
+import { useTranslations } from '../../i18n/index.js';
 
 interface Props {
-  lang: 'en' | 'zh-TW';
+  lang: string;
   financialYear: string;
   annualGross: number;
   annualNet: number;
@@ -11,7 +12,8 @@ interface Props {
 
 const { lang, financialYear, annualGross, annualNet, labels } = Astro.props;
 const fyDisplay = financialYear.replace('-', '–');
-const fyText = lang === 'zh-TW' ? `${fyDisplay} 財年` : `FY ${fyDisplay}`;
+const { t } = useTranslations(lang);
+const fyText = t('calculator.fyChip', { fyDisplay });
 ---
 
 <div
@@ -19,7 +21,7 @@ const fyText = lang === 'zh-TW' ? `${fyDisplay} 財年` : `FY ${fyDisplay}`;
   data-sticky-bar
   aria-hidden="true"
   role="region"
-  aria-label={lang === 'zh-TW' ? '目前薪資摘要' : 'Current salary summary'}
+  aria-label={t('calculator.stickySummaryAria')}
 >
   <div class="sticky-inner">
     <div class="sticky-meta">

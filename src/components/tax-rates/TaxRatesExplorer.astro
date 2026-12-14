@@ -129,7 +129,7 @@ const initBackHref = `${baseCalcHref}?salary=${Math.round(initSnapshot.salary)}&
       <div class="input-group">
         <div class="label-row">
           <label for="tr-salary-input" data-tr-i18n="salaryLabel">{labels.salaryLabel}</label>
-          <span class="unit-tag">AUD / yr</span>
+          <span class="unit-tag" data-tr-i18n="unitYear">{labels.unitYear}</span>
         </div>
         <div class="big-input-wrap">
           <span class="big-currency">$</span>
@@ -166,33 +166,18 @@ const initBackHref = `${baseCalcHref}?salary=${Math.round(initSnapshot.salary)}&
           <strong data-tr-out="statEffective">
             {`${initSnapshot.effectiveIncomeTaxRate.toFixed(2)}%`}
           </strong>
-          <small class="mini-sub" data-tr-out="statEffectiveSub">
-            {initSnapshot.hasMedicareLevy
-              ? `${labels.inclMedicarePrefix} ${initSnapshot.effectiveTotalTaxRate.toFixed(2)}%`
-              : labels.medicareExemptShort}
-          </small>
         </div>
         <div class="mini-box">
           <span data-tr-i18n="statIncomeTax">{labels.statIncomeTax}</span>
           <strong data-tr-out="statIncomeTax">
             {formatAud(initSnapshot.calc.annual.incomeTax)}
           </strong>
-          <small class="mini-sub" data-tr-out="statIncomeTaxSub">
-            {initSnapshot.calc.annual.lito > 0
-              ? `${labels.litoAppliedPrefix} -${formatAud(initSnapshot.calc.annual.lito)}`
-              : `${formatAud(initSnapshot.calc.monthly.incomeTax)} / ${lang === 'zh-TW' ? '月' : 'mo'}`}
-          </small>
         </div>
         <div class="mini-box">
           <span data-tr-i18n="statTakeHome">{labels.statTakeHome}</span>
           <strong class="is-accent" data-tr-out="statTakeHome">
             {formatAud(initSnapshot.calc.annual.netPay)}
           </strong>
-          <small class="mini-sub" data-tr-out="statTakeHomeSub">
-            {initSnapshot.hasMedicareLevy
-              ? labels.medicareIncludedShort
-              : labels.medicareExemptShort}
-          </small>
         </div>
       </div>
     </div>
@@ -436,10 +421,11 @@ const initBackHref = `${baseCalcHref}?salary=${Math.round(initSnapshot.salary)}&
   .mini-box {
     background: var(--surface-2);
     border-radius: 6px;
-    padding: 13px 15px;
+    padding: 15px 15px;
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    justify-content: center;
+    gap: 5px;
     min-width: 0;
   }
 
@@ -460,16 +446,6 @@ const initBackHref = `${baseCalcHref}?salary=${Math.round(initSnapshot.salary)}&
 
   .mini-box strong.is-accent {
     color: var(--accent);
-  }
-
-  .mini-sub {
-    display: block;
-    font-size: 11.5px;
-    font-weight: 500;
-    color: var(--text-3);
-    line-height: 1.4;
-    margin-top: 2px;
-    font-variant-numeric: tabular-nums;
   }
 
   @container (max-width: 430px) {

@@ -3,6 +3,7 @@
 // with smooth clip-path sweep animations when crossing into/out of the top bracket.
 
 import { buildTaxStepChartGeometry } from '../au-insights.js';
+import { localizePath } from '../../i18n/index.js';
 
 let idCounter = 0;
 
@@ -228,15 +229,17 @@ export function createTaxBracketCardController(root) {
 
       renderSvg(chart, scheduleKey);
       if (elCta) {
-        const baseRoute = lang === 'zh-TW' ? '/zh-tw/au/tax-rates' : '/au/tax-rates';
-        const params = new URLSearchParams();
         const salaryForUrl = Math.round(
           Math.max(0, Number(annualSalary !== undefined ? annualSalary : taxableIncome) || 0)
         );
-        if (salaryForUrl > 0) params.set('salary', String(salaryForUrl));
-        if (financialYear) params.set('year', financialYear);
-        if (residency) params.set('residency', residency);
-        elCta.setAttribute('href', `${baseRoute}?${params.toString()}`);
+        elCta.setAttribute(
+          'href',
+          localizePath('/au/tax-rates', lang, {
+            ...(salaryForUrl > 0 ? { salary: salaryForUrl } : {}),
+            year: financialYear,
+            residency,
+          })
+        );
       }
     },
   };

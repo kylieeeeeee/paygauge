@@ -11,6 +11,7 @@ import {
   getTaxTable,
 } from '../au-tax.js';
 import { formatRatePct, getSalarySacrificeSavings } from '../au-insights.js';
+import { localizePath, normalizeLocale, useTranslations } from '../../i18n/index.js';
 import {
   attachCurrencyInputFormatting,
   parseFormattedNumber,
@@ -70,8 +71,7 @@ function initSingleCalculator(root) {
   if (root.dataset.calcInitialized === 'true') return;
   root.dataset.calcInitialized = 'true';
 
-  let currentLang = root.getAttribute('data-lang') === 'zh-TW' ? 'zh-TW' : 'en';
-  let isZh = currentLang === 'zh-TW';
+  let currentLang = normalizeLocale(root.getAttribute('data-lang'));
   let mode = root.querySelector('.seg-btn.active')?.getAttribute('data-mode') || 'annual';
   let residency = root.getAttribute('data-residency') || 'resident';
   let financialYear = root.getAttribute('data-financial-year') || DEFAULT_FINANCIAL_YEAR;
@@ -82,13 +82,14 @@ function initSingleCalculator(root) {
 
   const elControlsCard = root.querySelector('[data-el="controls-card"]');
   const elFinancialYear = root.querySelector('[data-el="financialYear"]');
-  const elFyDropdown = root.querySelector('[data-el="fy-dropdown"]');
-  const elFyTrigger = root.querySelector('[data-el="fy-trigger"]');
-  const elFyTriggerText = root.querySelector('[data-el="fy-trigger-text"]');
-  const elFyMenu = root.querySelector('[data-el="fy-menu"]');
+  const elFyDropdown = root.querySelector('[data-pg-dropdown="financialYear"]');
+  const elFyTrigger = elFyDropdown?.querySelector('[data-pg-trigger]');
+  const elFyTriggerText = elFyDropdown?.querySelector('[data-pg-text]');
+  const elFyMenu = elFyDropdown?.querySelector('[data-pg-menu]');
   const elHeroNet = root.querySelector('[data-out="hero-net"]');
   const elAmount = root.querySelector('[data-el="amount"]');
   const elAmountLabel = root.querySelector('[data-el="amount-label"]');
+  const elAmountUnit = root.querySelector('[data-el="amount-unit"]');
   const elRecentRow = root.querySelector('[data-el="recent-row"]');
   const elHourlyFields = root.querySelector('[data-el="hourly-fields"]');
   const elCasualWrap = root.querySelector('[data-el="casual-wrap"]');
@@ -189,6 +190,10 @@ function initSingleCalculator(root) {
           ? root.getAttribute('data-label-hourly')
           : root.getAttribute('data-label-annual');
     }
+    if (elAmountUnit) {
+      elAmountUnit.textContent =
+        mode === 'hourly' ? 'AUD' : useTranslations(currentLang).t('calculator.advUnitYear');
+    }
     if (!preserveAmount && elAmount) {
       const currentNum = parseFormattedNumber(elAmount.value);
       if (mode === 'hourly' && currentNum > 500) setFormattedInputValue(elAmount, 26);
@@ -199,8 +204,7 @@ function initSingleCalculator(root) {
   }
 
   function applyLanguage(nextLang) {
-    currentLang = nextLang === 'zh-TW' ? 'zh-TW' : 'en';
-    isZh = currentLang === 'zh-TW';
+    currentLang = normalizeLocale(nextLang);
     root.setAttribute('data-lang', currentLang);
 
     const table = getTaxTable(financialYear);
@@ -210,6 +214,9 @@ function initSingleCalculator(root) {
     root.setAttribute('data-label-hourly', labels.amountHourly);
     if (elAmountLabel) {
       elAmountLabel.textContent = mode === 'hourly' ? labels.amountHourly : labels.amountAnnual;
+    }
+    if (elAmountUnit) {
+      elAmountUnit.textContent = mode === 'hourly' ? 'AUD' : labels.advUnitYear;
     }
     if (elFinancialYear) {
       elFinancialYear.setAttribute('aria-label', labels.taxYear);
@@ -241,15 +248,11 @@ function initSingleCalculator(root) {
       getSalaryRouteAmount()
     );
 
+    const { t } = useTranslations(currentLang);
     if (elIncSuperLabel) {
-      elIncSuperLabel.textContent = isZh
-        ? `金額已含 ${effectiveSuperPct}% Super`
-        : `Includes ${effectiveSuperPct}% super`;
+      elIncSuperLabel.textContent = t('calculator.incSuper', { superPct: effectiveSuperPct });
     }
-    setOut(
-      'row-super-label',
-      isZh ? `退休金 Super (${effectiveSuperPct}%)` : `Super (${effectiveSuperPct}%)`
-    );
+    setOut('row-super-label', t('calculator.rowSuper', { superPct: effectiveSuperPct }));
 
     document.querySelectorAll('[data-fy-eyebrow]').forEach((el) => {
       el.textContent = pageCopy.eyebrow;
@@ -552,14 +555,9 @@ function initSingleCalculator(root) {
     const syncNavLink = (toolId, paramsObj) => {
       const link = document.querySelector(`[data-nav-tool="${toolId}"]`);
       if (!link) return;
-      const baseHref = link.getAttribute(currentLang === 'zh-TW' ? 'data-href-zh' : 'data-href-en');
-      if (!baseHref) return;
-      const sp = new URLSearchParams();
-      for (const [k, v] of Object.entries(paramsObj)) {
-        if (v !== undefined && v !== null && v !== '') sp.set(k, String(v));
-      }
-      const qs = sp.toString();
-      link.setAttribute('href', qs ? `${baseHref}?${qs}` : baseHref);
+      const basePath = link.getAttribute('data-base-path');
+      if (!basePath) return;
+      link.setAttribute('href', localizePath(basePath, currentLang, paramsObj));
     };
     syncNavLink('inflation', roundedGross > 0 ? { salary: roundedGross } : {});
     syncNavLink('tax-rates', {
@@ -608,11 +606,13 @@ function initSingleCalculator(root) {
     });
   });
 
-  root.querySelectorAll('[data-el="mls-family-group"] .choice-pill').forEach((btn) => {
+  const mlsFamilyGroup = root.querySelector('[data-el="mls-family-group"]');
+  root.querySelectorAll('[data-el="mls-family-group"] [data-mls-family]').forEach((btn) => {
     btn.addEventListener('click', () => {
       isFamily = btn.getAttribute('data-mls-family') === 'true';
+      mlsFamilyGroup?.setAttribute('data-active-index', isFamily ? '1' : '0');
       root
-        .querySelectorAll('[data-el="mls-family-group"] .choice-pill')
+        .querySelectorAll('[data-el="mls-family-group"] [data-mls-family]')
         .forEach((b) => b.classList.toggle('active', b === btn));
       update();
     });
@@ -659,8 +659,8 @@ function initSingleCalculator(root) {
     if (elFyTriggerText) elFyTriggerText.textContent = financialYear.replace('-', '–');
     root.setAttribute('data-financial-year', financialYear);
 
-    root.querySelectorAll('[data-fy-option]').forEach((opt) => {
-      const active = opt.getAttribute('data-fy-option') === financialYear;
+    elFyMenu?.querySelectorAll('[data-pg-option]').forEach((opt) => {
+      const active = opt.getAttribute('data-pg-option') === financialYear;
       opt.classList.toggle('active', active);
       opt.setAttribute('aria-selected', active ? 'true' : 'false');
     });
@@ -681,7 +681,7 @@ function initSingleCalculator(root) {
   }
 
   if (elFyDropdown && elFyTrigger && elFyMenu) {
-    const fyOptions = [...elFyMenu.querySelectorAll('[data-fy-option]')];
+    const fyOptions = [...elFyMenu.querySelectorAll('[data-pg-option]')];
 
     elFyTrigger.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -691,7 +691,7 @@ function initSingleCalculator(root) {
 
     fyOptions.forEach((opt) => {
       opt.addEventListener('click', () => {
-        const nextFy = opt.getAttribute('data-fy-option');
+        const nextFy = opt.getAttribute('data-pg-option');
         selectFinancialYear(nextFy);
         elFyTrigger.focus();
       });
@@ -701,7 +701,7 @@ function initSingleCalculator(root) {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
         setFyMenuOpen(true);
-        const curIdx = fyOptions.findIndex((o) => o.getAttribute('data-fy-option') === financialYear);
+        const curIdx = fyOptions.findIndex((o) => o.getAttribute('data-pg-option') === financialYear);
         const delta = e.key === 'ArrowDown' ? 1 : -1;
         const nextIdx = (curIdx + delta + fyOptions.length) % fyOptions.length;
         fyOptions[nextIdx]?.focus();
@@ -817,8 +817,8 @@ function initSingleCalculator(root) {
         if (elFinancialYear) elFinancialYear.value = financialYear;
         if (elFyTriggerText) elFyTriggerText.textContent = financialYear.replace('-', '–');
         root.setAttribute('data-financial-year', financialYear);
-        root.querySelectorAll('[data-fy-option]').forEach((opt) => {
-          const active = opt.getAttribute('data-fy-option') === financialYear;
+        elFyMenu?.querySelectorAll('[data-pg-option]').forEach((opt) => {
+          const active = opt.getAttribute('data-pg-option') === financialYear;
           opt.classList.toggle('active', active);
           opt.setAttribute('aria-selected', active ? 'true' : 'false');
         });

@@ -1,6 +1,7 @@
 ---
 import { buildFiveYearPreviewChartGeometry } from '../../lib/au/inflation-charts.js';
 import { formatInflationPreviewCopy } from '../../lib/au/inflation-i18n.js';
+import { localizePath } from '../../i18n/index.js';
 
 interface Props {
   lang: 'en' | 'zh-TW';
@@ -13,8 +14,11 @@ const { lang, annualSalary, labels } = Astro.props;
 const chart = buildFiveYearPreviewChartGeometry(annualSalary);
 const copy = formatInflationPreviewCopy(lang, chart.trend);
 const roundedSalary = Math.round(Math.max(0, annualSalary || 0));
-const baseRoute = lang === 'zh-TW' ? '/zh-tw/au/inflation' : '/au/inflation';
-const ctaHref = roundedSalary > 0 ? `${baseRoute}?salary=${roundedSalary}` : baseRoute;
+const ctaHref = localizePath(
+  '/au/inflation',
+  lang,
+  roundedSalary > 0 ? { salary: roundedSalary } : null
+);
 const gradId = `inf-preview-grad-${lang}`;
 ---
 
@@ -140,9 +144,9 @@ const gradId = `inf-preview-grad-${lang}`;
   }
 
   .ic-title {
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
     color: var(--text);
   }
 

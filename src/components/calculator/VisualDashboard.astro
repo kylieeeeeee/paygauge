@@ -8,7 +8,7 @@ import {
 import { formatSuperBandCopy, formatTaxBandCopy } from '../../lib/i18n.js';
 
 interface Props {
-  lang: 'en' | 'zh-TW';
+  lang: string;
   financialYear: string;
   residency: 'resident' | 'whm' | 'non_resident';
   initRes: any;
@@ -219,7 +219,7 @@ const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
 
       <div class="super-mini-grid">
         <div class="super-mini-box">
-          <span data-dash="super-emp-label">{lang === 'zh-TW' ? '雇主提撥 (SG)' : 'Employer SG'}</span>
+          <span data-dash="super-emp-label">{labels.superEmpLabel}</span>
           <strong data-dash="super-emp-val">{formatAud(pkg.employerSuper)}</strong>
         </div>
         <div class="super-mini-box">
@@ -369,10 +369,10 @@ const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
   }
 
   .dash-card-title {
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 15px;
+    font-weight: 700;
     color: var(--text);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
   }
 
   /* Donut Card */

@@ -134,10 +134,11 @@ function deltaClass(val: number) {
   .mini-box {
     background: var(--surface-2);
     border-radius: 6px;
-    padding: 13px 15px;
+    padding: 15px 15px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    justify-content: center;
+    gap: 5px;
     min-width: 0;
   }
 
@@ -243,21 +244,16 @@ function deltaClass(val: number) {
 
   .tr-reform-table :global(.regime-pill) {
     display: inline-block;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: var(--surface-2);
     color: var(--text-2);
   }
 
   .tr-reform-table :global(.regime-pill.is-fy2627Cut) {
-    background: var(--accent-soft);
     color: var(--accent);
   }
 
   .tr-reform-table :global(.regime-pill.is-stage3) {
-    background: rgba(56, 189, 248, 0.14);
     color: var(--chart-super);
   }
 

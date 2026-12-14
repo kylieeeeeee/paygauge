@@ -5,6 +5,7 @@
 // updates P10-P99 milestones, and supports live in-place EN/zh-TW switching.
 
 import { MILESTONE_PERCENTILES, getIncomeForPercentile } from '../au/income-percentile.js';
+import { localizePath, normalizeLocale } from '../../i18n/index.js';
 import { buildIncomeDistributionChartGeometry } from '../au/income-percentile-charts.js';
 import {
   DEFAULT_INCOME_PERCENTILE_SALARY,
@@ -13,6 +14,7 @@ import {
   formatCompactAnnualRange,
   formatCompactWeeklyLabel,
   formatSignedAudWhole,
+  formatTopBandLabel,
   getIncomePercentileLabels,
 } from '../au/income-percentile-i18n.js';
 import {
@@ -65,7 +67,7 @@ function initSingleExplorer(root) {
   if (root.dataset.ipInitialized === 'true') return;
   root.dataset.ipInitialized = 'true';
 
-  let lang = root.getAttribute('data-lang') === 'zh-TW' ? 'zh-TW' : 'en';
+  let lang = normalizeLocale(root.getAttribute('data-lang'));
   let basis = normalizeBasis(root.getAttribute('data-basis'));
   const gradId = `inc-dist-grad-live-${++svgSeq}`;
   const clipId = `inc-dist-clip-live-${svgSeq}`;
@@ -328,7 +330,7 @@ function initSingleExplorer(root) {
         return (
           `<tr class="${isCurrentTier ? 'is-current-tier' : ''}" data-milestone-p="${p}">` +
           `<td class="t-milestone"><span class="t-num t-strong">P${p}</span>${anchorNote}</td>` +
-          `<td class="t-num t-muted">Top ${100 - p}%</td>` +
+          `<td class="t-num t-muted">${escapeHtml(formatTopBandLabel(100 - p, lang))}</td>` +
           `<td class="t-right t-num t-strong">${formatAudWhole(m.annualIncome)}</td>` +
           `<td class="t-right t-num t-muted">${formatAud2(m.weeklyIncome)}</td>` +
           `<td class="t-right t-num ${reached ? 'is-pos' : 'is-neg'}" data-ip-cell="gap">${formatSignedAudWhole(diff)}</td>` +
@@ -498,14 +500,15 @@ function initSingleExplorer(root) {
     renderMilestones(res, labels);
 
     if (elBackCta) {
-      const baseCalcHref = lang === 'zh-TW' ? '/zh-tw' : '/';
-      const href = salary > 0 ? `${baseCalcHref}?salary=${Math.round(salary)}` : baseCalcHref;
-      elBackCta.setAttribute('href', href);
+      elBackCta.setAttribute(
+        'href',
+        localizePath('/', lang, salary > 0 ? { salary: Math.round(salary) } : null)
+      );
     }
   }
 
   function applyLanguage(nextLang) {
-    lang = nextLang === 'zh-TW' ? 'zh-TW' : 'en';
+    lang = normalizeLocale(nextLang);
     root.setAttribute('data-lang', lang);
     const labels = getIncomePercentileLabels(lang);
 

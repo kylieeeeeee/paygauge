@@ -1,0 +1,16 @@
+---
+import SalaryLongTailPageView from '../../../components/pages/SalaryLongTailPageView.astro';
+import { SALARY_LONG_TAIL_AMOUNTS, getNonDefaultLocales } from '../../../i18n/index.js';
+
+export function getStaticPaths() {
+  return getNonDefaultLocales().flatMap((loc) =>
+    SALARY_LONG_TAIL_AMOUNTS.map((amount) => ({
+      params: { locale: loc.slug, amount: String(amount) },
+      props: { lang: loc.code, amount },
+    }))
+  );
+}
+
+const { lang, amount } = Astro.props;
+---
+<SalaryLongTailPageView lang={lang} amount={amount} />

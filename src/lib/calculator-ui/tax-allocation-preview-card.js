@@ -5,6 +5,7 @@
 import { calculateTaxAllocation } from '../au/tax-allocation.js';
 import { buildTaxAllocationPreviewGeometry } from '../au/tax-allocation-charts.js';
 import { formatAudWhole } from '../au/tax-allocation-i18n.js';
+import { localizePath } from '../../i18n/index.js';
 
 function escapeHtml(str) {
   return String(str)
@@ -50,12 +51,14 @@ export function createTaxAllocationPreviewCardController(root) {
 
       if (elCta) {
         const roundedSalary = Math.round(Math.max(0, Number(annualSalary) || 0));
-        const baseRoute = lang === 'zh-TW' ? '/zh-tw/au/tax-allocation' : '/au/tax-allocation';
-        const params = new URLSearchParams();
-        if (roundedSalary > 0) params.set('salary', String(roundedSalary));
-        if (financialYear) params.set('year', financialYear);
-        if (residency) params.set('residency', residency);
-        elCta.setAttribute('href', `${baseRoute}?${params.toString()}`);
+        elCta.setAttribute(
+          'href',
+          localizePath('/au/tax-allocation', lang, {
+            ...(roundedSalary > 0 ? { salary: roundedSalary } : {}),
+            year: financialYear,
+            residency,
+          })
+        );
       }
     },
   };

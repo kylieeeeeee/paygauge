@@ -5,6 +5,7 @@
 // historical Stage 3 reform comparisons, return CTA link, and live EN/zh-TW copy.
 
 import { formatAud } from '../au-tax.js';
+import { localizePath, normalizeLocale, useTranslations } from '../../i18n/index.js';
 import {
   attachCurrencyInputFormatting,
   parseFormattedNumber,
@@ -157,7 +158,7 @@ function initSingleExplorer(root) {
   if (root.dataset.trInitialized === 'true') return;
   root.dataset.trInitialized = 'true';
 
-  let lang = root.getAttribute('data-lang') === 'zh-TW' ? 'zh-TW' : 'en';
+  let lang = normalizeLocale(root.getAttribute('data-lang'));
   let financialYear = normalizeFinancialYear(root.getAttribute('data-financial-year'));
   let residency = normalizeResidency(root.getAttribute('data-residency'));
 
@@ -875,16 +876,14 @@ function initSingleExplorer(root) {
     }
 
     // Sync BaseLayout ATO footer (official data source & applicable financial years)
+    const { t } = useTranslations(lang);
     document.querySelectorAll('[data-fy-footer]').forEach((el) => {
-      el.textContent =
-        lang === 'zh-TW'
-          ? `資料來源：澳洲稅務局（Australian Taxation Office, ATO）公開稅率與門檻（適用 2020–21 至 2026–27 財年，目前檢視 ${fyDisp}），僅供參考。`
-          : `Source: Australian Taxation Office (ATO) published schedules (FY 2020–21 to FY 2026–27, viewing FY ${fyDisp}). Reference only.`;
+      el.textContent = t('footers.taxRates', { fyDisplay: fyDisp });
     });
   }
 
   function applyLanguage(nextLang) {
-    lang = nextLang === 'zh-TW' ? 'zh-TW' : 'en';
+    lang = normalizeLocale(nextLang);
     root.setAttribute('data-lang', lang);
     const labels = getTaxRatesLabels(lang);
 

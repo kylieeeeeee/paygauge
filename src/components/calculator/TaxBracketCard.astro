@@ -1,5 +1,6 @@
 ---
 import { buildTaxStepChartGeometry } from '../../lib/au-insights.js';
+import { localizePath } from '../../i18n/index.js';
 
 interface Props {
   lang: 'en' | 'zh-TW';
@@ -16,12 +17,11 @@ const chart = buildTaxStepChartGeometry(taxableIncome, financialYear, residency)
 const roundedSalary = Math.round(
   Math.max(0, Number(annualSalary !== undefined ? annualSalary : taxableIncome) || 0)
 );
-const baseRoute = lang === 'zh-TW' ? '/zh-tw/au/tax-rates' : '/au/tax-rates';
-const ctaParams = new URLSearchParams();
-if (roundedSalary > 0) ctaParams.set('salary', String(roundedSalary));
-if (financialYear) ctaParams.set('year', financialYear);
-if (residency) ctaParams.set('residency', residency);
-const ctaHref = `${baseRoute}?${ctaParams.toString()}`;
+const ctaHref = localizePath('/au/tax-rates', lang, {
+  ...(roundedSalary > 0 ? { salary: roundedSalary } : {}),
+  year: financialYear,
+  residency,
+});
 const gradId = `tax-step-grad-${lang}`;
 const clipId = `tax-step-clip-${lang}`;
 const initialClipWidth = !chart.hasUserMarker
@@ -153,9 +153,9 @@ const initialClipWidth = !chart.hasUserMarker
   }
 
   .tc-title {
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
     color: var(--text);
   }
 

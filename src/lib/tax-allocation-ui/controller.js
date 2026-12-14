@@ -10,6 +10,7 @@ import {
   calculateAuSalary,
 } from '../au-tax.js';
 import { calculateTaxAllocation } from '../au/tax-allocation.js';
+import { localizePath, normalizeLocale } from '../../i18n/index.js';
 import {
   attachCurrencyInputFormatting,
   parseFormattedNumber,
@@ -126,7 +127,7 @@ function initSingleExplorer(root) {
   if (root.dataset.taInitialized === 'true') return;
   root.dataset.taInitialized = 'true';
 
-  let lang = root.getAttribute('data-lang') === 'zh-TW' ? 'zh-TW' : 'en';
+  let lang = normalizeLocale(root.getAttribute('data-lang'));
   let financialYear = normalizeFy(root.getAttribute('data-financial-year'));
   let residency = normalizeResidency(root.getAttribute('data-residency'));
   let includeMedicareLevy = false;
@@ -461,17 +462,19 @@ function initSingleExplorer(root) {
     if (elTotDaily) elTotDaily.textContent = formatAud2(allocation.totals.daily);
 
     if (elBackCta) {
-      const baseCalcHref = lang === 'zh-TW' ? '/zh-tw' : '/';
-      const params = new URLSearchParams();
-      if (salary > 0) params.set('salary', String(Math.round(salary)));
-      params.set('year', financialYear);
-      params.set('residency', residency);
-      elBackCta.setAttribute('href', `${baseCalcHref}?${params.toString()}`);
+      elBackCta.setAttribute(
+        'href',
+        localizePath('/', lang, {
+          ...(salary > 0 ? { salary: Math.round(salary) } : {}),
+          year: financialYear,
+          residency,
+        })
+      );
     }
   }
 
   function applyLanguage(nextLang) {
-    lang = nextLang === 'zh-TW' ? 'zh-TW' : 'en';
+    lang = normalizeLocale(nextLang);
     root.setAttribute('data-lang', lang);
     const labels = getTaxAllocationLabels(lang);
 

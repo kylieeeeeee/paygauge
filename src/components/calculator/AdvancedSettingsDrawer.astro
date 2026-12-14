@@ -59,11 +59,12 @@ const { activeFinancialYear, initialResidency, superPct, labels } = Astro.props;
         <div class="label-row">
           <label data-i18n="advMlsType">{labels.advMlsType}</label>
         </div>
-        <div class="pill-group" data-el="mls-family-group">
-          <button type="button" class="choice-pill active" data-mls-family="false" data-i18n="advSingle">
+        <div class="mls-seg" data-el="mls-family-group" data-active-index="0">
+          <span class="mls-seg-thumb" aria-hidden="true"></span>
+          <button type="button" class="mls-seg-btn active" data-mls-family="false" data-i18n="advSingle">
             {labels.advSingle}
           </button>
-          <button type="button" class="choice-pill" data-mls-family="true" data-i18n="advFamily">
+          <button type="button" class="mls-seg-btn" data-mls-family="true" data-i18n="advFamily">
             {labels.advFamily}
           </button>
         </div>
@@ -403,34 +404,60 @@ const { activeFinancialYear, initialResidency, superPct, labels } = Astro.props;
     letter-spacing: 0.01em;
   }
 
-  .pill-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
+  .mls-seg {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--surface);
+    padding: 3px;
+    border-radius: 999px;
   }
 
-  .choice-pill {
-    border: 1px solid transparent;
-    background: var(--surface);
+  .mls-seg-thumb {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc(50% - 3px);
+    border-radius: 999px;
+    background: var(--pill-active-bg);
+    pointer-events: none;
+    z-index: 0;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mls-seg[data-active-index='1'] .mls-seg-thumb {
+    transform: translateX(100%);
+  }
+
+  .mls-seg-btn {
+    position: relative;
+    z-index: 1;
+    border: none;
+    background: transparent;
     color: var(--text-2);
-    padding: 8px 13px;
+    padding: 7px 12px;
     border-radius: 999px;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     font-family: inherit;
     letter-spacing: inherit;
-    transition: background 0.15s, color 0.15s;
+    transition: color 0.18s ease;
   }
 
-  .choice-pill:hover {
-    background: var(--surface-hover);
+  .mls-seg-btn:hover:not(.active) {
     color: var(--text);
   }
 
-  .choice-pill.active {
-    background: var(--pill-active-bg);
+  .mls-seg-btn.active {
     color: var(--pill-active-text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mls-seg-thumb {
+      transition: none;
+    }
   }
 
   .mls-panel {

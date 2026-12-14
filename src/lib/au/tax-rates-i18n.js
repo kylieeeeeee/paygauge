@@ -1,8 +1,9 @@
 // src/lib/au/tax-rates-i18n.js
-// Bilingual (EN / zh-TW) UI copy and plain-language formatters for the
+// Multi-locale UI copy and plain-language formatters for the
 // standalone Australian Tax Rates & Formulas page (/au/tax-rates).
 
 import { formatAud } from '../au-tax.js';
+import { normalizeLocale, useTranslations } from '../../i18n/index.js';
 
 export function formatFyDisplay(fy) {
   return String(fy || '').replace('-', '–');
@@ -15,208 +16,42 @@ export function formatSignedAud(n) {
 }
 
 export function formatBracketRange(lang, threshold, limit) {
-  const isZh = lang === 'zh-TW';
+  const { t } = useTranslations(lang);
   const start = threshold === 0 ? '$0' : formatAud(threshold + 1);
   if (limit === null) {
-    return isZh ? `${start} 以上` : `${start} and over`;
+    return t('taxRates.bracketOver', { start });
   }
   return `${start} – ${formatAud(limit)}`;
 }
 
 export function formatBracketFormula(lang, { threshold, rate, ratePct, base }) {
-  const isZh = lang === 'zh-TW';
+  const { t } = useTranslations(lang);
   if (rate === 0) {
-    return isZh ? '免稅（$0）' : 'Nil';
+    return t('taxRates.formulaNil');
   }
-  if (isZh) {
-    if (base > 0) {
-      return `${formatAud(base)} + 超過 ${formatAud(threshold)} 部分 × ${ratePct}%`;
-    }
-    if (threshold > 0) {
-      return `超過 ${formatAud(threshold)} 部分 × ${ratePct}%`;
-    }
-    return `每 $1 課 ${ratePct}%`;
-  }
-
   if (base > 0) {
-    return `${formatAud(base)} + ${ratePct}¢ for each $1 over ${formatAud(threshold)}`;
+    return t('taxRates.formulaBaseOver', {
+      base: formatAud(base),
+      threshold: formatAud(threshold),
+      ratePct,
+    });
   }
   if (threshold > 0) {
-    return `${ratePct}¢ for each $1 over ${formatAud(threshold)}`;
+    return t('taxRates.formulaOver', {
+      threshold: formatAud(threshold),
+      ratePct,
+    });
   }
-  return `${ratePct}¢ for each $1`;
+  return t('taxRates.formulaFlat', { ratePct });
 }
 
 export function getTaxRatesLabels(lang) {
-  const isZh = lang === 'zh-TW';
-  return isZh
-    ? {
-        pageTitle: '澳洲歷年稅率與計算公式（2020–21 至 2026–27） | PayGauge',
-        heading: '歷年稅率',
-        metaDescription:
-          '完整收錄 ATO 2020–21 至 2026–27 澳洲個人所得稅級距、居民／打工度假／非居民邊際稅率階梯圖、Stage 3 稅改對照、Medicare Levy、MLS、LITO、Super 與 HECS-HELP 門檻。',
-
-        // Controls
-        fyLabel: '財務年度',
-        residencyLabel: '稅務身分',
-        optResident: '稅務居民',
-        optWhm: '打工度假 417/462',
-        optNonRes: '非居民',
-        salaryLabel: '年薪快速試算落點',
-        salaryHint: '輸入稅前年薪即時標示稅階與稅額',
-
-        // Hero KPI
-        heroKicker: '目前邊際稅率',
-        statEffective: '有效所得稅率',
-        statIncomeTax: '年度所得稅',
-        statTakeHome: '預估年實領',
-        perYear: '/ 年',
-        inclMedicarePrefix: '含健保稅',
-        litoAppliedPrefix: '已折抵 LITO',
-        medicareExemptShort: '免徵健保稅',
-        medicareIncludedShort: '含 2% 健保稅',
-
-        // SVG Step Chart
-        chartTitle: '邊際稅率階梯圖與有效稅率曲線',
-        chartLegendMarginal: '邊際稅率',
-        chartLegendEffective: '有效所得稅率',
-        chartMarkerLabel: '目前年薪',
-        chartMarginalShort: '邊際',
-        chartEffectiveShort: '有效',
-        sliderLabel: '微調年薪',
-        sliderHint: '拖動滑桿即時預覽整頁數字變化',
-
-        // Brackets Table
-        tableTitle: '個人所得稅級距與累進速算公式',
-        colRange: '應稅所得區間',
-        colRate: '邊際稅率',
-        colFormula: '累進速算公式',
-        colTaxHere: '本級距稅額',
-        badgeCurrent: '目前落點',
-        rowTotalGrossTax: '級距加總所得稅',
-        rowLitoOffset: '低收入稅收抵免（LITO）',
-        rowNetIncomeTax: '應納所得稅淨額',
-        whmProvisionalNote:
-          '註：ATO 尚未獨立更新 2026–27 打工度假簽證（WHM）稅率表，目前依官方 2025–26 稅率暫列。',
-
-        // Rules Grid
-        rulesTitle: '附加稅、抵免與法定門檻總覽',
-        ruleMedicareTitle: 'Medicare Levy 健保稅',
-        ruleMlsTitle: 'MLS 醫保附加費',
-        ruleLitoTitle: 'LITO 低收入抵免',
-        ruleSuperTitle: 'Super 退休金與上限',
-        ruleHelpTitle: 'HECS-HELP 學貸門檻',
-        ruleStdDedTitle: '2026–27 標準扣除額',
-
-        // Historical Reform Comparison
-        reformTitle: '歷年稅改實領對照（2020–21 至 2026–27）',
-        reformSubPrefix: '以同一稅前年薪比較各財年所得稅與實領變化',
-        highlightStage3Label: 'Stage 2 → Stage 3（2023–24 → 2024–25）',
-        highlight2627Label: 'Stage 3 → 2026–27 減稅（2025–26 → 2026–27）',
-        colFy: '財年',
-        colRegime: '稅制階段',
-        colMarginal: '邊際稅率',
-        colIncomeTax: '所得稅',
-        colMedicare: '健保稅',
-        colTakeHome: '稅後實領',
-        colDiff2324: '較 2023–24 實領',
-        colSuper: '雇主 Super',
-        regimeFy2627Cut: '2026–27 減稅',
-        regimeStage3: 'Stage 3',
-        regimePreStage3: 'Stage 2',
-        baselineTag: '基準年',
-
-        // Footer Source & CTA
-        sourceHeading: '官方資料來源與適用財年',
-        sourceLead: '所有稅率、抵免與門檻均取自澳洲稅務局（Australian Taxation Office, ATO）公開文件，涵蓋 2020–21 至 2026–27 財務年度。',
-        sourceActiveFyLabel: '目前檢視財年',
-        ctaBackTitle: '想加入時薪、薪資犧牲、HECS-HELP 或 MLS 細算？',
-        ctaBackButton: '回到薪資總覽',
-      }
-    : {
-        pageTitle: 'Australia Tax Rates & Formulas (2020–21 to 2026–27) | PayGauge',
-        heading: 'Tax Rates',
-        metaDescription:
-          'Official ATO Australian income tax brackets (2020–21 to 2026–27) for residents, working holiday makers, and non-residents, plus Stage 3 comparisons, Medicare Levy, MLS, LITO, Super caps, and HECS-HELP thresholds.',
-
-        // Controls
-        fyLabel: 'Financial year',
-        residencyLabel: 'Tax status',
-        optResident: 'Resident',
-        optWhm: 'WHM 417/462',
-        optNonRes: 'Non-resident',
-        salaryLabel: 'Quick salary check',
-        salaryHint: 'Enter annual gross to plot your exact bracket & rate',
-
-        // Hero KPI
-        heroKicker: 'Marginal Tax Rate',
-        statEffective: 'Effective tax rate',
-        statIncomeTax: 'Income tax',
-        statTakeHome: 'Est. take-home',
-        perYear: '/ yr',
-        inclMedicarePrefix: 'Incl. Medicare',
-        litoAppliedPrefix: 'After LITO',
-        medicareExemptShort: 'No Medicare levy',
-        medicareIncludedShort: 'Incl. 2% Medicare',
-
-        // SVG Step Chart
-        chartTitle: 'Marginal Tax Brackets vs. Effective Rate',
-        chartLegendMarginal: 'Marginal rate',
-        chartLegendEffective: 'Effective income tax',
-        chartMarkerLabel: 'Your salary',
-        chartMarginalShort: 'Marginal',
-        chartEffectiveShort: 'Effective',
-        sliderLabel: 'Adjust salary',
-        sliderHint: 'Drag to preview annual changes live',
-
-        // Brackets Table
-        tableTitle: 'Income Tax Brackets & Formula Schedule',
-        colRange: 'Taxable income',
-        colRate: 'Marginal rate',
-        colFormula: 'Tax formula',
-        colTaxHere: 'Tax in bracket',
-        badgeCurrent: 'Current',
-        rowTotalGrossTax: 'Total bracket tax',
-        rowLitoOffset: 'Low Income Tax Offset (LITO)',
-        rowNetIncomeTax: 'Net income tax',
-        whmProvisionalNote:
-          'Note: ATO has not published a separate 2026–27 WHM schedule yet; official 2025–26 WHM rates are applied provisionally.',
-
-        // Rules Grid
-        rulesTitle: 'Levies, Offsets & Statutory Thresholds',
-        ruleMedicareTitle: 'Medicare Levy',
-        ruleMlsTitle: 'Medicare Levy Surcharge',
-        ruleLitoTitle: 'Low Income Tax Offset',
-        ruleSuperTitle: 'Superannuation & Caps',
-        ruleHelpTitle: 'HECS-HELP Threshold',
-        ruleStdDedTitle: '2026–27 Standard Deduction',
-
-        // Historical Reform Comparison
-        reformTitle: 'Historical Tax Reform Comparison (2020–21 to 2026–27)',
-        reformSubPrefix: 'Same annual salary compared across recent ATO financial years',
-        highlightStage3Label: 'Stage 2 → Stage 3 (2023–24 → 2024–25)',
-        highlight2627Label: 'Stage 3 → 2026–27 Tax Cuts (2025–26 → 2026–27)',
-        colFy: 'Tax year',
-        colRegime: 'Regime',
-        colMarginal: 'Marginal',
-        colIncomeTax: 'Income tax',
-        colMedicare: 'Medicare',
-        colTakeHome: 'Take-home',
-        colDiff2324: 'vs. 2023–24 net',
-        colSuper: 'Super (SG)',
-        regimeFy2627Cut: '2026–27 Tax Cuts',
-        regimeStage3: 'Stage 3',
-        regimePreStage3: 'Stage 2',
-        baselineTag: 'Baseline',
-
-        // Footer Source & CTA
-        sourceHeading: 'Data Source & Applicable Financial Years',
-        sourceLead:
-          'All brackets, offsets, levies, and thresholds are sourced directly from Australian Taxation Office (ATO) schedules covering FY 2020–21 to FY 2026–27.',
-        sourceActiveFyLabel: 'Viewing',
-        ctaBackTitle: 'Need hourly rates, salary sacrifice, HECS-HELP, or MLS?',
-        ctaBackButton: 'Back to Pay Overview',
-      };
+  const { dict } = useTranslations(lang);
+  return {
+    ...dict.taxRates,
+    pageTitle: dict.meta.taxRatesTitle,
+    metaDescription: dict.meta.taxRatesDescription,
+  };
 }
 
 export function getResidencyDisplayName(lang, residency) {
@@ -230,68 +65,90 @@ export function getResidencyDisplayName(lang, residency) {
  * Format the 6 Levies, Offsets & Thresholds cards dynamically from `getTaxRulesSummary()`.
  */
 export function formatRuleCardsCopy(lang, rules) {
-  const isZh = lang === 'zh-TW';
+  const code = normalizeLocale(lang);
+  const { t } = useTranslations(code);
   const fyDisp = formatFyDisplay(rules.financialYear);
-  const l = getTaxRatesLabels(lang);
+  const l = getTaxRatesLabels(code);
 
   // 1. Medicare Levy
   const m = rules.medicare;
-  const medicareHeadline = m.appliesToResidency ? `${m.ratePct}%` : isZh ? '免徵 (0%)' : 'Exempt (0%)';
+  const medicareHeadline = m.appliesToResidency ? `${m.ratePct}%` : t('taxRates.ruleExempt');
   let medicareDetail;
   if (!m.appliesToResidency) {
-    medicareDetail = isZh
-      ? '非居民與打工度假簽證（417/462）免徵 2% 健保稅，僅適用澳洲稅務居民。'
-      : 'Foreign residents and working holiday makers are exempt from the 2% Medicare levy (Australian residents only).';
+    medicareDetail = {
+      'zh-TW': '非居民與打工度假簽證（417/462）免徵 2% 健保稅，僅適用澳洲稅務居民。',
+      'zh-CN': '非居民与打工度假签证（417/462）免征 2% 医保税，仅适用澳洲税务居民。',
+      ko: '비거주자 및 워킹홀리데이(417/462) 비자는 2% 메디케어 세금이 면제되며 호주 세법상 거주자에게만 적용됩니다.',
+      ja: '非居住者およびワーキングホリデー（417/462）は 2% メディケア税が免除され、豪州税務居住者のみ対象です。',
+      en: 'Foreign residents and working holiday makers are exempt from the 2% Medicare levy (Australian residents only).',
+    }[code];
   } else if (m.reduction) {
     const low = formatAud(m.reduction.singleLower);
     const high = formatAud(m.reduction.singleUpper);
-    const note = m.reduction.isProvisional
-      ? isZh
-        ? `（低收入門檻暫援用 ATO ${formatFyDisplay(m.reduction.sourceYear)} 標準）`
-        : ` (thresholds provisional from FY ${formatFyDisplay(m.reduction.sourceYear)})`
-      : isZh
-        ? `（長者 SAPTO 起點 ${formatAud(m.reduction.saptoLower)}）`
-        : ` (SAPTO lower: ${formatAud(m.reduction.saptoLower)})`;
-    medicareDetail = isZh
-      ? `單身應稅所得 ${low} 以下免繳；${low}–${high} 按超出部分 ${m.reduction.phaseInRatePct}% 遞增減免，高於 ${high} 全額課 2%${note}。`
-      : `Singles under ${low} pay $0; ${low}–${high} phases in at ${m.reduction.phaseInRatePct}% over ${low}; full 2% above ${high}${note}.`;
+    const srcYr = formatFyDisplay(m.reduction.sourceYear);
+    const sapto = formatAud(m.reduction.saptoLower);
+    const pRate = m.reduction.phaseInRatePct;
+    medicareDetail = {
+      'zh-TW': `單身應稅所得 ${low} 以下免繳；${low}–${high} 按超出部分 ${pRate}% 遞增減免，高於 ${high} 全額課 2%${m.reduction.isProvisional ? `（低收入門檻暫援用 ATO ${srcYr} 標準）` : `（長者 SAPTO 起點 ${sapto}）`}。`,
+      'zh-CN': `单身应税所得 ${low} 以下免缴；${low}–${high} 按超出部分 ${pRate}% 递减征收，高于 ${high} 全额征收 2%${m.reduction.isProvisional ? `（低收入门槛暂沿用 ATO ${srcYr} 标准）` : `（长者 SAPTO 起点 ${sapto}）`}。`,
+      ko: `싱글 과세소득 ${low} 이하 면제, ${low}–${high} 구간은 초과분의 ${pRate}% 단계 적용, ${high} 초과 시 2% 전액 부과${m.reduction.isProvisional ? ` (저소득 기준 ATO ${srcYr} 잠정 적용)` : ` (SAPTO 기준 ${sapto})`}.`,
+      ja: `単身の課税所得 ${low} 以下は免除、${low}–${high} は超過分の ${pRate}% で段階課税、${high} 超は 2% 全額課税${m.reduction.isProvisional ? `（低所得基準は ATO ${srcYr} を暫定適用）` : `（SAPTO 基準 ${sapto}）`}。`,
+      en: `Singles under ${low} pay $0; ${low}–${high} phases in at ${pRate}% over ${low}; full 2% above ${high}${m.reduction.isProvisional ? ` (thresholds provisional from FY ${srcYr})` : ` (SAPTO lower: ${sapto})`}.`,
+    }[code];
   } else {
-    medicareDetail = isZh
-      ? `澳洲稅務居民基本稅率為應稅所得 ${m.ratePct}%（適用 ${fyDisp} 財年），低收入納稅人依年度 ATO 公告適用減免。`
-      : `Standard ${m.ratePct}% of taxable income for Australian residents in FY ${fyDisp}, with annual ATO low-income reductions.`;
+    medicareDetail = {
+      'zh-TW': `澳洲稅務居民基本稅率為應稅所得 ${m.ratePct}%（適用 ${fyDisp} 財年），低收入納稅人依年度 ATO 公告適用減免。`,
+      'zh-CN': `澳洲税务居民基本税率为应税所得 ${m.ratePct}%（适用 ${fyDisp} 财年），低收入纳税人按年度 ATO 公告适用减免。`,
+      ko: `호주 세법상 거주자 기준 과세소득의 ${m.ratePct}% (${fyDisp} 회계연도)이며 저소득자는 ATO 연간 기준에 따라 감면됩니다.`,
+      ja: `豪州税務居住者の標準税率は課税所得の ${m.ratePct}%（${fyDisp} 年度）で、低所得者には ATO の減免基準が適用されます。`,
+      en: `Standard ${m.ratePct}% of taxable income for Australian residents in FY ${fyDisp}, with annual ATO low-income reductions.`,
+    }[code];
   }
 
   // 2. MLS
   const mls = rules.mls;
   const mlsHeadline = `${formatAud(mls.singleBaseMax)}+`;
-  const mlsDetail = isZh
-    ? `無私人住院保險時課徵 ${mls.ratesPct.tier1}% / ${mls.ratesPct.tier2}% / ${mls.ratesPct.tier3}%：單身超過 ${formatAud(mls.singleBaseMax)}（高階 ${formatAud(mls.singleTier1Max)} / ${formatAud(mls.singleTier2Max)}）、家庭超過 ${formatAud(mls.familyBaseMax)}（第二名子女起每增 1 人 +${formatAud(mls.childIncrement)}）。`
-    : `Without private hospital cover, ${mls.ratesPct.tier1}% / ${mls.ratesPct.tier2}% / ${mls.ratesPct.tier3}% applies above ${formatAud(mls.singleBaseMax)} (single; tiers ${formatAud(mls.singleTier1Max)} / ${formatAud(mls.singleTier2Max)}) or ${formatAud(mls.familyBaseMax)} (family, +${formatAud(mls.childIncrement)} per child after the first).`;
+  const mlsRates = `${mls.ratesPct.tier1}% / ${mls.ratesPct.tier2}% / ${mls.ratesPct.tier3}%`;
+  const mlsDetail = {
+    'zh-TW': `無私人住院保險時課徵 ${mlsRates}：單身超過 ${formatAud(mls.singleBaseMax)}（高階 ${formatAud(mls.singleTier1Max)} / ${formatAud(mls.singleTier2Max)}）、家庭超過 ${formatAud(mls.familyBaseMax)}（第二名子女起每增 1 人 +${formatAud(mls.childIncrement)}）。`,
+    'zh-CN': `无私人住院保险时征收 ${mlsRates}：单身超过 ${formatAud(mls.singleBaseMax)}（高档 ${formatAud(mls.singleTier1Max)} / ${formatAud(mls.singleTier2Max)}）、家庭超过 ${formatAud(mls.familyBaseMax)}（第二名子女起每增 1 人 +${formatAud(mls.childIncrement)}）。`,
+    ko: `민간 입원 보험 미가입 시 ${mlsRates} 부과: 싱글 ${formatAud(mls.singleBaseMax)} 초과 (상위 구간 ${formatAud(mls.singleTier1Max)} / ${formatAud(mls.singleTier2Max)}), 가족 ${formatAud(mls.familyBaseMax)} 초과 (자녀 2명째부터 1인당 +${formatAud(mls.childIncrement)}).`,
+    ja: `民間入院保険に未加入の場合 ${mlsRates} 課税：単身 ${formatAud(mls.singleBaseMax)} 超（上位 ${formatAud(mls.singleTier1Max)} / ${formatAud(mls.singleTier2Max)}）、家族 ${formatAud(mls.familyBaseMax)} 超（2人目以降の子1人につき +${formatAud(mls.childIncrement)}）。`,
+    en: `Without private hospital cover, ${mlsRates} applies above ${formatAud(mls.singleBaseMax)} (single; tiers ${formatAud(mls.singleTier1Max)} / ${formatAud(mls.singleTier2Max)}) or ${formatAud(mls.familyBaseMax)} (family, +${formatAud(mls.childIncrement)} per child after the first).`,
+  }[code];
 
   // 3. LITO
   const lito = rules.lito;
   const litoHeadline = lito.appliesToResidency
-    ? isZh
-      ? `最高 ${formatAud(lito.maxOffset)}`
-      : `Up to ${formatAud(lito.maxOffset)}`
-    : isZh
-      ? '不適用'
-      : 'N/A';
+    ? t('taxRates.ruleUpTo', { amount: formatAud(lito.maxOffset) })
+    : t('taxRates.ruleNa');
   let litoDetail;
   if (!lito.appliesToResidency) {
-    litoDetail = isZh
-      ? 'LITO 僅限澳洲稅務居民享有，非居民與打工度假簽證不適用。'
-      : 'LITO is available only to Australian tax residents (not WHM or non-residents).';
+    litoDetail = {
+      'zh-TW': 'LITO 僅限澳洲稅務居民享有，非居民與打工度假簽證不適用。',
+      'zh-CN': 'LITO 仅限澳洲税务居民享有，非居民与打工度假签证不适用。',
+      ko: 'LITO는 호주 세법상 거주자 전용 세액공제로, 비거주자 및 워킹홀리데이 비자에는 적용되지 않습니다.',
+      ja: 'LITO は豪州税務居住者限定の税額控除であり、非居住者・ワーホリビザには適用されません。',
+      en: 'LITO is available only to Australian tax residents (not WHM or non-residents).',
+    }[code];
   } else {
     const activeExtra =
       lito.currentOffset > 0
-        ? isZh
-          ? `目前年薪可折抵 ${formatAud(lito.currentOffset)}。`
-          : ` Applies ${formatAud(lito.currentOffset)} at entered salary.`
+        ? {
+            'zh-TW': `目前年薪可折抵 ${formatAud(lito.currentOffset)}。`,
+            'zh-CN': `当前年薪可抵扣 ${formatAud(lito.currentOffset)}。`,
+            ko: ` 입력 연봉 기준 ${formatAud(lito.currentOffset)} 공제 적용.`,
+            ja: ` 入力年収では ${formatAud(lito.currentOffset)} が控除されます。`,
+            en: ` Applies ${formatAud(lito.currentOffset)} at entered salary.`,
+          }[code]
         : '';
-    litoDetail = isZh
-      ? `應稅所得 ${formatAud(lito.fullThreshold)} 以下享全額 ${formatAud(lito.maxOffset)}，${formatAud(lito.fullThreshold + 1)}–${formatAud(lito.midThreshold)} 每元遞減 5¢，至 ${formatAud(lito.maxIncome)} 歸零；僅可折抵所得稅、不可退現。${activeExtra}`
-      : `Full ${formatAud(lito.maxOffset)} up to ${formatAud(lito.fullThreshold)}; tapers 5¢/$1 to ${formatAud(lito.midThreshold)}, then 1.5¢/$1 to $0 at ${formatAud(lito.maxIncome)}. Non-refundable (income tax only).${activeExtra}`;
+    litoDetail = {
+      'zh-TW': `應稅所得 ${formatAud(lito.fullThreshold)} 以下享全額 ${formatAud(lito.maxOffset)}，${formatAud(lito.fullThreshold + 1)}–${formatAud(lito.midThreshold)} 每元遞減 5¢，至 ${formatAud(lito.maxIncome)} 歸零；僅可折抵所得稅、不可退現。${activeExtra}`,
+      'zh-CN': `应税所得 ${formatAud(lito.fullThreshold)} 以下享全额 ${formatAud(lito.maxOffset)}，${formatAud(lito.fullThreshold + 1)}–${formatAud(lito.midThreshold)} 每元递减 5¢，至 ${formatAud(lito.maxIncome)} 归零；仅可抵扣个税、不可退现。${activeExtra}`,
+      ko: `과세소득 ${formatAud(lito.fullThreshold)} 이하 전액 ${formatAud(lito.maxOffset)} 공제, ${formatAud(lito.fullThreshold + 1)}–${formatAud(lito.midThreshold)} 구간 $1당 5¢ 감소 후 ${formatAud(lito.maxIncome)}에서 종료(소득세만 공제, 현금 환급 불가).${activeExtra}`,
+      ja: `課税所得 ${formatAud(lito.fullThreshold)} 以下は満額 ${formatAud(lito.maxOffset)}、${formatAud(lito.fullThreshold + 1)}–${formatAud(lito.midThreshold)} は $1 あたり 5¢ 減額され ${formatAud(lito.maxIncome)} で終了（所得税控除のみ・還付不可）。${activeExtra}`,
+      en: `Full ${formatAud(lito.maxOffset)} up to ${formatAud(lito.fullThreshold)}; tapers 5¢/$1 to ${formatAud(lito.midThreshold)}, then 1.5¢/$1 to $0 at ${formatAud(lito.maxIncome)}. Non-refundable (income tax only).${activeExtra}`,
+    }[code];
   }
 
   // 4. Superannuation
@@ -300,45 +157,77 @@ export function formatRuleCardsCopy(lang, rules) {
   const capText = formatAud(sup.concessionalCap);
   let mcbNote = '';
   if (sup.mcbPeriod === 'annual') {
-    mcbNote = isZh
-      ? `，最高提撥基數上限（MCB）${formatAud(sup.mcbAmount)} / 年`
-      : `, with a ${formatAud(sup.mcbAmount)}/yr max contribution base (MCB)`;
+    mcbNote = {
+      'zh-TW': `，最高提撥基數上限（MCB）${formatAud(sup.mcbAmount)} / 年`,
+      'zh-CN': `，最高缴纳基数上限（MCB）${formatAud(sup.mcbAmount)} / 年`,
+      ko: `, 연간 최대 납입 기준 소득(MCB) ${formatAud(sup.mcbAmount)}`,
+      ja: `、年間拠出上限基準所得（MCB）${formatAud(sup.mcbAmount)} / 年`,
+      en: `, with a ${formatAud(sup.mcbAmount)}/yr max contribution base (MCB)`,
+    }[code];
   } else if (sup.mcbPeriod === 'quarterly') {
-    mcbNote = isZh
-      ? `，最高提撥基數（MCB）${formatAud(sup.mcbAmount)} / 季（年等值 ${formatAud(sup.mcbAnnualEquivalent)}）`
-      : `, with a ${formatAud(sup.mcbAmount)}/qtr MCB (${formatAud(sup.mcbAnnualEquivalent)}/yr)`;
+    mcbNote = {
+      'zh-TW': `，最高提撥基數（MCB）${formatAud(sup.mcbAmount)} / 季（年等值 ${formatAud(sup.mcbAnnualEquivalent)}）`,
+      'zh-CN': `，最高缴纳基数（MCB）${formatAud(sup.mcbAmount)} / 季（年等值 ${formatAud(sup.mcbAnnualEquivalent)}）`,
+      ko: `, 분기별 최대 기준 소득(MCB) ${formatAud(sup.mcbAmount)} (연 환산 ${formatAud(sup.mcbAnnualEquivalent)})`,
+      ja: `、四半期拠出上限基準（MCB）${formatAud(sup.mcbAmount)} / 四半期（年換算 ${formatAud(sup.mcbAnnualEquivalent)}）`,
+      en: `, with a ${formatAud(sup.mcbAmount)}/qtr MCB (${formatAud(sup.mcbAnnualEquivalent)}/yr)`,
+    }[code];
   }
-  const superDetail = isZh
-    ? `${fyDisp} 雇主法定最低提撥 ${sup.ratePct}%；年度稅前優惠提撥上限（Concessional Cap）為 ${capText}${mcbNote}。`
-    : `Statutory employer Super Guarantee is ${sup.ratePct}% in FY ${fyDisp}; annual concessional cap is ${capText}${mcbNote}.`;
+  const superDetail = {
+    'zh-TW': `${fyDisp} 雇主法定最低提撥 ${sup.ratePct}%；年度稅前優惠提撥上限（Concessional Cap）為 ${capText}${mcbNote}。`,
+    'zh-CN': `${fyDisp} 雇主法定最低缴纳 ${sup.ratePct}%；年度税前优惠缴纳上限（Concessional Cap）为 ${capText}${mcbNote}。`,
+    ko: `${fyDisp} 회계연도 고용주 법정 최소 납입률 ${sup.ratePct}%, 연간 세제혜택 한도(Concessional Cap) ${capText}${mcbNote}.`,
+    ja: `${fyDisp} 年度の雇用主法定拠出率は ${sup.ratePct}%、年間優遇拠出上限（Concessional Cap）は ${capText}${mcbNote}。`,
+    en: `Statutory employer Super Guarantee is ${sup.ratePct}% in FY ${fyDisp}; annual concessional cap is ${capText}${mcbNote}.`,
+  }[code];
 
   // 5. HECS-HELP
   const help = rules.help;
   const helpHeadline = `${formatAud(help.minRepaymentStart)}+`;
   const helpDetail =
     help.system === 'marginal'
-      ? isZh
-        ? `還款所得超過 ${formatAud(help.nilMax)} 起徵（2025–26 起採邊際制消除跨階懸崖：起徵段超出部分 ${help.firstPaidRatePct}%，達 ${formatAud(help.topMin)} 以上按總額 ${help.topRatePct}%）。`
-        : `Starts above ${formatAud(help.nilMax)} under the marginal system (2025–26+, removing bracket cliffs): ${help.firstPaidRatePct}% over threshold, switching to ${help.topRatePct}% of total at ${formatAud(help.topMin)}+.`
-      : isZh
-        ? `還款所得達 ${formatAud(help.minRepaymentStart)} 起徵（${fyDisp} 採全額計徵制，依區間按總還款所得課徵 ${help.firstPaidRatePct}%–${help.topRatePct}%）。`
-        : `Starts at ${formatAud(help.minRepaymentStart)} under the FY ${fyDisp} total-income schedule (${help.firstPaidRatePct}%–${help.topRatePct}% levied on total repayment income across ${help.tiersCount - 1} paid bands).`;
+      ? {
+          'zh-TW': `還款所得超過 ${formatAud(help.nilMax)} 起徵（2025–26 起採邊際制消除跨階懸崖：起徵段超出部分 ${help.firstPaidRatePct}%，達 ${formatAud(help.topMin)} 以上按總額 ${help.topRatePct}%）。`,
+          'zh-CN': `还款所得超过 ${formatAud(help.nilMax)} 起征（2025–26 起采用边际制消除跨档悬崖：起征档超出部分 ${help.firstPaidRatePct}%，达 ${formatAud(help.topMin)} 以上按总额 ${help.topRatePct}%）。`,
+          ko: `상환 기준 소득 ${formatAud(help.nilMax)} 초과 시 개시 (2025–26부터 한계 구간제 적용: 초과분 ${help.firstPaidRatePct}%, ${formatAud(help.topMin)} 이상은 총액의 ${help.topRatePct}%).`,
+          ja: `返済対象所得 ${formatAud(help.nilMax)} 超から開始（2025–26 より限界方式を導入：超過分 ${help.firstPaidRatePct}%、${formatAud(help.topMin)} 以上は総額の ${help.topRatePct}%）。`,
+          en: `Starts above ${formatAud(help.nilMax)} under the marginal system (2025–26+, removing bracket cliffs): ${help.firstPaidRatePct}% over threshold, switching to ${help.topRatePct}% of total at ${formatAud(help.topMin)}+.`,
+        }[code]
+      : {
+          'zh-TW': `還款所得達 ${formatAud(help.minRepaymentStart)} 起徵（${fyDisp} 採全額計徵制，依區間按總還款所得課徵 ${help.firstPaidRatePct}%–${help.topRatePct}%）。`,
+          'zh-CN': `还款所得达 ${formatAud(help.minRepaymentStart)} 起征（${fyDisp} 采用全额计征制，按区间对总还款所得征收 ${help.firstPaidRatePct}%–${help.topRatePct}%）。`,
+          ko: `상환 기준 소득 ${formatAud(help.minRepaymentStart)} 이상 시 개시 (${fyDisp} 총액 기준 구간별 ${help.firstPaidRatePct}%–${help.topRatePct}%).`,
+          ja: `返済対象所得 ${formatAud(help.minRepaymentStart)} 以上から開始（${fyDisp} は総額課税方式で ${help.firstPaidRatePct}%–${help.topRatePct}%）。`,
+          en: `Starts at ${formatAud(help.minRepaymentStart)} under the FY ${fyDisp} total-income schedule (${help.firstPaidRatePct}%–${help.topRatePct}% levied on total repayment income across ${help.tiersCount - 1} paid bands).`,
+        }[code];
 
   // 6. 2026-27 Standard Work Deduction ($1,000)
   const sd = rules.standardDeduction;
   const stdHeadline = formatAud(sd.amount);
   const stdExtra = sd.isActiveForSelection
     ? sd.estimatedTaxSaved > 0
-      ? isZh
-        ? `目前年薪套用可省稅約 ${formatAud(sd.estimatedTaxSaved)} / 年。`
-        : ` Saves approx. ${formatAud(sd.estimatedTaxSaved)}/yr at this salary.`
+      ? {
+          'zh-TW': `目前年薪套用可省稅約 ${formatAud(sd.estimatedTaxSaved)} / 年。`,
+          'zh-CN': `当前年薪套用可省税约 ${formatAud(sd.estimatedTaxSaved)} / 年。`,
+          ko: ` 현재 연봉 기준 약 ${formatAud(sd.estimatedTaxSaved)}/년 절세 가능.`,
+          ja: ` 現在の年収では年間約 ${formatAud(sd.estimatedTaxSaved)} の節税効果。`,
+          en: ` Saves approx. ${formatAud(sd.estimatedTaxSaved)}/yr at this salary.`,
+        }[code]
       : ''
-    : isZh
-      ? '僅適用於 2026–27 財年澳洲稅務居民。'
-      : ' Applies to FY 2026–27 Australian tax residents only.';
-  const stdDetail = isZh
-    ? `2026–27 財年起，澳洲稅務居民可直接申報 $1,000 工作費用標準扣除額（免附收據）；實際支出較高者仍可憑證列舉。${stdExtra}`
-    : `From FY 2026–27, Australian tax residents may claim an instant $1,000 work-related standard deduction without receipts (or substantiate higher actual expenses).${stdExtra}`;
+    : {
+        'zh-TW': '僅適用於 2026–27 財年澳洲稅務居民。',
+        'zh-CN': '仅适用于 2026–27 财年澳洲税务居民。',
+        ko: ' 2026–27 회계연도 호주 세법상 거주자에게만 적용.',
+        ja: ' 2026–27 年度の豪州税務居住者のみ対象です。',
+        en: ' Applies to FY 2026–27 Australian tax residents only.',
+      }[code];
+  const stdDetail = {
+    'zh-TW': `2026–27 財年起，澳洲稅務居民可直接申報 $1,000 工作費用標準扣除額（免附收據）；實際支出較高者仍可憑證列舉。${stdExtra}`,
+    'zh-CN': `2026–27 财年起，澳洲税务居民可直接申报 $1,000 工作费用标准扣除额（免附收据）；实际支出较高者仍可凭票据实报。${stdExtra}`,
+    ko: `2026–27 회계연도부터 호주 세법상 거주자는 영수증 없이 $1,000 업무 경비 표준 공제를 신청할 수 있습니다(실제 경비가 더 크면 증빙 청구 가능).${stdExtra}`,
+    ja: `2026–27 年度より、豪州税務居住者は領収書不要で $1,000 の標準経費控除を申請可能（実費が上回る場合は実費申告も可）。${stdExtra}`,
+    en: `From FY 2026–27, Australian tax residents may claim an instant $1,000 work-related standard deduction without receipts (or substantiate higher actual expenses).${stdExtra}`,
+  }[code];
 
   return [
     {

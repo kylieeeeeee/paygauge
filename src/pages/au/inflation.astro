@@ -1,22 +1,5 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import InflationCalculator from '../../components/inflation/InflationCalculator.astro';
-import { getInflationPageLabels } from '../../lib/au/inflation-i18n.js';
-
-const labels = getInflationPageLabels('en');
+import InflationPageView from '../../components/pages/InflationPageView.astro';
+import { DEFAULT_LOCALE } from '../../i18n/index.js';
 ---
-<BaseLayout
-  title="Australia Inflation Calculator (ABS CPI)"
-  description="Convert purchasing power across decades with official ABS All Groups CPI (1948–2026) and test whether your Australian salary kept up with inflation."
-  lang="en"
-  canonicalPath="/au/inflation"
-  country="Australia"
-  activeNav="inflation"
-  footerMode="inflation"
->
-  <div class="hero-block">
-    <h1 data-inf-page="heading">{labels.heading}</h1>
-  </div>
-
-  <InflationCalculator lang="en" />
-</BaseLayout>
+<InflationPageView lang={DEFAULT_LOCALE} />

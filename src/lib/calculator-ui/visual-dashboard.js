@@ -9,6 +9,7 @@ import {
   getTotalPackageBreakdown,
 } from '../au-insights.js';
 import { formatSuperBandCopy, formatTaxBandCopy } from '../i18n.js';
+import { useTranslations } from '../../i18n/index.js';
 
 const DONUT_R = 72;
 const DONUT_C = 2 * Math.PI * DONUT_R;
@@ -295,20 +296,17 @@ export function createVisualDashboardController(root, { onSliderInput, onSliderC
       elSuperRight.textContent = superCopy.rightText;
       elSuperRight.classList.toggle('is-warn', pkg.capExceeded);
     }
+    const { dict } = useTranslations(lang);
     if (elSuperEmpLabel) {
-      elSuperEmpLabel.textContent = lang === 'zh-TW' ? '雇主提撥 (SG)' : 'Employer SG';
+      elSuperEmpLabel.textContent = dict.calculator.superEmpLabel;
     }
     if (elSuperEmpVal) {
       elSuperEmpVal.textContent = formatAud(pkg.employerSuper);
     }
     if (elSuperRemLabel) {
       elSuperRemLabel.textContent = pkg.capExceeded
-        ? lang === 'zh-TW'
-          ? '超出優惠提撥上限'
-          : 'Over concessional cap'
-        : lang === 'zh-TW'
-          ? '剩餘優惠提撥額度'
-          : 'Remaining super cap';
+        ? dict.calculator.donutCapExcessLabel
+        : dict.calculator.donutCapRemLabel;
     }
     if (elSuperRemVal) {
       elSuperRemVal.textContent = formatAud(pkg.capExceeded ? pkg.capExcess : pkg.remainingCap);

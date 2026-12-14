@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TaxRatesExplorer from '../tax-rates/TaxRatesExplorer.astro';
+import { localizePath, useTranslations } from '../../i18n/index.js';
+
+interface Props {
+  lang?: string;
+}
+
+const { lang = 'en' } = Astro.props;
+const { lang: activeLang, t } = useTranslations(lang);
+---
+<BaseLayout
+  title={t('meta.taxRatesTitle')}
+  description={t('meta.taxRatesDescription')}
+  lang={activeLang}
+  canonicalPath={localizePath('/au/tax-rates', activeLang)}
+  country="Australia"
+  activeNav="tax-rates"
+  footerMode="tax-rates"
+>
+  <div class="hero-block">
+    <h1 data-tr-page="heading">{t('taxRates.heading')}</h1>
+  </div>
+
+  <TaxRatesExplorer lang={activeLang as any} />
+</BaseLayout>

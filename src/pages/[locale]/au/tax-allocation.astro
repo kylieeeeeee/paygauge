@@ -1,0 +1,14 @@
+---
+import TaxAllocationPageView from '../../../components/pages/TaxAllocationPageView.astro';
+import { getNonDefaultLocales } from '../../../i18n/index.js';
+
+export function getStaticPaths() {
+  return getNonDefaultLocales().map((loc) => ({
+    params: { locale: loc.slug },
+    props: { lang: loc.code },
+  }));
+}
+
+const { lang } = Astro.props;
+---
+<TaxAllocationPageView lang={lang} />

@@ -4,6 +4,7 @@
 // animated custom Popover dropdowns, pure SVG chart rendering, and live EN/zh-TW switching.
 
 import { AU_CPI_METADATA, AU_CPI_QUARTERLY } from '../au/cpi-data.js';
+import { normalizeLocale } from '../../i18n/index.js';
 import {
   attachCurrencyInputFormatting,
   parseFormattedNumber,
@@ -305,7 +306,7 @@ function initInflationTool(root) {
   if (root.dataset.infInitialized === 'true') return;
   root.dataset.infInitialized = 'true';
 
-  let lang = root.getAttribute('data-lang') === 'zh-TW' ? 'zh-TW' : 'en';
+  let lang = normalizeLocale(root.getAttribute('data-lang'));
   let activeTab = 'power';
   let lastPowerChart = null;
 
@@ -567,7 +568,7 @@ function initInflationTool(root) {
   }
 
   function applyLanguage(nextLang) {
-    lang = nextLang === 'zh-TW' ? 'zh-TW' : 'en';
+    lang = normalizeLocale(nextLang);
     root.setAttribute('data-lang', lang);
     const labels = getInflationPageLabels(lang);
 

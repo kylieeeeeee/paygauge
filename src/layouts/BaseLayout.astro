@@ -1,16 +1,29 @@
 ---
 import CountryFlagSvg from '../components/CountryFlagSvg.astro';
 import {
+  LANG_STORAGE_KEY,
+  LEGACY_THEME_STORAGE_KEY,
+  LOCALES,
+  THEME_STORAGE_KEY,
+  getAlternateLinks,
+  getDictionary,
+  getLocaleConfig,
+  localizePath,
+  stripLocalePrefix,
+  useTranslations,
+} from '../i18n/index.js';
+import {
   SITE_COUNTRIES,
   SITE_LANGUAGES,
   getCountryByCode,
+  getCountryNameForLocale,
   getToolsForCountry,
 } from '../lib/site-nav.js';
 
 interface Props {
   title: string;
   description: string;
-  lang?: 'en' | 'zh-TW';
+  lang?: string;
   canonicalPath?: string;
   country?: string;
   countryCode?: string;
@@ -29,13 +42,13 @@ const {
   footerMode,
 } = Astro.props;
 
-const isZh = lang === 'zh-TW';
-const brandName = 'PayGauge';
-const strippedPath = canonicalPath.startsWith('/zh-tw')
-  ? canonicalPath.slice(6) || '/'
-  : canonicalPath;
-const enHref = strippedPath;
-const zhHref = strippedPath === '/' ? '/zh-tw' : `/zh-tw${strippedPath}`;
+const { lang: activeLang, locale: activeLangObj, dict, t } = useTranslations(lang);
+const brandName = dict.brand;
+const strippedPath = stripLocalePrefix(canonicalPath);
+const siteOrigin = Astro.site ? String(Astro.site).replace(/\/+$/, '') : '';
+const canonicalHref = `${siteOrigin}${localizePath(strippedPath, activeLang)}`;
+const alternateLinks = getAlternateLinks(strippedPath, siteOrigin);
+
 const resolvedNav =
   activeNav ??
   (strippedPath.startsWith('/au/tax-allocation')
@@ -60,43 +73,205 @@ const resolvedFooterMode =
           : 'tax');
 
 const activeCountry = getCountryByCode(countryCode);
-const activeLangObj = SITE_LANGUAGES.find((l) => l.code === lang) ?? SITE_LANGUAGES[0];
 const sidebarTools = getToolsForCountry(activeCountry.code);
-const homeHref = isZh ? activeCountry.hrefZh : activeCountry.hrefEn;
+const homeHref = localizePath(activeCountry.basePath, activeLang);
 
-const hasCountryInTitle = country
-  ? title.toLowerCase().includes(country.toLowerCase())
-  : false;
+const localizedCountry = getCountryNameForLocale(activeCountry, activeLang);
+const allCountryNames = LOCALES.map((l) => getCountryNameForLocale(activeCountry, l.code));
+const hasCountryInTitle = Boolean(
+  (country && title.toLowerCase().includes(country.toLowerCase())) ||
+    allCountryNames.some((n) => n && title.toLowerCase().includes(n.toLowerCase()))
+);
 const fullTitle = title.includes(brandName)
   ? title
-  : country && !hasCountryInTitle
-    ? `${title} - ${country} | ${brandName}`
+  : localizedCountry && !hasCountryInTitle
+    ? `${title} - ${localizedCountry} | ${brandName}`
     : `${title} | ${brandName}`;
+
+const footerKey =
+  resolvedFooterMode === 'inflation'
+    ? 'inflation'
+    : resolvedFooterMode === 'tax-allocation'
+      ? 'taxAllocation'
+      : resolvedFooterMode === 'income-percentile'
+        ? 'incomePercentile'
+        : resolvedFooterMode === 'tax-rates'
+          ? 'taxRates'
+          : 'tax';
+
+const footerByLocale = Object.fromEntries(
+  LOCALES.map((loc) => [
+    loc.code,
+    useTranslations(loc.code).t(`footers.${footerKey}`, { fyDisplay: '2026–27' }),
+  ])
+);
+
+const clientLocaleMeta = Object.fromEntries(
+  LOCALES.map((loc) => {
+    const d = getDictionary(loc.code);
+    return [
+      loc.code,
+      {
+        htmlLang: loc.htmlLang,
+        homeHref: localizePath(activeCountry.basePath, loc.code),
+        countryName: getCountryNameForLocale(activeCountry, loc.code),
+        toggleSidebar: d.nav.toggleSidebar,
+        selectCountry: d.nav.selectCountry,
+        selectLanguage: d.nav.selectLanguage,
+        toolsNav: d.nav.toolsNav,
+        calculatorsNav: d.nav.calculatorsNav,
+        tools: Object.fromEntries(
+          sidebarTools.map((tool) => [
+            tool.id,
+            {
+              href: localizePath(tool.basePath, loc.code),
+              label: d.nav.tools[tool.id] ?? tool.labelEn,
+            },
+          ])
+        ),
+        footer: footerByLocale[loc.code],
+      },
+    ];
+  })
+);
+const headLocales = LOCALES.map((l) => ({
+  code: l.code,
+  slug: l.slug,
+  prefix: l.prefix,
+  hreflang: l.hreflang,
+  isDefault: l.isDefault,
+}));
 ---
 <!doctype html>
-<html lang={lang} data-theme="dark">
+<html lang={activeLangObj.htmlLang} data-theme="dark" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="alternate" hreflang="en" href={enHref} />
-    <link rel="alternate" hreflang="zh-Hant" href={zhHref} />
+    <link rel="canonical" href={canonicalHref} />
+    {alternateLinks.map((alt) => (
+      <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+    ))}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap"
       rel="stylesheet"
     />
-    <script is:inline>
-      const savedTheme = localStorage.getItem('theme');
-      if (savedTheme === 'light' || savedTheme === 'dark') {
-        document.documentElement.setAttribute('data-theme', savedTheme);
-      }
-      if (localStorage.getItem('paygauge-sidebar') === 'collapsed') {
-        document.documentElement.setAttribute('data-sidebar', 'collapsed');
-      }
-      document.documentElement.classList.add('sidebar-no-anim');
+    <script
+      is:inline
+      define:vars={{
+        headLocales,
+        themeKey: THEME_STORAGE_KEY,
+        legacyThemeKey: LEGACY_THEME_STORAGE_KEY,
+        langKey: LANG_STORAGE_KEY,
+      }}
+    >
+      (function () {
+        var root = document.documentElement;
+
+        // 1. Zero-FOUC Theme Detection (manual localStorage > OS prefers-color-scheme)
+        try {
+          var savedTheme = localStorage.getItem(themeKey) || localStorage.getItem(legacyThemeKey);
+          var systemDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var resolvedTheme =
+            savedTheme === 'light' || savedTheme === 'dark'
+              ? savedTheme
+              : systemDark
+                ? 'dark'
+                : 'light';
+          root.setAttribute('data-theme', resolvedTheme);
+          root.classList.toggle('dark', resolvedTheme === 'dark');
+          root.style.colorScheme = resolvedTheme;
+        } catch (e) {}
+
+        // Sidebar collapse state before first paint
+        try {
+          if (localStorage.getItem('paygauge-sidebar') === 'collapsed') {
+            root.setAttribute('data-sidebar', 'collapsed');
+          }
+        } catch (e) {}
+        root.classList.add('sidebar-no-anim');
+
+        // 2. Silent Root-Page ('/') Language Detection (never redirects inner pages or bots)
+        try {
+          var path = window.location.pathname;
+          if (path !== '/' && path !== '/index.html') return;
+
+          var ua = navigator.userAgent || '';
+          var isBot =
+            Boolean(navigator.webdriver) ||
+            /bot|crawler|spider|slurp|mediapartners|bingpreview|facebookexternalhit|twitterbot|linkedinbot|whatsapp|telegrambot|discordbot|applebot|duckduckbot|baiduspider|yandex|sogou|exabot|ahrefsbot|semrushbot|mj12bot|dotbot|petalbot|gptbot|claudebot|perplexitybot|bytespider|headlesschrome|lighthouse|pagespeed|gtmetrix|pingdom|uptimerobot/i.test(
+              ua
+            );
+          if (isBot) return;
+
+          function matchTag(tag) {
+            if (!tag) return null;
+            var low = String(tag).trim().toLowerCase().replace(/_/g, '-');
+            if (!low) return null;
+            for (var i = 0; i < headLocales.length; i++) {
+              var l = headLocales[i];
+              if (
+                l.code.toLowerCase() === low ||
+                (l.slug && l.slug.toLowerCase() === low) ||
+                l.hreflang.toLowerCase() === low
+              ) {
+                return l;
+              }
+            }
+            if (low === 'zh' || low.indexOf('zh-') === 0) {
+              var parts = low.split('-');
+              var isTrad =
+                parts.indexOf('hant') !== -1 ||
+                parts.indexOf('tw') !== -1 ||
+                parts.indexOf('hk') !== -1 ||
+                parts.indexOf('mo') !== -1;
+              var zhCode = isTrad ? 'zh-TW' : 'zh-CN';
+              for (var j = 0; j < headLocales.length; j++) {
+                if (headLocales[j].code === zhCode) return headLocales[j];
+              }
+            }
+            var primary = low.split('-')[0];
+            for (var k = 0; k < headLocales.length; k++) {
+              var loc = headLocales[k];
+              var locPrimary = loc.code.toLowerCase().split('-')[0];
+              if (locPrimary === primary && loc.code.toLowerCase().indexOf('zh') !== 0) {
+                return loc;
+              }
+            }
+            return null;
+          }
+
+          var targetLocale = null;
+          var savedLang = localStorage.getItem(langKey);
+          if (savedLang && savedLang.trim() !== '') {
+            targetLocale = matchTag(savedLang);
+          } else {
+            var langs =
+              navigator.languages && navigator.languages.length
+                ? navigator.languages
+                : navigator.language
+                  ? [navigator.language]
+                  : [];
+            for (var m = 0; m < langs.length; m++) {
+              var hit = matchTag(langs[m]);
+              if (hit) {
+                targetLocale = hit;
+                break;
+              }
+            }
+          }
+
+          if (targetLocale && !targetLocale.isDefault && targetLocale.prefix) {
+            window.location.replace(
+              targetLocale.prefix + window.location.search + window.location.hash
+            );
+          }
+        } catch (e) {}
+      })();
     </script>
     <style is:global>
       * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -175,6 +350,25 @@ const fullTitle = title.includes(brandName)
       html[lang="zh-TW"] body {
         font-family: 'SF Pro TC', 'PingFang TC', 'Inter', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
         letter-spacing: 0.02em;
+        line-height: 1.65;
+      }
+
+      html[lang="zh-CN"] body {
+        font-family: 'PingFang SC', 'Inter', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+        letter-spacing: 0.015em;
+        line-height: 1.65;
+      }
+
+      html[lang="ko"] body {
+        font-family: 'Apple SD Gothic Neo', 'Inter', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+        letter-spacing: -0.01em;
+        line-height: 1.62;
+        word-break: keep-all;
+      }
+
+      html[lang="ja"] body {
+        font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Inter', 'Noto Sans JP', 'Yu Gothic UI', 'Meiryo', sans-serif;
+        letter-spacing: 0.01em;
         line-height: 1.65;
       }
 
@@ -514,6 +708,14 @@ const fullTitle = title.includes(brandName)
         view-transition-name: sidebar-label-tax-rates;
       }
 
+      .sidebar-link-tax-allocation {
+        view-transition-name: sidebar-label-tax-allocation;
+      }
+
+      .sidebar-link-income-percentile {
+        view-transition-name: sidebar-label-income-percentile;
+      }
+
       .sidebar-icon {
         flex-shrink: 0;
         opacity: 0.85;
@@ -575,7 +777,9 @@ const fullTitle = title.includes(brandName)
 
       ::view-transition-group(sidebar-label-salary),
       ::view-transition-group(sidebar-label-inflation),
-      ::view-transition-group(sidebar-label-tax-rates) {
+      ::view-transition-group(sidebar-label-tax-rates),
+      ::view-transition-group(sidebar-label-tax-allocation),
+      ::view-transition-group(sidebar-label-income-percentile) {
         z-index: 101;
         animation-duration: 0.2s;
       }
@@ -684,7 +888,10 @@ const fullTitle = title.includes(brandName)
         color: var(--text);
       }
 
-      html[lang="zh-TW"] h1 {
+      html[lang="zh-TW"] h1,
+      html[lang="zh-CN"] h1,
+      html[lang="ko"] h1,
+      html[lang="ja"] h1 {
         font-size: clamp(28px, 4.4vw, 44px);
         font-weight: 700;
         letter-spacing: 0.015em;
@@ -699,7 +906,10 @@ const fullTitle = title.includes(brandName)
         letter-spacing: -0.005em;
       }
 
-      html[lang="zh-TW"] .hero-sub {
+      html[lang="zh-TW"] .hero-sub,
+      html[lang="zh-CN"] .hero-sub,
+      html[lang="ko"] .hero-sub,
+      html[lang="ja"] .hero-sub {
         font-size: 14.5px;
         letter-spacing: 0.02em;
       }
@@ -715,7 +925,10 @@ const fullTitle = title.includes(brandName)
         margin-bottom: 18px;
       }
 
-      html[lang="zh-TW"] .section-title {
+      html[lang="zh-TW"] .section-title,
+      html[lang="zh-CN"] .section-title,
+      html[lang="ko"] .section-title,
+      html[lang="ja"] .section-title {
         font-size: 24px;
         letter-spacing: 0.015em;
       }
@@ -819,8 +1032,8 @@ const fullTitle = title.includes(brandName)
             type="button"
             class="sidebar-toggle-btn"
             data-sidebar-toggle
-            aria-label={isZh ? '切換側邊選單' : 'Toggle sidebar'}
-            title={isZh ? '切換側邊選單' : 'Toggle sidebar'}
+            aria-label={dict.nav.toggleSidebar}
+            title={dict.nav.toggleSidebar}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
               <path d="M4 7h16" />
@@ -843,16 +1056,14 @@ const fullTitle = title.includes(brandName)
               data-top-dd-trigger
               aria-haspopup="listbox"
               aria-expanded="false"
-              aria-label={isZh ? '選擇國家或地區' : 'Select country or region'}
+              aria-label={dict.nav.selectCountry}
             >
               <CountryFlagSvg code={activeCountry.code} />
               <span
                 class="top-dd-label-full"
                 data-country-trigger-label
-                data-label-en={activeCountry.nameEn}
-                data-label-zh={activeCountry.nameZh}
               >
-                {isZh ? activeCountry.nameZh : activeCountry.nameEn}
+                {localizedCountry}
               </span>
               <span class="top-dd-label-short">{activeCountry.shortCode}</span>
               <svg class="top-dd-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
@@ -866,19 +1077,15 @@ const fullTitle = title.includes(brandName)
                 return (
                   <li role="presentation">
                     <a
-                      href={isZh ? c.hrefZh : c.hrefEn}
+                      href={localizePath(c.basePath, activeLang)}
                       role="option"
                       class={active ? 'top-dd-option active' : 'top-dd-option'}
                       data-country-option={c.code}
-                      data-href-en={c.hrefEn}
-                      data-href-zh={c.hrefZh}
-                      data-label-en={c.nameEn}
-                      data-label-zh={c.nameZh}
                       aria-selected={active ? 'true' : 'false'}
                     >
                       <span class="top-dd-opt-left">
                         <CountryFlagSvg code={c.code} />
-                        <span data-country-opt-label>{isZh ? c.nameZh : c.nameEn}</span>
+                        <span data-country-opt-label>{getCountryNameForLocale(c, activeLang)}</span>
                       </span>
                       <svg class="top-dd-check" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                         <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
@@ -898,7 +1105,7 @@ const fullTitle = title.includes(brandName)
               data-top-dd-trigger
               aria-haspopup="listbox"
               aria-expanded="false"
-              aria-label={isZh ? '切換顯示語言' : 'Select language'}
+              aria-label={dict.nav.selectLanguage}
             >
               <svg class="top-dd-globe" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="9.5" />
@@ -914,8 +1121,8 @@ const fullTitle = title.includes(brandName)
 
             <ul class="top-dd-menu" role="listbox" data-top-dd-menu>
               {SITE_LANGUAGES.map((l) => {
-                const active = l.code === lang;
-                const href = l.code === 'zh-TW' ? zhHref : enHref;
+                const active = l.code === activeLang;
+                const href = localizePath(strippedPath, l.code);
                 return (
                   <li role="presentation">
                     <a
@@ -954,19 +1161,16 @@ const fullTitle = title.includes(brandName)
 
     <div class="sidebar-backdrop" data-sidebar-backdrop aria-hidden="true"></div>
 
-    <aside class="app-sidebar" id="app-sidebar" aria-label={isZh ? '工具側邊選單' : 'Tools navigation'}>
-      <nav class="sidebar-nav" aria-label={isZh ? '試算工具' : 'Calculators'}>
+    <aside class="app-sidebar" id="app-sidebar" aria-label={dict.nav.toolsNav}>
+      <nav class="sidebar-nav" aria-label={dict.nav.calculatorsNav}>
         {sidebarTools.map((tool) => {
           const isActive = resolvedNav === tool.id;
           return (
             <a
-              href={isZh ? tool.hrefZh : tool.hrefEn}
+              href={localizePath(tool.basePath, activeLang)}
               class={isActive ? 'sidebar-link active' : 'sidebar-link'}
               data-nav-tool={tool.id}
-              data-href-en={tool.hrefEn}
-              data-href-zh={tool.hrefZh}
-              data-label-en={tool.labelEn}
-              data-label-zh={tool.labelZh}
+              data-base-path={tool.basePath}
               aria-current={isActive ? 'page' : undefined}
             >
               {isActive && <span class="sidebar-active-bg" aria-hidden="true"></span>}
@@ -999,7 +1203,7 @@ const fullTitle = title.includes(brandName)
                     <polyline points="16 7 22 7 22 13" />
                   </svg>
                 )}
-                <span data-nav-label>{isZh ? tool.labelZh : tool.labelEn}</span>
+                <span data-nav-label>{dict.nav.tools[tool.id] ?? tool.labelEn}</span>
               </span>
             </a>
           );
@@ -1015,14 +1219,8 @@ const fullTitle = title.includes(brandName)
       <footer>
         {resolvedFooterMode === 'inflation' ? (
           <>
-            <span
-              data-inflation-footer
-              data-footer-en="Source: ABS 6401.0 All Groups CPI (Weighted avg. of 8 capital cities, Series A2325846C, 1948 Q3 – 2026 Q3, base Sep 2025 = 100.0). Reference only."
-              data-footer-zh="資料來源：澳洲統計局（ABS）6401.0 All Groups CPI（八大首府加權平均，數列 A2325846C，1948 Q3 – 2026 Q3，基期 Sep 2025 = 100.0），僅供參考。"
-            >
-              {isZh
-                ? '資料來源：澳洲統計局（ABS）6401.0 All Groups CPI（八大首府加權平均，數列 A2325846C，1948 Q3 – 2026 Q3，基期 Sep 2025 = 100.0），僅供參考。'
-                : 'Source: ABS 6401.0 All Groups CPI (Weighted avg. of 8 capital cities, Series A2325846C, 1948 Q3 – 2026 Q3, base Sep 2025 = 100.0). Reference only.'}
+            <span data-inflation-footer data-static-footer>
+              {footerByLocale[activeLang]}
             </span>
             <div class="footer-links">
               <a href="https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/consumer-price-index-australia" target="_blank" rel="noopener">
@@ -1035,14 +1233,8 @@ const fullTitle = title.includes(brandName)
           </>
         ) : resolvedFooterMode === 'tax-allocation' ? (
           <>
-            <span
-              data-static-footer
-              data-footer-en="Source: Australian Federal Budget FY 2026–27 (Budget Paper No. 1, Statement 6, Table 6.3) & ATO statutory tax rates. Reference only."
-              data-footer-zh="資料來源：澳洲聯邦預算 FY 2026–27（Budget Paper No. 1, Statement 6, Table 6.3）與 ATO 公開稅率，僅供參考。"
-            >
-              {isZh
-                ? '資料來源：澳洲聯邦預算 FY 2026–27（Budget Paper No. 1, Statement 6, Table 6.3）與 ATO 公開稅率，僅供參考。'
-                : 'Source: Australian Federal Budget FY 2026–27 (Budget Paper No. 1, Statement 6, Table 6.3) & ATO statutory tax rates. Reference only.'}
+            <span data-static-footer>
+              {footerByLocale[activeLang]}
             </span>
             <div class="footer-links">
               <a href="https://budget.gov.au/" target="_blank" rel="noopener">
@@ -1055,14 +1247,8 @@ const fullTitle = title.includes(brandName)
           </>
         ) : resolvedFooterMode === 'income-percentile' ? (
           <>
-            <span
-              data-static-footer
-              data-footer-en="Source: ABS 6337.0 Employee Earnings (August 2025, all Australian employees, weekly × 52). Reference only."
-              data-footer-zh="資料來源：澳洲統計局 ABS 6337.0 Employee Earnings（2025 年 8 月，對象為全澳受僱者，週薪 × 52 換算），僅供參考。"
-            >
-              {isZh
-                ? '資料來源：澳洲統計局 ABS 6337.0 Employee Earnings（2025 年 8 月，對象為全澳受僱者，週薪 × 52 換算），僅供參考。'
-                : 'Source: ABS 6337.0 Employee Earnings (August 2025, all Australian employees, weekly × 52). Reference only.'}
+            <span data-static-footer>
+              {footerByLocale[activeLang]}
             </span>
             <div class="footer-links">
               <a href="https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/employee-earnings/latest-release" target="_blank" rel="noopener">
@@ -1073,9 +1259,7 @@ const fullTitle = title.includes(brandName)
         ) : resolvedFooterMode === 'tax-rates' ? (
           <>
             <span data-fy-footer>
-              {isZh
-                ? '資料來源：澳洲稅務局（Australian Taxation Office, ATO）公開稅率與門檻（適用 2020–21 至 2026–27 財年，目前檢視 2026–27），僅供參考。'
-                : 'Source: Australian Taxation Office (ATO) published schedules (FY 2020–21 to FY 2026–27, viewing FY 2026–27). Reference only.'}
+              {footerByLocale[activeLang]}
             </span>
             <div class="footer-links">
               <a href="https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents" target="_blank" rel="noopener">
@@ -1086,9 +1270,7 @@ const fullTitle = title.includes(brandName)
         ) : (
           <>
             <span data-fy-footer>
-              {isZh
-                ? '以 ATO 2026–27 公開稅率試算（含 LITO、HECS-HELP、MLS 與 Super 上限），僅供參考。'
-                : 'FY 2026–27 ATO rates, including LITO, HECS-HELP, MLS & Super caps. Estimate only.'}
+              {footerByLocale[activeLang]}
             </span>
             <a href="https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents" target="_blank" rel="noopener">
               ato.gov.au ↗
@@ -1098,7 +1280,16 @@ const fullTitle = title.includes(brandName)
       </footer>
     </div>
 
-    <script is:inline>
+    <script type="application/json" id="paygauge-locale-meta" set:html={JSON.stringify(clientLocaleMeta)} />
+
+    <script
+      is:inline
+      define:vars={{
+        themeKey: THEME_STORAGE_KEY,
+        legacyThemeKey: LEGACY_THEME_STORAGE_KEY,
+        langKey: LANG_STORAGE_KEY,
+      }}
+    >
       requestAnimationFrame(() => {
         document.documentElement.classList.remove('sidebar-no-anim');
       });
@@ -1185,13 +1376,40 @@ const fullTitle = title.includes(brandName)
         }
       });
 
+      function applyTheme(theme) {
+        const root = document.documentElement;
+        root.setAttribute('data-theme', theme);
+        root.classList.toggle('dark', theme === 'dark');
+        root.style.colorScheme = theme;
+      }
+
+      const systemThemeQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
+      systemThemeQuery?.addEventListener('change', (e) => {
+        try {
+          const manual = localStorage.getItem(themeKey) || localStorage.getItem(legacyThemeKey);
+          if (manual === 'light' || manual === 'dark') return;
+        } catch {}
+        applyTheme(e.matches ? 'dark' : 'light');
+      });
+
       document.getElementById('theme-toggle')?.addEventListener('click', () => {
         closeAllTopDropdowns();
         const root = document.documentElement;
         const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-        root.setAttribute('data-theme', next);
-        localStorage.setItem('theme', next);
+        applyTheme(next);
+        try {
+          localStorage.setItem(themeKey, next);
+          localStorage.removeItem(legacyThemeKey);
+        } catch {}
       });
+
+      const localeMetaEl = document.getElementById('paygauge-locale-meta');
+      let localeMetaMap = {};
+      try {
+        localeMetaMap = localeMetaEl ? JSON.parse(localeMetaEl.textContent || '{}') : {};
+      } catch {
+        localeMetaMap = {};
+      }
 
       document.querySelectorAll('[data-lang-switch]').forEach((link) => {
         link.addEventListener('click', (e) => {
@@ -1201,9 +1419,15 @@ const fullTitle = title.includes(brandName)
           e.preventDefault();
           closeAllTopDropdowns();
 
-          if (document.documentElement.lang === nextLang) return;
-          document.documentElement.lang = nextLang;
-          const isNextZh = nextLang === 'zh-TW';
+          // Always persist manual language preference (including explicit 'en')
+          try {
+            localStorage.setItem(langKey, nextLang);
+          } catch {}
+
+          const meta = localeMetaMap[nextLang];
+          const nextHtmlLang = meta?.htmlLang || nextLang;
+          if (document.documentElement.lang === nextHtmlLang) return;
+          document.documentElement.lang = nextHtmlLang;
 
           document.querySelectorAll('[data-lang-switch]').forEach((el) => {
             const active = el.getAttribute('data-lang-switch') === nextLang;
@@ -1218,55 +1442,56 @@ const fullTitle = title.includes(brandName)
           if (langFull) langFull.textContent = link.getAttribute('data-native-label') || '';
           if (langShort) langShort.textContent = link.getAttribute('data-short-label') || '';
 
-          const countryTriggerLabel = document.querySelector('[data-country-trigger-label]');
-          if (countryTriggerLabel) {
-            const cTxt = countryTriggerLabel.getAttribute(isNextZh ? 'data-label-zh' : 'data-label-en');
-            if (cTxt) countryTriggerLabel.textContent = cTxt;
+          if (meta) {
+            const countryTriggerLabel = document.querySelector('[data-country-trigger-label]');
+            if (countryTriggerLabel && meta.countryName) {
+              countryTriggerLabel.textContent = meta.countryName;
+            }
+
+            document.querySelectorAll('[data-country-option]').forEach((el) => {
+              if (meta.homeHref) el.setAttribute('href', meta.homeHref);
+              const lblEl = el.querySelector('[data-country-opt-label]');
+              if (meta.countryName && lblEl) lblEl.textContent = meta.countryName;
+            });
+
+            document.querySelectorAll('[data-brand-link]').forEach((el) => {
+              if (meta.homeHref) el.setAttribute('href', meta.homeHref);
+            });
+
+            document.querySelectorAll('[data-sidebar-toggle]').forEach((el) => {
+              el.setAttribute('aria-label', meta.toggleSidebar);
+              el.setAttribute('title', meta.toggleSidebar);
+            });
+            document
+              .querySelector('[data-top-dd="country"] [data-top-dd-trigger]')
+              ?.setAttribute('aria-label', meta.selectCountry);
+            document
+              .querySelector('[data-top-dd="lang"] [data-top-dd-trigger]')
+              ?.setAttribute('aria-label', meta.selectLanguage);
+            document.getElementById('app-sidebar')?.setAttribute('aria-label', meta.toolsNav);
+            document
+              .querySelector('#app-sidebar .sidebar-nav')
+              ?.setAttribute('aria-label', meta.calculatorsNav);
+
+            document.querySelectorAll('[data-nav-tool]').forEach((el) => {
+              const toolId = el.getAttribute('data-nav-tool');
+              const toolInfo = toolId ? meta.tools?.[toolId] : null;
+              if (!toolInfo) return;
+              const prevHref = el.getAttribute('href') || '';
+              const qIdx = prevHref.indexOf('?');
+              const existingQuery = qIdx >= 0 ? prevHref.slice(qIdx) : '';
+              el.setAttribute('href', `${toolInfo.href}${existingQuery}`);
+              const labelEl = el.querySelector('[data-nav-label]');
+              if (labelEl) labelEl.textContent = toolInfo.label;
+              else el.textContent = toolInfo.label;
+            });
+
+            if (meta.footer) {
+              document.querySelectorAll('[data-inflation-footer], [data-static-footer]').forEach((footerEl) => {
+                footerEl.textContent = meta.footer;
+              });
+            }
           }
-
-          document.querySelectorAll('[data-country-option]').forEach((el) => {
-            const href = el.getAttribute(isNextZh ? 'data-href-zh' : 'data-href-en');
-            const label = el.getAttribute(isNextZh ? 'data-label-zh' : 'data-label-en');
-            if (href) el.setAttribute('href', href);
-            const lblEl = el.querySelector('[data-country-opt-label]');
-            if (label && lblEl) lblEl.textContent = label;
-          });
-
-          document.querySelectorAll('[data-brand-link]').forEach((el) => {
-            el.setAttribute('href', isNextZh ? '/zh-tw' : '/');
-          });
-
-          document.querySelectorAll('[data-sidebar-toggle]').forEach((el) => {
-            const lbl = isNextZh ? '切換側邊選單' : 'Toggle sidebar';
-            el.setAttribute('aria-label', lbl);
-            el.setAttribute('title', lbl);
-          });
-          document
-            .querySelector('[data-top-dd="country"] [data-top-dd-trigger]')
-            ?.setAttribute('aria-label', isNextZh ? '選擇國家或地區' : 'Select country or region');
-          document
-            .querySelector('[data-top-dd="lang"] [data-top-dd-trigger]')
-            ?.setAttribute('aria-label', isNextZh ? '切換顯示語言' : 'Select language');
-          document
-            .getElementById('app-sidebar')
-            ?.setAttribute('aria-label', isNextZh ? '工具側邊選單' : 'Tools navigation');
-          document
-            .querySelector('#app-sidebar .sidebar-nav')
-            ?.setAttribute('aria-label', isNextZh ? '試算工具' : 'Calculators');
-
-          document.querySelectorAll('[data-nav-tool]').forEach((el) => {
-            const href = el.getAttribute(isNextZh ? 'data-href-zh' : 'data-href-en');
-            const label = el.getAttribute(isNextZh ? 'data-label-zh' : 'data-label-en');
-            if (href) el.setAttribute('href', href);
-            const labelEl = el.querySelector('[data-nav-label]');
-            if (label && labelEl) labelEl.textContent = label;
-            else if (label) el.textContent = label;
-          });
-
-          document.querySelectorAll('[data-inflation-footer], [data-static-footer]').forEach((footerEl) => {
-            const text = footerEl.getAttribute(isNextZh ? 'data-footer-zh' : 'data-footer-en');
-            if (text) footerEl.textContent = text;
-          });
 
           document.querySelectorAll('[data-lang-only]').forEach((el) => {
             el.style.display = el.getAttribute('data-lang-only') === nextLang ? '' : 'none';

@@ -1,78 +1,58 @@
 // src/lib/site-nav.js
 // Data-driven multi-country, multi-language, and per-country sidebar tool registry
-// for PayGauge. Add new countries, languages, or country-specific calculators here.
+// backed by src/i18n/locales.js and src/i18n/ dictionaries.
+
+import { LOCALES, getDictionary, localizePath } from '../i18n/index.js';
+
+export const SITE_LANGUAGES = LOCALES;
 
 export const SITE_COUNTRIES = Object.freeze([
   Object.freeze({
     code: 'au',
     shortCode: 'AU',
-    nameEn: 'Australia',
-    nameZh: '澳洲',
-    hrefEn: '/',
-    hrefZh: '/zh-tw',
+    nameKey: 'nav.countryAu',
+    nameEn: getDictionary('en').nav.countryAu,
+    nameZh: getDictionary('zh-TW').nav.countryAu,
+    basePath: '/',
+    hrefEn: localizePath('/', 'en'),
+    hrefZh: localizePath('/', 'zh-TW'),
   }),
 ]);
 
-export const SITE_LANGUAGES = Object.freeze([
-  Object.freeze({
-    code: 'en',
-    nativeLabel: 'English',
-    shortLabel: 'EN',
-  }),
-  Object.freeze({
-    code: 'zh-TW',
-    nativeLabel: '繁體中文',
-    shortLabel: '繁中',
-  }),
-]);
-
-/**
- * Localized tool list per country for the left sidebar.
- * Each country can expose its own set of region-specific calculators.
- */
-export const COUNTRY_TOOLS = Object.freeze({
+const TOOL_DEFINITIONS = Object.freeze({
   au: Object.freeze([
-    Object.freeze({
-      id: 'salary',
-      labelEn: 'Pay Overview',
-      labelZh: '薪資總覽',
-      hrefEn: '/',
-      hrefZh: '/zh-tw',
-      icon: 'salary',
-    }),
-    Object.freeze({
-      id: 'inflation',
-      labelEn: 'Inflation Calculator',
-      labelZh: '通膨試算',
-      hrefEn: '/au/inflation',
-      hrefZh: '/zh-tw/au/inflation',
-      icon: 'inflation',
-    }),
-    Object.freeze({
-      id: 'tax-rates',
-      labelEn: 'Tax Rates',
-      labelZh: '歷年稅率',
-      hrefEn: '/au/tax-rates',
-      hrefZh: '/zh-tw/au/tax-rates',
-      icon: 'tax-rates',
-    }),
-    Object.freeze({
-      id: 'tax-allocation',
-      labelEn: 'Tax Allocation',
-      labelZh: '稅金去向',
-      hrefEn: '/au/tax-allocation',
-      hrefZh: '/zh-tw/au/tax-allocation',
-      icon: 'tax-allocation',
-    }),
-    Object.freeze({
-      id: 'income-percentile',
-      labelEn: 'Income Percentile',
-      labelZh: '收入百分位',
-      hrefEn: '/au/income-percentile',
-      hrefZh: '/zh-tw/au/income-percentile',
-      icon: 'income-percentile',
-    }),
+    Object.freeze({ id: 'salary', basePath: '/', icon: 'salary' }),
+    Object.freeze({ id: 'inflation', basePath: '/au/inflation', icon: 'inflation' }),
+    Object.freeze({ id: 'tax-rates', basePath: '/au/tax-rates', icon: 'tax-rates' }),
+    Object.freeze({ id: 'tax-allocation', basePath: '/au/tax-allocation', icon: 'tax-allocation' }),
+    Object.freeze({ id: 'income-percentile', basePath: '/au/income-percentile', icon: 'income-percentile' }),
   ]),
+});
+
+function buildToolEntry(def) {
+  const enTools = getDictionary('en').nav.tools;
+  const zhTools = getDictionary('zh-TW').nav.tools;
+  const labelsByLocale = Object.fromEntries(
+    LOCALES.map((loc) => [loc.code, getDictionary(loc.code).nav.tools[def.id] ?? enTools[def.id]])
+  );
+  const hrefsByLocale = Object.fromEntries(
+    LOCALES.map((loc) => [loc.code, localizePath(def.basePath, loc.code)])
+  );
+  return Object.freeze({
+    id: def.id,
+    basePath: def.basePath,
+    icon: def.icon,
+    labelEn: enTools[def.id],
+    labelZh: zhTools[def.id],
+    hrefEn: hrefsByLocale.en,
+    hrefZh: hrefsByLocale['zh-TW'],
+    labelsByLocale: Object.freeze(labelsByLocale),
+    hrefsByLocale: Object.freeze(hrefsByLocale),
+  });
+}
+
+export const COUNTRY_TOOLS = Object.freeze({
+  au: Object.freeze(TOOL_DEFINITIONS.au.map(buildToolEntry)),
 });
 
 export function getCountryByCode(code = 'au') {
@@ -83,4 +63,9 @@ export function getCountryByCode(code = 'au') {
 export function getToolsForCountry(code = 'au') {
   const normalized = String(code || 'au').toLowerCase();
   return COUNTRY_TOOLS[normalized] ?? COUNTRY_TOOLS.au;
+}
+
+export function getCountryNameForLocale(country, lang = 'en') {
+  const dict = getDictionary(lang);
+  return dict.nav.countryAu ?? country.nameEn;
 }

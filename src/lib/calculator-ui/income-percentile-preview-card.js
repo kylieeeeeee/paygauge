@@ -3,7 +3,8 @@
 // and dynamic deep-link (/au/income-percentile?salary=&basis=all).
 
 import { buildIncomePreviewChartGeometry } from '../au/income-percentile-charts.js';
-import { formatTopBadge } from '../au/income-percentile-i18n.js';
+import { formatPercentilePreviewBadge } from '../au/income-percentile-i18n.js';
+import { localizePath } from '../../i18n/index.js';
 
 let previewSeq = 0;
 
@@ -66,16 +67,18 @@ export function createIncomePercentilePreviewCardController(root) {
       const safeSalary = Math.max(0, Number(annualSalary) || 0);
       const chart = buildIncomePreviewChartGeometry(safeSalary, 'all');
 
-      if (elBadge) elBadge.textContent = formatTopBadge(chart.result.topPercent, lang);
+      if (elBadge) elBadge.textContent = formatPercentilePreviewBadge(chart.result.percentile, lang);
       renderSvg(chart);
 
       if (elCta) {
         const rounded = Math.round(safeSalary);
-        const baseRoute = lang === 'zh-TW' ? '/zh-tw/au/income-percentile' : '/au/income-percentile';
-        const params = new URLSearchParams();
-        if (rounded > 0) params.set('salary', String(rounded));
-        params.set('basis', 'all');
-        elCta.setAttribute('href', `${baseRoute}?${params.toString()}`);
+        elCta.setAttribute(
+          'href',
+          localizePath('/au/income-percentile', lang, {
+            ...(rounded > 0 ? { salary: rounded } : {}),
+            basis: 'all',
+          })
+        );
       }
     },
   };

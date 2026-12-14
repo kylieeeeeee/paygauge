@@ -1,6 +1,7 @@
 ---
 import { buildIncomePreviewChartGeometry } from '../../lib/au/income-percentile-charts.js';
-import { formatTopBadge } from '../../lib/au/income-percentile-i18n.js';
+import { formatPercentilePreviewBadge } from '../../lib/au/income-percentile-i18n.js';
+import { localizePath } from '../../i18n/index.js';
 
 interface Props {
   lang: 'en' | 'zh-TW';
@@ -13,11 +14,10 @@ const { lang, annualSalary, labels } = Astro.props;
 const chart = buildIncomePreviewChartGeometry(annualSalary, 'all');
 const res = chart.result;
 const roundedSalary = Math.round(Math.max(0, annualSalary || 0));
-const baseRoute = lang === 'zh-TW' ? '/zh-tw/au/income-percentile' : '/au/income-percentile';
-const ctaParams = new URLSearchParams();
-if (roundedSalary > 0) ctaParams.set('salary', String(roundedSalary));
-ctaParams.set('basis', 'all');
-const ctaHref = `${baseRoute}?${ctaParams.toString()}`;
+const ctaHref = localizePath('/au/income-percentile', lang, {
+  ...(roundedSalary > 0 ? { salary: roundedSalary } : {}),
+  basis: 'all',
+});
 const gradId = `inc-preview-grad-${lang}`;
 const clipId = `inc-preview-clip-${lang}`;
 ---
@@ -26,7 +26,7 @@ const clipId = `inc-preview-clip-${lang}`;
   <div class="ipp-header">
     <h3 class="ipp-title" data-i18n="incomePctCardTitle">{labels.incomePctCardTitle}</h3>
     <span class="ipp-badge" data-ipp="badge">
-      {formatTopBadge(res.topPercent, lang)}
+      {formatPercentilePreviewBadge(res.percentile, lang)}
     </span>
   </div>
 
@@ -139,9 +139,9 @@ const clipId = `inc-preview-clip-${lang}`;
   }
 
   .ipp-title {
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
     color: var(--text);
   }
 

@@ -4,6 +4,7 @@
 
 import { buildFiveYearPreviewChartGeometry } from '../au/inflation-charts.js';
 import { formatInflationPreviewCopy } from '../au/inflation-i18n.js';
+import { localizePath } from '../../i18n/index.js';
 
 let gradCounter = 0;
 
@@ -76,8 +77,10 @@ export function createInflationPreviewCardController(root) {
       renderSvg(chart);
       if (elCta) {
         const rounded = Math.round(Math.max(0, Number(annualSalary) || 0));
-        const baseRoute = lang === 'zh-TW' ? '/zh-tw/au/inflation' : '/au/inflation';
-        elCta.setAttribute('href', rounded > 0 ? `${baseRoute}?salary=${rounded}` : baseRoute);
+        elCta.setAttribute(
+          'href',
+          localizePath('/au/inflation', lang, rounded > 0 ? { salary: rounded } : null)
+        );
       }
     },
   };

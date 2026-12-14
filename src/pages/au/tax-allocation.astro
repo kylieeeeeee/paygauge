@@ -1,22 +1,5 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import TaxAllocationExplorer from '../../components/tax-allocation/TaxAllocationExplorer.astro';
-import { getTaxAllocationLabels } from '../../lib/au/tax-allocation-i18n.js';
-
-const labels = getTaxAllocationLabels('en');
+import TaxAllocationPageView from '../../components/pages/TaxAllocationPageView.astro';
+import { DEFAULT_LOCALE } from '../../i18n/index.js';
 ---
-<BaseLayout
-  title={labels.pageTitle}
-  description={labels.metaDescription}
-  lang="en"
-  canonicalPath="/au/tax-allocation"
-  country="Australia"
-  activeNav="tax-allocation"
-  footerMode="tax-allocation"
->
-  <div class="hero-block">
-    <h1 data-ta-page="heading">{labels.heading}</h1>
-  </div>
-
-  <TaxAllocationExplorer lang="en" />
-</BaseLayout>
+<TaxAllocationPageView lang={DEFAULT_LOCALE} />

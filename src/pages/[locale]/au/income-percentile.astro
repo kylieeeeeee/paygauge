@@ -1,0 +1,14 @@
+---
+import IncomePercentilePageView from '../../../components/pages/IncomePercentilePageView.astro';
+import { getNonDefaultLocales } from '../../../i18n/index.js';
+
+export function getStaticPaths() {
+  return getNonDefaultLocales().map((loc) => ({
+    params: { locale: loc.slug },
+    props: { lang: loc.code },
+  }));
+}
+
+const { lang } = Astro.props;
+---
+<IncomePercentilePageView lang={lang} />

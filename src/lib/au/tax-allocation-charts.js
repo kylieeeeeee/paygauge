@@ -5,6 +5,7 @@
 // Zero external dependencies; matches PayGauge Inter 10-11px typography.
 
 import { formatAudWhole, getCategoryShortName } from './tax-allocation-i18n.js';
+import { normalizeLocale, useTranslations } from '../../i18n/index.js';
 
 const BAR_TONES = Object.freeze([
   'var(--accent)',
@@ -38,6 +39,10 @@ export function buildTaxAllocationBarChartGeometry(allocation, lang = 'en') {
     color: BAR_TONES[idx % BAR_TONES.length],
   }));
 
+  const { t } = useTranslations(lang);
+  const code = normalizeLocale(lang);
+  const isCjk = code !== 'en';
+
   if (tailCats.length > 0) {
     const tailShare = Number(
       tailCats.reduce((s, c) => s + c.displayPercentage, 0).toFixed(2)
@@ -46,10 +51,7 @@ export function buildTaxAllocationBarChartGeometry(allocation, lang = 'en') {
     const tailRounded = tailCats.reduce((s, c) => s + c.annualRounded, 0);
     items.push({
       id: 'all-other-functions',
-      label:
-        lang === 'zh-TW'
-          ? `其餘 ${tailCats.length} 項功能合計`
-          : `Remaining ${tailCats.length} functions`,
+      label: t('taxAllocation.remainingChartLabel', { count: tailCats.length }),
       sharePct: tailShare,
       annual: tailAnnual,
       annualLabel: formatAudWhole(tailRounded),
@@ -65,7 +67,7 @@ export function buildTaxAllocationBarChartGeometry(allocation, lang = 'en') {
   const padT = 10;
   const padB = 10;
   const labelX = 0;
-  const barStartX = lang === 'zh-TW' ? 164 : 186;
+  const barStartX = isCjk ? 168 : 186;
   const rightValuePad = 112;
   const barMaxW = vbW - barStartX - rightValuePad;
   const barH = 12;
@@ -117,12 +119,16 @@ export function buildTaxAllocationPreviewGeometry(allocation, lang = 'en') {
     color: BAR_TONES[idx],
   }));
 
+  const { t } = useTranslations(lang);
+  const code = normalizeLocale(lang);
+  const isCjk = code !== 'en';
+
   if (rest.length > 0) {
     const restShare = Number(rest.reduce((s, c) => s + c.displayPercentage, 0).toFixed(2));
     const restRounded = rest.reduce((s, c) => s + c.annualRounded, 0);
     items.push({
       id: 'all-other',
-      label: lang === 'zh-TW' ? '其餘 10 項支出' : 'Other 10 functions',
+      label: t('taxAllocation.previewOtherLabel', { count: rest.length }),
       sharePct: restShare,
       annualRounded: restRounded,
       annualLabel: formatAudWhole(restRounded),
@@ -137,8 +143,8 @@ export function buildTaxAllocationPreviewGeometry(allocation, lang = 'en') {
   const rowH = 26;
   const padT = 6;
   const padB = 4;
-  const barStartX = lang === 'zh-TW' ? 112 : 126;
-  const rightPad = 78;
+  const barStartX = isCjk ? 118 : 132;
+  const rightPad = 68;
   const barMaxW = vbW - barStartX - rightPad;
   const barH = 9;
   const vbH = padT + items.length * rowH + padB;

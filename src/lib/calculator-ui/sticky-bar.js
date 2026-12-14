@@ -2,6 +2,7 @@
 // Manages the top sticky salary bar visibility, smooth scroll-back, and live figures.
 
 import { formatAud } from '../au-tax.js';
+import { useTranslations } from '../../i18n/index.js';
 
 export function createStickyBarController(root, { controlsEl, amountInputEl }) {
   const bar = root.querySelector('[data-sticky-bar]');
@@ -71,7 +72,7 @@ export function createStickyBarController(root, { controlsEl, amountInputEl }) {
     update({ lang, financialYear, annualGross, annualNet }) {
       const fyDisplay = financialYear.replace('-', '–');
       if (elFy) {
-        elFy.textContent = lang === 'zh-TW' ? `${fyDisplay} 財年` : `FY ${fyDisplay}`;
+        elFy.textContent = useTranslations(lang).t('calculator.fyChip', { fyDisplay });
       }
       if (elGross) {
         elGross.textContent = formatAud(annualGross);
