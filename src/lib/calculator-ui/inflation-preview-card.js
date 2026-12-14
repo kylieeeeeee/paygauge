@@ -15,7 +15,6 @@ export function createInflationPreviewCardController(root) {
 
   const elBadge = card.querySelector('[data-ic="badge"]');
   const elSvg = card.querySelector('[data-ic="svg"]');
-  const elSummary = card.querySelector('[data-ic="summary"]');
   const elCta = card.querySelector('[data-ic="cta"]');
   const gradId = `inf-preview-grad-live-${++gradCounter}`;
 
@@ -75,7 +74,6 @@ export function createInflationPreviewCardController(root) {
 
       if (elBadge) elBadge.textContent = copy.badge;
       renderSvg(chart);
-      if (elSummary) elSummary.textContent = copy.summary;
       if (elCta) {
         const rounded = Math.round(Math.max(0, Number(annualSalary) || 0));
         const baseRoute = lang === 'zh-TW' ? '/zh-tw/au/inflation' : '/au/inflation';

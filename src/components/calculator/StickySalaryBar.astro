@@ -24,12 +24,12 @@ const fyText = lang === 'zh-TW' ? `${fyDisplay} 財年` : `FY ${fyDisplay}`;
   <div class="sticky-inner">
     <div class="sticky-meta">
       <span class="sticky-fy" data-sticky="fy">{fyText}</span>
-      <span class="sticky-sep" aria-hidden="true">·</span>
+      <span class="sticky-sep" aria-hidden="true"></span>
       <span class="sticky-amount-wrap">
         <strong class="sticky-amount" data-sticky="gross">{formatAud(annualGross)}</strong>
         <span class="sticky-unit" data-i18n="stickyPerYear">{labels.stickyPerYear}</span>
       </span>
-      <span class="sticky-sep sticky-sep-net" aria-hidden="true">·</span>
+      <span class="sticky-sep sticky-sep-net" aria-hidden="true"></span>
       <span class="sticky-net-wrap">
         <span class="sticky-net-label" data-i18n="stickyTakeHome">{labels.stickyTakeHome}</span>
         <strong class="sticky-net" data-sticky="net">{formatAud(annualNet)}</strong>
@@ -54,8 +54,8 @@ const fyText = lang === 'zh-TW' ? `${fyDisplay} 財年` : `FY ${fyDisplay}`;
 <style>
   .sticky-salary-bar {
     position: fixed;
-    top: var(--sticky-bar-top, 60px);
-    left: 0;
+    top: var(--sticky-bar-top, 57px);
+    left: var(--sidebar-offset, 0px);
     right: 0;
     z-index: 45;
     background: var(--nav-bg);
@@ -65,7 +65,10 @@ const fyText = lang === 'zh-TW' ? `${fyDisplay} 財年` : `FY ${fyDisplay}`;
     opacity: 0;
     transform: translateY(-10px);
     pointer-events: none;
-    transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    transition:
+      left 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.22s ease,
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .sticky-salary-bar.is-visible {
@@ -86,8 +89,8 @@ const fyText = lang === 'zh-TW' ? `${fyDisplay} 財年` : `FY ${fyDisplay}`;
 
   .sticky-meta {
     display: flex;
-    align-items: baseline;
-    gap: 10px;
+    align-items: center;
+    gap: 12px;
     min-width: 0;
     flex-wrap: nowrap;
     font-size: 14px;
@@ -125,8 +128,11 @@ const fyText = lang === 'zh-TW' ? `${fyDisplay} 財年` : `FY ${fyDisplay}`;
   }
 
   .sticky-sep {
-    color: var(--text-3);
-    font-size: inherit;
+    display: inline-block;
+    width: 1px;
+    height: 13px;
+    background: var(--card-border-strong);
+    flex-shrink: 0;
   }
 
   .sticky-net-wrap {

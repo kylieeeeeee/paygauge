@@ -4,6 +4,7 @@
 // and Layer 3 Income Tax Bento card.
 
 import {
+  CALCULATOR_FINANCIAL_YEARS,
   calculateAuSalary,
   formatAud,
   DEFAULT_FINANCIAL_YEAR,
@@ -524,6 +525,7 @@ function initSingleCalculator(root) {
       financialYear,
       residency,
       taxableIncome: res.annual.taxableIncome,
+      annualSalary: res.annual.gross,
     });
     inflationCard.update({
       lang: currentLang,
@@ -747,6 +749,47 @@ function initSingleCalculator(root) {
     }
   });
 
+  function applyUrlParams() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const yearParam = params.get('year');
+      if (yearParam && CALCULATOR_FINANCIAL_YEARS.includes(yearParam)) {
+        financialYear = yearParam;
+        if (elFinancialYear) elFinancialYear.value = financialYear;
+        if (elFyTriggerText) elFyTriggerText.textContent = financialYear.replace('-', '–');
+        root.setAttribute('data-financial-year', financialYear);
+        root.querySelectorAll('[data-fy-option]').forEach((opt) => {
+          const active = opt.getAttribute('data-fy-option') === financialYear;
+          opt.classList.toggle('active', active);
+          opt.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        if (elCustomSuper && !customSuperEdited) {
+          elCustomSuper.value = formatRatePct(getTaxTable(financialYear).superRate);
+        }
+      }
+
+      const resParam = params.get('residency');
+      if (resParam === 'resident' || resParam === 'whm' || resParam === 'non_resident') {
+        residency = resParam;
+        root.setAttribute('data-residency', residency);
+        root.querySelectorAll('[data-el="residency-group"] .choice-pill').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-res') === residency);
+        });
+      }
+
+      const salaryParam = Number(params.get('salary'));
+      if (Number.isFinite(salaryParam) && salaryParam > 0 && elAmount) {
+        if (mode !== 'annual') {
+          switchMode('annual', { preserveAmount: true, silent: true });
+        }
+        setFormattedInputValue(elAmount, Math.round(salaryParam));
+      }
+    } catch {
+      // Ignore malformed URL params
+    }
+  }
+
+  applyUrlParams();
   renderRecent();
   update();
 }

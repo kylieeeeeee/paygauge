@@ -110,10 +110,11 @@ const gradId = `inf-preview-grad-${lang}`;
   </div>
 
   <div class="ic-footer">
-    <p class="ic-summary" data-ic="summary">{copy.summary}</p>
     <a class="ic-cta" href={ctaHref} data-ic="cta">
       <span data-i18n="inflationCardCta">{labels.inflationCardCta ?? copy.cta}</span>
-      <span class="ic-cta-arrow" aria-hidden="true">→</span>
+      <svg class="ic-cta-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
     </a>
   </div>
 </article>
@@ -232,38 +233,24 @@ const gradId = `inf-preview-grad-${lang}`;
 
   .ic-footer {
     display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .ic-summary {
-    font-size: 12.5px;
-    font-weight: 500;
-    color: var(--text-2);
-    line-height: 1.55;
-    font-variant-numeric: tabular-nums;
+    justify-content: flex-end;
+    padding-top: 2px;
   }
 
   .ic-cta {
-    align-self: flex-start;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 3px;
     text-decoration: none;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--text);
-    background: var(--surface-2);
-    border: 1px solid var(--card-border);
-    padding: 6px 12px;
-    border-radius: 999px;
-    transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-2);
+    padding: 2px 0;
+    transition: color 0.15s ease;
   }
 
   .ic-cta:hover {
-    background: var(--pill-active-bg);
-    color: var(--pill-active-text);
-    border-color: var(--pill-active-bg);
+    color: var(--text);
   }
 
   .ic-cta:hover .ic-cta-arrow {
@@ -271,7 +258,8 @@ const gradId = `inf-preview-grad-${lang}`;
   }
 
   .ic-cta-arrow {
-    display: inline-block;
+    display: block;
+    flex-shrink: 0;
     transition: transform 0.15s ease;
   }
 

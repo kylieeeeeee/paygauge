@@ -1,0 +1,289 @@
+---
+import { formatAud } from '../../lib/au-tax.js';
+import type { getHistoricalTaxComparison } from '../../lib/au/tax-rates-data.js';
+import {
+  formatFyDisplay,
+  formatSignedAud,
+  getRegimeLabel,
+} from '../../lib/au/tax-rates-i18n.js';
+
+interface Props {
+  lang: 'en' | 'zh-TW';
+  comparison: ReturnType<typeof getHistoricalTaxComparison>;
+  labels: Record<string, string>;
+}
+
+const { lang, comparison, labels } = Astro.props;
+const { highlights, rows } = comparison;
+
+function deltaClass(val: number) {
+  if (val > 0) return 'is-positive';
+  if (val < 0) return 'is-negative';
+  return '';
+}
+---
+
+<section class="card tr-reform-card" data-tr="reform-card">
+  <div class="tr-reform-head">
+    <h2 class="tr-section-title" data-tr-i18n="reformTitle">{labels.reformTitle}</h2>
+  </div>
+
+  <!-- Pure-data Stage 3 & 2026-27 tax cut callouts -->
+  <div class="tr-highlight-grid">
+    <div class="mini-box">
+      <span data-tr-i18n="highlightStage3Label">{labels.highlightStage3Label}</span>
+      <strong
+        class={deltaClass(highlights.stage3NetDiff)}
+        data-tr-out="reformStage3"
+      >
+        {`${formatSignedAud(highlights.stage3NetDiff)} ${labels.perYear}`}
+      </strong>
+    </div>
+    <div class="mini-box">
+      <span data-tr-i18n="highlight2627Label">{labels.highlight2627Label}</span>
+      <strong
+        class={deltaClass(highlights.cut2627NetDiff)}
+        data-tr-out="reformCut2627"
+      >
+        {`${formatSignedAud(highlights.cut2627NetDiff)} ${labels.perYear}`}
+      </strong>
+    </div>
+  </div>
+
+  <div class="table-scroll">
+    <table class="tr-reform-table">
+      <thead>
+        <tr>
+          <th data-tr-i18n="colFy">{labels.colFy}</th>
+          <th data-tr-i18n="colRegime">{labels.colRegime}</th>
+          <th class="t-right" data-tr-i18n="colMarginal">{labels.colMarginal}</th>
+          <th class="t-right" data-tr-i18n="colIncomeTax">{labels.colIncomeTax}</th>
+          <th class="t-right" data-tr-i18n="colMedicare">{labels.colMedicare}</th>
+          <th class="t-right" data-tr-i18n="colTakeHome">{labels.colTakeHome}</th>
+          <th class="t-right" data-tr-i18n="colDiff2324">{labels.colDiff2324}</th>
+          <th class="t-right" data-tr-i18n="colSuper">{labels.colSuper}</th>
+        </tr>
+      </thead>
+      <tbody data-tr="reform-tbody">
+        {rows.map((r) => (
+          <tr
+            class={r.isSelected ? 'is-selected' : ''}
+            data-reform-fy={r.financialYear}
+          >
+            <td class="t-fy">
+              <button type="button" class="fy-row-btn" data-select-fy={r.financialYear}>
+                {formatFyDisplay(r.financialYear)}
+              </button>
+            </td>
+            <td>
+              <span class={`regime-pill is-${r.regimeKey}`}>
+                {getRegimeLabel(lang, r.regimeKey)}
+              </span>
+            </td>
+            <td class="t-right t-num">{`${r.marginalPct}%`}</td>
+            <td class="t-right t-num">{formatAud(r.incomeTax)}</td>
+            <td class="t-right t-num">{formatAud(r.medicareLevy)}</td>
+            <td class="t-right t-num t-strong">{formatAud(r.netPay)}</td>
+            <td class={`t-right t-num ${r.isBaseline ? 't-muted' : deltaClass(r.netDiffVs2324)}`}>
+              {r.isBaseline ? labels.baselineTag : formatSignedAud(r.netDiffVs2324)}
+            </td>
+            <td class="t-right t-num t-super">
+              {`${formatAud(r.superannuation)} (${r.superRatePct}%)`}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<style>
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 22px 24px 16px;
+    min-width: 0;
+  }
+
+  .tr-reform-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .tr-section-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+
+  .tr-highlight-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  @media (max-width: 640px) {
+    .tr-highlight-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .mini-box {
+    background: var(--surface-2);
+    border-radius: 6px;
+    padding: 13px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .mini-box span {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .mini-box strong {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mini-box strong.is-positive,
+  .tr-reform-table :global(td.is-positive) {
+    color: var(--accent);
+  }
+
+  .mini-box strong.is-negative,
+  .tr-reform-table :global(td.is-negative) {
+    color: var(--danger);
+  }
+
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tr-reform-table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tr-reform-table th {
+    text-align: left;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-3);
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--divider);
+    white-space: nowrap;
+  }
+
+  .tr-reform-table th:first-child,
+  .tr-reform-table :global(td:first-child) {
+    padding-left: 8px;
+  }
+
+  .tr-reform-table th:last-child,
+  .tr-reform-table :global(td:last-child) {
+    padding-right: 8px;
+  }
+
+  .tr-reform-table :global(th.t-right),
+  .tr-reform-table :global(td.t-right) {
+    text-align: right;
+  }
+
+  .tr-reform-table :global(td) {
+    padding: 11px 10px;
+    font-size: 13px;
+    color: var(--text-2);
+    border-bottom: 1px solid var(--divider);
+    white-space: nowrap;
+  }
+
+  .tr-reform-table :global(tbody tr:last-child td) {
+    border-bottom: none;
+  }
+
+  .tr-reform-table :global(tbody tr.is-selected) {
+    background: var(--surface-2);
+  }
+
+  .tr-reform-table :global(.fy-row-btn) {
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 2px 0;
+    font-variant-numeric: tabular-nums;
+    transition: color 0.14s ease;
+  }
+
+  .tr-reform-table :global(.fy-row-btn:hover) {
+    color: var(--accent);
+  }
+
+  .tr-reform-table :global(tbody tr.is-selected .fy-row-btn) {
+    color: var(--accent);
+  }
+
+  .tr-reform-table :global(.regime-pill) {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text-2);
+  }
+
+  .tr-reform-table :global(.regime-pill.is-fy2627Cut) {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .tr-reform-table :global(.regime-pill.is-stage3) {
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--chart-super);
+  }
+
+  .tr-reform-table :global(td.t-num) {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .tr-reform-table :global(td.t-strong) {
+    font-weight: 700;
+  }
+
+  .tr-reform-table :global(td.t-muted) {
+    color: var(--text-3);
+    font-weight: 500;
+  }
+
+  .tr-reform-table :global(td.t-super) {
+    color: var(--text-2);
+    font-weight: 500;
+  }
+
+  @media (max-width: 560px) {
+    .card {
+      padding: 18px 16px 14px;
+    }
+  }
+</style>

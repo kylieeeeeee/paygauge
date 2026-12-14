@@ -477,6 +477,15 @@ function initInflationTool(root) {
     }
   }
 
+  const touchQuery =
+    typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(hover: none), (pointer: coarse)')
+      : null;
+
+  function getInspectHint(labelsObj = getInflationPageLabels(lang)) {
+    return touchQuery?.matches ? labelsObj.ppChartTouchHint : labelsObj.ppChartHoverHint;
+  }
+
   function updatePurchasingPower() {
     const labels = getInflationPageLabels(lang);
     const amount = parseFormattedNumber(ppAmount?.value);
@@ -509,7 +518,7 @@ function initInflationTool(root) {
     }
 
     if (ppHoverReadout) {
-      ppHoverReadout.textContent = labels.ppChartHoverHint;
+      ppHoverReadout.textContent = getInspectHint(labels);
     }
 
     renderPurchasingPowerSvg(ppSvg, chart, ppGradId);
@@ -618,7 +627,7 @@ function initInflationTool(root) {
         const valText = lastPowerChart.hasAmount
           ? formatAudExact(nearest.value, { decimals: lastPowerChart.result.amount >= 1000 ? 0 : 2 })
           : nearest.cpi.toFixed(2);
-        ppHoverReadout.textContent = `${nearest.key} · ${valText} (CPI ${nearest.cpi.toFixed(2)})`;
+        ppHoverReadout.textContent = `${nearest.key}: ${valText} (CPI ${nearest.cpi.toFixed(2)})`;
       }
     }
 
@@ -626,12 +635,19 @@ function initInflationTool(root) {
       const layer = ppSvg.querySelector('[data-hover-layer]');
       if (layer) layer.style.display = 'none';
       if (ppHoverReadout) {
-        ppHoverReadout.textContent = getInflationPageLabels(lang).ppChartHoverHint;
+        ppHoverReadout.textContent = getInspectHint();
       }
     }
 
     ppSvg.addEventListener('mousemove', (e) => handlePointer(e.clientX));
     ppSvg.addEventListener('mouseleave', clearHover);
+    ppSvg.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches?.[0]) handlePointer(e.touches[0].clientX);
+      },
+      { passive: true }
+    );
     ppSvg.addEventListener(
       'touchmove',
       (e) => {
@@ -640,6 +656,7 @@ function initInflationTool(root) {
       { passive: true }
     );
     ppSvg.addEventListener('touchend', clearHover);
+    touchQuery?.addEventListener?.('change', clearHover);
   }
 
   // Event bindings

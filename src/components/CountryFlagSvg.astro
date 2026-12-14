@@ -1,0 +1,47 @@
+---
+interface Props {
+  code?: string;
+}
+
+const { code = 'au' } = Astro.props;
+const normalized = code.toLowerCase();
+---
+
+{normalized === 'au' && (
+  <svg
+    class="flag-svg"
+    width="20"
+    height="14"
+    viewBox="0 0 28 20"
+    fill="none"
+    aria-hidden="true"
+  >
+    <rect width="28" height="20" fill="#012169" />
+    <!-- Union Jack canton (14 x 10) -->
+    <g>
+      <path d="M0 0L14 10M14 0L0 10" stroke="#FFFFFF" stroke-width="2.1" />
+      <path d="M0 0L14 10M14 0L0 10" stroke="#C8102E" stroke-width="0.95" />
+      <path d="M7 0V10M0 5H14" stroke="#FFFFFF" stroke-width="3.2" />
+      <path d="M7 0V10M0 5H14" stroke="#C8102E" stroke-width="1.8" />
+    </g>
+    <!-- Commonwealth Star -->
+    <circle cx="7" cy="14.8" r="1.85" fill="#FFFFFF" />
+    <!-- Southern Cross -->
+    <circle cx="21" cy="4.2" r="1.15" fill="#FFFFFF" />
+    <circle cx="24.2" cy="8.2" r="1.15" fill="#FFFFFF" />
+    <circle cx="17.8" cy="9.1" r="1.15" fill="#FFFFFF" />
+    <circle cx="21" cy="15.8" r="1.2" fill="#FFFFFF" />
+    <circle cx="22.8" cy="11.4" r="0.72" fill="#FFFFFF" />
+  </svg>
+)}
+
+<style>
+  .flag-svg {
+    display: block;
+    width: 20px;
+    height: 14px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    box-shadow: inset 0 0 0 0.5px rgba(128, 128, 128, 0.25);
+  }
+</style>

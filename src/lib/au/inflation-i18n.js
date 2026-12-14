@@ -71,7 +71,7 @@ export function formatInflationPreviewCopy(lang, trend) {
       summary: isZh
         ? `輸入年薪即可試算近 5 年（${startLabel}–${endLabel}，累計通膨 ${cumPct}）對薪資購買力的實際衝擊。`
         : `Enter a salary to see how ${cumPct} cumulative CPI inflation (${startLabel}–${endLabel}) affects your purchasing power.`,
-      cta: isZh ? '深入試算通膨' : 'Check Inflation',
+      cta: isZh ? '查看通膨試算' : 'View inflation',
     };
   }
 
@@ -84,7 +84,7 @@ export function formatInflationPreviewCopy(lang, trend) {
     summary: isZh
       ? `若要維持 5 年前（${startLabel}）${baseFmt} 同等購買力，現在需要領到 ${neededFmt}（累計通膨 ${cumPct}）。`
       : `To match the purchasing power of ${baseFmt} five years ago (${startLabel}), you'd need ${neededFmt} today (${cumPct} CPI).`,
-    cta: isZh ? '深入試算通膨' : 'Check Inflation',
+    cta: isZh ? '查看通膨試算' : 'View inflation',
   };
 }
 
@@ -97,9 +97,9 @@ export function getInflationPageLabels(lang) {
 
   return isZh
     ? {
-        pageTitle: '澳洲通膨與購買力試算（ABS 官方 CPI） · Australia | PayGauge',
-        eyebrow: '澳洲通膨 · ABS 官方 CPI',
-        heading: '澳洲通膨與購買力試算',
+        pageTitle: '澳洲通膨與購買力試算（ABS 官方 CPI） | PayGauge',
+        eyebrow: '澳洲通膨（ABS 官方 CPI）',
+        heading: '通膨試算',
         sub: '根據澳洲統計局（ABS）歷年季度 All Groups CPI，換算跨期購買力並檢驗薪資是否跑贏通膨。',
         tabPower: '跨期購買力換算',
         tabWage: '名目 vs. 實質薪資檢驗',
@@ -121,8 +121,8 @@ export function getInflationPageLabels(lang) {
         ppCpiTo: '目標 CPI',
         ppCpiRatio: '物價倍數',
         ppChartTitle: '跨期購買力走勢',
-        ppChartSubtitle: '等值購買力金額變化（依 ABS 季度 CPI 換算）',
-        ppChartHoverHint: '移動滑鼠可檢視各期數據',
+        ppChartHoverHint: '移動游標檢視各期',
+        ppChartTouchHint: '點擊或滑動檢視各期',
         ppPerYear: '/ 年',
         // Real Wage tab
         rwPastSalaryLabel: '過去年薪',
@@ -143,9 +143,9 @@ export function getInflationPageLabels(lang) {
         rwChartTitle: '你的薪資 vs. 抗通膨基準線',
         rwLegendBreakEven: '抗通膨基準線（CPI）',
         rwLegendActual: '你的實際薪資',
-        rwStatusAhead: '跑贏通膨 · 實質變有錢',
+        rwStatusAhead: '跑贏通膨（實質變有錢）',
         rwStatusMatched: '剛好打平通膨',
-        rwStatusBehind: '被通膨吃掉 · 實質縮水',
+        rwStatusBehind: '被通膨吃掉（實質縮水）',
         // Source box
         sourceTitle: '官方資料來源與計算口徑',
         sourceLead: `澳洲統計局（Australian Bureau of Statistics, ABS）6401.0 Consumer Price Index, Australia — All Groups CPI（八大首府加權平均，數列代碼 ${AU_CPI_METADATA.seriesId}）。`,
@@ -154,9 +154,9 @@ export function getInflationPageLabels(lang) {
         sourceRbaLink: 'RBA 官方通膨計算器對照',
       }
     : {
-        pageTitle: 'Australia Inflation Calculator (ABS CPI) · Australia | PayGauge',
-        eyebrow: 'AUSTRALIA · ABS OFFICIAL CPI',
-        heading: 'Australia Inflation Calculator',
+        pageTitle: 'Australia Inflation Calculator (ABS CPI) | PayGauge',
+        eyebrow: 'AUSTRALIA ABS OFFICIAL CPI',
+        heading: 'Inflation Calculator',
         sub: 'Convert purchasing power across decades with official ABS All Groups CPI and check if your salary kept up.',
         tabPower: 'Purchasing Power',
         tabWage: 'Real Wage Check',
@@ -178,8 +178,8 @@ export function getInflationPageLabels(lang) {
         ppCpiTo: 'Target CPI',
         ppCpiRatio: 'CPI multiplier',
         ppChartTitle: 'Purchasing Power Trajectory',
-        ppChartSubtitle: 'Equivalent value over time based on ABS quarterly CPI',
-        ppChartHoverHint: 'Hover chart to inspect periods',
+        ppChartHoverHint: 'Hover chart to inspect',
+        ppChartTouchHint: 'Tap or drag to inspect',
         ppPerYear: '/ yr',
         // Real Wage tab
         rwPastSalaryLabel: 'Past annual salary',
@@ -200,9 +200,9 @@ export function getInflationPageLabels(lang) {
         rwChartTitle: 'Your Salary vs. Inflation Break-Even',
         rwLegendBreakEven: 'Inflation break-even (CPI)',
         rwLegendActual: 'Your salary trajectory',
-        rwStatusAhead: 'Ahead of inflation · Real gain',
-        rwStatusMatched: 'Matched inflation · Break-even',
-        rwStatusBehind: 'Behind inflation · Eroded',
+        rwStatusAhead: 'Ahead of inflation (real gain)',
+        rwStatusMatched: 'Matched inflation (break-even)',
+        rwStatusBehind: 'Behind inflation (eroded)',
         // Source box
         sourceTitle: 'Official Data Source & Methodology',
         sourceLead: `Australian Bureau of Statistics (ABS) 6401.0 Consumer Price Index, Australia — All Groups CPI, Weighted average of eight capital cities (Series ID ${AU_CPI_METADATA.seriesId}).`,

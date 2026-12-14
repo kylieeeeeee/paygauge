@@ -182,6 +182,45 @@ export function getMarginalBracketInfo(taxableIncome, financialYear, residency =
   };
 }
 
+function buildRoundedStepPath(rawPts, radius = 4) {
+  // Deduplicate consecutive identical points
+  const pts = [];
+  for (const p of rawPts) {
+    const prev = pts[pts.length - 1];
+    if (!prev || Math.abs(prev[0] - p[0]) > 0.01 || Math.abs(prev[1] - p[1]) > 0.01) {
+      pts.push(p);
+    }
+  }
+  if (pts.length === 0) return '';
+  if (pts.length === 1) return `M ${pts[0][0]} ${pts[0][1]}`;
+
+  const cmds = [`M ${pts[0][0]} ${pts[0][1]}`];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const prev = pts[i - 1];
+    const curr = pts[i];
+    const next = pts[i + 1];
+    const dx1 = curr[0] - prev[0];
+    const dy1 = curr[1] - prev[1];
+    const len1 = Math.hypot(dx1, dy1);
+    const dx2 = next[0] - curr[0];
+    const dy2 = next[1] - curr[1];
+    const len2 = Math.hypot(dx2, dy2);
+    const r = Math.min(radius, len1 / 2, len2 / 2);
+    if (r < 0.25) {
+      cmds.push(`L ${curr[0]} ${curr[1]}`);
+      continue;
+    }
+    const sx = round2(curr[0] - (dx1 / len1) * r);
+    const sy = round2(curr[1] - (dy1 / len1) * r);
+    const ex = round2(curr[0] + (dx2 / len2) * r);
+    const ey = round2(curr[1] + (dy2 / len2) * r);
+    cmds.push(`L ${sx} ${sy} Q ${curr[0]} ${curr[1]} ${ex} ${ey}`);
+  }
+  const last = pts[pts.length - 1];
+  cmds.push(`L ${last[0]} ${last[1]}`);
+  return cmds.join(' ');
+}
+
 /**
  * Build deterministic SVG geometry for the minimalist stepped/area
  * Income Tax marginal rate chart (viewBox 420 x 176).
@@ -209,7 +248,7 @@ export function buildTaxStepChartGeometry(taxableIncome, financialYear, residenc
   const yOf = (rate) => round2(padT + plotH - (Math.min(Math.max(rate, 0), yMax) / yMax) * plotH);
   const baseY = yOf(0);
 
-  // Full stepped schedule path
+  // Full stepped schedule path with subtle rounded corners
   const fullLinePts = [];
   const stepSegments = [];
   for (let i = 0; i < brackets.length; i++) {
@@ -219,12 +258,7 @@ export function buildTaxStepChartGeometry(taxableIncome, financialYear, residenc
     const x1 = xOf(segStart);
     const x2 = xOf(segEnd);
     const y = yOf(b.rate);
-    if (i === 0) {
-      fullLinePts.push(`M ${x1} ${y}`);
-    } else {
-      fullLinePts.push(`L ${x1} ${y}`);
-    }
-    fullLinePts.push(`L ${x2} ${y}`);
+    fullLinePts.push([x1, y], [x2, y]);
 
     stepSegments.push({
       index: i,
@@ -242,7 +276,7 @@ export function buildTaxStepChartGeometry(taxableIncome, financialYear, residenc
     });
   }
 
-  const fullLinePath = fullLinePts.join(' ');
+  const fullLinePath = buildRoundedStepPath(fullLinePts, 4);
   const fullAreaPath = `${fullLinePath} L ${xOf(xMax)} ${baseY} L ${xOf(0)} ${baseY} Z`;
 
   // Active filled stepped path from $0 up to user's taxable income
@@ -263,14 +297,9 @@ export function buildTaxStepChartGeometry(taxableIncome, financialYear, residenc
       const x1 = xOf(segStart);
       const x2 = xOf(segEnd);
       const y = yOf(b.rate);
-      if (i === 0) {
-        activePts.push(`M ${x1} ${y}`);
-      } else {
-        activePts.push(`L ${x1} ${y}`);
-      }
-      activePts.push(`L ${x2} ${y}`);
+      activePts.push([x1, y], [x2, y]);
     }
-    activeLinePath = activePts.join(' ');
+    activeLinePath = buildRoundedStepPath(activePts, 4);
     activeAreaPath = `${activeLinePath} L ${userX} ${baseY} L ${xOf(0)} ${baseY} Z`;
   }
 

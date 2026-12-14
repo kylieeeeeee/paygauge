@@ -3,7 +3,6 @@
 // with smooth clip-path sweep animations when crossing into/out of the top bracket.
 
 import { buildTaxStepChartGeometry } from '../au-insights.js';
-import { formatTaxBracketSummary } from '../i18n.js';
 
 let idCounter = 0;
 
@@ -18,7 +17,7 @@ export function createTaxBracketCardController(root) {
   }
 
   const elSvg = card.querySelector('[data-tc="svg"]');
-  const elSummary = card.querySelector('[data-tc="summary"]');
+  const elCta = card.querySelector('[data-tc="cta"]');
   const uid = ++idCounter;
   const gradId = `tax-step-grad-live-${uid}`;
   const clipId = `tax-step-clip-live-${uid}`;
@@ -223,13 +222,21 @@ export function createTaxBracketCardController(root) {
   }
 
   return {
-    update({ lang, financialYear, residency, taxableIncome }) {
+    update({ lang, financialYear, residency, taxableIncome, annualSalary }) {
       const chart = buildTaxStepChartGeometry(taxableIncome, financialYear, residency);
       const scheduleKey = `${financialYear}:${residency}`;
 
       renderSvg(chart, scheduleKey);
-      if (elSummary) {
-        elSummary.textContent = formatTaxBracketSummary(lang, financialYear, chart.info);
+      if (elCta) {
+        const baseRoute = lang === 'zh-TW' ? '/zh-tw/au/tax-rates' : '/au/tax-rates';
+        const params = new URLSearchParams();
+        const salaryForUrl = Math.round(
+          Math.max(0, Number(annualSalary !== undefined ? annualSalary : taxableIncome) || 0)
+        );
+        if (salaryForUrl > 0) params.set('salary', String(salaryForUrl));
+        if (financialYear) params.set('year', financialYear);
+        if (residency) params.set('residency', residency);
+        elCta.setAttribute('href', `${baseRoute}?${params.toString()}`);
       }
     },
   };

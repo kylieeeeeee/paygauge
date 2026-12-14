@@ -244,11 +244,8 @@ const rwGradId = `inf-rw-ssr-${lang}`;
     <!-- Full-Width Purchasing Power SVG Chart Card -->
     <div class="card chart-card">
       <div class="chart-header">
-        <div>
-          <h2 class="chart-title" data-inf-i18n="ppChartTitle">{labels.ppChartTitle}</h2>
-          <p class="chart-sub" data-inf-i18n="ppChartSubtitle">{labels.ppChartSubtitle}</p>
-        </div>
-        <span class="hover-pill" data-pp="hoverReadout" data-inf-i18n="ppChartHoverHint">
+        <h2 class="chart-title" data-inf-i18n="ppChartTitle">{labels.ppChartTitle}</h2>
+        <span class="hover-pill" data-pp="hoverReadout">
           {labels.ppChartHoverHint}
         </span>
       </div>
@@ -595,7 +592,7 @@ const rwGradId = `inf-rw-ssr-${lang}`;
     display: grid;
     grid-template-columns: 356px minmax(0, 1fr);
     gap: 14px;
-    align-items: start;
+    align-items: stretch;
   }
 
   .card {
@@ -747,6 +744,7 @@ const rwGradId = `inf-rw-ssr-${lang}`;
     display: flex;
     flex-direction: column;
     gap: 8px;
+    margin-top: auto;
     padding-top: 12px;
     border-top: 1px solid var(--divider);
   }
@@ -806,6 +804,13 @@ const rwGradId = `inf-rw-ssr-${lang}`;
     flex-direction: column;
     gap: 14px;
     min-width: 0;
+  }
+
+  .output-stack > .card:last-child {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
 
   .hero-card {

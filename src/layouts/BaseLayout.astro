@@ -1,12 +1,21 @@
 ---
+import CountryFlagSvg from '../components/CountryFlagSvg.astro';
+import {
+  SITE_COUNTRIES,
+  SITE_LANGUAGES,
+  getCountryByCode,
+  getToolsForCountry,
+} from '../lib/site-nav.js';
+
 interface Props {
   title: string;
   description: string;
   lang?: 'en' | 'zh-TW';
   canonicalPath?: string;
   country?: string;
-  activeNav?: 'salary' | 'inflation';
-  footerMode?: 'tax' | 'inflation';
+  countryCode?: string;
+  activeNav?: 'salary' | 'inflation' | 'tax-rates';
+  footerMode?: 'tax' | 'inflation' | 'tax-rates';
 }
 
 const {
@@ -15,9 +24,11 @@ const {
   lang = 'en',
   canonicalPath = '/',
   country,
+  countryCode = 'au',
   activeNav,
   footerMode,
 } = Astro.props;
+
 const isZh = lang === 'zh-TW';
 const brandName = 'PayGauge';
 const strippedPath = canonicalPath.startsWith('/zh-tw')
@@ -25,17 +36,33 @@ const strippedPath = canonicalPath.startsWith('/zh-tw')
   : canonicalPath;
 const enHref = strippedPath;
 const zhHref = strippedPath === '/' ? '/zh-tw' : `/zh-tw${strippedPath}`;
-const resolvedNav = activeNav ?? (strippedPath.startsWith('/au/inflation') ? 'inflation' : 'salary');
-const resolvedFooterMode = footerMode ?? (resolvedNav === 'inflation' ? 'inflation' : 'tax');
-const salaryNavHref = isZh ? '/zh-tw' : '/';
-const inflationNavHref = isZh ? '/zh-tw/au/inflation' : '/au/inflation';
+const resolvedNav =
+  activeNav ??
+  (strippedPath.startsWith('/au/tax-rates')
+    ? 'tax-rates'
+    : strippedPath.startsWith('/au/inflation')
+      ? 'inflation'
+      : 'salary');
+const resolvedFooterMode =
+  footerMode ??
+  (resolvedNav === 'inflation'
+    ? 'inflation'
+    : resolvedNav === 'tax-rates'
+      ? 'tax-rates'
+      : 'tax');
+
+const activeCountry = getCountryByCode(countryCode);
+const activeLangObj = SITE_LANGUAGES.find((l) => l.code === lang) ?? SITE_LANGUAGES[0];
+const sidebarTools = getToolsForCountry(activeCountry.code);
+const homeHref = isZh ? activeCountry.hrefZh : activeCountry.hrefEn;
+
 const hasCountryInTitle = country
   ? title.toLowerCase().includes(country.toLowerCase())
   : false;
 const fullTitle = title.includes(brandName)
   ? title
   : country && !hasCountryInTitle
-    ? `${title} · ${country} | ${brandName}`
+    ? `${title} - ${country} | ${brandName}`
     : `${title} | ${brandName}`;
 ---
 <!doctype html>
@@ -54,10 +81,14 @@ const fullTitle = title.includes(brandName)
       rel="stylesheet"
     />
     <script is:inline>
-      const saved = localStorage.getItem('theme');
-      if (saved === 'light' || saved === 'dark') {
-        document.documentElement.setAttribute('data-theme', saved);
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', savedTheme);
       }
+      if (localStorage.getItem('paygauge-sidebar') === 'collapsed') {
+        document.documentElement.setAttribute('data-sidebar', 'collapsed');
+      }
+      document.documentElement.classList.add('sidebar-no-anim');
     </script>
     <style is:global>
       * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -73,7 +104,7 @@ const fullTitle = title.includes(brandName)
         --text-2: #a1a1a6;
         --text-3: #6e6e73;
         --divider: rgba(255, 255, 255, 0.08);
-        --nav-bg: rgba(0, 0, 0, 0.74);
+        --nav-bg: rgba(0, 0, 0, 0.78);
         --pill-active-bg: #f5f5f7;
         --pill-active-text: #000000;
         --accent: #1ed760;
@@ -84,6 +115,9 @@ const fullTitle = title.includes(brandName)
         --chart-super-sac: #818cf8;
         --highlight-rate: #ff8c1a;
         --switch-off: #3a3a3c;
+        --sidebar-w: 220px;
+        --sidebar-offset: 220px;
+        --topbar-h: 57px;
       }
 
       [data-theme="light"] {
@@ -97,7 +131,7 @@ const fullTitle = title.includes(brandName)
         --text-2: #6e6e73;
         --text-3: #86868b;
         --divider: rgba(0, 0, 0, 0.07);
-        --nav-bg: rgba(251, 251, 253, 0.8);
+        --nav-bg: rgba(251, 251, 253, 0.84);
         --pill-active-bg: #1d1d1f;
         --pill-active-text: #ffffff;
         --accent: #15803d;
@@ -108,6 +142,16 @@ const fullTitle = title.includes(brandName)
         --chart-super-sac: #6366f1;
         --highlight-rate: #ea580c;
         --switch-off: #d1d1d6;
+      }
+
+      html[data-sidebar="collapsed"] {
+        --sidebar-offset: 0px;
+      }
+
+      @media (max-width: 1040px) {
+        :root, [data-theme="dark"], [data-theme="light"] {
+          --sidebar-offset: 0px;
+        }
       }
 
       body {
@@ -130,10 +174,20 @@ const fullTitle = title.includes(brandName)
         navigation: auto;
       }
 
-      header {
-        position: sticky;
+      html.sidebar-no-anim .app-sidebar,
+      html.sidebar-no-anim .app-stage,
+      html.sidebar-no-anim .sidebar-backdrop {
+        transition: none !important;
+      }
+
+      /* Full-width Minimalist Topbar */
+      header.topbar {
+        position: fixed;
         top: 0;
-        z-index: 50;
+        left: 0;
+        right: 0;
+        z-index: 70;
+        height: var(--topbar-h);
         background: var(--nav-bg);
         backdrop-filter: saturate(180%) blur(20px);
         -webkit-backdrop-filter: saturate(180%) blur(20px);
@@ -142,20 +196,42 @@ const fullTitle = title.includes(brandName)
       }
 
       .nav-inner {
-        max-width: 1020px;
-        margin: 0 auto;
-        padding: 12px 24px;
+        height: 100%;
+        padding: 0 20px 0 14px;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 16px;
+        gap: 12px;
       }
 
-      .nav-left {
+      .topbar-left {
         display: flex;
         align-items: center;
-        gap: 14px;
+        gap: 10px;
         min-width: 0;
+      }
+
+      .sidebar-toggle-btn {
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-2);
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        transition: background 0.15s, color 0.15s, transform 0.12s;
+      }
+
+      .sidebar-toggle-btn:hover {
+        background: var(--surface-2);
+        color: var(--text);
+      }
+
+      .sidebar-toggle-btn:active {
+        transform: scale(0.93);
       }
 
       .brand {
@@ -177,97 +253,321 @@ const fullTitle = title.includes(brandName)
         background: var(--accent);
       }
 
-      .country-chip {
-        display: inline-flex;
+      .nav-right {
+        display: flex;
         align-items: center;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-        color: var(--text-3);
-        background: var(--surface-2);
-        border: 1px solid var(--card-border);
-        padding: 2px 7px;
-        border-radius: 999px;
-        line-height: 1.4;
+        gap: 8px;
         flex-shrink: 0;
       }
 
-      .nav-tools {
+      /* Topbar Animated Popover Dropdowns (Country & Language) */
+      .top-dd {
+        position: relative;
+      }
+
+      .top-dd-trigger {
+        height: 34px;
         display: inline-flex;
         align-items: center;
-        gap: 2px;
-        background: var(--surface);
+        gap: 7px;
         border: 1px solid var(--card-border);
+        background: var(--surface);
+        color: var(--text);
+        padding: 0 10px 0 11px;
         border-radius: 999px;
-        padding: 3px;
-      }
-
-      .nav-tool-link {
-        position: relative;
-        text-decoration: none;
+        font-family: inherit;
         font-size: 13px;
         font-weight: 600;
-        color: var(--text-2);
-        padding: 5px 12px;
-        border-radius: 999px;
+        line-height: 1;
+        cursor: pointer;
+        outline: none;
         white-space: nowrap;
-        transition: background 0.15s, color 0.15s;
+        transition: background 0.15s, border-color 0.15s, transform 0.12s;
       }
 
-      .nav-tool-link:hover:not(.active) {
+      .top-dd-trigger:hover {
+        background: var(--surface-2);
+        border-color: var(--card-border-strong);
+      }
+
+      .top-dd-trigger:active {
+        transform: scale(0.97);
+      }
+
+      .top-dd.is-open .top-dd-trigger,
+      .top-dd-trigger:focus-visible {
+        background: var(--surface-2);
+        border-color: var(--card-border-strong);
+      }
+
+      .top-dd-globe {
+        color: var(--text-2);
+        flex-shrink: 0;
+      }
+
+      .top-dd-label-short {
+        display: none;
+      }
+
+      .top-dd-chevron {
+        color: var(--text-3);
+        flex-shrink: 0;
+        transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), color 0.15s;
+      }
+
+      .top-dd.is-open .top-dd-chevron {
+        transform: rotate(180deg);
+        color: var(--text);
+      }
+
+      .top-dd-menu {
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 0;
+        min-width: 164px;
+        list-style: none;
+        background: var(--surface);
+        border: 1px solid var(--card-border-strong);
+        border-radius: 10px;
+        padding: 4px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+        z-index: 80;
+        transform-origin: top right;
+        opacity: 0;
+        transform: translateY(-6px) scale(0.96);
+        pointer-events: none;
+        visibility: hidden;
+        transition:
+          opacity 0.16s ease,
+          transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+          visibility 0.18s;
+      }
+
+      [data-theme="light"] .top-dd-menu {
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+      }
+
+      .top-dd.is-open .top-dd-menu {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        pointer-events: auto;
+        visibility: visible;
+      }
+
+      .top-dd-option {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        text-decoration: none;
+        border: none;
+        background: transparent;
+        color: var(--text-2);
+        padding: 8px 10px;
+        border-radius: 7px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: left;
+        white-space: nowrap;
+        transition: background 0.12s, color 0.12s;
+      }
+
+      .top-dd-option:hover,
+      .top-dd-option:focus-visible {
+        outline: none;
+        background: var(--surface-2);
+        color: var(--text);
+      }
+
+      .top-dd-option.active {
         color: var(--text);
         background: var(--surface-2);
       }
 
-      .nav-tool-link.active {
+      .top-dd-opt-left {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+      }
+
+      .top-dd-check {
+        flex-shrink: 0;
+        color: var(--accent);
+        opacity: 0;
+        transform: scale(0.75);
+        transition: opacity 0.14s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .top-dd-option.active .top-dd-check {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .theme-btn {
+        border: 1px solid var(--card-border);
+        background: var(--surface);
+        color: var(--text-2);
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.15s;
+      }
+      .theme-btn:hover {
+        background: var(--surface-2);
+        border-color: var(--card-border-strong);
+        color: var(--text);
+      }
+      .theme-btn:active { transform: scale(0.93); }
+      [data-theme="dark"] .icon-moon { display: none; }
+      [data-theme="light"] .icon-sun { display: none; }
+
+      /* Clean Left Sidebar (directly under full-width topbar, no logo, no section title) */
+      .app-sidebar {
+        position: fixed;
+        top: var(--topbar-h);
+        left: 0;
+        bottom: 0;
+        width: var(--sidebar-w);
+        z-index: 60;
+        background: var(--surface);
+        border-right: 1px solid var(--divider);
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+        view-transition-name: site-sidebar;
+      }
+
+      html[data-sidebar="collapsed"] .app-sidebar {
+        transform: translateX(-100%);
+      }
+
+      .sidebar-nav {
+        flex: 1;
+        overflow-y: auto;
+        padding: 14px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .sidebar-link {
+        position: relative;
+        text-decoration: none;
+        color: var(--text-2);
+        font-size: 13.5px;
+        font-weight: 600;
+        padding: 9px 12px;
+        border-radius: 8px;
+        transition: background 0.15s, color 0.15s;
+      }
+
+      .sidebar-link:hover:not(.active) {
+        background: var(--surface-2);
+        color: var(--text);
+      }
+
+      .sidebar-link.active {
         color: var(--pill-active-text);
       }
 
-      .nav-tool-pill-bg {
+      .sidebar-active-bg {
         position: absolute;
         inset: 0;
-        border-radius: 999px;
+        border-radius: 8px;
         background: var(--pill-active-bg);
         z-index: 0;
         pointer-events: none;
-        view-transition-name: nav-tool-pill;
+        view-transition-name: sidebar-active-pill;
       }
 
-      .nav-tool-label {
+      .sidebar-link-inner {
         position: relative;
         z-index: 1;
-        display: inline-block;
+        display: flex;
+        align-items: center;
+        gap: 10px;
       }
 
-      .nav-tool-label-salary {
-        view-transition-name: nav-tool-label-salary;
+      .sidebar-link-salary {
+        view-transition-name: sidebar-label-salary;
       }
 
-      .nav-tool-label-inflation {
-        view-transition-name: nav-tool-label-inflation;
+      .sidebar-link-inflation {
+        view-transition-name: sidebar-label-inflation;
       }
 
+      .sidebar-link-tax-rates {
+        view-transition-name: sidebar-label-tax-rates;
+      }
+
+      .sidebar-icon {
+        flex-shrink: 0;
+        opacity: 0.85;
+      }
+
+      .sidebar-link.active .sidebar-icon {
+        opacity: 1;
+      }
+
+      .sidebar-backdrop {
+        position: fixed;
+        top: var(--topbar-h);
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 55;
+        background: rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(2px);
+        -webkit-backdrop-filter: blur(2px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.22s ease;
+      }
+
+      /* Right Main Stage */
+      .app-stage {
+        min-height: 100vh;
+        padding-top: var(--topbar-h);
+        margin-left: var(--sidebar-offset);
+        display: flex;
+        flex-direction: column;
+        transition: margin-left 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      /* Cross-document View Transitions */
       ::view-transition-group(site-header) {
-        z-index: 90;
+        z-index: 98;
         animation-duration: 0.18s;
       }
 
-      ::view-transition-group(nav-tool-pill) {
+      ::view-transition-group(site-sidebar) {
+        z-index: 95;
+        animation-duration: 0.18s;
+      }
+
+      ::view-transition-group(sidebar-active-pill) {
         z-index: 100;
-        animation-duration: 0.26s;
+        animation-duration: 0.24s;
         animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
       }
 
-      ::view-transition-old(nav-tool-pill),
-      ::view-transition-new(nav-tool-pill) {
+      ::view-transition-old(sidebar-active-pill),
+      ::view-transition-new(sidebar-active-pill) {
         width: 100%;
         height: 100%;
         animation: none;
         mix-blend-mode: normal;
       }
 
-      ::view-transition-group(nav-tool-label-salary),
-      ::view-transition-group(nav-tool-label-inflation) {
+      ::view-transition-group(sidebar-label-salary),
+      ::view-transition-group(sidebar-label-inflation),
+      ::view-transition-group(sidebar-label-tax-rates) {
         z-index: 101;
         animation-duration: 0.2s;
       }
@@ -286,12 +586,8 @@ const fullTitle = title.includes(brandName)
       }
 
       @keyframes pageFadeOut {
-        from {
-          opacity: 1;
-        }
-        to {
-          opacity: 0;
-        }
+        from { opacity: 1; }
+        to { opacity: 0; }
       }
 
       @keyframes pageSlideUpIn {
@@ -305,139 +601,57 @@ const fullTitle = title.includes(brandName)
         }
       }
 
-      @media (prefers-reduced-motion: reduce) {
-        ::view-transition-group(*),
-        ::view-transition-old(*),
-        ::view-transition-new(*) {
-          animation-duration: 0.01ms !important;
+      /* Tablet & Mobile: slide-over drawer under topbar */
+      @media (max-width: 1040px) {
+        .app-sidebar {
+          width: 248px;
+          transform: translateX(-100%);
+          box-shadow: 16px 0 40px rgba(0, 0, 0, 0.28);
+        }
+        html[data-drawer="open"] .app-sidebar {
+          transform: translateX(0);
+        }
+        html[data-drawer="open"] .sidebar-backdrop {
+          opacity: 1;
+          pointer-events: auto;
         }
       }
-
-      .nav-right {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        flex-shrink: 0;
-      }
-
-      .lang-switch {
-        position: relative;
-        display: inline-flex;
-        align-items: center;
-        gap: 2px;
-      }
-
-      .lang-thumb {
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        border-radius: 999px;
-        background: var(--pill-active-bg);
-        pointer-events: none;
-        z-index: 0;
-        opacity: 0;
-      }
-
-      .lang-switch.is-ready .lang-thumb {
-        opacity: 1;
-        transition:
-          transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-          width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-      }
-
-      .nav-pill {
-        position: relative;
-        z-index: 1;
-        text-decoration: none;
-        font-size: 13px;
-        font-weight: 600;
-        letter-spacing: 0;
-        color: var(--text-2);
-        padding: 6px 13px;
-        border-radius: 999px;
-        transition: background 0.15s, color 0.18s;
-      }
-
-      .nav-pill:hover {
-        color: var(--text);
-        background: var(--surface-2);
-      }
-
-      .nav-pill.active {
-        background: var(--pill-active-bg);
-        color: var(--pill-active-text);
-      }
-
-      .lang-switch.is-ready .nav-pill.active,
-      .lang-switch.is-ready .nav-pill.active:hover {
-        background: transparent;
-        color: var(--pill-active-text);
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .lang-switch.is-ready .lang-thumb {
-          transition: none;
-        }
-      }
-
-      .theme-btn {
-        border: 1px solid var(--card-border);
-        background: var(--surface);
-        color: var(--text-2);
-        width: 34px;
-        height: 34px;
-        border-radius: 999px;
-        cursor: pointer;
-        display: grid;
-        place-items: center;
-        margin-left: 4px;
-        transition: background 0.15s, color 0.15s, transform 0.15s;
-      }
-      .theme-btn:hover { background: var(--surface-2); color: var(--text); }
-      .theme-btn:active { transform: scale(0.93); }
-      [data-theme="dark"] .icon-moon { display: none; }
-      [data-theme="light"] .icon-sun { display: none; }
 
       main {
+        width: 100%;
         max-width: 1020px;
         margin: 0 auto;
-        padding: 48px 24px 88px;
+        padding: 40px 24px 88px;
+        flex: 1;
         view-transition-name: page-content;
       }
 
       @media (max-width: 640px) {
         main { padding: 28px 16px 64px; }
-        .nav-inner {
-          padding: 10px 16px;
-          flex-wrap: wrap;
-          row-gap: 10px;
-          column-gap: 8px;
-        }
-        .nav-left {
-          order: 1;
-        }
-        .nav-right {
-          order: 2;
-          gap: 4px;
-        }
-        .country-chip {
-          display: none;
-        }
-        .nav-tools {
-          order: 3;
-          width: 100%;
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-        }
-        .nav-tool-link {
-          text-align: center;
-          padding: 6px 10px;
+        .nav-inner { padding: 0 12px 0 10px; gap: 8px; }
+        .nav-right { gap: 6px; }
+        .top-dd-trigger {
+          padding: 0 8px 0 9px;
+          gap: 5px;
           font-size: 12.5px;
         }
-        .nav-pill {
-          padding: 5px 10px;
-          font-size: 12px;
+        .top-dd-label-full { display: none; }
+        .top-dd-label-short { display: inline; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .app-sidebar,
+        .app-stage,
+        .sidebar-backdrop,
+        .top-dd-menu,
+        .top-dd-chevron,
+        .top-dd-check {
+          transition: none;
+        }
+        ::view-transition-group(*),
+        ::view-transition-old(*),
+        ::view-transition-new(*) {
+          animation-duration: 0.01ms !important;
         }
       }
 
@@ -498,85 +712,6 @@ const fullTitle = title.includes(brandName)
         letter-spacing: 0.015em;
       }
 
-      /* Apple 產品特徵展示風：超大標題＋大留白＋灰黑跳色內文 */
-      .feature-showcase {
-        margin-top: 88px;
-        border-top: 1px solid var(--divider);
-        padding-top: 56px;
-      }
-
-      .feature-section-label {
-        font-size: 13px;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        color: var(--text-3);
-        margin-bottom: 12px;
-      }
-
-      .feature-item {
-        padding: 56px 0;
-        border-bottom: 1px solid var(--divider);
-        max-width: 780px;
-      }
-
-      .feature-item:last-child {
-        border-bottom: none;
-        padding-bottom: 12px;
-      }
-
-      .feature-eyebrow {
-        font-size: 13px;
-        font-weight: 600;
-        letter-spacing: 0.06em;
-        color: var(--accent);
-        margin-bottom: 14px;
-      }
-
-      .feature-headline {
-        font-size: clamp(32px, 5.2vw, 54px);
-        font-weight: 800;
-        letter-spacing: -0.035em;
-        line-height: 1.1;
-        color: var(--text);
-        margin-bottom: 20px;
-      }
-
-      html[lang="zh-TW"] .feature-headline {
-        font-size: clamp(28px, 4.6vw, 48px);
-        font-weight: 700;
-        letter-spacing: 0.015em;
-        line-height: 1.24;
-      }
-
-      .feature-body {
-        font-size: clamp(17px, 2vw, 20px);
-        font-weight: 500;
-        color: var(--text-2);
-        line-height: 1.7;
-        max-width: 640px;
-      }
-
-      html[lang="zh-TW"] .feature-body {
-        font-size: clamp(16.5px, 1.9vw, 19px);
-        line-height: 1.85;
-        letter-spacing: 0.02em;
-      }
-
-      .feature-body strong {
-        color: var(--text);
-        font-weight: 700;
-      }
-
-      @media (max-width: 640px) {
-        .feature-showcase {
-          margin-top: 64px;
-          padding-top: 40px;
-        }
-        .feature-item {
-          padding: 40px 0;
-        }
-      }
-
       .bento-3 {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
@@ -635,6 +770,7 @@ const fullTitle = title.includes(brandName)
       }
 
       footer {
+        width: 100%;
         max-width: 1020px;
         margin: 0 auto;
         padding: 24px 24px 48px;
@@ -646,6 +782,10 @@ const fullTitle = title.includes(brandName)
         gap: 12px;
         font-size: 12px;
         color: var(--text-3);
+      }
+
+      @media (max-width: 640px) {
+        footer { padding: 20px 16px 40px; }
       }
 
       .footer-links {
@@ -664,65 +804,133 @@ const fullTitle = title.includes(brandName)
     </style>
   </head>
   <body>
-    <header>
+    <header class="topbar">
       <div class="nav-inner">
-        <div class="nav-left">
-          <a class="brand" href={salaryNavHref} data-brand-link>
+        <div class="topbar-left">
+          <button
+            type="button"
+            class="sidebar-toggle-btn"
+            data-sidebar-toggle
+            aria-label={isZh ? '切換側邊選單' : 'Toggle sidebar'}
+            title={isZh ? '切換側邊選單' : 'Toggle sidebar'}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h16" />
+              <path d="M4 12h16" />
+              <path d="M4 17h16" />
+            </svg>
+          </button>
+          <a class="brand" href={homeHref} data-brand-link>
             <span class="brand-dot"></span>
             <span>{brandName}</span>
           </a>
-          <span class="country-chip" title="Australia" aria-label="Region: Australia">AU</span>
         </div>
 
-        <nav class="nav-tools" aria-label={isZh ? '工具切換' : 'Tools'}>
-          <a
-            href={salaryNavHref}
-            class={resolvedNav === 'salary' ? 'nav-tool-link active' : 'nav-tool-link'}
-            data-nav-tool="salary"
-            data-href-en="/"
-            data-href-zh="/zh-tw"
-            data-label-en="Salary"
-            data-label-zh="薪資試算"
-            aria-current={resolvedNav === 'salary' ? 'page' : undefined}
-          >
-            {resolvedNav === 'salary' && <span class="nav-tool-pill-bg" aria-hidden="true"></span>}
-            <span class="nav-tool-label nav-tool-label-salary" data-nav-label>
-              {isZh ? '薪資試算' : 'Salary'}
-            </span>
-          </a>
-          <a
-            href={inflationNavHref}
-            class={resolvedNav === 'inflation' ? 'nav-tool-link active' : 'nav-tool-link'}
-            data-nav-tool="inflation"
-            data-href-en="/au/inflation"
-            data-href-zh="/zh-tw/au/inflation"
-            data-label-en="Inflation"
-            data-label-zh="通膨購買力"
-            aria-current={resolvedNav === 'inflation' ? 'page' : undefined}
-          >
-            {resolvedNav === 'inflation' && <span class="nav-tool-pill-bg" aria-hidden="true"></span>}
-            <span class="nav-tool-label nav-tool-label-inflation" data-nav-label>
-              {isZh ? '通膨購買力' : 'Inflation'}
-            </span>
-          </a>
-        </nav>
-
         <div class="nav-right">
-          <div class="lang-switch" data-lang-group>
-            <span class="lang-thumb" data-lang-thumb aria-hidden="true"></span>
-            <a
-              href={enHref}
-              class={!isZh ? 'nav-pill active' : 'nav-pill'}
-              data-lang-switch="en"
-              aria-current={!isZh ? 'page' : undefined}
-            >EN</a>
-            <a
-              href={zhHref}
-              class={isZh ? 'nav-pill active' : 'nav-pill'}
-              data-lang-switch="zh-TW"
-              aria-current={isZh ? 'page' : undefined}
-            >繁中</a>
+          <!-- Country Dropdown (with rounded inline SVG flag) -->
+          <div class="top-dd" data-top-dd="country">
+            <button
+              type="button"
+              class="top-dd-trigger"
+              data-top-dd-trigger
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-label={isZh ? '選擇國家或地區' : 'Select country or region'}
+            >
+              <CountryFlagSvg code={activeCountry.code} />
+              <span
+                class="top-dd-label-full"
+                data-country-trigger-label
+                data-label-en={activeCountry.nameEn}
+                data-label-zh={activeCountry.nameZh}
+              >
+                {isZh ? activeCountry.nameZh : activeCountry.nameEn}
+              </span>
+              <span class="top-dd-label-short">{activeCountry.shortCode}</span>
+              <svg class="top-dd-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+
+            <ul class="top-dd-menu" role="listbox" data-top-dd-menu>
+              {SITE_COUNTRIES.map((c) => {
+                const active = c.code === activeCountry.code;
+                return (
+                  <li role="presentation">
+                    <a
+                      href={isZh ? c.hrefZh : c.hrefEn}
+                      role="option"
+                      class={active ? 'top-dd-option active' : 'top-dd-option'}
+                      data-country-option={c.code}
+                      data-href-en={c.hrefEn}
+                      data-href-zh={c.hrefZh}
+                      data-label-en={c.nameEn}
+                      data-label-zh={c.nameZh}
+                      aria-selected={active ? 'true' : 'false'}
+                    >
+                      <span class="top-dd-opt-left">
+                        <CountryFlagSvg code={c.code} />
+                        <span data-country-opt-label>{isZh ? c.nameZh : c.nameEn}</span>
+                      </span>
+                      <svg class="top-dd-check" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
+
+          <!-- Language Dropdown (with Globe icon + native language names) -->
+          <div class="top-dd" data-top-dd="lang">
+            <button
+              type="button"
+              class="top-dd-trigger"
+              data-top-dd-trigger
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-label={isZh ? '切換顯示語言' : 'Select language'}
+            >
+              <svg class="top-dd-globe" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.5" />
+                <path d="M2.5 12h19" />
+                <path d="M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19Z" />
+              </svg>
+              <span class="top-dd-label-full" data-lang-trigger-full>{activeLangObj.nativeLabel}</span>
+              <span class="top-dd-label-short" data-lang-trigger-short>{activeLangObj.shortLabel}</span>
+              <svg class="top-dd-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+
+            <ul class="top-dd-menu" role="listbox" data-top-dd-menu>
+              {SITE_LANGUAGES.map((l) => {
+                const active = l.code === lang;
+                const href = l.code === 'zh-TW' ? zhHref : enHref;
+                return (
+                  <li role="presentation">
+                    <a
+                      href={href}
+                      role="option"
+                      class={active ? 'top-dd-option active' : 'top-dd-option'}
+                      data-lang-switch={l.code}
+                      data-native-label={l.nativeLabel}
+                      data-short-label={l.shortLabel}
+                      aria-selected={active ? 'true' : 'false'}
+                      aria-current={active ? 'page' : undefined}
+                    >
+                      <span>{l.nativeLabel}</span>
+                      <svg class="top-dd-check" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
           <button type="button" class="theme-btn" id="theme-toggle" aria-label="Toggle theme">
             <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
               <circle cx="12" cy="12" r="4"/>
@@ -736,75 +944,198 @@ const fullTitle = title.includes(brandName)
       </div>
     </header>
 
-    <main>
-      <slot />
-    </main>
+    <div class="sidebar-backdrop" data-sidebar-backdrop aria-hidden="true"></div>
 
-    <footer>
-      {resolvedFooterMode === 'inflation' ? (
-        <>
-          <span
-            data-inflation-footer
-            data-footer-en="Source: ABS 6401.0 All Groups CPI (Weighted avg. of 8 capital cities, Series A2325846C · 1948 Q3 – 2026 Q3, base Sep 2025 = 100.0). Reference only."
-            data-footer-zh="資料來源：澳洲統計局（ABS）6401.0 All Groups CPI（八大首府加權平均，數列 A2325846C · 1948 Q3 – 2026 Q3，基期 Sep 2025 = 100.0），僅供參考。"
-          >
-            {isZh
-              ? '資料來源：澳洲統計局（ABS）6401.0 All Groups CPI（八大首府加權平均，數列 A2325846C · 1948 Q3 – 2026 Q3，基期 Sep 2025 = 100.0），僅供參考。'
-              : 'Source: ABS 6401.0 All Groups CPI (Weighted avg. of 8 capital cities, Series A2325846C · 1948 Q3 – 2026 Q3, base Sep 2025 = 100.0). Reference only.'}
-          </span>
-          <div class="footer-links">
-            <a href="https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/consumer-price-index-australia" target="_blank" rel="noopener">
-              abs.gov.au ↗
+    <aside class="app-sidebar" id="app-sidebar" aria-label={isZh ? '工具側邊選單' : 'Tools navigation'}>
+      <nav class="sidebar-nav" aria-label={isZh ? '試算工具' : 'Calculators'}>
+        {sidebarTools.map((tool) => {
+          const isActive = resolvedNav === tool.id;
+          return (
+            <a
+              href={isZh ? tool.hrefZh : tool.hrefEn}
+              class={isActive ? 'sidebar-link active' : 'sidebar-link'}
+              data-nav-tool={tool.id}
+              data-href-en={tool.hrefEn}
+              data-href-zh={tool.hrefZh}
+              data-label-en={tool.labelEn}
+              data-label-zh={tool.labelZh}
+              aria-current={isActive ? 'page' : undefined}
+            >
+              {isActive && <span class="sidebar-active-bg" aria-hidden="true"></span>}
+              <span class={`sidebar-link-inner sidebar-link-${tool.id}`}>
+                {tool.icon === 'salary' ? (
+                  <svg class="sidebar-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="5" width="20" height="14" rx="2.5" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                ) : tool.icon === 'tax-rates' ? (
+                  <svg class="sidebar-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="19" y1="5" x2="5" y2="19" />
+                    <circle cx="6.5" cy="6.5" r="2.5" />
+                    <circle cx="17.5" cy="17.5" r="2.5" />
+                  </svg>
+                ) : (
+                  <svg class="sidebar-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                    <polyline points="16 7 22 7 22 13" />
+                  </svg>
+                )}
+                <span data-nav-label>{isZh ? tool.labelZh : tool.labelEn}</span>
+              </span>
             </a>
-            <a href="https://www.rba.gov.au/calculator/" target="_blank" rel="noopener">
-              rba.gov.au ↗
+          );
+        })}
+      </nav>
+    </aside>
+
+    <div class="app-stage">
+      <main>
+        <slot />
+      </main>
+
+      <footer>
+        {resolvedFooterMode === 'inflation' ? (
+          <>
+            <span
+              data-inflation-footer
+              data-footer-en="Source: ABS 6401.0 All Groups CPI (Weighted avg. of 8 capital cities, Series A2325846C, 1948 Q3 – 2026 Q3, base Sep 2025 = 100.0). Reference only."
+              data-footer-zh="資料來源：澳洲統計局（ABS）6401.0 All Groups CPI（八大首府加權平均，數列 A2325846C，1948 Q3 – 2026 Q3，基期 Sep 2025 = 100.0），僅供參考。"
+            >
+              {isZh
+                ? '資料來源：澳洲統計局（ABS）6401.0 All Groups CPI（八大首府加權平均，數列 A2325846C，1948 Q3 – 2026 Q3，基期 Sep 2025 = 100.0），僅供參考。'
+                : 'Source: ABS 6401.0 All Groups CPI (Weighted avg. of 8 capital cities, Series A2325846C, 1948 Q3 – 2026 Q3, base Sep 2025 = 100.0). Reference only.'}
+            </span>
+            <div class="footer-links">
+              <a href="https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/consumer-price-index-australia" target="_blank" rel="noopener">
+                abs.gov.au ↗
+              </a>
+              <a href="https://www.rba.gov.au/calculator/" target="_blank" rel="noopener">
+                rba.gov.au ↗
+              </a>
+            </div>
+          </>
+        ) : resolvedFooterMode === 'tax-rates' ? (
+          <>
+            <span data-fy-footer>
+              {isZh
+                ? '資料來源：澳洲稅務局（Australian Taxation Office, ATO）公開稅率與門檻（適用 2020–21 至 2026–27 財年，目前檢視 2026–27），僅供參考。'
+                : 'Source: Australian Taxation Office (ATO) published schedules (FY 2020–21 to FY 2026–27, viewing FY 2026–27). Reference only.'}
+            </span>
+            <div class="footer-links">
+              <a href="https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents" target="_blank" rel="noopener">
+                ato.gov.au ↗
+              </a>
+            </div>
+          </>
+        ) : (
+          <>
+            <span data-fy-footer>
+              {isZh
+                ? '以 ATO 2026–27 公開稅率試算（含 LITO、HECS-HELP、MLS 與 Super 上限），僅供參考。'
+                : 'FY 2026–27 ATO rates, including LITO, HECS-HELP, MLS & Super caps. Estimate only.'}
+            </span>
+            <a href="https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents" target="_blank" rel="noopener">
+              ato.gov.au ↗
             </a>
-          </div>
-        </>
-      ) : (
-        <>
-          <span data-fy-footer>
-            {isZh
-              ? '以 ATO 2026–27 公開稅率試算（含 LITO、HECS-HELP、MLS 與 Super 上限），僅供參考。'
-              : 'FY 2026–27 ATO rates · Includes LITO, HECS-HELP, MLS & Super caps. Estimate only.'}
-          </span>
-          <a href="https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents" target="_blank" rel="noopener">
-            ato.gov.au ↗
-          </a>
-        </>
-      )}
-    </footer>
+          </>
+        )}
+      </footer>
+    </div>
 
     <script is:inline>
+      requestAnimationFrame(() => {
+        document.documentElement.classList.remove('sidebar-no-anim');
+      });
+
+      const mobileQuery = window.matchMedia('(max-width: 1040px)');
+      const backdrop = document.querySelector('[data-sidebar-backdrop]');
+      const topDropdowns = [...document.querySelectorAll('[data-top-dd]')];
+
+      function closeAllTopDropdowns(except = null) {
+        topDropdowns.forEach((dd) => {
+          if (dd === except) return;
+          dd.classList.remove('is-open');
+          dd.querySelector('[data-top-dd-trigger]')?.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      function closeMobileDrawer() {
+        document.documentElement.removeAttribute('data-drawer');
+      }
+
+      document.querySelectorAll('[data-sidebar-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          closeAllTopDropdowns();
+          const root = document.documentElement;
+          if (mobileQuery.matches) {
+            const open = root.getAttribute('data-drawer') === 'open';
+            if (open) closeMobileDrawer();
+            else root.setAttribute('data-drawer', 'open');
+          } else {
+            const collapsed = root.getAttribute('data-sidebar') === 'collapsed';
+            if (collapsed) {
+              root.removeAttribute('data-sidebar');
+              localStorage.setItem('paygauge-sidebar', 'expanded');
+            } else {
+              root.setAttribute('data-sidebar', 'collapsed');
+              localStorage.setItem('paygauge-sidebar', 'collapsed');
+            }
+          }
+        });
+      });
+
+      backdrop?.addEventListener('click', closeMobileDrawer);
+      mobileQuery.addEventListener('change', (e) => {
+        if (!e.matches) closeMobileDrawer();
+      });
+
+      // Topbar Country & Language animated dropdowns
+      topDropdowns.forEach((dd) => {
+        const trigger = dd.querySelector('[data-top-dd-trigger]');
+        if (!trigger) return;
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const willOpen = !dd.classList.contains('is-open');
+          closeAllTopDropdowns(willOpen ? dd : null);
+          dd.classList.toggle('is-open', willOpen);
+          trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        });
+      });
+
+      document.querySelectorAll('[data-country-option]').forEach((opt) => {
+        opt.addEventListener('click', (e) => {
+          if (opt.classList.contains('active')) {
+            e.preventDefault();
+            closeAllTopDropdowns();
+          }
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        topDropdowns.forEach((dd) => {
+          if (dd.classList.contains('is-open') && !dd.contains(e.target)) {
+            dd.classList.remove('is-open');
+            dd.querySelector('[data-top-dd-trigger]')?.setAttribute('aria-expanded', 'false');
+          }
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeAllTopDropdowns();
+          if (document.documentElement.getAttribute('data-drawer') === 'open') {
+            closeMobileDrawer();
+          }
+        }
+      });
+
       document.getElementById('theme-toggle')?.addEventListener('click', () => {
+        closeAllTopDropdowns();
         const root = document.documentElement;
         const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
         root.setAttribute('data-theme', next);
         localStorage.setItem('theme', next);
       });
-
-      const langGroup = document.querySelector('[data-lang-group]');
-      const langThumb = document.querySelector('[data-lang-thumb]');
-
-      function positionLangThumb(animate = true) {
-        if (!langGroup || !langThumb) return;
-        const activeLink = langGroup.querySelector('[data-lang-switch].active');
-        if (!activeLink) return;
-        if (!animate) {
-          langThumb.style.transition = 'none';
-        }
-        langThumb.style.width = activeLink.offsetWidth + 'px';
-        langThumb.style.transform = 'translateX(' + activeLink.offsetLeft + 'px)';
-        if (!animate) {
-          void langThumb.offsetWidth;
-          langThumb.style.transition = '';
-          langGroup.classList.add('is-ready');
-        }
-      }
-
-      positionLangThumb(false);
-      document.fonts?.ready?.then(() => positionLangThumb(false));
-      window.addEventListener('resize', () => positionLangThumb(false));
 
       document.querySelectorAll('[data-lang-switch]').forEach((link) => {
         link.addEventListener('click', (e) => {
@@ -812,26 +1143,64 @@ const fullTitle = title.includes(brandName)
           const nextLang = link.getAttribute('data-lang-switch');
           if (!nextLang) return;
           e.preventDefault();
+          closeAllTopDropdowns();
 
           if (document.documentElement.lang === nextLang) return;
           document.documentElement.lang = nextLang;
+          const isNextZh = nextLang === 'zh-TW';
 
           document.querySelectorAll('[data-lang-switch]').forEach((el) => {
             const active = el.getAttribute('data-lang-switch') === nextLang;
             el.classList.toggle('active', active);
+            el.setAttribute('aria-selected', active ? 'true' : 'false');
             if (active) el.setAttribute('aria-current', 'page');
             else el.removeAttribute('aria-current');
           });
-          positionLangThumb(true);
 
-          const brandLink = document.querySelector('[data-brand-link]');
-          if (brandLink) {
-            brandLink.setAttribute('href', nextLang === 'zh-TW' ? '/zh-tw' : '/');
+          const langFull = document.querySelector('[data-lang-trigger-full]');
+          const langShort = document.querySelector('[data-lang-trigger-short]');
+          if (langFull) langFull.textContent = link.getAttribute('data-native-label') || '';
+          if (langShort) langShort.textContent = link.getAttribute('data-short-label') || '';
+
+          const countryTriggerLabel = document.querySelector('[data-country-trigger-label]');
+          if (countryTriggerLabel) {
+            const cTxt = countryTriggerLabel.getAttribute(isNextZh ? 'data-label-zh' : 'data-label-en');
+            if (cTxt) countryTriggerLabel.textContent = cTxt;
           }
 
+          document.querySelectorAll('[data-country-option]').forEach((el) => {
+            const href = el.getAttribute(isNextZh ? 'data-href-zh' : 'data-href-en');
+            const label = el.getAttribute(isNextZh ? 'data-label-zh' : 'data-label-en');
+            if (href) el.setAttribute('href', href);
+            const lblEl = el.querySelector('[data-country-opt-label]');
+            if (label && lblEl) lblEl.textContent = label;
+          });
+
+          document.querySelectorAll('[data-brand-link]').forEach((el) => {
+            el.setAttribute('href', isNextZh ? '/zh-tw' : '/');
+          });
+
+          document.querySelectorAll('[data-sidebar-toggle]').forEach((el) => {
+            const lbl = isNextZh ? '切換側邊選單' : 'Toggle sidebar';
+            el.setAttribute('aria-label', lbl);
+            el.setAttribute('title', lbl);
+          });
+          document
+            .querySelector('[data-top-dd="country"] [data-top-dd-trigger]')
+            ?.setAttribute('aria-label', isNextZh ? '選擇國家或地區' : 'Select country or region');
+          document
+            .querySelector('[data-top-dd="lang"] [data-top-dd-trigger]')
+            ?.setAttribute('aria-label', isNextZh ? '切換顯示語言' : 'Select language');
+          document
+            .getElementById('app-sidebar')
+            ?.setAttribute('aria-label', isNextZh ? '工具側邊選單' : 'Tools navigation');
+          document
+            .querySelector('#app-sidebar .sidebar-nav')
+            ?.setAttribute('aria-label', isNextZh ? '試算工具' : 'Calculators');
+
           document.querySelectorAll('[data-nav-tool]').forEach((el) => {
-            const href = el.getAttribute(nextLang === 'zh-TW' ? 'data-href-zh' : 'data-href-en');
-            const label = el.getAttribute(nextLang === 'zh-TW' ? 'data-label-zh' : 'data-label-en');
+            const href = el.getAttribute(isNextZh ? 'data-href-zh' : 'data-href-en');
+            const label = el.getAttribute(isNextZh ? 'data-label-zh' : 'data-label-en');
             if (href) el.setAttribute('href', href);
             const labelEl = el.querySelector('[data-nav-label]');
             if (label && labelEl) labelEl.textContent = label;
@@ -840,9 +1209,7 @@ const fullTitle = title.includes(brandName)
 
           const inflationFooter = document.querySelector('[data-inflation-footer]');
           if (inflationFooter) {
-            const text = inflationFooter.getAttribute(
-              nextLang === 'zh-TW' ? 'data-footer-zh' : 'data-footer-en'
-            );
+            const text = inflationFooter.getAttribute(isNextZh ? 'data-footer-zh' : 'data-footer-en');
             if (text) inflationFooter.textContent = text;
           }
 

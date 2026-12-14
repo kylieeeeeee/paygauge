@@ -48,7 +48,6 @@ const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
         <label class="slider-title" for="paygauge-salary-slider" data-i18n="sliderLabel">
           {labels.sliderLabel}
         </label>
-        <span class="slider-hint" data-i18n="sliderHint">{labels.sliderHint}</span>
       </div>
       <div class="slider-readout" data-dash="slider-value">{formatAud(sliderVal)}</div>
     </div>
@@ -181,15 +180,6 @@ const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
               </div>
             </li>
           </ul>
-
-          <div class={pkg.capExceeded ? 'cap-callout is-warn' : 'cap-callout'} data-dash="cap-callout">
-            <span class="cap-callout-label" data-dash="cap-callout-label">
-              {pkg.capExceeded ? labels.donutCapExcessLabel : labels.donutCapRemLabel}
-            </span>
-            <strong class="cap-callout-val" data-dash="cap-callout-val">
-              {pkg.capExceeded ? `+${formatAud(pkg.excessCap)}` : formatAud(pkg.remainingCap)}
-            </strong>
-          </div>
         </div>
       </div>
     </div>
@@ -199,10 +189,7 @@ const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
       <!-- (a) Tax Band -->
       <div class="band-block">
         <div class="band-header">
-          <div>
-            <h2 class="dash-card-title" data-i18n="taxBandTitle">{labels.taxBandTitle}</h2>
-            <p class="band-sub" data-dash="tax-band-sub">{taxBandCopy.taxableSub}</p>
-          </div>
+          <h2 class="dash-card-title" data-i18n="taxBandTitle">{labels.taxBandTitle}</h2>
         </div>
 
         <div class="tax-band-segments" data-dash="tax-band-segments">
@@ -264,8 +251,7 @@ const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
           ></div>
         </div>
 
-        <div class="band-footer">
-          <span class="band-foot-left" data-dash="super-band-left">{superBandCopy.leftText}</span>
+        <div class="band-footer band-footer-end">
           <span
             class={pkg.capExceeded ? 'band-foot-right is-warn' : 'band-foot-right'}
             data-dash="super-band-right"
@@ -317,11 +303,6 @@ const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
     font-size: 13.5px;
     font-weight: 600;
     color: var(--text);
-  }
-
-  .slider-hint {
-    font-size: 12px;
-    color: var(--text-3);
   }
 
   .slider-readout {
@@ -424,12 +405,13 @@ const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
   .donut-card {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
   }
 
   .donut-layout {
+    flex: 1;
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 18px;
   }
 
@@ -505,7 +487,7 @@ const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 13px;
   }
 
   .donut-legend li {
@@ -563,35 +545,6 @@ const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
     color: var(--text-3);
     min-width: 38px;
     text-align: right;
-  }
-
-  .cap-callout {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 10px;
-    border-top: 1px solid var(--divider);
-    padding-top: 12px;
-  }
-
-  .cap-callout-label {
-    font-size: 12.5px;
-    font-weight: 500;
-    color: var(--text-2);
-  }
-
-  .cap-callout-val {
-    font-family: 'Inter', -apple-system, sans-serif;
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--text-2);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .cap-callout.is-warn .cap-callout-label,
-  .cap-callout.is-warn .cap-callout-val {
-    color: var(--warn);
   }
 
   @media (max-width: 560px) {
@@ -715,6 +668,7 @@ const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
     height: 100%;
     flex: 0 0 auto;
     min-width: 0;
+    border-radius: 3px;
     background: var(--chart-super);
     transition: width 0.22s ease, background 0.2s ease;
   }
@@ -723,6 +677,7 @@ const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
     height: 100%;
     flex: 0 0 auto;
     min-width: 0;
+    border-radius: 3px;
     background: var(--chart-super-sac);
     transition: width 0.22s ease, background 0.2s ease;
   }
@@ -745,6 +700,10 @@ const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
     font-size: 12px;
     color: var(--text-2);
     font-variant-numeric: tabular-nums;
+  }
+
+  .band-footer-end {
+    justify-content: flex-end;
   }
 
   .band-foot-right {

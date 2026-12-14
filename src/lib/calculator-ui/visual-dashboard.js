@@ -8,7 +8,7 @@ import {
   getMarginalBracketInfo,
   getTotalPackageBreakdown,
 } from '../au-insights.js';
-import { formatSuperBandCopy, formatTaxBandCopy, getCalculatorLabels } from '../i18n.js';
+import { formatSuperBandCopy, formatTaxBandCopy } from '../i18n.js';
 
 const DONUT_R = 72;
 const DONUT_C = 2 * Math.PI * DONUT_R;
@@ -35,11 +35,7 @@ export function createVisualDashboardController(root, { onSliderInput, onSliderC
   const elPctTax = q('pct-tax');
   const elValSuper = q('val-super');
   const elPctSuper = q('pct-super');
-  const elCapCallout = q('cap-callout');
-  const elCapCalloutLabel = q('cap-callout-label');
-  const elCapCalloutVal = q('cap-callout-val');
 
-  const elTaxSub = q('tax-band-sub');
   const elTaxSegments = q('tax-band-segments');
   const elTaxRange = q('tax-band-range');
   const elTaxNext = q('tax-band-next');
@@ -49,7 +45,6 @@ export function createVisualDashboardController(root, { onSliderInput, onSliderC
   const elSuperTrack = q('super-bar-track');
   const elSuperSg = q('super-bar-sg');
   const elSuperSac = q('super-bar-sac');
-  const elSuperLeft = q('super-band-left');
   const elSuperRight = q('super-band-right');
 
   let currentSliderMax = Number(elSlider?.max) || 300000;
@@ -163,7 +158,6 @@ export function createVisualDashboardController(root, { onSliderInput, onSliderC
   }
 
   function update({ lang, financialYear, residency, res, sliderValue, isSliderDragging = false }) {
-    const labels = getCalculatorLabels(lang);
     const pkg = getTotalPackageBreakdown(res);
     const bracketInfo = getMarginalBracketInfo(
       res.annual.taxableIncome,
@@ -227,21 +221,8 @@ export function createVisualDashboardController(root, { onSliderInput, onSliderC
     if (elValSuper) elValSuper.textContent = formatAud(pkg.totalSuper);
     if (elPctSuper) elPctSuper.textContent = `${pkg.superPct.toFixed(1)}%`;
 
-    if (elCapCallout) elCapCallout.classList.toggle('is-warn', pkg.capExceeded);
-    if (elCapCalloutLabel) {
-      elCapCalloutLabel.textContent = pkg.capExceeded
-        ? labels.donutCapExcessLabel
-        : labels.donutCapRemLabel;
-    }
-    if (elCapCalloutVal) {
-      elCapCalloutVal.textContent = pkg.capExceeded
-        ? `+${formatAud(pkg.excessCap)}`
-        : formatAud(pkg.remainingCap);
-    }
-
     // 3. Sync Tax Band
     const taxCopy = formatTaxBandCopy(lang, bracketInfo);
-    if (elTaxSub) elTaxSub.textContent = taxCopy.taxableSub;
     if (elTaxRange) elTaxRange.textContent = taxCopy.rangeText;
     if (elTaxNext) elTaxNext.textContent = taxCopy.nextText;
 
@@ -306,7 +287,6 @@ export function createVisualDashboardController(root, { onSliderInput, onSliderC
       elSuperSac.style.display = pkg.sacrificePctOfCap > 0 ? '' : 'none';
       elSuperSac.style.width = `${pkg.sacrificePctOfCap.toFixed(2)}%`;
     }
-    if (elSuperLeft) elSuperLeft.textContent = superCopy.leftText;
     if (elSuperRight) {
       elSuperRight.textContent = superCopy.rightText;
       elSuperRight.classList.toggle('is-warn', pkg.capExceeded);

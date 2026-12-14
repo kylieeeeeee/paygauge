@@ -1,19 +1,27 @@
 ---
 import { buildTaxStepChartGeometry } from '../../lib/au-insights.js';
-import { formatTaxBracketSummary } from '../../lib/i18n.js';
 
 interface Props {
   lang: 'en' | 'zh-TW';
   financialYear: string;
   residency: 'resident' | 'whm' | 'non_resident';
   taxableIncome: number;
+  annualSalary?: number;
   labels: Record<string, string>;
 }
 
-const { lang, financialYear, residency, taxableIncome, labels } = Astro.props;
+const { lang, financialYear, residency, taxableIncome, annualSalary, labels } = Astro.props;
 
 const chart = buildTaxStepChartGeometry(taxableIncome, financialYear, residency);
-const summaryText = formatTaxBracketSummary(lang, financialYear, chart.info);
+const roundedSalary = Math.round(
+  Math.max(0, Number(annualSalary !== undefined ? annualSalary : taxableIncome) || 0)
+);
+const baseRoute = lang === 'zh-TW' ? '/zh-tw/au/tax-rates' : '/au/tax-rates';
+const ctaParams = new URLSearchParams();
+if (roundedSalary > 0) ctaParams.set('salary', String(roundedSalary));
+if (financialYear) ctaParams.set('year', financialYear);
+if (residency) ctaParams.set('residency', residency);
+const ctaHref = `${baseRoute}?${ctaParams.toString()}`;
 const gradId = `tax-step-grad-${lang}`;
 const clipId = `tax-step-clip-${lang}`;
 const initialClipWidth = !chart.hasUserMarker
@@ -114,7 +122,14 @@ const initialClipWidth = !chart.hasUserMarker
     </svg>
   </div>
 
-  <p class="tc-summary" data-tc="summary">{summaryText}</p>
+  <div class="tc-footer">
+    <a class="tc-cta" href={ctaHref} data-tc="cta">
+      <span data-i18n="taxCardLink">{labels.taxCardLink}</span>
+      <svg class="tc-cta-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </a>
+  </div>
 </article>
 
 <style>
@@ -198,14 +213,16 @@ const initialClipWidth = !chart.hasUserMarker
     stroke: var(--text-3);
     stroke-opacity: 0.4;
     stroke-width: 1.4;
-    stroke-linejoin: miter;
+    stroke-linejoin: round;
+    stroke-linecap: round;
   }
 
   .tc-svg :global(.tc-line-active) {
     fill: none;
     stroke: var(--danger);
     stroke-width: 1.8;
-    stroke-linejoin: miter;
+    stroke-linejoin: round;
+    stroke-linecap: round;
   }
 
   .tc-svg :global(.tc-step-label) {
@@ -238,12 +255,36 @@ const initialClipWidth = !chart.hasUserMarker
     stroke-width: 1.6;
   }
 
-  .tc-summary {
-    font-size: 12.5px;
+  .tc-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 2px;
+  }
+
+  .tc-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    text-decoration: none;
+    font-size: 13px;
     font-weight: 500;
     color: var(--text-2);
-    line-height: 1.55;
-    font-variant-numeric: tabular-nums;
+    padding: 2px 0;
+    transition: color 0.15s ease;
+  }
+
+  .tc-cta:hover {
+    color: var(--text);
+  }
+
+  .tc-cta:hover .tc-cta-arrow {
+    transform: translateX(2px);
+  }
+
+  .tc-cta-arrow {
+    display: block;
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
   }
 
   @media (max-width: 560px) {

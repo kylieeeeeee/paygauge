@@ -15,7 +15,7 @@ export function getCalculatorLabels(lang, superPct = '12') {
         amountAnnual: '稅前年薪',
         amountHourly: '稅前時薪',
         hours: '每週工時',
-        hoursHint: '學生簽 24h · 全職 38h',
+        hoursHint: '學生簽 24h / 全職 38h',
         casual: '加上 25% Casual 加給',
         incSuper: `金額已含 ${superPct}% Super`,
         residency: '稅務身分',
@@ -69,8 +69,8 @@ export function getCalculatorLabels(lang, superPct = '12') {
         dashEyebrow: '視覺總覽',
         sliderLabel: '微調年薪',
         sliderHint: '拖動滑桿即時預覽整頁數字變化',
-        donutTitle: '總薪酬分配',
-        donutCenterLabel: '總薪酬',
+        donutTitle: '總薪資分配',
+        donutCenterLabel: '總薪資',
         donutNet: '稅後實領 Pay',
         donutTax: '稅與附加費 Tax',
         donutSuper: '總退休金 Super',
@@ -82,10 +82,10 @@ export function getCalculatorLabels(lang, superPct = '12') {
         insightsEyebrow: '深度稅務洞察',
         taxCardKicker: '所得稅',
         taxCardTitle: '邊際稅率階梯圖',
-        taxCardLink: '完整稅率級距說明',
+        taxCardLink: '查看歷年稅率',
         taxCardSoon: '即將推出',
         inflationCardTitle: '通膨影響（近 5 年）',
-        inflationCardCta: '深入試算通膨',
+        inflationCardCta: '查看通膨試算',
         upcomingKicker: '更多分析即將加入',
         upcomingTitle: '第二階段預覽卡片',
         upcomingInflation: '通膨購買力變化',
@@ -99,7 +99,7 @@ export function getCalculatorLabels(lang, superPct = '12') {
         amountAnnual: 'Gross salary',
         amountHourly: 'Hourly rate',
         hours: 'Hours / week',
-        hoursHint: '24h student · 38h full-time',
+        hoursHint: '24h student / 38h full-time',
         casual: '+25% casual loading',
         incSuper: `Includes ${superPct}% super`,
         residency: 'Tax status',
@@ -166,10 +166,10 @@ export function getCalculatorLabels(lang, superPct = '12') {
         insightsEyebrow: 'Tax & Pay Insights',
         taxCardKicker: 'Income Tax',
         taxCardTitle: 'Marginal Tax Brackets',
-        taxCardLink: 'Full tax rates & brackets',
+        taxCardLink: 'View tax rates',
         taxCardSoon: 'Soon',
         inflationCardTitle: 'Inflation Impact (5Y)',
-        inflationCardCta: 'Check Inflation',
+        inflationCardCta: 'View inflation',
         upcomingKicker: 'More modules next',
         upcomingTitle: 'Coming in Phase 2',
         upcomingInflation: 'Inflation & Purchasing Power',
@@ -243,7 +243,7 @@ export function formatSuperBandCopy(lang, pkg) {
   const usedPctFmt = `${pkg.usedPct.toFixed(1)}%`;
 
   const badge = isZh
-    ? `已用 ${usedPctFmt} · 上限 ${capFmt}`
+    ? `已用 ${usedPctFmt}（上限 ${capFmt}）`
     : `${usedPctFmt} of ${capFmt} cap`;
 
   const employerPart = isZh
@@ -325,20 +325,20 @@ export function getPageCopy(lang, fyDisplay, firstBracketPct, statutorySuperPct,
   if (isZh) {
     return {
       eyebrow: `${fyDisplay} 澳洲財年`,
-      heading: '澳洲稅後薪資試算',
-      sub: `ATO ${fyDisplay} 稅率 · ${firstBracketPct}% 稅階 · ${statutorySuperPct}% Super`,
+      heading: '薪資總覽',
+      sub: `ATO ${fyDisplay} 稅率，${firstBracketPct}% 稅階，${statutorySuperPct}% Super`,
       footer: `以 ATO ${fyDisplay} 公開稅率試算（含 LITO、HECS-HELP、MLS 與 Super 上限），僅供參考。`,
       title: formattedAmt
-        ? `澳洲年薪 $${formattedAmt} 稅後實領試算（${fyDisplay}） · Australia | PayGauge`
-        : `澳洲稅後薪資試算（${fyDisplay}）｜留學生時薪、打工度假實領計算機 · Australia | PayGauge`,
+        ? `澳洲年薪 $${formattedAmt} 稅後實領試算（${fyDisplay}） | PayGauge`
+        : `澳洲稅後薪資試算（${fyDisplay}）｜留學生時薪、打工度假實領計算機 | PayGauge`,
     };
   }
 
   return {
-    eyebrow: `FY ${fyDisplay} · Australia`,
-    heading: 'Australia Pay Calculator',
-    sub: `ATO ${fyDisplay} rates · ${firstBracketPct}% bracket · ${statutorySuperPct}% super`,
-    footer: `FY ${fyDisplay} ATO rates · Includes LITO, HECS-HELP, MLS & Super caps. Estimate only.`,
+    eyebrow: `FY ${fyDisplay} Australia`,
+    heading: 'Pay Overview',
+    sub: `ATO ${fyDisplay} rates, ${firstBracketPct}% bracket, ${statutorySuperPct}% super`,
+    footer: `FY ${fyDisplay} ATO rates, including LITO, HECS-HELP, MLS & Super caps. Estimate only.`,
     title: formattedAmt
       ? `$${formattedAmt} After Tax in Australia (${fyDisplay}) | PayGauge`
       : `Australia Pay Calculator (${fyDisplay}) | PayGauge`,

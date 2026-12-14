@@ -10,31 +10,8 @@ import SalaryCalculator from '../../components/SalaryCalculator.astro';
   country="Australia"
 >
   <div class="hero-block">
-    <h1 data-fy-heading>澳洲稅後薪資試算</h1>
+    <h1 data-fy-heading>薪資總覽</h1>
   </div>
 
   <SalaryCalculator lang="zh-TW" initialMode="hourly" initialAmount={26} initialResidency="resident" />
-
-  <section class="feature-showcase" data-lang-only="zh-TW">
-    <article class="feature-item">
-      <h2 class="feature-headline">看清 ＋Super 還是含 Super</h2>
-      <p class="feature-body">
-        澳洲雇主依法另外提撥 <strong>12% 退休金</strong>。同樣談 $80,000 年薪，合約寫「+ super」代表底薪就是八萬；如果寫成「incl. super」，實際底薪會變成 <strong>$71,429</strong>，還沒扣稅就先差了超過八千五百澳幣。
-      </p>
-    </article>
-
-    <article class="feature-item">
-      <h2 class="feature-headline">背包客簽證，沒有免稅額</h2>
-      <p class="feature-body">
-        一般澳洲稅務居民享有前 <strong>$18,200 免稅額</strong>，但持 417 或 462 打工度假簽證，從賺進第一塊錢起就課 <strong>15% 所得稅</strong>（年收 $45,000 以內）。在澳洲就學滿半年的留學生多數屬於<strong>稅務居民</strong>，記得切對身分。
-      </p>
-    </article>
-
-    <article class="feature-item">
-      <h2 class="feature-headline">沒公費健保，2% 可以免繳</h2>
-      <p class="feature-body">
-        澳洲稅務居民預設要繳 <strong>2% Medicare Levy</strong>。多數學生簽證與臨時簽證無法使用澳洲公費健保，報稅時申請<strong>豁免證明（MES）</strong>即可免扣這筆費用。試算時直接把開關打開，數字會更接近實際入帳。
-      </p>
-    </article>
-  </section>
 </BaseLayout>
