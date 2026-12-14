@@ -46,6 +46,10 @@ export function createVisualDashboardController(root, { onSliderInput, onSliderC
   const elSuperSg = q('super-bar-sg');
   const elSuperSac = q('super-bar-sac');
   const elSuperRight = q('super-band-right');
+  const elSuperEmpLabel = q('super-emp-label');
+  const elSuperEmpVal = q('super-emp-val');
+  const elSuperRemLabel = q('super-rem-label');
+  const elSuperRemVal = q('super-rem-val');
 
   let currentSliderMax = Number(elSlider?.max) || 300000;
   let currentVisualVal = Number(elSlider?.value) || 0;
@@ -290,6 +294,25 @@ export function createVisualDashboardController(root, { onSliderInput, onSliderC
     if (elSuperRight) {
       elSuperRight.textContent = superCopy.rightText;
       elSuperRight.classList.toggle('is-warn', pkg.capExceeded);
+    }
+    if (elSuperEmpLabel) {
+      elSuperEmpLabel.textContent = lang === 'zh-TW' ? '雇主提撥 (SG)' : 'Employer SG';
+    }
+    if (elSuperEmpVal) {
+      elSuperEmpVal.textContent = formatAud(pkg.employerSuper);
+    }
+    if (elSuperRemLabel) {
+      elSuperRemLabel.textContent = pkg.capExceeded
+        ? lang === 'zh-TW'
+          ? '超出優惠提撥上限'
+          : 'Over concessional cap'
+        : lang === 'zh-TW'
+          ? '剩餘優惠提撥額度'
+          : 'Remaining super cap';
+    }
+    if (elSuperRemVal) {
+      elSuperRemVal.textContent = formatAud(pkg.capExceeded ? pkg.capExcess : pkg.remainingCap);
+      elSuperRemVal.classList.toggle('is-warn', pkg.capExceeded);
     }
   }
 

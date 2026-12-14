@@ -68,6 +68,47 @@ const initialAnnualForSlider =
     labels={labels}
   />
 
+  <!-- Top Residency Capsule Segmented Tabs (aligned with /au/tax-rates & /au/tax-allocation) -->
+  <div
+    class="calc-res-tabs"
+    role="tablist"
+    aria-label={labels.residency}
+    data-el="residency-group"
+    data-active-index={initialResidency === 'whm' ? '1' : initialResidency === 'non_resident' ? '2' : '0'}
+  >
+    <span class="calc-res-thumb" aria-hidden="true"></span>
+    <button
+      type="button"
+      role="tab"
+      class={initialResidency === 'resident' ? 'calc-res-btn active' : 'calc-res-btn'}
+      data-res="resident"
+      aria-selected={initialResidency === 'resident' ? 'true' : 'false'}
+      data-i18n="optResident"
+    >
+      {labels.optResident}
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class={initialResidency === 'whm' ? 'calc-res-btn active' : 'calc-res-btn'}
+      data-res="whm"
+      aria-selected={initialResidency === 'whm' ? 'true' : 'false'}
+      data-i18n="optWhm"
+    >
+      {labels.optWhm}
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class={initialResidency === 'non_resident' ? 'calc-res-btn active' : 'calc-res-btn'}
+      data-res="non_resident"
+      aria-selected={initialResidency === 'non_resident' ? 'true' : 'false'}
+      data-i18n="optNonRes"
+    >
+      {labels.optNonRes}
+    </button>
+  </div>
+
   <!-- Layer 1: Primary Input Controls + Take-Home Breakdown -->
   <section class="calc-bento">
     <div class="card controls-card" data-el="controls-card">
@@ -189,38 +230,6 @@ const initialAnnualForSlider =
         />
       </div>
 
-      <div class="input-group">
-        <div class="label-row">
-          <label data-i18n="residency">{labels.residency}</label>
-        </div>
-        <div class="pill-group" data-el="residency-group">
-          <button
-            type="button"
-            class={initialResidency === 'resident' ? 'choice-pill active' : 'choice-pill'}
-            data-res="resident"
-            data-i18n="optResident"
-          >
-            {labels.optResident}
-          </button>
-          <button
-            type="button"
-            class={initialResidency === 'whm' ? 'choice-pill active' : 'choice-pill'}
-            data-res="whm"
-            data-i18n="optWhm"
-          >
-            {labels.optWhm}
-          </button>
-          <button
-            type="button"
-            class={initialResidency === 'non_resident' ? 'choice-pill active' : 'choice-pill'}
-            data-res="non_resident"
-            data-i18n="optNonRes"
-          >
-            {labels.optNonRes}
-          </button>
-        </div>
-      </div>
-
       <div class="switches">
         <label class="switch-row" data-el="casual-wrap" style={initialMode === 'hourly' ? '' : 'display:none;'}>
           <span data-i18n="casual">{labels.casual}</span>
@@ -271,12 +280,13 @@ const initialAnnualForSlider =
     labels={labels}
   />
 
-  <!-- Layer 3: Two-Column Bento Insights Grid (Income Tax + Inflation Impact) -->
+  <!-- Layer 3: Two-Column Bento Insights Grid (Tax Rates, Inflation, Tax Allocation, Income Percentile) -->
   <BentoInsightsSection
     lang={lang}
     financialYear={activeFinancialYear}
     residency={initialResidency}
     taxableIncome={initRes.annual.taxableIncome}
+    incomeTax={initRes.annual.incomeTax}
     annualGross={initRes.annual.gross}
     labels={labels}
   />
@@ -288,11 +298,84 @@ const initialAnnualForSlider =
     flex-direction: column;
   }
 
+  /* Top 3-way Residency Capsule Tabs (matches /au/tax-rates & /au/tax-allocation) */
+  .calc-res-tabs {
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 999px;
+    align-self: flex-start;
+    max-width: 100%;
+    margin-bottom: 14px;
+  }
+
+  .calc-res-thumb {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / 3);
+    border-radius: 999px;
+    background: var(--pill-active-bg);
+    pointer-events: none;
+    z-index: 0;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .calc-res-tabs[data-active-index='1'] .calc-res-thumb {
+    transform: translateX(100%);
+  }
+
+  .calc-res-tabs[data-active-index='2'] .calc-res-thumb {
+    transform: translateX(200%);
+  }
+
+  .calc-res-btn {
+    position: relative;
+    z-index: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.16s ease;
+  }
+
+  .calc-res-btn:hover {
+    color: var(--text);
+  }
+
+  .calc-res-btn.active {
+    color: var(--pill-active-text);
+  }
+
+  @media (max-width: 560px) {
+    .calc-res-tabs {
+      width: 100%;
+    }
+    .calc-res-btn {
+      font-size: 12px;
+      padding: 8px 6px;
+    }
+  }
+
   .calc-bento {
     display: grid;
     grid-template-columns: 356px minmax(0, 1fr);
     gap: 14px;
     align-items: stretch;
+  }
+
+  .calc-bento.is-adv-open,
+  .calc-bento:has(.adv-details.is-open) {
+    align-items: start;
   }
 
   @media (max-width: 860px) {
@@ -307,6 +390,11 @@ const initialAnnualForSlider =
     border-radius: 8px;
     padding: 24px;
     min-width: 0;
+  }
+
+  .controls-card {
+    display: flex;
+    flex-direction: column;
   }
 
   .fy-row {

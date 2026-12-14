@@ -56,6 +56,22 @@ export const COUNTRY_TOOLS = Object.freeze({
       hrefZh: '/zh-tw/au/tax-rates',
       icon: 'tax-rates',
     }),
+    Object.freeze({
+      id: 'tax-allocation',
+      labelEn: 'Tax Allocation',
+      labelZh: '稅金去向',
+      hrefEn: '/au/tax-allocation',
+      hrefZh: '/zh-tw/au/tax-allocation',
+      icon: 'tax-allocation',
+    }),
+    Object.freeze({
+      id: 'income-percentile',
+      labelEn: 'Income Percentile',
+      labelZh: '收入百分位',
+      hrefEn: '/au/income-percentile',
+      hrefZh: '/zh-tw/au/income-percentile',
+      icon: 'income-percentile',
+    }),
   ]),
 });
 

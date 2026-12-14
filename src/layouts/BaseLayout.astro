@@ -14,8 +14,8 @@ interface Props {
   canonicalPath?: string;
   country?: string;
   countryCode?: string;
-  activeNav?: 'salary' | 'inflation' | 'tax-rates';
-  footerMode?: 'tax' | 'inflation' | 'tax-rates';
+  activeNav?: 'salary' | 'inflation' | 'tax-rates' | 'tax-allocation' | 'income-percentile';
+  footerMode?: 'tax' | 'inflation' | 'tax-rates' | 'tax-allocation' | 'income-percentile';
 }
 
 const {
@@ -38,18 +38,26 @@ const enHref = strippedPath;
 const zhHref = strippedPath === '/' ? '/zh-tw' : `/zh-tw${strippedPath}`;
 const resolvedNav =
   activeNav ??
-  (strippedPath.startsWith('/au/tax-rates')
-    ? 'tax-rates'
-    : strippedPath.startsWith('/au/inflation')
-      ? 'inflation'
-      : 'salary');
+  (strippedPath.startsWith('/au/tax-allocation')
+    ? 'tax-allocation'
+    : strippedPath.startsWith('/au/income-percentile')
+      ? 'income-percentile'
+      : strippedPath.startsWith('/au/tax-rates')
+        ? 'tax-rates'
+        : strippedPath.startsWith('/au/inflation')
+          ? 'inflation'
+          : 'salary');
 const resolvedFooterMode =
   footerMode ??
   (resolvedNav === 'inflation'
     ? 'inflation'
     : resolvedNav === 'tax-rates'
       ? 'tax-rates'
-      : 'tax');
+      : resolvedNav === 'tax-allocation'
+        ? 'tax-allocation'
+        : resolvedNav === 'income-percentile'
+          ? 'income-percentile'
+          : 'tax');
 
 const activeCountry = getCountryByCode(countryCode);
 const activeLangObj = SITE_LANGUAGES.find((l) => l.code === lang) ?? SITE_LANGUAGES[0];
@@ -974,6 +982,17 @@ const fullTitle = title.includes(brandName)
                     <circle cx="6.5" cy="6.5" r="2.5" />
                     <circle cx="17.5" cy="17.5" r="2.5" />
                   </svg>
+                ) : tool.icon === 'tax-allocation' ? (
+                  <svg class="sidebar-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+                    <path d="M22 12A10 10 0 0 0 12 2v10z" />
+                  </svg>
+                ) : tool.icon === 'income-percentile' ? (
+                  <svg class="sidebar-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="20" x2="18" y2="10" />
+                    <line x1="12" y1="20" x2="12" y2="4" />
+                    <line x1="6" y1="20" x2="6" y2="14" />
+                  </svg>
                 ) : (
                   <svg class="sidebar-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
@@ -1011,6 +1030,43 @@ const fullTitle = title.includes(brandName)
               </a>
               <a href="https://www.rba.gov.au/calculator/" target="_blank" rel="noopener">
                 rba.gov.au ↗
+              </a>
+            </div>
+          </>
+        ) : resolvedFooterMode === 'tax-allocation' ? (
+          <>
+            <span
+              data-static-footer
+              data-footer-en="Source: Australian Federal Budget FY 2026–27 (Budget Paper No. 1, Statement 6, Table 6.3) & ATO statutory tax rates. Reference only."
+              data-footer-zh="資料來源：澳洲聯邦預算 FY 2026–27（Budget Paper No. 1, Statement 6, Table 6.3）與 ATO 公開稅率，僅供參考。"
+            >
+              {isZh
+                ? '資料來源：澳洲聯邦預算 FY 2026–27（Budget Paper No. 1, Statement 6, Table 6.3）與 ATO 公開稅率，僅供參考。'
+                : 'Source: Australian Federal Budget FY 2026–27 (Budget Paper No. 1, Statement 6, Table 6.3) & ATO statutory tax rates. Reference only.'}
+            </span>
+            <div class="footer-links">
+              <a href="https://budget.gov.au/" target="_blank" rel="noopener">
+                budget.gov.au ↗
+              </a>
+              <a href="https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents" target="_blank" rel="noopener">
+                ato.gov.au ↗
+              </a>
+            </div>
+          </>
+        ) : resolvedFooterMode === 'income-percentile' ? (
+          <>
+            <span
+              data-static-footer
+              data-footer-en="Source: ABS 6337.0 Employee Earnings (August 2025, all Australian employees, weekly × 52). Reference only."
+              data-footer-zh="資料來源：澳洲統計局 ABS 6337.0 Employee Earnings（2025 年 8 月，對象為全澳受僱者，週薪 × 52 換算），僅供參考。"
+            >
+              {isZh
+                ? '資料來源：澳洲統計局 ABS 6337.0 Employee Earnings（2025 年 8 月，對象為全澳受僱者，週薪 × 52 換算），僅供參考。'
+                : 'Source: ABS 6337.0 Employee Earnings (August 2025, all Australian employees, weekly × 52). Reference only.'}
+            </span>
+            <div class="footer-links">
+              <a href="https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/employee-earnings/latest-release" target="_blank" rel="noopener">
+                abs.gov.au ↗
               </a>
             </div>
           </>
@@ -1207,11 +1263,10 @@ const fullTitle = title.includes(brandName)
             else if (label) el.textContent = label;
           });
 
-          const inflationFooter = document.querySelector('[data-inflation-footer]');
-          if (inflationFooter) {
-            const text = inflationFooter.getAttribute(isNextZh ? 'data-footer-zh' : 'data-footer-en');
-            if (text) inflationFooter.textContent = text;
-          }
+          document.querySelectorAll('[data-inflation-footer], [data-static-footer]').forEach((footerEl) => {
+            const text = footerEl.getAttribute(isNextZh ? 'data-footer-zh' : 'data-footer-en');
+            if (text) footerEl.textContent = text;
+          });
 
           document.querySelectorAll('[data-lang-only]').forEach((el) => {
             el.style.display = el.getAttribute('data-lang-only') === nextLang ? '' : 'none';

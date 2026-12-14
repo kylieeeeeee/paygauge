@@ -1,21 +1,25 @@
 ---
 import TaxBracketCard from './TaxBracketCard.astro';
 import InflationPreviewCard from './InflationPreviewCard.astro';
+import TaxAllocationPreviewCard from './TaxAllocationPreviewCard.astro';
+import IncomePercentilePreviewCard from './IncomePercentilePreviewCard.astro';
 
 interface Props {
   lang: 'en' | 'zh-TW';
   financialYear: string;
   residency: 'resident' | 'whm' | 'non_resident';
   taxableIncome: number;
+  incomeTax: number;
   annualGross: number;
   labels: Record<string, string>;
 }
 
-const { lang, financialYear, residency, taxableIncome, annualGross, labels } = Astro.props;
+const { lang, financialYear, residency, taxableIncome, incomeTax, annualGross, labels } =
+  Astro.props;
 ---
 
 <section class="insights-section" aria-label={labels.insightsEyebrow}>
-  <!-- Two-column Bento preview grid: Income Tax + Inflation Impact -->
+  <!-- Two-column 2x2 Bento preview grid: Tax Rates, Inflation, Tax Allocation, Income Percentile -->
   <div class="insights-bento-grid">
     <TaxBracketCard
       lang={lang}
@@ -26,6 +30,19 @@ const { lang, financialYear, residency, taxableIncome, annualGross, labels } = A
       labels={labels}
     />
     <InflationPreviewCard
+      lang={lang}
+      annualSalary={annualGross}
+      labels={labels}
+    />
+    <TaxAllocationPreviewCard
+      lang={lang}
+      financialYear={financialYear}
+      residency={residency}
+      incomeTax={incomeTax}
+      annualSalary={annualGross}
+      labels={labels}
+    />
+    <IncomePercentilePreviewCard
       lang={lang}
       annualSalary={annualGross}
       labels={labels}

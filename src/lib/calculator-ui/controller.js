@@ -26,6 +26,8 @@ import { createStickyBarController } from './sticky-bar.js';
 import { createVisualDashboardController } from './visual-dashboard.js';
 import { createTaxBracketCardController } from './tax-bracket-card.js';
 import { createInflationPreviewCardController } from './inflation-preview-card.js';
+import { createTaxAllocationPreviewCardController } from './tax-allocation-preview-card.js';
+import { createIncomePercentilePreviewCardController } from './income-percentile-preview-card.js';
 
 const RECENT_STORAGE_KEY = 'au-pay-recent-salaries';
 const MAX_RECENT = 4;
@@ -139,6 +141,8 @@ function initSingleCalculator(root) {
 
   const taxCard = createTaxBracketCardController(root);
   const inflationCard = createInflationPreviewCardController(root);
+  const taxAllocCard = createTaxAllocationPreviewCardController(root);
+  const incomePctCard = createIncomePercentilePreviewCardController(root);
 
   const dashboard = createVisualDashboardController(root, {
     onSliderInput(val) {
@@ -519,7 +523,7 @@ function initSingleCalculator(root) {
       isSliderDragging,
     });
 
-    // Layer 3: Income Tax & Inflation Bento Cards
+    // Layer 3: Income Tax, Inflation, Tax Allocation & Income Percentile Bento Cards
     taxCard.update({
       lang: currentLang,
       financialYear,
@@ -531,6 +535,47 @@ function initSingleCalculator(root) {
       lang: currentLang,
       annualSalary: res.annual.gross,
     });
+    taxAllocCard.update({
+      lang: currentLang,
+      financialYear,
+      residency,
+      incomeTax: res.annual.incomeTax,
+      annualSalary: res.annual.gross,
+    });
+    incomePctCard.update({
+      lang: currentLang,
+      annualSalary: res.annual.gross,
+    });
+
+    // Keep sidebar tool links in sync with the active homepage salary & tax settings
+    const roundedGross = Math.round(Math.max(0, res.annual.gross || 0));
+    const syncNavLink = (toolId, paramsObj) => {
+      const link = document.querySelector(`[data-nav-tool="${toolId}"]`);
+      if (!link) return;
+      const baseHref = link.getAttribute(currentLang === 'zh-TW' ? 'data-href-zh' : 'data-href-en');
+      if (!baseHref) return;
+      const sp = new URLSearchParams();
+      for (const [k, v] of Object.entries(paramsObj)) {
+        if (v !== undefined && v !== null && v !== '') sp.set(k, String(v));
+      }
+      const qs = sp.toString();
+      link.setAttribute('href', qs ? `${baseHref}?${qs}` : baseHref);
+    };
+    syncNavLink('inflation', roundedGross > 0 ? { salary: roundedGross } : {});
+    syncNavLink('tax-rates', {
+      ...(roundedGross > 0 ? { salary: roundedGross } : {}),
+      year: financialYear,
+      residency,
+    });
+    syncNavLink('tax-allocation', {
+      ...(roundedGross > 0 ? { salary: roundedGross } : {}),
+      year: financialYear,
+      residency,
+    });
+    syncNavLink('income-percentile', {
+      ...(roundedGross > 0 ? { salary: roundedGross } : {}),
+      basis: 'all',
+    });
   }
 
   // Event bindings
@@ -541,12 +586,24 @@ function initSingleCalculator(root) {
     });
   });
 
-  root.querySelectorAll('[data-el="residency-group"] .choice-pill').forEach((btn) => {
+  function syncResidencyUi() {
+    const resGroup = root.querySelector('[data-el="residency-group"]');
+    const idx = residency === 'whm' ? '1' : residency === 'non_resident' ? '2' : '0';
+    resGroup?.setAttribute('data-active-index', idx);
+    root.setAttribute('data-residency', residency);
+    root.querySelectorAll('[data-el="residency-group"] [data-res]').forEach((b) => {
+      const active = b.getAttribute('data-res') === residency;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+  }
+
+  root.querySelectorAll('[data-el="residency-group"] [data-res]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      residency = btn.getAttribute('data-res') || 'resident';
-      root
-        .querySelectorAll('[data-el="residency-group"] .choice-pill')
-        .forEach((b) => b.classList.toggle('active', b === btn));
+      const next = btn.getAttribute('data-res') || 'resident';
+      if (next === residency) return;
+      residency = next;
+      syncResidencyUi();
       update();
     });
   });
@@ -690,9 +747,11 @@ function initSingleCalculator(root) {
   }
 
   if (elAdvToggle && elAdvDetails) {
+    const elBento = root.querySelector('.calc-bento');
     elAdvToggle.addEventListener('click', () => {
       const nextOpen = !elAdvDetails.classList.contains('is-open');
       elAdvDetails.classList.toggle('is-open', nextOpen);
+      elBento?.classList.toggle('is-adv-open', nextOpen);
       elAdvToggle.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
       if (elAdvPanel) {
         elAdvPanel.setAttribute('aria-hidden', nextOpen ? 'false' : 'true');
@@ -771,10 +830,7 @@ function initSingleCalculator(root) {
       const resParam = params.get('residency');
       if (resParam === 'resident' || resParam === 'whm' || resParam === 'non_resident') {
         residency = resParam;
-        root.setAttribute('data-residency', residency);
-        root.querySelectorAll('[data-el="residency-group"] .choice-pill').forEach((b) => {
-          b.classList.toggle('active', b.getAttribute('data-res') === residency);
-        });
+        syncResidencyUi();
       }
 
       const salaryParam = Number(params.get('salary'));

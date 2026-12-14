@@ -1,0 +1,1110 @@
+---
+import { MILESTONE_PERCENTILES } from '../../lib/au/income-percentile.js';
+import { buildIncomeDistributionChartGeometry } from '../../lib/au/income-percentile-charts.js';
+import { formatAud } from '../../lib/au-tax.js';
+import { formatNumberWithCommas } from '../../lib/format-number-input.js';
+import {
+  DEFAULT_INCOME_PERCENTILE_SALARY,
+  formatAud2,
+  formatAudWhole,
+  formatCompactAnnualRange,
+  formatCompactWeeklyLabel,
+  formatSignedAudWhole,
+  getIncomePercentileLabels,
+} from '../../lib/au/income-percentile-i18n.js';
+
+interface Props {
+  lang?: 'en' | 'zh-TW';
+  initialSalary?: number;
+  initialBasis?: 'all' | 'fullTime';
+}
+
+const {
+  lang = 'en',
+  initialSalary = DEFAULT_INCOME_PERCENTILE_SALARY,
+  initialBasis = 'all',
+} = Astro.props;
+
+const activeBasis = initialBasis === 'fullTime' ? 'fullTime' : 'all';
+const labels = getIncomePercentileLabels(lang);
+const initChart = buildIncomeDistributionChartGeometry(initialSalary, activeBasis);
+const initRes = initChart.result;
+
+const gradId = `inc-dist-grad-${lang}`;
+const clipId = `inc-dist-clip-${lang}`;
+const sliderMax = Math.max(300000, Math.ceil((initRes.annualIncome * 1.1) / 50000) * 50000);
+const sliderVal = Math.min(sliderMax, Math.max(0, Math.round(initRes.annualIncome)));
+const sliderPct = sliderMax > 0 ? Math.min(100, (sliderVal / sliderMax) * 100) : 0;
+
+const baseCalcHref = lang === 'zh-TW' ? '/zh-tw' : '/';
+const initBackHref = `${baseCalcHref}?salary=${Math.round(initRes.annualIncome)}`;
+---
+
+<div
+  class="ip-workspace"
+  data-income-pct-root
+  data-lang={lang}
+  data-basis={activeBasis}
+>
+  <!-- Top Cohort Capsule Segmented Tabs (All Employees vs Full-Time) -->
+  <div
+    class="ip-basis-tabs"
+    role="tablist"
+    aria-label={labels.basisLabel}
+    data-ip-basis-tabs
+    data-active-index={activeBasis === 'fullTime' ? '1' : '0'}
+  >
+    <span class="ip-basis-thumb" aria-hidden="true"></span>
+    <button
+      type="button"
+      role="tab"
+      class={activeBasis === 'all' ? 'ip-basis-btn active' : 'ip-basis-btn'}
+      data-ip-basis="all"
+      aria-selected={activeBasis === 'all' ? 'true' : 'false'}
+      data-ip-i18n="optAll"
+    >
+      {labels.optAll}
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class={activeBasis === 'fullTime' ? 'ip-basis-btn active' : 'ip-basis-btn'}
+      data-ip-basis="fullTime"
+      aria-selected={activeBasis === 'fullTime' ? 'true' : 'false'}
+      data-ip-i18n="optFullTime"
+    >
+      {labels.optFullTime}
+    </button>
+  </div>
+
+  <!-- Primary 2-Column Bento Workspace (356px Controls + Right Hero Result) -->
+  <div class="ip-bento">
+    <!-- Left Controls Card -->
+    <div class="card controls-card">
+      <div class="input-group">
+        <div class="label-row">
+          <label for="ip-salary-input" data-ip-i18n="salaryLabel">{labels.salaryLabel}</label>
+          <span class="unit-tag" data-ip-i18n="unitYear">{labels.unitYear}</span>
+        </div>
+        <div class="big-input-wrap">
+          <span class="big-currency">$</span>
+          <input
+            id="ip-salary-input"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            spellcheck="false"
+            value={formatNumberWithCommas(initRes.annualIncome)}
+            data-ip="salary"
+          />
+        </div>
+        <div class="quick-row">
+          <button type="button" class="quick-chip" data-ip-chip="50000">$50k</button>
+          <button type="button" class="quick-chip" data-ip-chip="80000">$80k</button>
+          <button type="button" class="quick-chip" data-ip-chip="110000">$110k</button>
+          <button type="button" class="quick-chip" data-ip-chip="190000">$190k</button>
+        </div>
+      </div>
+
+      <div class="input-group target-pct-group">
+        <div class="label-row">
+          <span class="group-label" data-ip-i18n="targetPctLabel">{labels.targetPctLabel}</span>
+        </div>
+        <div class="quick-row quick-row-3">
+          <button type="button" class="quick-chip" data-ip-pct-chip="25">P25</button>
+          <button type="button" class="quick-chip" data-ip-pct-chip="50">P50</button>
+          <button type="button" class="quick-chip" data-ip-pct-chip="75">P75</button>
+          <button type="button" class="quick-chip" data-ip-pct-chip="90">P90</button>
+          <button type="button" class="quick-chip" data-ip-pct-chip="95">P95</button>
+          <button type="button" class="quick-chip" data-ip-pct-chip="99">P99</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Hero Result Card -->
+    <div class="card hero-card">
+      <div class="hero-kicker" data-ip-out="heroKicker">
+        {activeBasis === 'fullTime' ? labels.heroKickerFullTime : labels.heroKickerAll}
+      </div>
+
+      <div class="hero-figure" data-ip-out="heroPercentile">
+        {`${initRes.percentile.toFixed(2)}%`}
+      </div>
+
+      <div class="mini-metrics">
+        <div class="mini-box">
+          <span data-ip-i18n="statBracket">{labels.statBracket}</span>
+          <strong class="is-compact" data-ip-out="statBracket">
+            {formatCompactWeeklyLabel(initRes.bracket.weeklyLabel)}
+          </strong>
+        </div>
+        <div class="mini-box">
+          <span data-ip-i18n="statVsMedian">{labels.statVsMedian}</span>
+          <strong
+            class={initRes.vsMedian.difference >= 0 ? 'is-accent' : 'is-danger'}
+            data-ip-out="statVsMedian"
+          >
+            {formatSignedAudWhole(initRes.vsMedian.difference)}
+          </strong>
+        </div>
+        <div class="mini-box">
+          <span data-ip-i18n="statVsMean">{labels.statVsMean}</span>
+          <strong
+            class={initRes.vsMean.difference >= 0 ? 'is-accent' : 'is-danger'}
+            data-ip-out="statVsMean"
+          >
+            {formatSignedAudWhole(initRes.vsMean.difference)}
+          </strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Width Pure Inline SVG Distribution Curve Card + Unified Salary Slider -->
+  <section class="card ip-chart-card">
+    <div class="ip-chart-header">
+      <h2 class="ip-chart-title" data-ip-i18n="chartTitle">{labels.chartTitle}</h2>
+      <div class="chart-legend">
+        <span class="legend-item">
+          <span class="legend-swatch is-you"></span>
+          <span data-ip-i18n="legendYou">{labels.legendYou}</span>
+        </span>
+        <span class="legend-item">
+          <span class="legend-swatch is-median"></span>
+          <span data-ip-i18n="legendMedian">{labels.legendMedian}</span>
+        </span>
+        <span class="legend-item">
+          <span class="legend-swatch is-mean"></span>
+          <span data-ip-i18n="legendMean">{labels.legendMean}</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="ip-chart-wrap">
+      <svg
+        class="ip-svg"
+        data-ip="chart-svg"
+        viewBox={`0 0 ${initChart.vbW} ${initChart.vbH}`}
+        role="img"
+        aria-label={labels.chartTitle}
+      >
+        <defs>
+          <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.02" />
+          </linearGradient>
+          <clipPath id={clipId}>
+            <rect
+              data-ip="clip-rect"
+              x="0"
+              y="0"
+              width={initChart.hasUserMarker ? initChart.userX : 0}
+              height={initChart.vbH}
+            />
+          </clipPath>
+        </defs>
+
+        <!-- Horizontal faint gridlines -->
+        {initChart.gridYs.map((g) => (
+          <line
+            class="ip-grid"
+            x1={initChart.padL}
+            y1={g.y}
+            x2={initChart.vbW - initChart.padR}
+            y2={g.y}
+          />
+        ))}
+
+        <!-- Full unshaded backdrop curve -->
+        <path class="ip-area-bg" d={initChart.areaPath} />
+        <path class="ip-line-bg" d={initChart.linePath} />
+
+        <!-- Shaded cumulative area up to user's salary -->
+        <g clip-path={`url(#${clipId})`}>
+          <path class="ip-area-active" d={initChart.areaPath} fill={`url(#${gradId})`} />
+          <path class="ip-line-active" d={initChart.linePath} />
+        </g>
+
+        <!-- Official Median vertical reference line -->
+        <line
+          class="ip-ref-line is-median"
+          x1={initChart.medianX}
+          y1={initChart.padT}
+          x2={initChart.medianX}
+          y2={initChart.baseY}
+        />
+        <text class="ip-ref-label is-median" x={initChart.medianX} y={initChart.padT - 8} text-anchor="middle">
+          {`P50 ${formatAudWhole(initRes.vsMedian.officialAnnual)}`}
+        </text>
+
+        <!-- Official Mean vertical reference line -->
+        <line
+          class="ip-ref-line is-mean"
+          x1={initChart.meanX}
+          y1={initChart.padT + 14}
+          x2={initChart.meanX}
+          y2={initChart.baseY}
+        />
+
+        <!-- User position drop line + marker dot -->
+        {initChart.hasUserMarker && (
+          <g class="ip-user-marker" data-ip="user-marker">
+            <line
+              class="ip-user-line"
+              x1={initChart.userX}
+              y1={initChart.userY}
+              x2={initChart.userX}
+              y2={initChart.baseY}
+            />
+            <circle class="ip-user-halo" cx={initChart.userX} cy={initChart.userY} r="7" />
+            <circle class="ip-user-dot" cx={initChart.userX} cy={initChart.userY} r="3.6" />
+          </g>
+        )}
+
+        <!-- Baseline & X-axis labels -->
+        <line
+          class="ip-axis-base"
+          x1={initChart.padL}
+          y1={initChart.baseY}
+          x2={initChart.vbW - initChart.padR}
+          y2={initChart.baseY}
+        />
+        {initChart.xTicks.map((t, idx) => (
+          <text
+            class="ip-axis-label"
+            x={t.x}
+            y={initChart.vbH - 8}
+            text-anchor={idx === 0 ? 'start' : idx === initChart.xTicks.length - 1 ? 'end' : 'middle'}
+          >
+            {t.label}
+          </text>
+        ))}
+      </svg>
+    </div>
+
+    <!-- Integrated salary slider matching TaxStepChartCard & VisualDashboard -->
+    <div class="pg-slider-bar">
+      <div class="pg-slider-top">
+        <div class="pg-slider-heading">
+          <label class="pg-slider-title" for="ip-salary-slider" data-ip-i18n="sliderLabel">
+            {labels.sliderLabel}
+          </label>
+        </div>
+        <div class="pg-slider-readout" data-ip-out="sliderVal">
+          {formatAud(sliderVal)}
+        </div>
+      </div>
+      <div class="pg-slider-track-wrap">
+        <input
+          id="ip-salary-slider"
+          class="pg-range"
+          type="range"
+          min="0"
+          max={sliderMax}
+          step="1000"
+          value={sliderVal}
+          style={`--range-pct: ${sliderPct.toFixed(2)}%;`}
+          data-ip="slider"
+        />
+        <div class="pg-slider-ticks" data-ip="slider-ticks">
+          <span>$0</span>
+          <span>${Math.round(sliderMax / 3 / 1000)}k</span>
+          <span>${Math.round((sliderMax * 2) / 3 / 1000)}k</span>
+          <span>${Math.round(sliderMax / 1000)}k</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- P10 - P99 Milestones Table -->
+  <section class="card table-card">
+    <div class="table-head">
+      <h2 class="ip-section-title" data-ip-i18n="milestonesTitle">{labels.milestonesTitle}</h2>
+    </div>
+
+    <div class="table-scroll">
+      <div class="ip-table-inner">
+        <div class="ip-row-indicator" data-ip="row-indicator" aria-hidden="true"></div>
+        <table class="ip-table">
+        <thead>
+          <tr>
+            <th data-ip-i18n="colMilestone">{labels.colMilestone}</th>
+            <th data-ip-i18n="colTopBand">{labels.colTopBand}</th>
+            <th class="t-right" data-ip-i18n="colAnnual">{labels.colAnnual}</th>
+            <th class="t-right" data-ip-i18n="colWeekly">{labels.colWeekly}</th>
+            <th class="t-right" data-ip-i18n="colGap">{labels.colGap}</th>
+            <th class="t-right" data-ip-i18n="colStatus">{labels.colStatus}</th>
+          </tr>
+        </thead>
+        <tbody data-ip="milestones-body">
+          {(() => {
+            const reachedList = MILESTONE_PERCENTILES.filter(
+              (p) => initRes.annualIncome >= initRes.milestones[`p${p}`].annualIncome
+            );
+            const highestReached = reachedList.length > 0 ? reachedList[reachedList.length - 1] : null;
+            return MILESTONE_PERCENTILES.map((p) => {
+              const m = initRes.milestones[`p${p}`];
+              const diff = initRes.annualIncome - m.annualIncome;
+              const reached = diff >= 0;
+              const isCurrentTier = p === highestReached;
+              return (
+                <tr class={isCurrentTier ? 'is-current-tier' : ''}>
+                  <td class="t-milestone">
+                    <span class="t-num t-strong">{`P${p}`}</span>
+                    {m.isMedianAnchored && (
+                      <span class="m-note is-anchor">{labels.anchorNoteTag}</span>
+                    )}
+                  </td>
+                  <td class="t-num t-muted">{`Top ${100 - p}%`}</td>
+                  <td class="t-right t-num t-strong">{formatAudWhole(m.annualIncome)}</td>
+                  <td class="t-right t-num t-muted">{formatAud2(m.weeklyIncome)}</td>
+                  <td class={`t-right t-num ${reached ? 'is-pos' : 'is-neg'}`}>
+                    {formatSignedAudWhole(diff)}
+                  </td>
+                  <td class={`t-right t-status ${reached ? 'is-pos' : 't-muted'}`}>
+                    {reached ? labels.statusReached : labels.statusTarget}
+                  </td>
+                </tr>
+              );
+            });
+          })()}
+        </tbody>
+        </table>
+      </div>
+    </div>
+
+    <p class="ip-table-footnote" data-ip-i18n="sourceText">{labels.sourceText}</p>
+  </section>
+</div>
+
+<script>
+  import { initIncomePercentileExplorers } from '../../lib/income-percentile-ui/controller.js';
+  initIncomePercentileExplorers();
+</script>
+
+<style>
+  .ip-workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* 2-way Capsule Segmented Tabs */
+  .ip-basis-tabs {
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 999px;
+    align-self: flex-start;
+    max-width: 100%;
+  }
+
+  .ip-basis-thumb {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / 2);
+    border-radius: 999px;
+    background: var(--pill-active-bg);
+    pointer-events: none;
+    z-index: 0;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ip-basis-tabs[data-active-index='1'] .ip-basis-thumb {
+    transform: translateX(100%);
+  }
+
+  .ip-basis-btn {
+    position: relative;
+    z-index: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    padding: 8px 20px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.16s ease;
+  }
+
+  .ip-basis-btn:hover {
+    color: var(--text);
+  }
+
+  .ip-basis-btn.active {
+    color: var(--pill-active-text);
+  }
+
+  /* Primary 2-Column Bento Grid */
+  .ip-bento {
+    display: grid;
+    grid-template-columns: 356px minmax(0, 1fr);
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 860px) {
+    .ip-bento {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 24px;
+    min-width: 0;
+  }
+
+  .controls-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 18px;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .target-pct-group {
+    padding-top: 14px;
+    border-top: 1px solid var(--divider);
+  }
+
+  .label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .label-row label,
+  .group-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .unit-tag {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-3);
+  }
+
+  .big-input-wrap {
+    display: flex;
+    align-items: center;
+    background: var(--surface-2);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 11px 16px;
+    transition: border-color 0.15s ease;
+  }
+
+  .big-input-wrap:focus-within {
+    border-color: var(--card-border-strong);
+  }
+
+  .big-currency {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-3);
+    margin-right: 6px;
+    line-height: 1;
+    user-select: none;
+  }
+
+  .big-input-wrap input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 30px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    outline: none;
+  }
+
+  .quick-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .quick-row-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .quick-chip {
+    background: transparent;
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    padding: 6px 4px;
+    color: var(--text-2);
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background 0.14s, color 0.14s, border-color 0.14s;
+  }
+
+  .quick-chip:hover {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--card-border-strong);
+  }
+
+  /* Hero Card */
+  .hero-card {
+    padding: 26px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .hero-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .hero-kicker {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .hero-top-rank {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .hero-figure {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: clamp(42px, 6vw, 60px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mini-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  @media (max-width: 600px) {
+    .mini-metrics {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .mini-box {
+    background: var(--surface-2);
+    border-radius: 6px;
+    padding: 15px 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .mini-box > span {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+
+  .mini-box > strong {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .mini-box > strong.is-compact {
+    font-size: 17px;
+  }
+
+  .mini-box > strong.is-accent {
+    color: var(--accent);
+  }
+
+  .mini-box > strong.is-danger {
+    color: var(--danger);
+  }
+
+  .mini-sub {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Chart Card (matches TaxStepChartCard) */
+  .ip-chart-card {
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ip-chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+
+  .ip-chart-title {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .chart-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .legend-swatch {
+    display: inline-block;
+    width: 14px;
+    height: 2px;
+    border-radius: 2px;
+  }
+
+  .legend-swatch.is-you {
+    background: var(--accent);
+  }
+
+  .legend-swatch.is-median {
+    border-top: 2px dashed var(--warn);
+    height: 0;
+  }
+
+  .legend-swatch.is-mean {
+    border-top: 2px dashed var(--chart-super);
+    height: 0;
+  }
+
+  .ip-chart-wrap {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .ip-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .ip-svg :global(.ip-grid) {
+    stroke: var(--divider);
+    stroke-width: 1;
+  }
+
+  .ip-svg :global(.ip-axis-base) {
+    stroke: var(--card-border-strong);
+    stroke-width: 1;
+  }
+
+  .ip-svg :global(.ip-axis-label) {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 10.5px;
+    font-weight: 500;
+    fill: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ip-svg :global(.ip-area-bg) {
+    fill: var(--text);
+    fill-opacity: 0.03;
+  }
+
+  .ip-svg :global(.ip-line-bg) {
+    fill: none;
+    stroke: var(--text-3);
+    stroke-opacity: 0.38;
+    stroke-width: 1.5;
+  }
+
+  .ip-svg :global(.ip-line-active) {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+
+  .ip-svg :global(.ip-ref-line) {
+    stroke-width: 1.2;
+    stroke-dasharray: 3 3;
+  }
+
+  .ip-svg :global(.ip-ref-line.is-median) {
+    stroke: var(--warn);
+    stroke-opacity: 0.85;
+  }
+
+  .ip-svg :global(.ip-ref-line.is-mean) {
+    stroke: var(--chart-super);
+    stroke-opacity: 0.7;
+  }
+
+  .ip-svg :global(.ip-ref-label) {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ip-svg :global(.ip-ref-label.is-median) {
+    fill: var(--warn);
+  }
+
+  .ip-svg :global(.ip-user-line) {
+    stroke: var(--accent);
+    stroke-width: 1.4;
+    stroke-dasharray: 2 2;
+  }
+
+  .ip-svg :global(.ip-user-halo) {
+    fill: var(--accent);
+    fill-opacity: 0.22;
+  }
+
+  .ip-svg :global(.ip-user-dot) {
+    fill: var(--accent);
+    stroke: var(--surface);
+    stroke-width: 1.8;
+  }
+
+  /* Unified Salary Slider (exact match to TaxStepChartCard & VisualDashboard) */
+  .pg-slider-bar {
+    padding-top: 14px;
+    border-top: 1px solid var(--divider);
+  }
+
+  .pg-slider-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .pg-slider-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .pg-slider-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .pg-slider-readout {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .pg-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      var(--accent) 0%,
+      var(--accent) var(--range-pct, 26.67%),
+      var(--surface-2) var(--range-pct, 26.67%),
+      var(--surface-2) 100%
+    );
+    outline: none;
+    cursor: pointer;
+  }
+
+  .pg-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--pill-active-bg);
+    border: 2px solid var(--surface);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+    cursor: grab;
+    transition: transform 0.14s ease;
+  }
+
+  .pg-range::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+  }
+
+  .pg-range::-webkit-slider-thumb:active {
+    cursor: grabbing;
+    transform: scale(1.15);
+  }
+
+  .pg-range::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--pill-active-bg);
+    border: 2px solid var(--surface);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+    cursor: grab;
+    transition: transform 0.14s ease;
+  }
+
+  .pg-slider-ticks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Milestones Table Card */
+  .table-card {
+    padding: 20px 24px 18px;
+  }
+
+  .table-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .ip-section-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text);
+    margin: 0;
+  }
+
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .ip-table-inner {
+    position: relative;
+    min-width: 560px;
+    overflow: hidden;
+  }
+
+  .ip-row-indicator {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 0;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform, height;
+    transition:
+      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.18s ease;
+  }
+
+  .ip-row-indicator.is-visible {
+    opacity: 1;
+  }
+
+  .ip-row-indicator.no-anim {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ip-row-indicator {
+      transition: none;
+    }
+  }
+
+  .ip-table {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ip-table th {
+    text-align: left;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-3);
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--divider);
+    white-space: nowrap;
+  }
+
+  .ip-table th.t-right {
+    text-align: right;
+  }
+
+  .ip-table :global(td) {
+    padding: 11px 10px;
+    border-bottom: 1px solid var(--divider);
+    color: var(--text);
+    vertical-align: middle;
+    transition: background 0.12s ease;
+  }
+
+  .ip-table :global(tbody tr:not(.is-current-tier):hover td) {
+    background: var(--surface-2);
+  }
+
+  .ip-table :global(tbody tr.is-current-tier td) {
+    background: transparent;
+  }
+
+  .ip-table :global(tbody tr:last-child td) {
+    border-bottom: none;
+  }
+
+  .ip-table :global(.t-right) {
+    text-align: right;
+  }
+
+  .ip-table :global(.t-num) {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .ip-table :global(.t-strong) {
+    font-weight: 700;
+  }
+
+  .ip-table :global(.t-muted) {
+    color: var(--text-2);
+  }
+
+  .ip-table :global(.t-milestone) {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .ip-table :global(.m-note) {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-3);
+    white-space: nowrap;
+  }
+
+  .ip-table :global(.m-note.is-anchor) {
+    color: var(--warn);
+  }
+
+  .ip-table :global(.is-pos) {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .ip-table :global(.is-neg) {
+    color: var(--text-2);
+  }
+
+  .ip-table :global(.t-status) {
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .ip-table-footnote {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--divider);
+    font-size: 12px;
+    color: var(--text-3);
+    line-height: 1.55;
+  }
+
+  @media (max-width: 560px) {
+    .card,
+    .hero-card,
+    .ip-chart-card {
+      padding: 18px 16px;
+    }
+    .ip-basis-tabs {
+      width: 100%;
+    }
+    .ip-basis-btn {
+      font-size: 12px;
+      padding: 8px 10px;
+    }
+    .big-input-wrap input {
+      font-size: 26px;
+    }
+  }
+</style>

@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import IncomePercentileExplorer from '../../components/income-percentile/IncomePercentileExplorer.astro';
+import { getIncomePercentileLabels } from '../../lib/au/income-percentile-i18n.js';
+
+const labels = getIncomePercentileLabels('en');
+---
+<BaseLayout
+  title={labels.pageTitle}
+  description={labels.metaDescription}
+  lang="en"
+  canonicalPath="/au/income-percentile"
+  country="Australia"
+  activeNav="income-percentile"
+  footerMode="income-percentile"
+>
+  <div class="hero-block">
+    <h1 data-ip-page="heading">{labels.heading}</h1>
+  </div>
+
+  <IncomePercentileExplorer lang="en" />
+</BaseLayout>

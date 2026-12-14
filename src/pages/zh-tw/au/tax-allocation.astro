@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import TaxAllocationExplorer from '../../../components/tax-allocation/TaxAllocationExplorer.astro';
+import { getTaxAllocationLabels } from '../../../lib/au/tax-allocation-i18n.js';
+
+const labels = getTaxAllocationLabels('zh-TW');
+---
+<BaseLayout
+  title={labels.pageTitle}
+  description={labels.metaDescription}
+  lang="zh-TW"
+  canonicalPath="/zh-tw/au/tax-allocation"
+  country="澳洲"
+  activeNav="tax-allocation"
+  footerMode="tax-allocation"
+>
+  <div class="hero-block">
+    <h1 data-ta-page="heading">{labels.heading}</h1>
+  </div>
+
+  <TaxAllocationExplorer lang="zh-TW" />
+</BaseLayout>

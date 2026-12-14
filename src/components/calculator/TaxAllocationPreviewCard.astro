@@ -1,0 +1,191 @@
+---
+import { calculateTaxAllocation } from '../../lib/au/tax-allocation.js';
+import { buildTaxAllocationPreviewGeometry } from '../../lib/au/tax-allocation-charts.js';
+import { formatAudWhole } from '../../lib/au/tax-allocation-i18n.js';
+
+interface Props {
+  lang: 'en' | 'zh-TW';
+  financialYear: string;
+  residency: 'resident' | 'whm' | 'non_resident';
+  incomeTax: number;
+  annualSalary: number;
+  labels: Record<string, string>;
+}
+
+const { lang, financialYear, residency, incomeTax, annualSalary, labels } = Astro.props;
+
+const allocation = calculateTaxAllocation(Math.max(0, incomeTax || 0));
+const chart = buildTaxAllocationPreviewGeometry(allocation, lang);
+const roundedSalary = Math.round(Math.max(0, annualSalary || 0));
+const baseRoute = lang === 'zh-TW' ? '/zh-tw/au/tax-allocation' : '/au/tax-allocation';
+const ctaParams = new URLSearchParams();
+if (roundedSalary > 0) ctaParams.set('salary', String(roundedSalary));
+if (financialYear) ctaParams.set('year', financialYear);
+if (residency) ctaParams.set('residency', residency);
+const ctaHref = `${baseRoute}?${ctaParams.toString()}`;
+---
+
+<article class="card ta-preview-card" data-tax-alloc-card>
+  <div class="tap-header">
+    <h3 class="tap-title" data-i18n="taxAllocCardTitle">{labels.taxAllocCardTitle}</h3>
+    <span class="tap-badge" data-tap="badge">
+      {formatAudWhole(allocation.totals.annual)}
+    </span>
+  </div>
+
+  <div class="tap-chart-wrap">
+    <svg
+      class="tap-svg"
+      data-tap="svg"
+      viewBox={`0 0 ${chart.vbW} ${chart.vbH}`}
+      role="img"
+      aria-label={labels.taxAllocCardTitle}
+    >
+      {chart.rows.map((row) => (
+        <g>
+          <text class="tap-label" x="0" y={row.yCenter + 3.5} text-anchor="start">
+            {row.label}
+          </text>
+          <rect
+            class="tap-track"
+            x={row.barX}
+            y={row.barY}
+            width={row.barMaxW}
+            height={row.barH}
+            rx="2.5"
+          />
+          <rect
+            class="tap-fill"
+            x={row.barX}
+            y={row.barY}
+            width={row.barW}
+            height={row.barH}
+            rx="2.5"
+            style={`fill:${row.color}`}
+          />
+          <text class="tap-val" x={row.valueX} y={row.yCenter + 3.5} text-anchor="end">
+            {row.annualLabel}
+          </text>
+        </g>
+      ))}
+    </svg>
+  </div>
+
+  <div class="tap-footer">
+    <a class="tap-cta" href={ctaHref} data-tap="cta">
+      <span data-i18n="taxAllocCardCta">{labels.taxAllocCardCta}</span>
+      <svg class="tap-cta-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </a>
+  </div>
+</article>
+
+<style>
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .tap-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .tap-title {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .tap-badge {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tap-chart-wrap {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .tap-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .tap-svg :global(.tap-label) {
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 500;
+    fill: var(--text-2);
+  }
+
+  .tap-svg :global(.tap-track) {
+    fill: var(--surface-2);
+  }
+
+  .tap-svg :global(.tap-fill) {
+    transition: width 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .tap-svg :global(.tap-val) {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    fill: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tap-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 2px;
+  }
+
+  .tap-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-2);
+    padding: 2px 0;
+    transition: color 0.15s ease;
+  }
+
+  .tap-cta:hover {
+    color: var(--text);
+  }
+
+  .tap-cta:hover .tap-cta-arrow {
+    transform: translateX(2px);
+  }
+
+  .tap-cta-arrow {
+    display: block;
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+  }
+
+  @media (max-width: 560px) {
+    .card {
+      padding: 18px 18px;
+    }
+  }
+</style>
