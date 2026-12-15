@@ -30,10 +30,13 @@ export const zhCn = Object.freeze({
       'PayGauge 隐私政策：所有薪资与税务测算均在浏览器本地运行、服务器零个人数据上传；说明 localStorage 偏好设置及 Google AdSense / Analytics 第三方 Cookie 披露。',
     termsTitle: '使用条款与免责声明 | PayGauge',
     termsDescription:
-      'PayGauge 使用条款与免责声明：列明各支持国家官方公开数据来源、非专业税务或理财建议声明、统计插值误差说明与知识产权声明。',
+      'PayGauge 使用条款与免责声明：列明各国官方公开数据来源、非专业税务或理财建议声明、统计插值误差说明与知识产权声明。',
     aboutTitle: '关于 PayGauge 与联系方式 | PayGauge',
     aboutDescription:
       '了解 PayGauge — 免费、免注册、注重隐私，基于各国官方公开数据打造的薪资、税率、通胀与收入百分位测算工具。',
+    mcpTitle: 'MCP 接入 | PayGauge',
+    mcpDescription:
+      '让 Claude、ChatGPT、Cursor 通过 MCP 直接使用 PayGauge 的澳洲税务、通胀、预算与收入百分位计算。',
   }),
 
   nav: Object.freeze({
@@ -67,6 +70,7 @@ export const zhCn = Object.freeze({
       about: '关于我们',
       privacy: '隐私政策',
       terms: '使用条款',
+      mcp: 'MCP 接入',
     }),
   }),
 
@@ -143,8 +147,31 @@ export const zhCn = Object.freeze({
     stickySummaryAria: '当前薪资摘要',
     fyChip: '{fyDisplay} 财年',
     sacrificeHint: '预计节省个人所得税约 {amount} / 年',
+    sacrificeNetHint: '节省个人所得税约 {incomeTaxSaved}/年 · 扣 15% 入账税后净省约 {netTaxSaved}/年',
     concessionalWarn:
       '提醒：雇主缴纳加税前工资牺牲已超过 {fyDisplay} 年度优惠缴纳上限 {cap}（超出 {excess}）。',
+    radarTitle: '税务悬崖雷达',
+    radarSubtitle: '实时检测 ATO 税务门槛、MLS 悬崖与 Super 节税额度',
+    radarMlsTitle: 'MLS 医保附加费悬崖',
+    radarMlsInCliff: '处于 MLS 负实发区间：超过 {threshold} 门槛 {amountAbove} 即触发额外 {extraMls} 附加费（{rate}%），实发减少 {drop}，需年薪达 {breakEven} 才能回本。',
+    radarMlsApproaching: '距离 {threshold} 的 MLS 门槛（{rate}%）仅差 {distance}，跨过门槛将立刻多缴约 {extraMls}/年。',
+    radarMlsActive: '目前每年缴纳 {currentMls} MLS（{rate}%），若私人住院保险保费低于 {currentMls}/年即可省钱。',
+    radarMlsBuffer: 'Salary Sacrifice 缓冲测算：最多可缴存 {sacrifice}，扣 15% 入账税后净省税约 {netSaved}/年（可降应税所得，但 MLS 门槛仍会计入该金额）。',
+    radarMlsSafe: '距离 {threshold} 的 MLS 门槛（{rate}%）尚有 {distance}。',
+    radarBracketTitle: '下个边际税阶距离',
+    radarBracketApproaching: '距离 {nextRate}% 税阶（{nextThreshold}+）仅差 {distance}，合计边际税率将从 {currentEff}% 升至 {nextEff}%。',
+    radarBracketWithin: '距离 {nextRate}% 税阶（{nextThreshold}+）尚有 {distance}；当前边际税率 {currentRate}%（含医保税 {currentEff}%）。',
+    radarBracketTop: '已处于最高 {currentRate}% 边际税阶（{threshold}+），合计边际税率 {currentEff}%。',
+    radarSuperTitle: 'Super 节税甜蜜点',
+    radarSuperOpportunity: '距离年度 {cap} 上限尚余 {remaining}，缴存 {optimal} 扣 15% 入账税后预计净省税约 {netSaved}/年。',
+    radarSuperCapReached: '已用满当年度 {cap} 优惠缴存上限。',
+    radarSuperCapExceeded: '已超出年度 {cap} 优惠缴存上限 {excess}，超额部分可能产生额外税负。',
+    radarSuperNoOpp: '距离年度 {cap} 上限尚余 {remaining}，但当前边际税率低于或等于 15% Super 入账税。',
+    radarBadgeCritical: '悬崖警示',
+    radarBadgeWarning: '接近门槛',
+    radarBadgeOpportunity: '节税空间',
+    radarBadgeInfo: '状态正常',
+    radarApplySweetSpot: '应用 {amount}',
     superBadge: '已用 {usedPct}（上限 {cap}）',
     superEmpPart: '雇主缴纳 {amount}',
     superSacPart: '税前工资牺牲 {amount}',
@@ -457,7 +484,7 @@ export const zhCn = Object.freeze({
     privacy: Object.freeze({
       heading: '隐私政策',
       intro:
-        'PayGauge 致力于在保护个人财务隐私的前提下，帮助你快速测算各支持国家的税后工资、个人所得税、养老金缴存、通胀购买力及全国收入百分位。',
+        'PayGauge 致力于在保护个人财务隐私的前提下，帮助你快速测算各国的税后工资、个人所得税、养老金缴存、通胀购买力及全国收入百分位。',
       localCalcTitle: '100% 浏览器本地运算 — 服务器零个人数据上传',
       localCalcBody:
         '本站所有年薪、时薪、养老金、历年税率、通胀与收入百分位测算均完全在你的浏览器本地通过 JavaScript 执行。你输入的薪资金额、税务身份、助学贷款、抵扣额与税前缴存等财务数据绝不会传输至或存储于 PayGauge 服务器。',
@@ -481,7 +508,7 @@ export const zhCn = Object.freeze({
         'PayGauge 提供的所有测算结果、税率表、图表与分析均仅供一般信息参考与教育用途，不构成正式税务、会计、法律、养老金或理财建议。在做出实际报税或财务决策前，请咨询当地合格税务代理、专业会计师或所属国家税务机关。',
       sourcesTitle: '官方公开数据来源与统计估算误差免责',
       sourcesBody:
-        '本站所有计算均基于各支持国家官方公开数据构建，包括当地税务机关发布的所得税税阶与法定标准、官方统计机构发布的消费者物价指数（CPI）与雇员薪资统计，以及国家财政预算报告（例如澳洲的 ATO、ABS 与联邦预算书）。跨期通胀购买力换算、周期薪资换算年薪，以及分段线性插值与高薪 Pareto 右尾推估，与个人实际税单或未分组原始样本之间可能存在合理的舍入与统计误差。',
+        '本站所有计算均基于各国官方公开数据构建，包括当地税务机关发布的所得税税阶与法定标准、官方统计机构发布的消费者物价指数（CPI）与雇员薪资统计，以及国家财政预算报告（例如澳洲的 ATO、ABS 与联邦预算书）。跨期通胀购买力换算、周期薪资换算年薪，以及分段线性插值与高薪 Pareto 右尾推估，与个人实际税单或未分组原始样本之间可能存在合理的舍入与统计误差。',
       ipTitle: '知识产权声明',
       ipBody:
         '政府公开数据版权归属各所属国家政府机构并按其公开许可使用。PayGauge 的原创界面设计、可视化图表、计算代码与多语言文案均受知识产权法律保护，未经许可不得用于商业转载或复制。',
@@ -502,7 +529,7 @@ export const zhCn = Object.freeze({
         '所有薪资与税务计算均在浏览器本地完成，从不索取姓名、税号或雇主信息，也绝不上传你的薪资数据。',
       principleDataTitle: '立足官方公开数据',
       principleDataBody:
-        '各支持国家的税率、门槛、通胀数列、财政预算支出占比与薪资分布数据均直接整理自当地税务局、统计局与财政部公开发布文件。',
+        '各国的税率、门槛、通胀数列、财政预算支出占比与薪资分布数据均直接整理自当地税务局、统计局与财政部公开发布文件。',
       contactTitle: '联系方式与反馈',
       contactBody:
         '如发现税率更新、翻译优化建议或希望支持更多国家／功能，欢迎随时发邮件至 {contactEmail}。',
@@ -512,7 +539,7 @@ export const zhCn = Object.freeze({
       faqQ2: 'PayGauge 会保存或上传我的薪资信息吗？',
       faqA2: '不会。所有薪资、税务、养老金和通胀计算均在浏览器本地执行，服务器不会接收或存储任何个人薪资数据。',
       faqQ3: 'PayGauge 的各国税务与经济数据来自哪里？',
-      faqA3: '所有税阶、抵免额、通胀指数、收入分布与政府预算占比均来自各支持国家的官方税务机关、统计局与财政部公开文件（如澳洲采用 ATO、ABS 与联邦预算书 Budget Paper No. 1）。',
+      faqA3: '所有税阶、抵免额、通胀指数、收入分布与政府预算占比均来自各国的官方税务机关、统计局与财政部公开文件。',
       faqQ4: 'PayGauge 的测算结果可以作为正式报税或理财建议吗？',
       faqA4: '不可以。所有结果仅供一般参考与个人规划，不能替代当地合格税务代理、会计师或官方税务机关的正式评税。',
     }),
@@ -522,5 +549,36 @@ export const zhCn = Object.freeze({
       q2: '澳洲 {fyDisplay} 财年年薪 ${amount} 的雇主法定养老金（Super）有多少？',
       a2: '按 {fyDisplay} 财年法定养老金缴存比例（Superannuation Guarantee）{superPct}% 计算，年薪 ${amount} 之外雇主需额外缴纳每年 {superAnnual} 的养老金。',
     }),
+  }),
+
+  mcp: Object.freeze({
+    heading: 'MCP 接入',
+    intro: '把下方地址粘贴到 Claude、ChatGPT、Gemini、Cursor 或其他支持 MCP 的平台设置中，AI 就能直接调用 PayGauge 的计算器。',
+    endpointTitle: '端点',
+    endpointNote: 'Streamable HTTP · 无需 API Key · 不留存数据',
+    copyBtn: '复制',
+    copiedBtn: '已复制',
+    connectTitle: '设置方式',
+    claudeTitle: 'Claude',
+    claudeSteps: '自定义 → 连接器 → 添加自定义连接器，粘贴网址。',
+    chatgptTitle: 'ChatGPT',
+    chatgptSteps: '设置 → 应用与连接器 → 创建（需开启开发者模式），粘贴网址。',
+    geminiTitle: 'Gemini',
+    geminiSteps: '设置 → 个性化智能 → 关联的应用 → 连接器 → 自定义，粘贴网址。',
+    cursorTitle: 'Cursor／其他客户端',
+    cursorSteps: '加入 MCP 配置文件：',
+    toolsTitle: '工具',
+    toolSalaryDesc: '税后实发、个人所得税、Medicare、MLS、HECS-HELP、Super。',
+    toolInflationDesc: '购买力换算、实际工资涨幅（ABS CPI）。',
+    toolAllocationDesc: '你的联邦税花在哪 14 个预算项目。',
+    toolPercentileDesc: '年薪在全澳雇员中的排名。',
+    toolInsightsDesc: 'MLS 悬崖、下个税阶、Super 剩余额度。',
+    promptsTitle: '可以这样问',
+    prompt1: '年薪 $120,000，扣完税后实际到手多少？',
+    prompt2: '我的工资从 2021 年的 $80,000 涨到今年的 $100,000，跑赢通胀了吗？',
+    prompt3: '年薪 $100,000 在全国大概排第几百分位？我缴的税主要花在哪些地方？',
+    privacyTitle: '隐私与数据来源',
+    privacyStateless: '每次请求即算即回，不记录、不存储。',
+    privacySources: '数据：ATO 税率表、ABS CPI（6401.0）、ABS Employee Earnings（6337.0）、2026–27 联邦预算书。结果仅供参考，非税务建议。',
   }),
 });

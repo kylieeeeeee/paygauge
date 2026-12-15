@@ -31,10 +31,13 @@ export const vi = Object.freeze({
       'Chính sách quyền riêng tư của PayGauge: 100% tính toán lương và thuế chạy cục bộ trên trình duyệt, không tải dữ liệu cá nhân lên máy chủ; thông tin localStorage và Cookie bên thứ ba (Google AdSense & Analytics).',
     termsTitle: 'Điều Khoản Sử Dụng & Miễn Trừ Trách Nhiệm | PayGauge',
     termsDescription:
-      'Điều khoản sử dụng và miễn trừ trách nhiệm của PayGauge: nguồn dữ liệu công khai chính thức của các quốc gia hỗ trợ, tuyên bố chỉ mang tính tham khảo, sai số ước tính thống kê và quyền sở hữu trí tuệ.',
+      'Điều khoản sử dụng và miễn trừ trách nhiệm của PayGauge: nguồn dữ liệu công khai chính thức của các quốc gia, tuyên bố chỉ mang tính tham khảo, sai số ước tính thống kê và quyền sở hữu trí tuệ.',
     aboutTitle: 'Giới Thiệu PayGauge & Liên Hệ | PayGauge',
     aboutDescription:
       'Tìm hiểu về PayGauge — bộ công cụ tính lương, thuế, lạm phát và xếp hạng thu nhập miễn phí, không cần đăng ký, tôn trọng quyền riêng tư và dựa trên dữ liệu công khai chính thức.',
+    mcpTitle: 'MCP Server | PayGauge',
+    mcpDescription:
+      'Kết nối Claude, ChatGPT hoặc Cursor với các công cụ tính thuế, lạm phát, ngân sách và xếp hạng thu nhập Úc của PayGauge qua MCP.',
   }),
 
   nav: Object.freeze({
@@ -68,6 +71,7 @@ export const vi = Object.freeze({
       about: 'Giới thiệu',
       privacy: 'Quyền riêng tư',
       terms: 'Điều khoản',
+      mcp: 'MCP Server',
     }),
   }),
 
@@ -143,8 +147,31 @@ export const vi = Object.freeze({
     stickySummaryAria: 'Tóm tắt lương hiện tại',
     fyChip: 'FY {fyDisplay}',
     sacrificeHint: 'Tiết kiệm thuế ước tính: ~{amount} / năm',
+    sacrificeNetHint: 'Tiết kiệm thuế TNCN: ~{incomeTaxSaved}/năm · Tiết kiệm ròng sau 15% thuế Super: ~{netTaxSaved}/năm',
     concessionalWarn:
       'Lưu ý: Tổng khoản đóng Super ưu đãi vượt trần {fyDisplay} ({cap}) là {excess}.',
+    radarTitle: 'Radar Ngưỡng Thuế',
+    radarSubtitle: 'Cảnh báo trực tiếp ngưỡng ATO, vực thuế MLS và tối ưu Super',
+    radarMlsTitle: 'Vực thuế MLS',
+    radarMlsInCliff: 'Vùng giảm thực nhận MLS: vượt {threshold} thêm {amountAbove} phát sinh {extraMls} MLS ({rate}%). Thực nhận giảm {drop} cho đến khi lương đạt {breakEven}.',
+    radarMlsApproaching: 'Còn cách ngưỡng MLS {threshold} ({rate}%) là {distance}. Vượt ngưỡng sẽ phát sinh thêm ~{extraMls}/năm.',
+    radarMlsActive: 'Đang đóng {currentMls}/năm tiền MLS ({rate}%). Bảo hiểm nằm viện tư dưới {currentMls}/năm có thể giúp tiết kiệm.',
+    radarMlsBuffer: 'Đệm Salary Sacrifice: đóng tối đa {sacrifice} giúp tiết kiệm ròng ~{netSaved}/năm sau 15% thuế Super (giảm thu nhập chịu thuế; ngưỡng MLS vẫn cộng lại Super báo cáo).',
+    radarMlsSafe: 'Thấp hơn ngưỡng MLS {threshold} ({rate}%) là {distance}.',
+    radarBracketTitle: 'Bậc thuế biên kế tiếp',
+    radarBracketApproaching: 'Còn {distance} tới bậc thuế {nextRate}% ({nextThreshold}+). Thuế suất biên kết hợp tăng từ {currentEff}% lên {nextEff}%.',
+    radarBracketWithin: 'Còn {distance} tới bậc thuế {nextRate}% ({nextThreshold}+). Mức hiện tại: {currentRate}% ({currentEff}% gồm Medicare).',
+    radarBracketTop: 'Đang ở bậc thuế biên cao nhất {currentRate}% ({threshold}+). Thuế suất biên hiệu dụng: {currentEff}%.',
+    radarSuperTitle: 'Điểm tối ưu Super ưu đãi',
+    radarSuperOpportunity: 'Còn trống {remaining} dưới trần {cap}. Trích {optimal} giúp tiết kiệm ròng ~{netSaved}/năm sau 15% thuế Super.',
+    radarSuperCapReached: 'Đã sử dụng hết trần Super ưu đãi ({cap}) của năm tài chính.',
+    radarSuperCapExceeded: 'Vượt trần Super ưu đãi {cap} là {excess}. Phần vượt có thể bị đánh thuế bổ sung.',
+    radarSuperNoOpp: 'Còn {remaining} dưới trần {cap}, nhưng bậc thuế hiện tại không cao hơn 15% thuế đầu vào Super.',
+    radarBadgeCritical: 'Cảnh báo MLS',
+    radarBadgeWarning: 'Gần ngưỡng',
+    radarBadgeOpportunity: 'Cơ hội giảm thuế',
+    radarBadgeInfo: 'Ổn định',
+    radarApplySweetSpot: 'Áp dụng {amount}',
     superBadge: 'Đã dùng {usedPct} / trần {cap}',
     superEmpPart: 'Chủ đóng {amount}',
     superSacPart: 'Trích thêm {amount}',
@@ -457,7 +484,7 @@ export const vi = Object.freeze({
     privacy: Object.freeze({
       heading: 'Chính Sách Quyền Riêng Tư',
       intro:
-        'PayGauge được xây dựng để giúp bạn ước tính lương thực nhận, thuế thu nhập, đóng góp hưu trí, lạm phát và xếp hạng thu nhập tại các quốc gia được hỗ trợ mà không xâm phạm quyền riêng tư tài chính của bạn.',
+        'PayGauge được xây dựng để giúp bạn ước tính lương thực nhận, thuế thu nhập, đóng góp hưu trí, lạm phát và xếp hạng thu nhập tại các quốc gia mà không xâm phạm quyền riêng tư tài chính của bạn.',
       localCalcTitle: '100% Tính Toán Trên Trình Duyệt — Không Tải Dữ Liệu Cá Nhân Lên Máy Chủ',
       localCalcBody:
         'Mọi phép tính lương năm, lương giờ, hưu trí, biểu thuế, lạm phát và phân vị thu nhập đều chạy hoàn toàn cục bộ trên trình duyệt của bạn bằng JavaScript. Con số thu nhập, tình trạng cư trú thuế, khoản vay học phí, khoản khấu trừ và khoản đóng góp trước thuế bạn nhập không bao giờ được gửi tới hoặc lưu trên máy chủ PayGauge.',
@@ -483,7 +510,7 @@ export const vi = Object.freeze({
         'Tất cả công cụ tính toán, bảng thuế, biểu đồ và số liệu ước tính trên PayGauge chỉ phục vụ mục đích tham khảo thông tin chung và giáo dục, không cấu thành tư vấn chính thức về thuế, kế toán, pháp lý, hưu trí hay tài chính. Trước khi đưa ra quyết định thuế hoặc tài chính, hãy tham khảo chuyên gia thuế được cấp phép, kế toán viên hoặc cơ quan thuế tại quốc gia tương ứng.',
       sourcesTitle: 'Nguồn Dữ Liệu Công Khai Chính Thức & Sai Số Ước Tính',
       sourcesBody:
-        'Các phép tính dựa trên dữ liệu công khai của cơ quan nhà nước tại từng quốc gia được hỗ trợ, bao gồm biểu thuế từ cơ quan thuế quốc gia, chỉ số giá tiêu dùng (CPI) và thống kê thu nhập từ cơ quan thống kê, cùng tài liệu ngân sách chính phủ (ví dụ tại Úc là ATO, ABS và Ngân sách Liên bang). Quy đổi sức mua lạm phát nhiều giai đoạn, quy đổi lương theo kỳ sang năm và nội suy thống kê (nội suy tuyến tính từng đoạn và đuôi phải Pareto) luôn tồn tại sai số làm tròn và thống kê hợp lý so với quyết toán cá nhân hoặc dữ liệu vi mô gốc.',
+        'Các phép tính dựa trên dữ liệu công khai của cơ quan nhà nước tại từng quốc gia, bao gồm biểu thuế từ cơ quan thuế quốc gia, chỉ số giá tiêu dùng (CPI) và thống kê thu nhập từ cơ quan thống kê, cùng tài liệu ngân sách chính phủ (ví dụ tại Úc là ATO, ABS và Ngân sách Liên bang). Quy đổi sức mua lạm phát nhiều giai đoạn, quy đổi lương theo kỳ sang năm và nội suy thống kê (nội suy tuyến tính từng đoạn và đuôi phải Pareto) luôn tồn tại sai số làm tròn và thống kê hợp lý so với quyết toán cá nhân hoặc dữ liệu vi mô gốc.',
       ipTitle: 'Quyền Sở Hữu Trí Tuệ',
       ipBody:
         'Bản quyền dữ liệu công khai thuộc về chính phủ và cơ quan công quyền của từng quốc gia theo giấy phép mở tương ứng. Thiết kế giao diện, biểu đồ trực quan, mã nguồn tính toán và nội dung đa ngôn ngữ nguyên bản của PayGauge được bảo vệ theo luật bản quyền và không được sao chép thương mại khi chưa có sự đồng ý.',
@@ -504,7 +531,7 @@ export const vi = Object.freeze({
         'Mọi tính toán lương và thuế chạy cục bộ ngay trên trình duyệt của bạn. Chúng tôi không yêu cầu họ tên, mã số thuế hay thông tin chủ lao động, và không bao giờ tải mức lương của bạn lên máy chủ.',
       principleDataTitle: 'Dựa Trên Dữ Liệu Công Khai Chính Thức',
       principleDataBody:
-        'Biểu thuế, ngưỡng miễn giảm, chuỗi lạm phát, tỷ trọng ngân sách và phân phối lương được tổng hợp trực tiếp từ tài liệu công bố của cơ quan thuế, thống kê và tài chính của từng quốc gia hỗ trợ.',
+        'Biểu thuế, ngưỡng miễn giảm, chuỗi lạm phát, tỷ trọng ngân sách và phân phối lương được tổng hợp trực tiếp từ tài liệu công bố của cơ quan thuế, thống kê và tài chính của từng quốc gia.',
       contactTitle: 'Liên Hệ & Góp Ý',
       contactBody:
         'Nếu bạn phát hiện cập nhật thuế mới, muốn góp ý bản dịch hoặc đề xuất thêm quốc gia/tính năng, hãy gửi email tới {contactEmail}.',
@@ -514,7 +541,7 @@ export const vi = Object.freeze({
       faqQ2: 'PayGauge có lưu trữ hay tải thông tin lương của tôi lên máy chủ không?',
       faqA2: 'Không. Toàn bộ phép tính lương, thuế, hưu trí và lạm phát chạy 100% cục bộ trên trình duyệt của bạn và không gửi dữ liệu lên máy chủ PayGauge.',
       faqQ3: 'Dữ liệu thuế và kinh tế các quốc gia trên PayGauge lấy từ đâu?',
-      faqA3: 'Từ biểu thuế chính thức của cơ quan thuế, số liệu lạm phát và thu nhập của cơ quan thống kê cùng tài liệu ngân sách của từng quốc gia hỗ trợ (ví dụ tại Úc là ATO, ABS và Budget Paper No. 1).',
+      faqA3: 'Từ biểu thuế chính thức của cơ quan thuế, số liệu lạm phát và thu nhập của cơ quan thống kê cùng tài liệu ngân sách của từng quốc gia.',
       faqQ4: 'Kết quả từ PayGauge có phải tư vấn thuế hay tài chính chính thức không?',
       faqA4: 'Không. Kết quả chỉ mang tính ước tính tham khảo chung và không thay thế chuyên gia thuế được cấp phép, kế toán viên hoặc quyết toán chính thức của cơ quan thuế.',
     }),
@@ -524,5 +551,36 @@ export const vi = Object.freeze({
       q2: 'Mức lương ${amount} năm tài chính {fyDisplay} được đóng bao nhiêu quỹ hưu trí (Super)?',
       a2: 'Theo tỷ lệ Superannuation Guarantee bắt buộc {superPct}% của FY {fyDisplay}, chủ lao động sẽ đóng thêm {superAnnual}/năm vào quỹ Super ngoài mức lương cơ bản ${amount}.',
     }),
+  }),
+
+  mcp: Object.freeze({
+    heading: 'MCP Server',
+    intro: 'Dán URL bên dưới vào phần cài đặt MCP của Claude, ChatGPT, Gemini, Cursor hoặc bất kỳ nền tảng hỗ trợ MCP nào để AI gọi trực tiếp công cụ của PayGauge.',
+    endpointTitle: 'Endpoint',
+    endpointNote: 'Streamable HTTP · không cần API key · không lưu dữ liệu',
+    copyBtn: 'Sao chép',
+    copiedBtn: 'Đã sao chép',
+    connectTitle: 'Cài đặt',
+    claudeTitle: 'Claude',
+    claudeSteps: 'Tùy chỉnh → Trình kết nối → Thêm trình kết nối tùy chỉnh, dán URL vào.',
+    chatgptTitle: 'ChatGPT',
+    chatgptSteps: 'Cài đặt → Ứng dụng & Trình kết nối → Tạo (Chế độ nhà phát triển), dán URL vào.',
+    geminiTitle: 'Gemini',
+    geminiSteps: 'Cài đặt → Trí tuệ cá nhân hóa → Ứng dụng đã kết nối → Trình kết nối → Tùy chỉnh, dán URL vào.',
+    cursorTitle: 'Cursor / ứng dụng khác',
+    cursorSteps: 'Thêm vào file cấu hình MCP:',
+    toolsTitle: 'Công cụ',
+    toolSalaryDesc: 'Lương thực nhận, thuế, Medicare, MLS, HECS-HELP và Super.',
+    toolInflationDesc: 'Sức mua và mức tăng lương thực tế (ABS CPI).',
+    toolAllocationDesc: 'Thuế liên bang của bạn được chi vào 14 lĩnh vực nào.',
+    toolPercentileDesc: 'Mức lương của bạn xếp hạng thế nào ở Úc.',
+    toolInsightsDesc: 'Ngưỡng MLS, bậc thuế tiếp theo, hạn mức Super còn lại.',
+    promptsTitle: 'Thử hỏi',
+    prompt1: 'Với mức lương $120,000, số tiền thực nhận sau thuế là bao nhiêu?',
+    prompt2: 'Lương tôi tăng từ $80,000 năm 2021 lên $100,000 hiện tại, có thắng lạm phát không?',
+    prompt3: 'Mức lương $100,000 nằm ở phân vị thu nhập nào và tiền thuế của tôi đi về đâu?',
+    privacyTitle: 'Quyền riêng tư & nguồn',
+    privacyStateless: 'Mỗi yêu cầu được tính và trả về ngay. Không ghi lại, không lưu trữ.',
+    privacySources: 'Dữ liệu: bảng thuế ATO, ABS CPI (6401.0), ABS Employee Earnings (6337.0), Ngân sách 2026–27. Chỉ là ước tính, không phải tư vấn thuế.',
   }),
 });

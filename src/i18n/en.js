@@ -29,10 +29,13 @@ export const en = Object.freeze({
       'PayGauge Privacy Policy: 100% browser-side salary and tax calculations with zero server uploads, minimal localStorage preferences, and Google AdSense & Analytics cookie disclosures.',
     termsTitle: 'Terms of Use & Disclaimer | PayGauge',
     termsDescription:
-      'PayGauge Terms of Use and Disclaimer: official public government data sources across supported countries, informational-use disclaimer, estimation tolerances, and intellectual property terms.',
+      'PayGauge Terms of Use and Disclaimer: official public government data sources, informational-use disclaimer, estimation tolerances, and intellectual property terms.',
     aboutTitle: 'About PayGauge & Contact | PayGauge',
     aboutDescription:
       'Learn about PayGauge — free, no-registration, privacy-first salary, tax, inflation, and income distribution calculators built on official public datasets.',
+    mcpTitle: 'MCP Server | PayGauge',
+    mcpDescription:
+      'Connect Claude, ChatGPT or Cursor to PayGauge\'s Australian tax, inflation, budget and income percentile calculators via MCP.',
   }),
 
   nav: Object.freeze({
@@ -64,6 +67,7 @@ export const en = Object.freeze({
     legalPage: 'PayGauge — Free, privacy-first pay & tax calculators built on official public data.',
     legal: Object.freeze({
       about: 'About',
+      mcp: 'MCP Server',
       privacy: 'Privacy',
       terms: 'Terms',
     }),
@@ -142,7 +146,30 @@ export const en = Object.freeze({
     stickySummaryAria: 'Current salary summary',
     fyChip: 'FY {fyDisplay}',
     sacrificeHint: 'Est. income tax saved: ~{amount} / yr',
+    sacrificeNetHint: 'Income tax saved: ~{incomeTaxSaved}/yr · Net saved after 15% super tax: ~{netTaxSaved}/yr',
     concessionalWarn: 'Note: Total concessional super exceeds the {fyDisplay} cap of {cap} by {excess}.',
+    radarTitle: 'Tax Cliff Radar',
+    radarSubtitle: 'Live ATO threshold, MLS cliff & super optimization alerts',
+    radarMlsTitle: 'MLS Cliff',
+    radarMlsInCliff: 'In MLS dead zone: {amountAbove} over {threshold} triggers {extraMls} extra MLS ({rate}%). Net pay drops {drop} until gross reaches {breakEven}.',
+    radarMlsApproaching: '{distance} below the {threshold} MLS threshold ({rate}%). Crossing adds ~{extraMls}/yr in MLS.',
+    radarMlsActive: 'Paying {currentMls}/yr MLS ({rate}%). Private hospital cover under {currentMls}/yr saves money.',
+    radarMlsBuffer: 'Super sacrifice buffer: up to {sacrifice} saves ~{netSaved}/yr net after 15% super tax (reduces taxable income; MLS threshold still counts reportable super).',
+    radarMlsSafe: '{distance} below the {threshold} MLS threshold ({rate}%).',
+    radarBracketTitle: 'Next Marginal Tax Bracket',
+    radarBracketApproaching: '{distance} below the {nextRate}% bracket ({nextThreshold}+). Combined marginal rate rises from {currentEff}% to {nextEff}%.',
+    radarBracketWithin: '{distance} below the {nextRate}% bracket ({nextThreshold}+). Current rate: {currentRate}% (effective {currentEff}% with Medicare).',
+    radarBracketTop: 'In the top {currentRate}% marginal bracket ({threshold}+). Effective marginal rate: {currentEff}%.',
+    radarSuperTitle: 'Super Concessional Sweet Spot',
+    radarSuperOpportunity: '{remaining} remaining under the {cap} cap. Sacrificing {optimal} saves ~{netSaved}/yr net after 15% super tax.',
+    radarSuperCapReached: 'Concessional super cap ({cap}) is fully utilised.',
+    radarSuperCapExceeded: 'Exceeds the {cap} concessional cap by {excess}. Excess contributions may attract extra tax.',
+    radarSuperNoOpp: '{remaining} remaining under the {cap} cap; current marginal rate is at or below the 15% super entry tax.',
+    radarBadgeCritical: 'Cliff Alert',
+    radarBadgeWarning: 'Heads Up',
+    radarBadgeOpportunity: 'Tax Saving',
+    radarBadgeInfo: 'On Track',
+    radarApplySweetSpot: 'Apply {amount}',
     superBadge: '{usedPct} of {cap} cap',
     superEmpPart: 'Employer {amount}',
     superSacPart: 'Sacrifice {amount}',
@@ -455,7 +482,7 @@ export const en = Object.freeze({
     privacy: Object.freeze({
       heading: 'Privacy Policy',
       intro:
-        'PayGauge is designed to help you estimate take-home pay, taxes, retirement contributions, inflation, and income percentiles across supported countries without compromising your personal financial privacy.',
+        'PayGauge is designed to help you estimate take-home pay, taxes, retirement contributions, inflation, and income percentiles without compromising your personal financial privacy.',
       localCalcTitle: '100% Local Browser Calculations — Zero Personal Data Uploads',
       localCalcBody:
         'Every salary, hourly wage, retirement contribution, tax rate, inflation, and income percentile calculation runs entirely inside your web browser using client-side JavaScript. Your entered income figures, tax status, loan repayments, deductions, and pre-tax contributions are never transmitted to or stored on PayGauge servers.',
@@ -481,7 +508,7 @@ export const en = Object.freeze({
         'All calculators, tables, charts, and estimates on PayGauge are provided strictly for general informational and educational purposes. Nothing on this site constitutes formal taxation, accounting, financial, retirement, or legal advice. Before making financial or tax decisions, consult a qualified tax professional, accountant, or the relevant national tax authority.',
       sourcesTitle: 'Official Public Data Sources & Estimation Tolerances',
       sourcesBody:
-        'Calculations are derived from publicly available official government datasets in each supported country — for example, national tax authority schedules (such as the ATO in Australia), official statistical agencies (such as ABS CPI and Employee Earnings releases), and national government budget papers. Cross-period inflation projections, periodic-to-annual earnings conversions, and statistical interpolation (including piecewise-linear bracket interpolation and Pareto high-income tail estimates) inherently involve reasonable rounding and estimation tolerances compared with individual tax assessments or raw microdata.',
+        'Calculations are derived from publicly available official government datasets in each country — for example, national tax authority schedules (such as the ATO in Australia), official statistical agencies (such as ABS CPI and Employee Earnings releases), and national government budget papers. Cross-period inflation projections, periodic-to-annual earnings conversions, and statistical interpolation (including piecewise-linear bracket interpolation and Pareto high-income tail estimates) inherently involve reasonable rounding and estimation tolerances compared with individual tax assessments or raw microdata.',
       ipTitle: 'Intellectual Property',
       ipBody:
         'Official government data remains the copyright of the respective national governments and agencies under their public licences. PayGauge’s original interface design, visualizations, calculation software, and localized copy are protected by applicable copyright laws and may not be republished commercially without permission.',
@@ -502,7 +529,7 @@ export const en = Object.freeze({
         'All salary and tax calculations execute locally in your browser. We never ask for your name, tax ID, or employer details, and we never upload your salary inputs to a server.',
       principleDataTitle: 'Grounded in Official Public Data',
       principleDataBody:
-        'Tax brackets, thresholds, inflation indices, government spending shares, and earnings distributions are compiled directly from official public agencies in each supported country.',
+        'Tax brackets, thresholds, inflation indices, government spending shares, and earnings distributions are compiled directly from official public agencies in each country.',
       contactTitle: 'Contact & Feedback',
       contactBody:
         'Spot an updated tax threshold, translation improvement, or country/feature suggestion? Reach out anytime at {contactEmail}.',
@@ -515,7 +542,7 @@ export const en = Object.freeze({
         'No. All salary, tax, retirement, and inflation calculations run 100% locally in your web browser. Your entered numbers are never uploaded to PayGauge servers.',
       faqQ3: 'Where do PayGauge’s tax and economic datasets come from?',
       faqA3:
-        'All rates, brackets, inflation series, earnings distributions, and public spending breakdowns are sourced directly from official tax authorities, national statistical bureaus, and treasury budget documents for each supported country (e.g. ATO, ABS, and Treasury for Australia).',
+        'All rates, brackets, inflation series, earnings distributions, and public spending breakdowns are sourced directly from official tax authorities, national statistical bureaus, and treasury budget documents.',
       faqQ4: 'Does PayGauge provide official tax or financial advice?',
       faqA4:
         'No. PayGauge provides general estimates for informational and planning purposes only and does not replace a qualified tax agent, accountant, or official tax authority assessment.',
@@ -526,5 +553,36 @@ export const en = Object.freeze({
       q2: 'How much Superannuation do you get on a ${amount} salary in FY {fyDisplay}?',
       a2: 'At the FY {fyDisplay} statutory Superannuation Guarantee rate of {superPct}%, an employer pays {superAnnual} per year in Super on top of a ${amount} base salary.',
     }),
+  }),
+
+  mcp: Object.freeze({
+    heading: 'MCP Server',
+    intro: 'Paste the URL below into the MCP settings of Claude, ChatGPT, Gemini, Cursor, or any MCP-compatible app so your AI can call PayGauge calculators directly.',
+    endpointTitle: 'Endpoint',
+    endpointNote: 'Streamable HTTP · no API key · nothing stored',
+    copyBtn: 'Copy',
+    copiedBtn: 'Copied',
+    connectTitle: 'Setup',
+    claudeTitle: 'Claude',
+    claudeSteps: 'Customize → Connectors → Add custom connector, then paste the URL.',
+    chatgptTitle: 'ChatGPT',
+    chatgptSteps: 'Settings → Apps & Connectors → Create (Developer mode), then paste the URL.',
+    geminiTitle: 'Gemini',
+    geminiSteps: 'Settings → Personal Intelligence → Connected Apps → Connectors → Custom, then paste the URL.',
+    cursorTitle: 'Cursor / other clients',
+    cursorSteps: 'Add this to your MCP config:',
+    toolsTitle: 'Tools',
+    toolSalaryDesc: 'Take-home pay, income tax, Medicare, MLS, HECS-HELP and super.',
+    toolInflationDesc: 'Purchasing power and real wage change (ABS CPI).',
+    toolAllocationDesc: 'Where your federal tax goes, across 14 budget areas.',
+    toolPercentileDesc: 'Where your salary ranks among Australian employees.',
+    toolInsightsDesc: 'MLS cliffs, next tax bracket and super headroom.',
+    promptsTitle: 'Try asking',
+    prompt1: 'On a $120,000 salary, how much do I actually take home after tax?',
+    prompt2: 'My salary went from $80,000 in 2021 to $100,000 now — did it beat inflation?',
+    prompt3: 'What income percentile is $100,000, and where do my tax dollars go?',
+    privacyTitle: 'Privacy & sources',
+    privacyStateless: 'Each request is calculated and returned straight away. Nothing is logged or stored.',
+    privacySources: 'Data: ATO tax tables, ABS CPI (6401.0), ABS Employee Earnings (6337.0), Budget 2026–27 Paper No. 1. Estimates only, not tax advice.',
   }),
 });

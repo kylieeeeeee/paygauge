@@ -17,6 +17,7 @@ import {
   parseFormattedNumber,
   setFormattedInputValue,
 } from '../format-number-input.js';
+import { commitRecentSalary, renderRecentSalaryChips } from '../recent-salaries.js';
 import {
   formatConcessionalWarning,
   formatSacrificeHint,
@@ -28,43 +29,7 @@ import { createTaxBracketCardController } from './tax-bracket-card.js';
 import { createInflationPreviewCardController } from './inflation-preview-card.js';
 import { createTaxAllocationPreviewCardController } from './tax-allocation-preview-card.js';
 import { createIncomePercentilePreviewCardController } from './income-percentile-preview-card.js';
-
-const RECENT_STORAGE_KEY = 'au-pay-recent-salaries';
-const MAX_RECENT = 4;
-
-function loadRecentHistory() {
-  try {
-    const raw = localStorage.getItem(RECENT_STORAGE_KEY);
-    if (!raw) return { annual: [], hourly: [] };
-    const parsed = JSON.parse(raw);
-    return {
-      annual: Array.isArray(parsed?.annual)
-        ? parsed.annual
-            .filter((n) => typeof n === 'number' && Number.isFinite(n) && n > 0)
-            .slice(0, MAX_RECENT)
-        : [],
-      hourly: Array.isArray(parsed?.hourly)
-        ? parsed.hourly
-            .filter((n) => typeof n === 'number' && Number.isFinite(n) && n > 0)
-            .slice(0, MAX_RECENT)
-        : [],
-    };
-  } catch {
-    return { annual: [], hourly: [] };
-  }
-}
-
-function saveRecentHistory(history) {
-  try {
-    localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(history));
-  } catch {
-    // Ignore storage errors (e.g. private browsing)
-  }
-}
-
-function formatChipAmount(val) {
-  return '$' + val.toLocaleString('en-AU', { maximumFractionDigits: 2 });
-}
+import { createTaxCliffRadarController } from './tax-cliff-radar-card.js';
 
 function initSingleCalculator(root) {
   if (root.dataset.calcInitialized === 'true') return;
@@ -137,6 +102,7 @@ function initSingleCalculator(root) {
   const inflationCard = createInflationPreviewCardController(root);
   const taxAllocCard = createTaxAllocationPreviewCardController(root);
   const incomePctCard = createIncomePercentilePreviewCardController(root);
+  const radarCard = createTaxCliffRadarController(root);
 
   const dashboard = createVisualDashboardController(root, {
     onSliderInput(val) {
@@ -264,45 +230,16 @@ function initSingleCalculator(root) {
   }
 
   function renderRecent() {
-    if (!elRecentRow) return;
-    const history = loadRecentHistory();
-    const list = history[mode] || [];
-    elRecentRow.innerHTML = '';
-
-    if (list.length === 0) {
-      elRecentRow.style.display = 'none';
-      return;
-    }
-
-    list.forEach((val) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'quick-chip';
-      const formatted = formatChipAmount(val);
-      btn.textContent = formatted;
-      btn.title = formatted;
-      btn.addEventListener('click', () => {
-        clearTimeout(recordTimer);
-        hasUserEdited = false;
-        if (elAmount) setFormattedInputValue(elAmount, val);
-        update();
-      });
-      elRecentRow.appendChild(btn);
+    renderRecentSalaryChips(elRecentRow, mode, (val) => {
+      clearTimeout(recordTimer);
+      hasUserEdited = false;
+      if (elAmount) setFormattedInputValue(elAmount, val);
+      update();
     });
-
-    elRecentRow.style.display = '';
   }
 
   function commitRecent(targetMode, rawVal) {
-    const num = parseFormattedNumber(rawVal);
-    if (!Number.isFinite(num) || num <= 0) return;
-
-    const history = loadRecentHistory();
-    const prev = history[targetMode] || [];
-    history[targetMode] = [num, ...prev.filter((n) => n !== num)].slice(0, MAX_RECENT);
-    saveRecentHistory(history);
-
-    if (targetMode === mode) {
+    if (commitRecentSalary(targetMode, rawVal) && targetMode === mode) {
       renderRecent();
     }
   }
@@ -420,11 +357,18 @@ function initSingleCalculator(root) {
 
     syncYearLabels(financialYear, res.flags.superRateUsed);
 
-    // Salary sacrifice gentle tax savings hint
+    // Salary sacrifice live tax savings hint (income tax saved + net saved after 15% super tax)
     if (elSacrificeHint) {
-      const savings = getSalarySacrificeSavings(calcInput, res);
-      if (savings.salarySacrifice > 0 && savings.incomeTaxSaved > 0) {
-        elSacrificeHint.textContent = formatSacrificeHint(currentLang, savings.incomeTaxSaved);
+      const savings = res.salarySacrificeSavings || getSalarySacrificeSavings(calcInput, res);
+      if (savings && savings.salarySacrifice > 0) {
+        const { t } = useTranslations(currentLang);
+        elSacrificeHint.textContent =
+          savings.netTaxSaved !== undefined
+            ? t('calculator.sacrificeNetHint', {
+                incomeTaxSaved: formatAud(savings.incomeTaxSaved),
+                netTaxSaved: formatAud(savings.netTaxSaved),
+              })
+            : formatSacrificeHint(currentLang, savings.incomeTaxSaved);
         elSacrificeHint.style.display = '';
       } else {
         elSacrificeHint.style.display = 'none';
@@ -498,6 +442,13 @@ function initSingleCalculator(root) {
       setOut(`net-${k}`, formatAud(p.netPay));
       setOut(`sup-${k}`, formatAud(p.superannuation));
     }
+
+    // Tax Cliff Radar: MLS cliff, next marginal bracket & Super concessional sweet spot
+    radarCard.update({
+      lang: currentLang,
+      calcInput,
+      res,
+    });
 
     // Layer 2: Visual Dashboard (slider mirrors annual input directly when in annual mode)
     const sliderValue =

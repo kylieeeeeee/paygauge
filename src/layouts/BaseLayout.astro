@@ -58,7 +58,10 @@ const alternateLinks = getAlternateLinks(strippedPath, siteOrigin);
 
 const resolvedNav =
   activeNav ??
-  (strippedPath === '/privacy' || strippedPath === '/terms' || strippedPath === '/about'
+  (strippedPath === '/privacy' ||
+  strippedPath === '/terms' ||
+  strippedPath === '/about' ||
+  strippedPath === '/mcp'
     ? 'none'
     : strippedPath.startsWith('/au/tax-allocation')
       ? 'tax-allocation'
@@ -114,6 +117,7 @@ const footerKey =
 
 const legalPages = [
   { id: 'about', basePath: '/about' },
+  { id: 'mcp', basePath: '/mcp' },
   { id: 'privacy', basePath: '/privacy' },
   { id: 'terms', basePath: '/terms' },
 ];

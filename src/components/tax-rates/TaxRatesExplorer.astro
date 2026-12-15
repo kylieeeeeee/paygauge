@@ -143,12 +143,8 @@ const initBackHref = `${baseCalcHref}?salary=${Math.round(initSnapshot.salary)}&
             data-tr="salary"
           />
         </div>
-        <div class="quick-row">
-          <button type="button" class="quick-chip" data-tr-chip="45000">$45k</button>
-          <button type="button" class="quick-chip" data-tr-chip="80000">$80k</button>
-          <button type="button" class="quick-chip" data-tr-chip="110000">$110k</button>
-          <button type="button" class="quick-chip" data-tr-chip="190000">$190k</button>
-        </div>
+        <!-- Recent salary quick chips (shared across calculators, up to 4, newest first) -->
+        <div class="quick-row" data-el="recent-row" style="display:none;"></div>
       </div>
     </div>
 
@@ -366,7 +362,7 @@ const initBackHref = `${baseCalcHref}?salary=${Math.round(initSnapshot.salary)}&
     margin-top: 8px;
   }
 
-  .quick-chip {
+  .quick-row :global(.quick-chip) {
     border: 1px solid var(--card-border);
     background: transparent;
     color: var(--text-2);
@@ -383,7 +379,7 @@ const initBackHref = `${baseCalcHref}?salary=${Math.round(initSnapshot.salary)}&
     transition: background 0.15s, color 0.15s, border-color 0.15s;
   }
 
-  .quick-chip:hover {
+  .quick-row :global(.quick-chip:hover) {
     background: var(--surface-2);
     color: var(--text);
     border-color: var(--card-border-strong);

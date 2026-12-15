@@ -31,10 +31,13 @@ export const id = Object.freeze({
       'Kebijakan Privasi PayGauge: 100% perhitungan gaji dan pajak berjalan lokal di browser tanpa unggah data pribadi ke server, penggunaan minimal localStorage, serta keterbukaan cookie Google AdSense & Analytics.',
     termsTitle: 'Ketentuan Penggunaan & Penafian | PayGauge',
     termsDescription:
-      'Ketentuan Penggunaan & Penafian PayGauge: sumber data publik resmi di negara yang didukung, penafian informasi umum, toleransi estimasi statistik, dan hak kekayaan intelektual.',
+      'Ketentuan Penggunaan & Penafian PayGauge: sumber data publik resmi di setiap negara, penafian informasi umum, toleransi estimasi statistik, dan hak kekayaan intelektual.',
     aboutTitle: 'Tentang PayGauge & Kontak | PayGauge',
     aboutDescription:
       'Kenali PayGauge — rangkaian kalkulator gaji, pajak, inflasi, dan persentil pendapatan yang gratis, tanpa registrasi, mengutamakan privasi, dan berbasis data publik resmi.',
+    mcpTitle: 'MCP Server | PayGauge',
+    mcpDescription:
+      'Hubungkan Claude, ChatGPT, atau Cursor ke kalkulator pajak, inflasi, anggaran, dan persentil pendapatan Australia dari PayGauge lewat MCP.',
   }),
 
   nav: Object.freeze({
@@ -68,6 +71,7 @@ export const id = Object.freeze({
       about: 'Tentang',
       privacy: 'Privasi',
       terms: 'Ketentuan',
+      mcp: 'MCP Server',
     }),
   }),
 
@@ -143,8 +147,31 @@ export const id = Object.freeze({
     stickySummaryAria: 'Ringkasan gaji saat ini',
     fyChip: 'FY {fyDisplay}',
     sacrificeHint: 'Estimasi hemat pajak: ~{amount} / thn',
+    sacrificeNetHint: 'Hemat pajak penghasilan: ~{incomeTaxSaved}/thn · Hemat bersih setelah pajak Super 15%: ~{netTaxSaved}/thn',
     concessionalWarn:
       'Catatan: Total kontribusi Super konsesional melebihi batas {fyDisplay} ({cap}) sebesar {excess}.',
+    radarTitle: 'Radar Ambang Pajak',
+    radarSubtitle: 'Peringatan langsung ambang ATO, jurang MLS & optimasi Super',
+    radarMlsTitle: 'Jurang MLS',
+    radarMlsInCliff: 'Zona penurunan gaji bersih MLS: melampaui {threshold} sebesar {amountAbove} memicu MLS tambahan {extraMls} ({rate}%). Gaji bersih turun {drop} hingga gaji mencapai {breakEven}.',
+    radarMlsApproaching: '{distance} di bawah ambang MLS {threshold} ({rate}%). Melampauinya menambah ~{extraMls}/thn MLS.',
+    radarMlsActive: 'Membayar MLS {currentMls}/thn ({rate}%). Asuransi rawat inap swasta di bawah {currentMls}/thn bisa lebih hemat.',
+    radarMlsBuffer: 'Penyangga Salary Sacrifice: kontribusi hingga {sacrifice} menghemat bersih ~{netSaved}/thn setelah pajak Super 15% (mengurangi penghasilan kena pajak; ambang MLS tetap menghitung Super terlapor).',
+    radarMlsSafe: '{distance} di bawah ambang MLS {threshold} ({rate}%).',
+    radarBracketTitle: 'Lapisan Pajak Marginal Berikutnya',
+    radarBracketApproaching: '{distance} menuju lapisan {nextRate}% ({nextThreshold}+). Tarif marginal gabungan naik dari {currentEff}% ke {nextEff}%.',
+    radarBracketWithin: '{distance} di bawah lapisan {nextRate}% ({nextThreshold}+). Tarif saat ini: {currentRate}% ({currentEff}% termasuk Medicare).',
+    radarBracketTop: 'Berada di lapisan marginal tertinggi {currentRate}% ({threshold}+). Tarif marginal efektif: {currentEff}%.',
+    radarSuperTitle: 'Titik Optimal Super Konsesional',
+    radarSuperOpportunity: 'Tersisa {remaining} di bawah batas {cap}. Salary sacrifice {optimal} menghemat bersih ~{netSaved}/thn setelah pajak Super 15%.',
+    radarSuperCapReached: 'Batas konsesional Super ({cap}) tahun ini telah terpakai penuh.',
+    radarSuperCapExceeded: 'Melebihi batas konsesional {cap} sebesar {excess}. Kelebihan kontribusi dapat dikenakan pajak tambahan.',
+    radarSuperNoOpp: 'Tersisa {remaining} di bawah batas {cap}, namun tarif marginal saat ini tidak melebihi pajak masuk Super 15%.',
+    radarBadgeCritical: 'Peringatan MLS',
+    radarBadgeWarning: 'Mendekati Ambang',
+    radarBadgeOpportunity: 'Peluang Hemat',
+    radarBadgeInfo: 'Aman',
+    radarApplySweetSpot: 'Terapkan {amount}',
     superBadge: '{usedPct} dari batas {cap}',
     superEmpPart: 'Pemberi kerja {amount}',
     superSacPart: 'Tambahan {amount}',
@@ -457,7 +484,7 @@ export const id = Object.freeze({
     privacy: Object.freeze({
       heading: 'Kebijakan Privasi',
       intro:
-        'PayGauge dirancang untuk membantu Anda memperkirakan gaji bersih, pajak, iuran pensiun, inflasi, dan persentil pendapatan di negara-negara yang didukung tanpa mengorbankan privasi finansial Anda.',
+        'PayGauge dirancang untuk membantu Anda memperkirakan gaji bersih, pajak, iuran pensiun, inflasi, dan persentil pendapatan di berbagai negara tanpa mengorbankan privasi finansial Anda.',
       localCalcTitle: '100% Perhitungan Lokal di Browser — Tanpa Unggah Data Pribadi ke Server',
       localCalcBody:
         'Seluruh perhitungan gaji tahunan, upah per jam, dana pensiun, tarif pajak, inflasi, dan persentil pendapatan dijalankan sepenuhnya di browser Anda menggunakan JavaScript sisi klien. Angka gaji, status pajak, pinjaman pendidikan, potongan kerja, dan iuran sebelum pajak yang Anda masukkan tidak pernah dikirim atau disimpan di server PayGauge.',
@@ -483,7 +510,7 @@ export const id = Object.freeze({
         'Semua kalkulator, tabel tarif, grafik, dan estimasi di PayGauge disediakan semata-mata untuk tujuan informasi umum dan edukasi. Tidak ada bagian dari situs ini yang merupakan nasihat pajak, akuntansi, hukum, dana pensiun, atau keuangan resmi. Sebelum mengambil keputusan pajak atau finansial, konsultasikan dengan konsultan pajak terdaftar, akuntan berlisensi, atau otoritas pajak negara terkait.',
       sourcesTitle: 'Sumber Data Publik Resmi & Toleransi Estimasi Statistik',
       sourcesBody:
-        'Perhitungan disusun dari publikasi resmi pemerintah di setiap negara yang didukung, termasuk tabel pajak dari otoritas pajak nasional, indeks harga konsumen (CPI) dan statistik gaji dari badan statistik resmi, serta dokumen anggaran negara (seperti ATO, ABS, dan Departemen Keuangan untuk Australia). Konversi daya beli lintas periode, penyetahunan gaji berkala, serta interpolasi linear bertahap dan estimasi ekor kanan Pareto secara alami memiliki toleransi pembulatan dan statistik yang wajar dibandingkan penetapan pajak individual atau data mikro mentah.',
+        'Perhitungan disusun dari publikasi resmi pemerintah di setiap negara, termasuk tabel pajak dari otoritas pajak nasional, indeks harga konsumen (CPI) dan statistik gaji dari badan statistik resmi, serta dokumen anggaran negara (seperti ATO, ABS, dan Departemen Keuangan untuk Australia). Konversi daya beli lintas periode, penyetahunan gaji berkala, serta interpolasi linear bertahap dan estimasi ekor kanan Pareto secara alami memiliki toleransi pembulatan dan statistik yang wajar dibandingkan penetapan pajak individual atau data mikro mentah.',
       ipTitle: 'Hak Kekayaan Intelektual',
       ipBody:
         'Hak cipta data publik pemerintah tetap menjadi milik pemerintah dan lembaga resmi masing-masing negara sesuai lisensi publiknya. Desain antarmuka, visualisasi, perangkat lunak perhitungan, dan salinan multibahasa asli PayGauge dilindungi hukum hak cipta dan tidak boleh dipublikasikan ulang secara komersial tanpa izin.',
@@ -504,7 +531,7 @@ export const id = Object.freeze({
         'Seluruh perhitungan gaji dan pajak dijalankan secara lokal di browser Anda. Kami tidak pernah meminta nama, nomor wajib pajak, atau detail pemberi kerja, dan tidak pernah mengunggah data gaji ke server.',
       principleDataTitle: 'Berlandaskan Data Publik Resmi',
       principleDataBody:
-        'Tarif pajak, ambang batas, seri inflasi, porsi belanja anggaran pemerintah, dan distribusi gaji disusun langsung dari dokumen resmi otoritas pajak, badan statistik, dan kementerian keuangan di setiap negara yang didukung.',
+        'Tarif pajak, ambang batas, seri inflasi, porsi belanja anggaran pemerintah, dan distribusi gaji disusun langsung dari dokumen resmi otoritas pajak, badan statistik, dan kementerian keuangan di setiap negara.',
       contactTitle: 'Kontak & Masukan',
       contactBody:
         'Menemukan pembaruan tarif pajak, saran terjemahan, atau usulan negara/fitur baru? Hubungi kami kapan saja di {contactEmail}.',
@@ -514,7 +541,7 @@ export const id = Object.freeze({
       faqQ2: 'Apakah PayGauge menyimpan atau mengunggah informasi gaji saya?',
       faqA2: 'Tidak. Semua perhitungan gaji, pajak, dana pensiun, dan inflasi berjalan 100% lokal di browser Anda dan tidak pernah diunggah ke server PayGauge.',
       faqQ3: 'Dari mana asal data pajak dan ekonomi berbagai negara di PayGauge?',
-      faqA3: 'Bersumber langsung dari otoritas pajak, badan statistik nasional, dan dokumen anggaran resmi di setiap negara yang didukung (misalnya ATO, ABS, dan Budget Paper No. 1 untuk Australia).',
+      faqA3: 'Bersumber langsung dari otoritas pajak, badan statistik nasional, dan dokumen anggaran resmi di setiap negara.',
       faqQ4: 'Apakah hasil PayGauge merupakan nasihat pajak atau keuangan resmi?',
       faqA4: 'Bukan. PayGauge hanya menyediakan estimasi umum untuk informasi dan perencanaan, bukan pengganti konsultan pajak terdaftar, akuntan, atau penetapan resmi otoritas pajak.',
     }),
@@ -524,5 +551,36 @@ export const id = Object.freeze({
       q2: 'Berapa dana pensiun (Super) untuk gaji ${amount} pada FY {fyDisplay}?',
       a2: 'Dengan tarif wajib Superannuation Guarantee {superPct}% pada FY {fyDisplay}, pemberi kerja membayarkan {superAnnual} per tahun ke dana Super di luar gaji pokok ${amount}.',
     }),
+  }),
+
+  mcp: Object.freeze({
+    heading: 'MCP Server',
+    intro: 'Tempel URL di bawah ke pengaturan MCP di Claude, ChatGPT, Gemini, Cursor, atau platform lain yang mendukung MCP agar AI dapat memanggil kalkulator PayGauge secara langsung.',
+    endpointTitle: 'Endpoint',
+    endpointNote: 'Streamable HTTP · tanpa API key · tidak ada data disimpan',
+    copyBtn: 'Salin',
+    copiedBtn: 'Disalin',
+    connectTitle: 'Pengaturan',
+    claudeTitle: 'Claude',
+    claudeSteps: 'Sesuaikan → Konektor → Tambah konektor kustom, lalu tempel URL.',
+    chatgptTitle: 'ChatGPT',
+    chatgptSteps: 'Pengaturan → Aplikasi & Konektor → Buat (Mode pengembang), lalu tempel URL.',
+    geminiTitle: 'Gemini',
+    geminiSteps: 'Pengaturan → Kecerdasan Personal → Aplikasi yang Terhubung → Konektor → Kustom, lalu tempel URL.',
+    cursorTitle: 'Cursor / klien lain',
+    cursorSteps: 'Tambahkan ke konfigurasi MCP:',
+    toolsTitle: 'Alat',
+    toolSalaryDesc: 'Gaji bersih, pajak, Medicare, MLS, HECS-HELP, dan Super.',
+    toolInflationDesc: 'Daya beli dan perubahan gaji riil (ABS CPI).',
+    toolAllocationDesc: 'Ke mana pajak federal Anda dipakai, di 14 bidang.',
+    toolPercentileDesc: 'Peringkat gaji Anda di antara karyawan Australia.',
+    toolInsightsDesc: 'Ambang MLS, lapisan pajak berikutnya, sisa batas Super.',
+    promptsTitle: 'Coba tanyakan',
+    prompt1: 'Dengan gaji $120,000, berapa gaji bersih yang saya terima setelah pajak?',
+    prompt2: 'Gaji saya naik dari $80,000 di 2021 ke $100,000 sekarang — apakah mengalahkan inflasi?',
+    prompt3: 'Gaji $100,000 berada di persentil pendapatan berapa dan ke mana pajak saya dialokasikan?',
+    privacyTitle: 'Privasi & sumber',
+    privacyStateless: 'Setiap permintaan dihitung dan langsung dikembalikan. Tidak ada yang dicatat atau disimpan.',
+    privacySources: 'Data: tabel pajak ATO, ABS CPI (6401.0), ABS Employee Earnings (6337.0), Anggaran 2026–27. Hanya estimasi, bukan nasihat pajak.',
   }),
 });

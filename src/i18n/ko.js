@@ -30,10 +30,13 @@ export const ko = Object.freeze({
       'PayGauge 개인정보처리방침: 모든 급여·세금 계산은 브라우저 로컬에서 실행되어 서버에 개인정보를 전송하지 않습니다. localStorage 및 Google AdSense/Analytics 쿠키 안내.',
     termsTitle: '이용약관 및 면책조항 | PayGauge',
     termsDescription:
-      'PayGauge 이용약관 및 면책조항: 지원 국가별 공식 공공 데이터 출처, 일반 정보 제공 목적의 면책, 통계 보간 오차 및 지식재산권 안내.',
+      'PayGauge 이용약관 및 면책조항: 각국별 공식 공공 데이터 출처, 일반 정보 제공 목적의 면책, 통계 보간 오차 및 지식재산권 안내.',
     aboutTitle: 'PayGauge 소개 및 문의 | PayGauge',
     aboutDescription:
       '무료, 회원가입 불필요, 개인정보 보호 중심의 각국 공식 공공데이터 기반 급여·세금·인플레이션·소득 백분위 계산 도구 PayGauge를 소개합니다.',
+    mcpTitle: 'MCP 서버 | PayGauge',
+    mcpDescription:
+      'Claude, ChatGPT, Cursor에서 MCP로 PayGauge의 호주 세금·인플레이션·예산·소득 백분위 계산기를 바로 사용하세요.',
   }),
 
   nav: Object.freeze({
@@ -67,6 +70,7 @@ export const ko = Object.freeze({
       about: '소개',
       privacy: '개인정보처리방침',
       terms: '이용약관',
+      mcp: 'MCP 서버',
     }),
   }),
 
@@ -143,8 +147,31 @@ export const ko = Object.freeze({
     stickySummaryAria: '현재 급여 요약',
     fyChip: '{fyDisplay} 회계연도',
     sacrificeHint: '예상 소득세 절세액 약 {amount} / 년',
+    sacrificeNetHint: '소득세 절세 약 {incomeTaxSaved}/년 · 15% 연금세 차감 후 순절세 약 {netTaxSaved}/년',
     concessionalWarn:
       '참고: 고용주 납입액과 급여 희생 합계가 {fyDisplay} 세제혜택 한도 {cap}을 {excess} 초과합니다.',
+    radarTitle: '세금 절벽 레이더',
+    radarSubtitle: '실시간 ATO 세율 구간, MLS 절벽 및 Super 절세 한도 분석',
+    radarMlsTitle: 'MLS 추가세 절벽',
+    radarMlsInCliff: 'MLS 역전 구간: {threshold} 기준을 {amountAbove} 초과해 추가 MLS {extraMls}({rate}%)가 발생합니다. 실수령액이 {drop} 감소하며 총급여 {breakEven}에서 회복됩니다.',
+    radarMlsApproaching: '{threshold} MLS 기준({rate}%)까지 {distance} 남았습니다. 초과 시 연 약 {extraMls}의 MLS가 추가됩니다.',
+    radarMlsActive: '연 {currentMls}의 MLS({rate}%)를 부담 중입니다. 연 {currentMls} 미만의 민간 입원보험이 유리할 수 있습니다.',
+    radarMlsBuffer: 'Salary Sacrifice 완충: 최대 {sacrifice} 납입 시 15% 연금세 차감 후 연 약 {netSaved} 순절세(과세소득은 줄지만 MLS 기준에는 합산됨).',
+    radarMlsSafe: '{threshold} MLS 기준({rate}%)까지 {distance} 여유가 있습니다.',
+    radarBracketTitle: '다음 한계세율 구간',
+    radarBracketApproaching: '{nextRate}% 구간({nextThreshold}+)까지 {distance} 남았습니다. 합산 한계세율이 {currentEff}%에서 {nextEff}%로 상승합니다.',
+    radarBracketWithin: '{nextRate}% 구간({nextThreshold}+)까지 {distance} 남았습니다. 현재 세율 {currentRate}%(메디케어 포함 {currentEff}%).',
+    radarBracketTop: '최고 {currentRate}% 한계세율 구간({threshold}+)입니다. 합산 한계세율 {currentEff}%.',
+    radarSuperTitle: 'Super 절세 스윗스팟',
+    radarSuperOpportunity: '연간 {cap} 한도 중 {remaining} 남음. {optimal} 납입 시 15% 연금세 차감 후 연 약 {netSaved} 순절세 예상.',
+    radarSuperCapReached: '해당 연도 {cap} 세제혜택 한도를 모두 사용했습니다.',
+    radarSuperCapExceeded: '연간 {cap} 한도를 {excess} 초과했습니다. 초과분에 추가 과세가 발생할 수 있습니다.',
+    radarSuperNoOpp: '연간 {cap} 한도 중 {remaining} 남았으나 현재 한계세율이 15% 연금세 이하입니다.',
+    radarBadgeCritical: '절벽 경고',
+    radarBadgeWarning: '기준 근접',
+    radarBadgeOpportunity: '절세 기회',
+    radarBadgeInfo: '정상',
+    radarApplySweetSpot: '{amount} 적용',
     superBadge: '{usedPct} 사용 (한도 {cap})',
     superEmpPart: '고용주 납입 {amount}',
     superSacPart: '급여 희생 {amount}',
@@ -457,7 +484,7 @@ export const ko = Object.freeze({
     privacy: Object.freeze({
       heading: '개인정보처리방침',
       intro:
-        'PayGauge는 개인의 민감한 금융 정보를 수집하지 않으면서도 지원 국가의 세후 급여, 소득세, 퇴직연금, 인플레이션 및 소득 백분위를 빠르고 정확하게 추정할 수 있도록 설계되었습니다.',
+        'PayGauge는 개인의 민감한 금융 정보를 수집하지 않으면서도 각국의 세후 급여, 소득세, 퇴직연금, 인플레이션 및 소득 백분위를 빠르고 정확하게 추정할 수 있도록 설계되었습니다.',
       localCalcTitle: '100% 브라우저 로컬 계산 — 서버 개인정보 전송 없음',
       localCalcBody:
         '모든 연봉, 시급, 연금, 세율, 인플레이션 및 소득 백분위 계산은 사용자의 웹 브라우저 내에서 클라이언트 측 JavaScript로만 실행됩니다. 입력하신 급여 금액, 세무 신분, 학자금 대출, 공제액, 세전 납입액은 PayGauge 서버로 전송되거나 저장되지 않습니다.',
@@ -481,7 +508,7 @@ export const ko = Object.freeze({
         'PayGauge의 모든 계산기, 세율표, 차트 및 추정치는 일반적인 정보 제공 및 참고 목적만을 위해 제공됩니다. 본 사이트의 어떠한 내용도 공식 세무, 회계, 법률, 연금 또는 재무 자문을 구성하지 않습니다. 실제 세금 신고나 재무 결정 전에는 해당 국가의 등록 세무사, 공인회계사 또는 세무 당국에 확인하시기 바랍니다.',
       sourcesTitle: '공식 공공 데이터 출처 및 추정 오차 면책',
       sourcesBody:
-        '모든 계산은 지원 국가별 정부 기관의 공식 공개 자료를 기반으로 합니다. 예를 들어 각국 국세청의 소득세율·공제 기준, 공식 통계청의 소비자물가지수(CPI) 및 근로자 급여 분포, 정부 예산서(호주의 경우 ATO, ABS 및 연방 예산서) 등을 활용합니다. 기간별 인플레이션 환산, 주급·월급 연환산, 구간별 선형 보간 및 고소득 Pareto 꼬리 추정은 개인별 실제 세무 정산이나 원표본 마이크로데이터와 합리적 반올림·통계 오차가 발생할 수 있습니다.',
+        '모든 계산은 각국별 정부 기관의 공식 공개 자료를 기반으로 합니다. 예를 들어 각국 국세청의 소득세율·공제 기준, 공식 통계청의 소비자물가지수(CPI) 및 근로자 급여 분포, 정부 예산서(호주의 경우 ATO, ABS 및 연방 예산서) 등을 활용합니다. 기간별 인플레이션 환산, 주급·월급 연환산, 구간별 선형 보간 및 고소득 Pareto 꼬리 추정은 개인별 실제 세무 정산이나 원표본 마이크로데이터와 합리적 반올림·통계 오차가 발생할 수 있습니다.',
       ipTitle: '지식재산권',
       ipBody:
         '정부 공공 데이터의 저작권은 각 해당 국가 정부 기관에 있으며 각 공공 라이선스에 따라 활용됩니다. PayGauge의 독창적인 UI 디자인, 시각화 차트, 계산 소프트웨어 및 다국어 문구는 관련 저작권법의 보호를 받으며 허가 없는 상업적 복제를 금합니다.',
@@ -502,7 +529,7 @@ export const ko = Object.freeze({
         '모든 급여 및 세금 계산은 브라우저 로컬에서 처리됩니다. 이름, 납세자 번호 또는 고용주 정보를 요구하지 않으며 급여 데이터를 서버에 업로드하지 않습니다.',
       principleDataTitle: '공식 공공 데이터 기반',
       principleDataBody:
-        '지원 국가별 세율, 기준액, CPI 지수, 정부 예산 지출 비중 및 급여 분포는 각국 국세청·통계청·재무부의 공식 공개 문서를 바탕으로 구성됩니다.',
+        '각국별 세율, 기준액, CPI 지수, 정부 예산 지출 비중 및 급여 분포는 각국 국세청·통계청·재무부의 공식 공개 문서를 바탕으로 구성됩니다.',
       contactTitle: '문의 및 피드백',
       contactBody:
         '최신 세율 변경, 번역 개선 또는 지원 국가·기능 제안이 있으시면 언제든 {contactEmail}으로 연락해 주세요.',
@@ -512,7 +539,7 @@ export const ko = Object.freeze({
       faqQ2: 'PayGauge가 내 급여 정보를 저장하거나 서버로 전송하나요?',
       faqA2: '아니요. 모든 급여, 세금, 연금 및 인플레이션 계산은 사용자 브라우저에서 100% 로컬로 실행되며 입력값은 서버로 전송되지 않습니다.',
       faqQ3: 'PayGauge의 각국 세무 및 경제 데이터 출처는 어디인가요?',
-      faqA3: '지원 국가별 국세청, 통계청 및 재무부의 공식 공개 자료를 출처로 합니다(예: 호주는 ATO, ABS 및 연방 예산서 Budget Paper No. 1).',
+      faqA3: '각국별 국세청, 통계청 및 재무부의 공식 공개 자료를 출처로 합니다.',
       faqQ4: 'PayGauge 결과를 공식 세무 또는 재무 자문으로 사용할 수 있나요?',
       faqA4: '아니요. PayGauge는 일반 정보 및 계획 수립용 추정치만 제공하며 해당 국가의 공인 세무사, 회계사 또는 국세청의 공식 산정을 대체하지 않습니다.',
     }),
@@ -522,5 +549,36 @@ export const ko = Object.freeze({
       q2: '호주 FY {fyDisplay} 연봉 ${amount}의 법정 퇴직연금(Super)은 얼마인가요?',
       a2: 'FY {fyDisplay} 법정 Superannuation Guarantee 요율 {superPct}% 적용 시, 고용주가 연봉 ${amount} 외에 별도로 납입하는 연금은 연 {superAnnual}입니다.',
     }),
+  }),
+
+  mcp: Object.freeze({
+    heading: 'MCP 서버',
+    intro: '아래 URL을 Claude, ChatGPT, Gemini, Cursor 등 MCP를 지원하는 플랫폼 설정에 붙여넣으면 AI가 PayGauge 계산기를 직접 호출합니다.',
+    endpointTitle: '엔드포인트',
+    endpointNote: 'Streamable HTTP · API 키 불필요 · 데이터 저장 안 함',
+    copyBtn: '복사',
+    copiedBtn: '복사됨',
+    connectTitle: '설정',
+    claudeTitle: 'Claude',
+    claudeSteps: '맞춤 설정 → 커넥터 → 사용자 지정 커넥터 추가에서 URL을 붙여넣으세요.',
+    chatgptTitle: 'ChatGPT',
+    chatgptSteps: '설정 → 앱 및 커넥터 → 만들기(개발자 모드)에서 URL을 붙여넣으세요.',
+    geminiTitle: 'Gemini',
+    geminiSteps: '설정 → 개인 맞춤 인텔리전스 → 연결된 앱 → 커넥터 → 맞춤에서 URL을 붙여넣으세요.',
+    cursorTitle: 'Cursor / 기타 클라이언트',
+    cursorSteps: 'MCP 설정 파일에 추가:',
+    toolsTitle: '도구',
+    toolSalaryDesc: '세후 실수령액, 소득세, Medicare, MLS, HECS-HELP, Super.',
+    toolInflationDesc: '구매력 환산, 실질 임금 변화 (ABS CPI).',
+    toolAllocationDesc: '내 연방세가 14개 예산 분야에 쓰이는 비율.',
+    toolPercentileDesc: '호주 근로자 중 내 연봉 순위.',
+    toolInsightsDesc: 'MLS 절벽, 다음 세율 구간, Super 잔여 한도.',
+    promptsTitle: '이렇게 물어보세요',
+    prompt1: '연봉 $120,000이면 세후 실수령액이 얼마나 되나요?',
+    prompt2: '2021년 $80,000에서 지금 $100,000로 올랐는데 물가 상승률을 이겼나요?',
+    prompt3: '연봉 $100,000은 전국 소득 백분위 몇 %이고, 내가 낸 세금은 어디에 쓰이나요?',
+    privacyTitle: '개인정보 및 출처',
+    privacyStateless: '요청은 즉시 계산되어 반환되며, 기록하거나 저장하지 않습니다.',
+    privacySources: '데이터: ATO 세율표, ABS CPI (6401.0), ABS Employee Earnings (6337.0), 2026–27 연방 예산서. 추정치이며 세무 자문이 아닙니다.',
   }),
 });

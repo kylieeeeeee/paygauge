@@ -11,6 +11,7 @@ import {
   parseFormattedNumber,
   setFormattedInputValue,
 } from '../format-number-input.js';
+import { bindAnnualRecentSalaries } from '../recent-salaries.js';
 import {
   DEFAULT_TAX_RATES_SALARY,
   buildTaxRatesStepChartGeometry,
@@ -169,6 +170,7 @@ function initSingleExplorer(root) {
   const elResTabs = root.querySelector('[data-tr-res-tabs]');
   const resBtns = [...root.querySelectorAll('[data-tr-res]')];
   const elSalary = root.querySelector('[data-tr="salary"]');
+  const elRecentRow = root.querySelector('[data-el="recent-row"]');
   const elSlider = root.querySelector('[data-tr="slider"]');
   const elSliderVal = root.querySelector('[data-tr="slider-value"]');
   const elSliderTicks = root.querySelector('[data-tr="slider-ticks"]');
@@ -901,6 +903,13 @@ function initSingleExplorer(root) {
     });
   });
 
+  const recentSalaries = bindAnnualRecentSalaries(elSalary, elRecentRow, {
+    onSelect(val) {
+      if (elSalary) setFormattedInputValue(elSalary, val);
+      update();
+    },
+  });
+
   if (elSalary) {
     elSalary.addEventListener('input', () => update());
     elSalary.addEventListener('change', () => update());
@@ -923,19 +932,10 @@ function initSingleExplorer(root) {
       update({ isSliderDragging: true });
     });
     elSlider.addEventListener('change', () => {
+      recentSalaries.commit(elSlider.value);
       update({ isSliderDragging: false });
     });
   }
-
-  root.querySelectorAll('[data-tr-chip]').forEach((chip) => {
-    chip.addEventListener('click', () => {
-      const val = Number(chip.getAttribute('data-tr-chip'));
-      if (Number.isFinite(val) && elSalary) {
-        setFormattedInputValue(elSalary, val);
-        update();
-      }
-    });
-  });
 
   if (elReformTbody) {
     elReformTbody.addEventListener('click', (e) => {

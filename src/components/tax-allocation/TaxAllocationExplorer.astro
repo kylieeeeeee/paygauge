@@ -159,12 +159,8 @@ const initBackHref = `${baseCalcHref}?salary=${Math.round(initialSalary)}&year=$
             data-ta="salary"
           />
         </div>
-        <div class="quick-row">
-          <button type="button" class="quick-chip" data-ta-chip="60000">$60k</button>
-          <button type="button" class="quick-chip" data-ta-chip="80000">$80k</button>
-          <button type="button" class="quick-chip" data-ta-chip="110000">$110k</button>
-          <button type="button" class="quick-chip" data-ta-chip="150000">$150k</button>
-        </div>
+        <!-- Recent salary quick chips (shared across calculators, up to 4, newest first) -->
+        <div class="quick-row" data-el="recent-row" style="display:none;"></div>
       </div>
 
       <!-- Tax Scope Switch (Income Tax only vs + Medicare Levy) -->
@@ -643,7 +639,7 @@ const initBackHref = `${baseCalcHref}?salary=${Math.round(initialSalary)}&year=$
     gap: 6px;
   }
 
-  .quick-chip {
+  .quick-row :global(.quick-chip) {
     background: transparent;
     border: 1px solid var(--card-border);
     border-radius: 4px;
@@ -653,11 +649,14 @@ const initBackHref = `${baseCalcHref}?salary=${Math.round(initialSalary)}&year=$
     font-size: 12px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     cursor: pointer;
     transition: background 0.14s, color 0.14s, border-color 0.14s;
   }
 
-  .quick-chip:hover {
+  .quick-row :global(.quick-chip:hover) {
     background: var(--surface-2);
     color: var(--text);
     border-color: var(--card-border-strong);

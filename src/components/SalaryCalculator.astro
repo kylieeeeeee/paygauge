@@ -11,6 +11,7 @@ import { getCalculatorLabels } from '../lib/i18n.js';
 
 import AdvancedSettingsDrawer from './calculator/AdvancedSettingsDrawer.astro';
 import BreakdownPanel from './calculator/BreakdownPanel.astro';
+import TaxCliffRadarCard from './calculator/TaxCliffRadarCard.astro';
 import VisualDashboard from './calculator/VisualDashboard.astro';
 import BentoInsightsSection from './calculator/BentoInsightsSection.astro';
 import AnimatedSelect from './inflation/AnimatedSelect.astro';
@@ -223,6 +224,9 @@ const initialAnnualForSlider =
 
     <BreakdownPanel initRes={initRes} labels={labels} />
   </section>
+
+  <!-- Tax Cliff Radar: MLS cliff, marginal bracket jump & Super sweet-spot insights -->
+  <TaxCliffRadarCard labels={labels} />
 
   <!-- Layer 2: Personalized Visual Dashboard (Slider, Donut, Tax Band, Super Band) -->
   <VisualDashboard

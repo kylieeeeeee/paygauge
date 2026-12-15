@@ -30,10 +30,13 @@ export const ja = Object.freeze({
       'PayGauge プライバシーポリシー：すべての給与・税金計算はお使いのブラウザ内で完結し、サーバーへの個人情報送信は一切ありません。localStorage および Google AdSense・Analytics の Cookie について。',
     termsTitle: '利用規約・免責事項 | PayGauge',
     termsDescription:
-      'PayGauge 利用規約・免責事項：対応各国の公的データ出典、一般情報提供の免責、統計補間の誤差範囲および知的財産権について。',
+      'PayGauge 利用規約・免責事項：各国の公的データ出典、一般情報提供の免責、統計補間の誤差範囲および知的財産権について。',
     aboutTitle: 'PayGauge について・お問い合わせ | PayGauge',
     aboutDescription:
       '無料・登録不要・プライバシー重視で各国の公的データに基づく給与・税金・インフレ・所得パーセンタイル計算ツール PayGauge のご案内。',
+    mcpTitle: 'MCPサーバー | PayGauge',
+    mcpDescription:
+      'Claude・ChatGPT・Cursor から MCP で PayGauge の豪州税金・インフレ・予算・所得パーセンタイル計算を直接使えます。',
   }),
 
   nav: Object.freeze({
@@ -67,6 +70,7 @@ export const ja = Object.freeze({
       about: 'サイトについて',
       privacy: 'プライバシー',
       terms: '利用規約',
+      mcp: 'MCPサーバー',
     }),
   }),
 
@@ -143,8 +147,31 @@ export const ja = Object.freeze({
     stickySummaryAria: '現在の給与サマリー',
     fyChip: '{fyDisplay} 年度',
     sacrificeHint: '所得税の節税見込み 約 {amount} / 年',
+    sacrificeNetHint: '所得税節税 約 {incomeTaxSaved}/年 · 15% Super拠出税控除後の純節税 約 {netTaxSaved}/年',
     concessionalWarn:
       '注意: 雇用主拠出とサラリー・サクリファイスの合計が {fyDisplay} 年度の優遇上限 {cap} を {excess} 超過しています。',
+    radarTitle: '税務クリフレーダー',
+    radarSubtitle: 'ATO 税率区分・MLS 課税クリフ・Super 節税枠をリアルタイム検知',
+    radarMlsTitle: 'MLS 追加課税クリフ',
+    radarMlsInCliff: 'MLS 手取り逆転ゾーン：{threshold} を {amountAbove} 超過し追加 MLS {extraMls}（{rate}%）が発生。手取りが {drop} 減少し、年収 {breakEven} で回復します。',
+    radarMlsApproaching: '{threshold} の MLS 基準（{rate}%）まであと {distance}。超えると年間約 {extraMls} の MLS が発生します。',
+    radarMlsActive: '年間 {currentMls} の MLS（{rate}%）を負担中。年間 {currentMls} 未満の民間入院保険なら負担を抑えられます。',
+    radarMlsBuffer: 'Salary Sacrifice 緩和試算：最大 {sacrifice} 拠出で15%拠出税後の純節税約 {netSaved}/年（課税所得は減りますが MLS 基準額には加算されます）。',
+    radarMlsSafe: '{threshold} の MLS 基準（{rate}%）まで {distance} の余裕があります。',
+    radarBracketTitle: '次の限界税率区分',
+    radarBracketApproaching: '{nextRate}% 区分（{nextThreshold}+）まであと {distance}。実効限界税率は {currentEff}% から {nextEff}% へ上昇します。',
+    radarBracketWithin: '{nextRate}% 区分（{nextThreshold}+）まで {distance}。現在の税率は {currentRate}%（Medicare 込み {currentEff}%）。',
+    radarBracketTop: '最高 {currentRate}% 限界税率区分（{threshold}+）です。実効限界税率 {currentEff}%。',
+    radarSuperTitle: 'Super 節税スイートスポット',
+    radarSuperOpportunity: '年間 {cap} 上限まで残り {remaining}。{optimal} の拠出で15%拠出税後に年間約 {netSaved} の純節税見込み。',
+    radarSuperCapReached: '当年度の優遇上限（{cap}）を使い切っています。',
+    radarSuperCapExceeded: '年間優遇上限（{cap}）を {excess} 超過しています。超過分に追加課税が生じる場合があります。',
+    radarSuperNoOpp: '年間 {cap} 上限まで残り {remaining} ですが、現在の限界税率は 15% Super 拠出税以下です。',
+    radarBadgeCritical: 'クリフ警告',
+    radarBadgeWarning: '基準接近',
+    radarBadgeOpportunity: '節税余地',
+    radarBadgeInfo: '正常',
+    radarApplySweetSpot: '{amount} を適用',
     superBadge: '上限 {cap} の {usedPct} を使用',
     superEmpPart: '雇用主拠出 {amount}',
     superSacPart: 'サクリファイス {amount}',
@@ -457,7 +484,7 @@ export const ja = Object.freeze({
     privacy: Object.freeze({
       heading: 'プライバシーポリシー',
       intro:
-        'PayGauge は、個人の財務プライバシーを守りながら、対応各国の手取り給与、所得税、年金拠出、インフレ購買力、所得パーセンタイルを素早く試算できるよう設計されています。',
+        'PayGauge は、個人の財務プライバシーを守りながら、各国の手取り給与、所得税、年金拠出、インフレ購買力、所得パーセンタイルを素早く試算できるよう設計されています。',
       localCalcTitle: '100% ブラウザ内完結計算 — サーバーへの個人情報送信なし',
       localCalcBody:
         '年収、時給、年金、税率、インフレ、所得パーセンタイルのすべての計算はお使いのブラウザ内の JavaScript で完結します。入力された給与額、税務区分、ローン返済、控除額、税引前拠出などの数値が PayGauge のサーバーへ送信または保存されることは一切ありません。',
@@ -483,7 +510,7 @@ export const ja = Object.freeze({
         'PayGauge が提供するすべての計算機、税率表、グラフ、試算値は一般的な情報提供および教育目的の参考値であり、正式な税務、会計、法律、年金、または金融アドバイスを構成するものではありません。実際の確定申告や財務判断にあたっては、各国の登録税理士、公認会計士、または税務当局にご確認ください。',
       sourcesTitle: '公的データ出典および統計推計誤差に関する免責',
       sourcesBody:
-        '当サイトの計算は、対応各国の政府機関が公表する公的データに基づいています（各国の税務当局による税率・控除基準、統計局による消費者物価指数や賃金分布、政府予算書など。オーストラリアでは ATO・ABS・連邦予算書を参照）。期間間のインフレ換算、週給・月給の年額換算、区分線形補間や高所得帯の Pareto 推計には、個別の課税決定や元マイクロデータと比較して合理的な端数処理および統計誤差が含まれます。',
+        '当サイトの計算は、各国の政府機関が公表する公的データに基づいています（各国の税務当局による税率・控除基準、統計局による消費者物価指数や賃金分布、政府予算書など。オーストラリアでは ATO・ABS・連邦予算書を参照）。期間間のインフレ換算、週給・月給の年額換算、区分線形補間や高所得帯の Pareto 推計には、個別の課税決定や元マイクロデータと比較して合理的な端数処理および統計誤差が含まれます。',
       ipTitle: '知的財産権',
       ipBody:
         '公的政府データの著作権は各国の政府機関に帰属し、各公開ライセンスに基づき利用しています。PayGauge 独自の UI デザイン、チャート、計算コードおよび多言語テキストは著作権法で保護されており、無断での商業転載・複製を禁じます。',
@@ -504,7 +531,7 @@ export const ja = Object.freeze({
         '給与・税金計算はすべてお使いのブラウザ内で完結します。氏名や納税者番号、勤務先情報の入力を求めず、給与数値をサーバーへ送信することもありません。',
       principleDataTitle: '公的データに基づく透明性',
       principleDataBody:
-        '対応各国の税率、控除基準、物価指数、政府予算配分比、賃金分布はすべて各国の税務当局・統計局・財務省の公表資料から整備しています。',
+        '各国の税率、控除基準、物価指数、政府予算配分比、賃金分布はすべて各国の税務当局・統計局・財務省の公表資料から整備しています。',
       contactTitle: 'お問い合わせ・フィードバック',
       contactBody:
         '税率改定情報、翻訳の改善提案、対応国や新機能のご要望などは {contactEmail} までお気軽にご連絡ください。',
@@ -514,7 +541,7 @@ export const ja = Object.freeze({
       faqQ2: '入力した給与情報がサーバーに保存・送信されることはありますか？',
       faqA2: 'いいえ。給与、税金、年金、インフレの計算は 100% ブラウザ内で実行され、入力データが PayGauge サーバーへ送信されることはありません。',
       faqQ3: '各国の税務・経済データの出典は何ですか？',
-      faqA3: '対応各国の税務当局、統計局、財務省の公式公表資料を出典としています（例：オーストラリアでは ATO、ABS、連邦予算書 Budget Paper No. 1）。',
+      faqA3: '各国の税務当局、統計局、財務省の公式公表資料を出典としています。',
       faqQ4: 'PayGauge の試算結果は公式な税務・金融アドバイスになりますか？',
       faqA4: 'いいえ。一般的な情報提供および試算参考用であり、各国の税理士・会計士や税務当局の正式な査定に代わるものではありません。',
     }),
@@ -524,5 +551,36 @@ export const ja = Object.freeze({
       q2: 'オーストラリア FY {fyDisplay} で年収 ${amount} のスーパー（Super）はいくらですか？',
       a2: 'FY {fyDisplay} の法定 Superannuation Guarantee 率 {superPct}% により、年収 ${amount} に上乗せして雇用主が拠出するスーパーは年間 {superAnnual} です。',
     }),
+  }),
+
+  mcp: Object.freeze({
+    heading: 'MCPサーバー',
+    intro: '下の URL を Claude・ChatGPT・Gemini・Cursor など MCP 対応ツールの設定に貼り付けると、AI が PayGauge の計算機を直接呼び出せます。',
+    endpointTitle: 'エンドポイント',
+    endpointNote: 'Streamable HTTP · APIキー不要 · データ保存なし',
+    copyBtn: 'コピー',
+    copiedBtn: 'コピー済み',
+    connectTitle: '設定',
+    claudeTitle: 'Claude',
+    claudeSteps: 'カスタマイズ → コネクタ → カスタムコネクタを追加 で URL を貼り付け。',
+    chatgptTitle: 'ChatGPT',
+    chatgptSteps: '設定 → アプリとコネクタ → 作成（開発者モード）で URL を貼り付け。',
+    geminiTitle: 'Gemini',
+    geminiSteps: '設定 → パーソナル インテリジェンス → 連携アプリ → コネクタ → カスタム で URL を貼り付け。',
+    cursorTitle: 'Cursor / その他',
+    cursorSteps: 'MCP 設定ファイルに追加：',
+    toolsTitle: 'ツール',
+    toolSalaryDesc: '手取り、所得税、Medicare、MLS、HECS-HELP、Super。',
+    toolInflationDesc: '購買力の換算と実質賃金の変化（ABS CPI）。',
+    toolAllocationDesc: '連邦税が14の予算分野にどう使われるか。',
+    toolPercentileDesc: '豪州の雇用者の中での年収順位。',
+    toolInsightsDesc: 'MLSクリフ、次の税率区分、Super の残り枠。',
+    promptsTitle: '質問の例',
+    prompt1: '年収 $120,000 の場合、税引き後の手取りはいくらですか？',
+    prompt2: '2021年の $80,000 から現在 $100,000 に増えました。インフレに勝っていますか？',
+    prompt3: '年収 $100,000 は全国で何パーセンタイルですか？納めた税金はどこに使われますか？',
+    privacyTitle: 'プライバシーと出典',
+    privacyStateless: 'リクエストはその場で計算して返すだけで、記録・保存はしません。',
+    privacySources: 'データ：ATO 税率表、ABS CPI（6401.0）、ABS Employee Earnings（6337.0）、2026–27 連邦予算書。概算であり税務アドバイスではありません。',
   }),
 });

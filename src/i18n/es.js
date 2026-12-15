@@ -31,10 +31,13 @@ export const es = Object.freeze({
       'Política de privacidad de PayGauge: cálculos salariales y fiscales 100% locales en el navegador sin envío de datos personales al servidor, uso mínimo de localStorage y divulgación de cookies de Google AdSense y Analytics.',
     termsTitle: 'Términos de Uso y Aviso Legal | PayGauge',
     termsDescription:
-      'Términos de uso y exención de responsabilidad de PayGauge: fuentes públicas oficiales en cada país compatible, uso meramente informativo, márgenes de estimación y propiedad intelectual.',
+      'Términos de uso y exención de responsabilidad de PayGauge: fuentes públicas oficiales en cada país, uso meramente informativo, márgenes de estimación y propiedad intelectual.',
     aboutTitle: 'Acerca de PayGauge y Contacto | PayGauge',
     aboutDescription:
       'Conoce PayGauge: herramientas gratuitas, sin registro y centradas en la privacidad para calcular salario, impuestos, inflación y percentil de ingresos con datos públicos oficiales.',
+    mcpTitle: 'Servidor MCP | PayGauge',
+    mcpDescription:
+      'Conecta Claude, ChatGPT o Cursor a las calculadoras de PayGauge de impuestos, inflación, presupuesto y percentil de ingresos de Australia vía MCP.',
   }),
 
   nav: Object.freeze({
@@ -68,6 +71,7 @@ export const es = Object.freeze({
       about: 'Acerca de',
       privacy: 'Privacidad',
       terms: 'Términos',
+      mcp: 'Servidor MCP',
     }),
   }),
 
@@ -143,8 +147,31 @@ export const es = Object.freeze({
     stickySummaryAria: 'Resumen salarial actual',
     fyChip: 'FY {fyDisplay}',
     sacrificeHint: 'Ahorro estimado en impuesto: ~{amount} / año',
+    sacrificeNetHint: 'Impuesto ahorrado: ~{incomeTaxSaved}/año · Ahorro neto tras 15% impuesto Super: ~{netTaxSaved}/año',
     concessionalWarn:
       'Aviso: tus aportes concesionales a Super superan el tope de {fyDisplay} ({cap}) por {excess}.',
+    radarTitle: 'Radar de Saltos Fiscales',
+    radarSubtitle: 'Alertas en vivo de umbrales ATO, MLS y optimización de Super',
+    radarMlsTitle: 'Salto de MLS',
+    radarMlsInCliff: 'Zona crítica MLS: superar {threshold} por {amountAbove} activa {extraMls} extra de MLS ({rate}%). Tu neto cae {drop} hasta alcanzar {breakEven}.',
+    radarMlsApproaching: 'A {distance} del umbral MLS de {threshold} ({rate}%). Superarlo suma ~{extraMls}/año de MLS.',
+    radarMlsActive: 'Pagas {currentMls}/año de MLS ({rate}%). Un seguro hospitalario privado menor a {currentMls}/año te ahorra dinero.',
+    radarMlsBuffer: 'Amortiguador Super: sacrificar hasta {sacrifice} ahorra ~{netSaved}/año netos tras el 15% de impuesto (reduce ingreso gravable; el umbral MLS aún cuenta el Super reportable).',
+    radarMlsSafe: 'A {distance} por debajo del umbral MLS de {threshold} ({rate}%).',
+    radarBracketTitle: 'Próximo Tramo Marginal',
+    radarBracketApproaching: 'A {distance} del tramo del {nextRate}% ({nextThreshold}+). La tasa marginal combinada sube de {currentEff}% a {nextEff}%.',
+    radarBracketWithin: 'A {distance} del tramo del {nextRate}% ({nextThreshold}+). Tasa actual: {currentRate}% (efectiva {currentEff}% con Medicare).',
+    radarBracketTop: 'En el tramo marginal máximo del {currentRate}% ({threshold}+). Tasa marginal efectiva: {currentEff}%.',
+    radarSuperTitle: 'Punto Óptimo de Super',
+    radarSuperOpportunity: 'Quedan {remaining} bajo el tope de {cap}. Aportar {optimal} ahorra ~{netSaved}/año netos tras el 15% de impuesto Super.',
+    radarSuperCapReached: 'El tope concesional de Super ({cap}) está completamente utilizado.',
+    radarSuperCapExceeded: 'Supera el tope concesional de {cap} por {excess}. El exceso puede generar impuestos adicionales.',
+    radarSuperNoOpp: 'Quedan {remaining} bajo el tope de {cap}, pero tu tasa marginal actual no supera el 15% del impuesto a Super.',
+    radarBadgeCritical: 'Alerta MLS',
+    radarBadgeWarning: 'Atención',
+    radarBadgeOpportunity: 'Ahorro Fiscal',
+    radarBadgeInfo: 'En Orden',
+    radarApplySweetSpot: 'Aplicar {amount}',
     superBadge: '{usedPct} del tope ({cap})',
     superEmpPart: 'Empleador {amount}',
     superSacPart: 'Voluntario {amount}',
@@ -457,7 +484,7 @@ export const es = Object.freeze({
     privacy: Object.freeze({
       heading: 'Política de Privacidad',
       intro:
-        'PayGauge está diseñado para ayudarte a estimar tu salario neto, impuestos, aportes de pensión, inflación y percentil de ingresos en los países compatibles sin comprometer tu privacidad financiera.',
+        'PayGauge está diseñado para ayudarte a estimar tu salario neto, impuestos, aportes de pensión, inflación y percentil de ingresos en los distintos países sin comprometer tu privacidad financiera.',
       localCalcTitle: 'Cálculos 100% locales en tu navegador — Cero envío de datos personales',
       localCalcBody:
         'Todos los cálculos de salario anual, pago por hora, aportes de pensión, tasas impositivas, inflación y percentil de ingresos se ejecutan íntegramente en tu navegador mediante JavaScript del lado del cliente. Tus montos salariales, estatus fiscal, préstamos estudiantiles, deducciones y aportes antes de impuestos nunca se envían ni almacenan en servidores de PayGauge.',
@@ -483,7 +510,7 @@ export const es = Object.freeze({
         'Todas las calculadoras, tablas, gráficos y estimaciones de PayGauge se ofrecen exclusivamente con fines informativos y educativos. Nada en este sitio constituye asesoramiento fiscal, contable, financiero, de pensiones ni legal. Antes de tomar decisiones fiscales o financieras, consulta a un profesional tributario cualificado, contador o a la autoridad fiscal de tu país.',
       sourcesTitle: 'Fuentes públicas oficiales y márgenes razonables de estimación',
       sourcesBody:
-        'Los cálculos se basan en publicaciones oficiales de organismos gubernamentales de cada país compatible, incluyendo tablas tributarias de la autoridad fiscal, índices de precios al consumidor (IPC/CPI) y estadísticas salariales de oficinas nacionales de estadística, y presupuestos públicos (por ejemplo, ATO, ABS y Tesoro en Australia). Las proyecciones de inflación entre períodos, la anualización de ingresos periódicos y la interpolación estadística (tramos lineales y cola derecha Pareto) conllevan tolerancias razonables de redondeo y estimación frente a liquidaciones individuales o microdatos sin agrupar.',
+        'Los cálculos se basan en publicaciones oficiales de organismos gubernamentales de cada país, incluyendo tablas tributarias de la autoridad fiscal, índices de precios al consumidor (IPC/CPI) y estadísticas salariales de oficinas nacionales de estadística, y presupuestos públicos (por ejemplo, ATO, ABS y Tesoro en Australia). Las proyecciones de inflación entre períodos, la anualización de ingresos periódicos y la interpolación estadística (tramos lineales y cola derecha Pareto) conllevan tolerancias razonables de redondeo y estimación frente a liquidaciones individuales o microdatos sin agrupar.',
       ipTitle: 'Propiedad intelectual',
       ipBody:
         'Los datos públicos oficiales pertenecen a los respectivos gobiernos y agencias públicas bajo sus licencias abiertas. El diseño de interfaz, visualizaciones, código de cálculo y textos multilingües originales de PayGauge están protegidos por derechos de autor y no pueden republicarse comercialmente sin autorización.',
@@ -504,7 +531,7 @@ export const es = Object.freeze({
         'Todos los cálculos salariales y fiscales se ejecutan localmente en tu navegador. Nunca pedimos tu nombre, identificación fiscal ni datos de empleador, ni subimos tus cifras a un servidor.',
       principleDataTitle: 'Basado en datos públicos oficiales',
       principleDataBody:
-        'Las tasas, umbrales, series de inflación, partidas presupuestarias y distribuciones salariales provienen directamente de documentos oficiales de organismos públicos de cada país compatible.',
+        'Las tasas, umbrales, series de inflación, partidas presupuestarias y distribuciones salariales provienen directamente de documentos oficiales de organismos públicos de cada país.',
       contactTitle: 'Contacto y sugerencias',
       contactBody:
         '¿Detectaste una actualización fiscal, una mejora de traducción o una sugerencia de país o función? Escríbenos a {contactEmail}.',
@@ -514,7 +541,7 @@ export const es = Object.freeze({
       faqQ2: '¿PayGauge guarda o sube mi información salarial?',
       faqA2: 'No. Todos los cálculos de salario, impuestos, pensiones e inflación se ejecutan 100% en tu navegador y nunca se envían a servidores de PayGauge.',
       faqQ3: '¿De dónde provienen los datos fiscales y económicos de cada país?',
-      faqA3: 'De publicaciones oficiales de las autoridades fiscales, oficinas nacionales de estadística y ministerios de hacienda de cada país compatible (por ejemplo, ATO, ABS y Presupuesto Federal en Australia).',
+      faqA3: 'De publicaciones oficiales de las autoridades fiscales, oficinas nacionales de estadística y ministerios de hacienda de cada país.',
       faqQ4: '¿PayGauge ofrece asesoramiento fiscal o financiero oficial?',
       faqA4: 'No. Las estimaciones son solo de referencia general y no sustituyen a un asesor fiscal cualificado, contador ni a la evaluación oficial de la autoridad tributaria.',
     }),
@@ -524,5 +551,36 @@ export const es = Object.freeze({
       q2: '¿Cuánto aporte de Superannuation corresponde a un salario de ${amount} en FY {fyDisplay}?',
       a2: 'Con la tasa obligatoria de Superannuation Guarantee del {superPct}% en FY {fyDisplay}, el empleador aporta {superAnnual} al año en Super adicionales a un salario base de ${amount}.',
     }),
+  }),
+
+  mcp: Object.freeze({
+    heading: 'Servidor MCP',
+    intro: 'Pega la URL de abajo en la configuración MCP de Claude, ChatGPT, Gemini, Cursor o cualquier app compatible para que tu IA use las calculadoras de PayGauge directamente.',
+    endpointTitle: 'Endpoint',
+    endpointNote: 'Streamable HTTP · sin API key · no se guarda nada',
+    copyBtn: 'Copiar',
+    copiedBtn: 'Copiado',
+    connectTitle: 'Configuración',
+    claudeTitle: 'Claude',
+    claudeSteps: 'Personalizar → Conectores → Agregar conector personalizado y pega la URL.',
+    chatgptTitle: 'ChatGPT',
+    chatgptSteps: 'Configuración → Aplicaciones y conectores → Crear (modo desarrollador) y pega la URL.',
+    geminiTitle: 'Gemini',
+    geminiSteps: 'Configuración → Inteligencia personal → Aplicaciones conectadas → Conectores → Personalizado y pega la URL.',
+    cursorTitle: 'Cursor / otros clientes',
+    cursorSteps: 'Añade esto a tu configuración MCP:',
+    toolsTitle: 'Herramientas',
+    toolSalaryDesc: 'Sueldo neto, impuesto, Medicare, MLS, HECS-HELP y super.',
+    toolInflationDesc: 'Poder adquisitivo y salario real (IPC de ABS).',
+    toolAllocationDesc: 'A dónde va tu impuesto federal, en 14 áreas.',
+    toolPercentileDesc: 'Cómo se compara tu salario con el de otros empleados.',
+    toolInsightsDesc: 'Saltos de MLS, siguiente tramo y margen de super.',
+    promptsTitle: 'Prueba a preguntar',
+    prompt1: 'Con un salario de $120,000, ¿cuánto cobro neto después de impuestos?',
+    prompt2: 'Mi salario pasó de $80,000 en 2021 a $100,000 ahora, ¿le gané a la inflación?',
+    prompt3: '¿En qué percentil de ingresos está $100,000 y adónde van mis impuestos?',
+    privacyTitle: 'Privacidad y fuentes',
+    privacyStateless: 'Cada solicitud se calcula y se devuelve al momento. No se registra ni se guarda nada.',
+    privacySources: 'Datos: tablas de la ATO, IPC de ABS (6401.0), ABS Employee Earnings (6337.0), Presupuesto 2026–27. Solo estimaciones, no es asesoría fiscal.',
   }),
 });

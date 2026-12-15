@@ -16,6 +16,7 @@ import {
   parseFormattedNumber,
   setFormattedInputValue,
 } from '../format-number-input.js';
+import { bindAnnualRecentSalaries } from '../recent-salaries.js';
 import { formatFyDisplay } from '../au/tax-rates-i18n.js';
 import {
   DEFAULT_TAX_ALLOCATION_SALARY,
@@ -502,6 +503,14 @@ function initSingleExplorer(root) {
     });
   });
 
+  const elRecentRow = root.querySelector('[data-el="recent-row"]');
+  const recentSalaries = bindAnnualRecentSalaries(elSalary, elRecentRow, {
+    onSelect(val) {
+      if (elSalary) setFormattedInputValue(elSalary, val);
+      update();
+    },
+  });
+
   if (elSalary) {
     elSalary.addEventListener('input', () => update());
     elSalary.addEventListener('change', () => update());
@@ -516,7 +525,10 @@ function initSingleExplorer(root) {
       if (elSalary) setFormattedInputValue(elSalary, val);
       update({ fromSlider: true });
     });
-    elSlider.addEventListener('change', () => update());
+    elSlider.addEventListener('change', () => {
+      recentSalaries.commit(elSlider.value);
+      update();
+    });
   }
 
   if (elToggleExpand) {
@@ -534,16 +546,6 @@ function initSingleExplorer(root) {
       }
     });
   }
-
-  root.querySelectorAll('[data-ta-chip]').forEach((chip) => {
-    chip.addEventListener('click', () => {
-      const val = Number(chip.getAttribute('data-ta-chip'));
-      if (Number.isFinite(val) && elSalary) {
-        setFormattedInputValue(elSalary, val);
-        update();
-      }
-    });
-  });
 
   if (elMedicareToggle) {
     elMedicareToggle.addEventListener('change', () => {

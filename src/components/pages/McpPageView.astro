@@ -1,0 +1,267 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  LEGAL_LAST_UPDATED,
+  SITE_URL,
+  localizePath,
+  useTranslations,
+} from '../../i18n/index.js';
+import { MCP_ENDPOINT_URL } from '../../lib/site-config.js';
+import { buildWebPageSchema } from '../../lib/seo-schema.js';
+
+interface Props {
+  lang?: string;
+}
+
+const { lang = 'en' } = Astro.props;
+const { lang: activeLang, locale, t } = useTranslations(lang);
+const canonicalPath = localizePath('/mcp', activeLang);
+const pageUrl = `${SITE_URL}${canonicalPath}`;
+
+const examplePrompts = [t('mcp.prompt1'), t('mcp.prompt2'), t('mcp.prompt3')];
+
+const pageSchema = buildWebPageSchema({
+  type: 'TechArticle',
+  name: t('meta.mcpTitle'),
+  description: t('meta.mcpDescription'),
+  url: pageUrl,
+  inLanguage: locale.htmlLang,
+  dateModified: LEGAL_LAST_UPDATED,
+});
+---
+
+<BaseLayout
+  title={t('meta.mcpTitle')}
+  description={t('meta.mcpDescription')}
+  lang={activeLang}
+  canonicalPath={canonicalPath}
+  activeNav="none"
+  footerMode="legal"
+  includeWebAppSchema={false}
+  jsonLd={pageSchema}
+>
+  <div class="hero-block">
+    <h1>{t('mcp.heading')}</h1>
+  </div>
+
+  <div
+    class="mcp-workspace"
+    data-copy-label={t('mcp.copyBtn')}
+    data-copied-label={t('mcp.copiedBtn')}
+  >
+    <!-- Primary Card: Intro + Endpoint -->
+    <section class="mcp-card">
+      <p class="mcp-lead">{t('mcp.intro')}</p>
+
+      <div class="endpoint-row">
+        <code class="endpoint-url">{MCP_ENDPOINT_URL}</code>
+        <button
+          type="button"
+          class="copy-btn"
+          data-copy-btn="endpoint"
+          data-copy-value={MCP_ENDPOINT_URL}
+        >
+          {t('mcp.copyBtn')}
+        </button>
+      </div>
+    </section>
+
+    <!-- Generic Prompts Card -->
+    <section class="mcp-card" aria-labelledby="mcp-prompts-heading">
+      <h2 id="mcp-prompts-heading">{t('mcp.promptsTitle')}</h2>
+      <div class="prompts-list">
+        {examplePrompts.map((prompt, idx) => (
+          <button
+            type="button"
+            class="prompt-btn"
+            data-copy-btn={`prompt-${idx}`}
+            data-copy-value={prompt}
+          >
+            <span class="prompt-text">{prompt}</span>
+            <span class="copy-btn" data-copy-badge>{t('mcp.copyBtn')}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var root = document.querySelector('.mcp-workspace');
+      if (!root) return;
+      var copyLabel = root.getAttribute('data-copy-label') || 'Copy';
+      var copiedLabel = root.getAttribute('data-copied-label') || 'Copied';
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+        } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      root.querySelectorAll('[data-copy-btn]').forEach(function (btn) {
+        var timer = null;
+        btn.addEventListener('click', function () {
+          var val = btn.getAttribute('data-copy-value') || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(val).catch(function () {
+              fallbackCopy(val);
+            });
+          } else {
+            fallbackCopy(val);
+          }
+
+          var badge = btn.querySelector('[data-copy-badge]');
+          if (badge) {
+            badge.textContent = copiedLabel;
+          } else {
+            btn.textContent = copiedLabel;
+          }
+          btn.classList.add('is-copied');
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            if (badge) {
+              badge.textContent = copyLabel;
+            } else {
+              btn.textContent = copyLabel;
+            }
+            btn.classList.remove('is-copied');
+          }, 1600);
+        });
+      });
+
+      window.addEventListener('paygauge:langchange', function () {
+        window.location.reload();
+      });
+    })();
+  </script>
+</BaseLayout>
+
+<style>
+  .mcp-workspace {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .mcp-card {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 24px;
+    min-width: 0;
+  }
+
+  .mcp-card h2 {
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .mcp-lead {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--text-2);
+    margin-bottom: 16px;
+  }
+
+  .endpoint-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: transparent;
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    flex-wrap: wrap;
+  }
+
+  .endpoint-url {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    word-break: break-all;
+  }
+
+  .copy-btn {
+    border: 1px solid var(--card-border);
+    background: transparent;
+    color: var(--text);
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .copy-btn:hover {
+    border-color: var(--card-border-strong);
+  }
+
+  .copy-btn.is-copied {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .prompts-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .prompt-btn {
+    width: 100%;
+    text-align: left;
+    border: none;
+    border-bottom: 1px solid var(--divider);
+    background: transparent;
+    padding: 12px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: color 0.15s ease;
+  }
+
+  .prompt-btn:first-child {
+    padding-top: 2px;
+  }
+
+  .prompt-btn:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .prompt-text {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  .prompt-btn:hover .copy-btn {
+    border-color: var(--card-border-strong);
+  }
+
+  .prompt-btn.is-copied .copy-btn {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+</style>

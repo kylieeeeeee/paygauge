@@ -34,6 +34,9 @@ const aboutSchema = buildWebPageSchema({
   dateModified: LEGAL_LAST_UPDATED,
 });
 const faqSchema = buildFaqPageSchema(faqItems);
+const contactParts = t('legal.about.contactBody', { contactEmail: SITE_CONTACT_EMAIL }).split(
+  SITE_CONTACT_EMAIL
+);
 ---
 <BaseLayout
   title={t('meta.aboutTitle')}
@@ -50,36 +53,19 @@ const faqSchema = buildFaqPageSchema(faqItems);
   </div>
 
   <div class="legal-workspace">
-    <section class="legal-card">
-      <div class="legal-meta-row">
-        <span class="legal-meta-date">
-          {t('legal.lastUpdatedLabel', { lastUpdated: LEGAL_LAST_UPDATED })}
-        </span>
-        <a class="legal-link" href={`mailto:${SITE_CONTACT_EMAIL}`}>
-          {SITE_CONTACT_EMAIL}
-        </a>
-      </div>
-      <p>{t('legal.about.intro')}</p>
-    </section>
-
-    <section class="principles-section" aria-labelledby="about-principles-heading">
-      <h2 class="group-heading" id="about-principles-heading">
-        {t('legal.about.principlesTitle')}
-      </h2>
-      <div class="principles-grid">
-        <article class="legal-card">
-          <h3>{t('legal.about.principleFreeTitle')}</h3>
-          <p>{t('legal.about.principleFreeBody')}</p>
-        </article>
-        <article class="legal-card">
-          <h3>{t('legal.about.principlePrivacyTitle')}</h3>
-          <p>{t('legal.about.principlePrivacyBody')}</p>
-        </article>
-        <article class="legal-card">
-          <h3>{t('legal.about.principleDataTitle')}</h3>
-          <p>{t('legal.about.principleDataBody')}</p>
-        </article>
-      </div>
+    <section class="principles-grid" aria-label={t('legal.about.principlesTitle')}>
+      <article class="legal-card">
+        <h3>{t('legal.about.principleFreeTitle')}</h3>
+        <p>{t('legal.about.principleFreeBody')}</p>
+      </article>
+      <article class="legal-card">
+        <h3>{t('legal.about.principlePrivacyTitle')}</h3>
+        <p>{t('legal.about.principlePrivacyBody')}</p>
+      </article>
+      <article class="legal-card">
+        <h3>{t('legal.about.principleDataTitle')}</h3>
+        <p>{t('legal.about.principleDataBody')}</p>
+      </article>
     </section>
 
     <section class="legal-card" aria-labelledby="about-faq-heading">
@@ -96,13 +82,14 @@ const faqSchema = buildFaqPageSchema(faqItems);
 
     <section class="legal-card">
       <h2>{t('legal.about.contactTitle')}</h2>
-      <p>{t('legal.about.contactBody', { contactEmail: SITE_CONTACT_EMAIL })}</p>
-      <div class="legal-inline-links">
-        <a class="legal-link" href={`mailto:${SITE_CONTACT_EMAIL}`}>
-          {SITE_CONTACT_EMAIL}
-        </a>
-      </div>
+      <p>
+        {contactParts[0]}<a class="legal-link" href={`mailto:${SITE_CONTACT_EMAIL}`}>{SITE_CONTACT_EMAIL}</a>{contactParts.slice(1).join(SITE_CONTACT_EMAIL)}
+      </p>
     </section>
+
+    <p class="legal-meta-date">
+      {t('legal.lastUpdatedLabel', { lastUpdated: LEGAL_LAST_UPDATED })}
+    </p>
   </div>
 
   <script is:inline>
@@ -118,6 +105,14 @@ const faqSchema = buildFaqPageSchema(faqItems);
     display: flex;
     flex-direction: column;
     gap: 14px;
+  }
+
+  .legal-meta-date {
+    margin-top: 2px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
   }
 
   .legal-card {
@@ -148,36 +143,6 @@ const faqSchema = buildFaqPageSchema(faqItems);
     font-size: 14.5px;
     line-height: 1.7;
     color: var(--text-2);
-  }
-
-  .legal-meta-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-
-  .legal-meta-date {
-    font-size: 12.5px;
-    font-weight: 500;
-    color: var(--text-3);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .principles-section {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-top: 6px;
-  }
-
-  .group-heading {
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    color: var(--text);
   }
 
   .principles-grid {
@@ -211,14 +176,6 @@ const faqSchema = buildFaqPageSchema(faqItems);
 
   .legal-link:hover {
     text-decoration: underline;
-  }
-
-  .legal-inline-links {
-    margin-top: 10px;
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
   }
 
   @media (max-width: 560px) {

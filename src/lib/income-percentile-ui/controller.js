@@ -22,6 +22,7 @@ import {
   parseFormattedNumber,
   setFormattedInputValue,
 } from '../format-number-input.js';
+import { bindAnnualRecentSalaries } from '../recent-salaries.js';
 
 let svgSeq = 0;
 
@@ -536,6 +537,14 @@ function initSingleExplorer(root) {
     });
   });
 
+  const elRecentRow = root.querySelector('[data-el="recent-row"]');
+  const recentSalaries = bindAnnualRecentSalaries(elSalary, elRecentRow, {
+    onSelect(val) {
+      if (elSalary) setFormattedInputValue(elSalary, val);
+      update();
+    },
+  });
+
   if (elSalary) {
     elSalary.addEventListener('input', () => update());
     elSalary.addEventListener('change', () => update());
@@ -550,18 +559,11 @@ function initSingleExplorer(root) {
       if (elSalary) setFormattedInputValue(elSalary, val);
       update({ fromSlider: true });
     });
-    elSlider.addEventListener('change', () => update());
-  }
-
-  root.querySelectorAll('[data-ip-chip]').forEach((chip) => {
-    chip.addEventListener('click', () => {
-      const val = Number(chip.getAttribute('data-ip-chip'));
-      if (Number.isFinite(val) && elSalary) {
-        setFormattedInputValue(elSalary, val);
-        update();
-      }
+    elSlider.addEventListener('change', () => {
+      recentSalaries.commit(elSlider.value);
+      update();
     });
-  });
+  }
 
   root.querySelectorAll('[data-ip-pct-chip]').forEach((chip) => {
     chip.addEventListener('click', () => {

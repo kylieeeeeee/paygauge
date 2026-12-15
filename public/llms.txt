@@ -19,7 +19,21 @@
   - Thai (`th`): `/th`
   - Indonesian (`id`): `/id`
 - **Contact**: contact@paygauge.app
-- **Last Updated**: 2026-12-14
+- **Last Updated**: 2026-12-15
+
+## Remote MCP Server (AI Agent Integration)
+
+PayGauge exposes its verified Australian calculation engines as a stateless, read-only **Model Context Protocol (MCP)** server over standard **Streamable HTTP** (`JSON-RPC 2.0` via `POST`), with zero data retention (no salary or financial inputs are logged, cached, or stored).
+
+- **Endpoint**: `https://paygauge.app/api/mcp`
+- **Transport**: Streamable HTTP (`POST`, stateless mode, CORS enabled, `Cache-Control: no-store`)
+- **Supported Methods**: `initialize`, `ping`, `tools/list`, `tools/call`
+- **Registered Read-Only Tools (5)**:
+  - `calculate_au_salary`: Computes Australian take-home pay (annual, monthly, fortnightly, weekly), income tax, LITO, 2% Medicare Levy (with low-income reduction & exemption), Medicare Levy Surcharge (MLS), HECS-HELP repayment, Superannuation Guarantee (with MCB & concessional cap tracking), salary sacrifice net tax savings, and effective tax rate across FY 2020–21 to FY 2026–27 (ATO schedules).
+  - `calculate_au_inflation`: Computes cross-period purchasing power equivalence (`purchasing_power`) or nominal vs. real wage comparison using the exact Fisher equation (`real_wage_check`) on official ABS 6401.0 All Groups CPI (1948-Q3 to 2026-Q3).
+  - `calculate_au_tax_allocation`: Splits an individual's annual federal tax contribution (direct tax amount or derived from gross annual salary) across all 14 official FY 2026–27 Federal Budget spending functions at annual, monthly, weekly, and daily granularity with zero rounding drift.
+  - `calculate_au_income_percentile`: Maps a gross annual salary in AUD to a national percentile rank among all Australian employees (`all`) or full-time employees (`fullTime`), with ABS median/mean comparisons and P10–P99 milestones (ABS 6337.0 Employee Earnings, August 2025).
+  - `analyze_au_tax_insights`: Runs the Tax Cliff Radar to detect MLS cliff zones and break-even recovery income, distance to the next marginal tax bracket jump, and optimal superannuation salary sacrifice headroom after 15% contributions tax.
 
 ## Australia Tool Routes
 
