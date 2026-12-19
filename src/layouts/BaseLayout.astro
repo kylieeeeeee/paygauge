@@ -324,7 +324,7 @@ const headLocales = LOCALES.map((l) => ({
           }
         } catch (e) {}
 
-        // 1c. Same-module country switch scroll restoration (instant, single-use)
+        // 1c. Same-module country switch scroll restoration (instant, single-use, before first paint)
         try {
           var restoredCountryScroll = false;
           var scrollRaw = sessionStorage.getItem('paygauge-country-switch-scroll');
@@ -342,14 +342,40 @@ const headLocales = LOCALES.map((l) => ({
               saved.moduleKey === curMod
             ) {
               restoredCountryScroll = true;
-              var targetY = saved.y;
-              var restoreScroll = function () {
-                window.scrollTo({ top: targetY, left: 0, behavior: 'instant' });
+              var prevScrollRestoration =
+                'scrollRestoration' in history ? history.scrollRestoration : null;
+              if (prevScrollRestoration !== null && prevScrollRestoration !== 'manual') {
+                history.scrollRestoration = 'manual';
+              }
+              window.__pgPendingCountryScroll = saved.y;
+              window.__pgApplyCountryScroll = function () {
+                if (typeof window.__pgPendingCountryScroll !== 'number') return;
+                window.scrollTo({
+                  top: window.__pgPendingCountryScroll,
+                  left: 0,
+                  behavior: 'instant',
+                });
+              };
+              // Ensure cross-document View Transition captures the new snapshot at targetY, not y = 0
+              window.addEventListener(
+                'pagereveal',
+                function () {
+                  window.__pgApplyCountryScroll();
+                },
+                { once: true }
+              );
+              // Silent post-parse guard if layout height settles at DOMContentLoaded
+              var finishCountryScroll = function () {
+                window.__pgApplyCountryScroll();
+                window.__pgPendingCountryScroll = null;
+                if (prevScrollRestoration !== null) {
+                  history.scrollRestoration = prevScrollRestoration;
+                }
               };
               if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', restoreScroll, { once: true });
+                document.addEventListener('DOMContentLoaded', finishCountryScroll, { once: true });
               } else {
-                restoreScroll();
+                finishCountryScroll();
               }
             }
           }
@@ -1622,6 +1648,13 @@ const headLocales = LOCALES.map((l) => ({
         </div>
       </footer>
     </div>
+
+    <script is:inline>
+      // Restore same-module country switch scroll synchronously once main content DOM is parsed
+      if (typeof window.__pgApplyCountryScroll === 'function') {
+        window.__pgApplyCountryScroll();
+      }
+    </script>
 
     <script type="application/json" id="paygauge-locale-meta" set:html={JSON.stringify(clientLocaleMeta)} />
 
