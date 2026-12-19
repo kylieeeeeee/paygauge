@@ -326,6 +326,7 @@ const headLocales = LOCALES.map((l) => ({
 
         // 1c. Same-module country switch scroll restoration (instant, single-use)
         try {
+          var restoredCountryScroll = false;
           var scrollRaw = sessionStorage.getItem('paygauge-country-switch-scroll');
           if (scrollRaw) {
             sessionStorage.removeItem('paygauge-country-switch-scroll');
@@ -340,6 +341,7 @@ const headLocales = LOCALES.map((l) => ({
               saved.moduleKey &&
               saved.moduleKey === curMod
             ) {
+              restoredCountryScroll = true;
               var targetY = saved.y;
               var restoreScroll = function () {
                 window.scrollTo({ top: targetY, left: 0, behavior: 'instant' });
@@ -349,6 +351,13 @@ const headLocales = LOCALES.map((l) => ({
               } else {
                 restoreScroll();
               }
+            }
+          }
+          if (!restoredCountryScroll && !window.location.hash) {
+            var navEntries = performance.getEntriesByType && performance.getEntriesByType('navigation');
+            var navType = navEntries && navEntries[0] ? navEntries[0].type : '';
+            if (navType === 'navigate' && (window.scrollY || 0) > 0) {
+              window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
             }
           }
         } catch (e) {}
@@ -502,6 +511,7 @@ const headLocales = LOCALES.map((l) => ({
 
       html {
         scrollbar-gutter: stable;
+        scroll-behavior: auto;
       }
 
       body {
@@ -998,16 +1008,19 @@ const headLocales = LOCALES.map((l) => ({
         animation-duration: 0.2s;
       }
 
-      ::view-transition-old(root),
-      ::view-transition-new(root) {
+      ::view-transition {
+        background: var(--bg);
+      }
+
+      ::view-transition-group(root) {
         animation: none;
       }
 
-      ::view-transition-old(page-content) {
+      ::view-transition-old(root) {
         animation: pageFadeOut 0.14s ease-out both;
       }
 
-      ::view-transition-new(page-content) {
+      ::view-transition-new(root) {
         animation: pageSlideUpIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
       }
 
@@ -1049,7 +1062,6 @@ const headLocales = LOCALES.map((l) => ({
         margin: 0 auto;
         padding: 40px 24px 88px;
         flex: 1;
-        view-transition-name: page-content;
       }
 
       @media (max-width: 640px) {
