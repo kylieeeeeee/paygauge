@@ -28,6 +28,11 @@ import {
 import { commitTwRecentSalary, renderTwRecentSalaryChips } from './tw-recent-salaries.js';
 import { createTwVisualDashboardController } from './tw-visual-dashboard.js';
 import { createTwTaxBracketCardController } from './tw-tax-bracket-card.js';
+import {
+  updateTwIncomePercentilePreviewCard,
+  updateTwInflationPreviewCard,
+  updateTwTaxAllocationPreviewCard,
+} from '../tw-ui/tw-bento-previews.js';
 
 function initSingleTwCalculator(root) {
   if (root.dataset.twCalcInitialized === 'true') return;
@@ -39,6 +44,7 @@ function initSingleTwCalculator(root) {
   let residency = normalizeTwResidency(root.getAttribute('data-residency') || 'resident');
   let voluntaryRate = 0;
   let nhiDependents = 0;
+  let userTouchedIncludeEi = false;
   let userTouchedLpEligible = false;
   let hasUserEdited = false;
   let recordTimer = null;
@@ -296,7 +302,7 @@ function initSingleTwCalculator(root) {
       let activeCount = 0;
       if (app.laborPension && voluntaryRate > 0) activeCount++;
       if (nhiDependents > 0) activeCount++;
-      if (!app.includeEmploymentInsurance) activeCount++;
+      if (app.includeEmploymentInsurance !== (res.residency !== 'nonResident')) activeCount++;
       if (app.laborPension !== TW_RESIDENCY_CAPABILITIES[res.residency].defaultLaborPensionEligible) {
         activeCount++;
       }
@@ -406,6 +412,9 @@ function initSingleTwCalculator(root) {
         residency: res.residency,
         annualGross: res.annual.gross,
         extraDeductions: app.exemptionsAndDeductions ? extraDeductions : 0,
+        voluntaryPensionExclusion: app.voluntaryPensionTaxSaving
+          ? res.tax.voluntaryPensionExclusion || 0
+          : 0,
       });
     }
 
@@ -455,10 +464,51 @@ function initSingleTwCalculator(root) {
       elTiersCta.setAttribute('href', `${taxRatesHref}#tw-rules-heading`);
     }
 
-    // Keep sidebar tax-rates link synced
+    // Update the 3 Taiwan Bento preview cards (Inflation, Tax Allocation, Income Percentile)
+    updateTwInflationPreviewCard(root, {
+      annualSalary: res.annual.gross,
+      lang: currentLang,
+    });
+    updateTwTaxAllocationPreviewCard(root, {
+      annualSalary: res.annual.gross,
+      incomeTax: res.annual.incomeTax,
+      year,
+      residency,
+      lang: currentLang,
+    });
+    updateTwIncomePercentilePreviewCard(root, {
+      annualSalary: res.annual.gross,
+      lang: currentLang,
+    });
+
+    // Keep sidebar tool links synced with current salary / year / residency
     const navTaxRates = document.querySelector('[data-nav-tool="tax-rates"]');
     if (navTaxRates) {
       navTaxRates.setAttribute('href', taxRatesHref);
+    }
+    const navInflation = document.querySelector('[data-nav-tool="inflation"]');
+    if (navInflation) {
+      navInflation.setAttribute(
+        'href',
+        localizePath('/tw/inflation', currentLang, roundedGross > 0 ? { salary: roundedGross } : null)
+      );
+    }
+    const navTaxAlloc = document.querySelector('[data-nav-tool="tax-allocation"]');
+    if (navTaxAlloc) {
+      navTaxAlloc.setAttribute(
+        'href',
+        localizePath('/tw/tax-allocation', currentLang, taxRatesParams)
+      );
+    }
+    const navIncomePct = document.querySelector('[data-nav-tool="income-percentile"]');
+    if (navIncomePct) {
+      navIncomePct.setAttribute(
+        'href',
+        localizePath('/tw/income-percentile', currentLang, {
+          ...(roundedGross > 0 ? { salary: roundedGross } : {}),
+          basis: 'all',
+        })
+      );
     }
 
     // Sync BaseLayout footer text
@@ -481,6 +531,12 @@ function initSingleTwCalculator(root) {
       const resParam = params.get('residency');
       if (resParam) {
         residency = normalizeTwResidency(resParam);
+        if (elIncludeEi && !userTouchedIncludeEi) {
+          elIncludeEi.checked = residency !== 'nonResident';
+        }
+        if (elLpEligible && !userTouchedLpEligible) {
+          elLpEligible.checked = TW_RESIDENCY_CAPABILITIES[residency].defaultLaborPensionEligible;
+        }
         syncResidencyUi();
       }
 
@@ -536,11 +592,13 @@ function initSingleTwCalculator(root) {
       const nextRes = btn.getAttribute('data-res');
       if (!nextRes || nextRes === residency) return;
       residency = normalizeTwResidency(nextRes);
+      if (elIncludeEi && !userTouchedIncludeEi) {
+        elIncludeEi.checked = residency !== 'nonResident';
+      }
       if (elLpEligible && !userTouchedLpEligible) {
         elLpEligible.checked = TW_RESIDENCY_CAPABILITIES[residency].defaultLaborPensionEligible;
       }
       syncResidencyUi();
-      flashHeroFigure();
       update();
     });
   });
@@ -572,7 +630,10 @@ function initSingleTwCalculator(root) {
   elGuaranteedMonths?.addEventListener('input', () => update());
   elExtraBonus?.addEventListener('input', () => update());
   elExtraDeductions?.addEventListener('input', () => update());
-  elIncludeEi?.addEventListener('change', () => update());
+  elIncludeEi?.addEventListener('change', () => {
+    userTouchedIncludeEi = true;
+    update();
+  });
   elLpEligible?.addEventListener('change', () => {
     userTouchedLpEligible = true;
     update();

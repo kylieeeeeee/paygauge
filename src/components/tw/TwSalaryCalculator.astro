@@ -13,6 +13,9 @@ import TwAdvancedSettingsDrawer from './TwAdvancedSettingsDrawer.astro';
 import TwBreakdownPanel from './TwBreakdownPanel.astro';
 import TwVisualDashboard from './TwVisualDashboard.astro';
 import TwTaxBracketCard from './TwTaxBracketCard.astro';
+import TwInflationPreviewCard from './TwInflationPreviewCard.astro';
+import TwTaxAllocationPreviewCard from './TwTaxAllocationPreviewCard.astro';
+import TwIncomePercentilePreviewCard from './TwIncomePercentilePreviewCard.astro';
 import TwInsuredTiersCard from './TwInsuredTiersCard.astro';
 
 interface Props {
@@ -146,7 +149,7 @@ const initRes = calculateTwSalary({
           </span>
         </div>
         <div class="big-input-wrap">
-          <span class="big-currency">NT$</span>
+          <span class="big-currency">$</span>
           <input
             id="tw-salary-input"
             type="text"
@@ -186,9 +189,10 @@ const initRes = calculateTwSalary({
         <div class="input-group sub-group">
           <div class="label-row">
             <label for="tw-extra-bonus" data-tw-i18n="extraBonus">{labels.extraBonus}</label>
+            <span class="unit-tag" data-tw-i18n="unitYear">{labels.unitYear}</span>
           </div>
           <div class="sub-affix-wrap">
-            <span class="sub-prefix">NT$</span>
+            <span class="sub-prefix">$</span>
             <input
               id="tw-extra-bonus"
               type="text"
@@ -211,12 +215,9 @@ const initRes = calculateTwSalary({
   <!-- Layer 2: Personalized Visual Dashboard (Slider + Donut + Labor Pension Cap Band) -->
   <TwVisualDashboard initRes={initRes} labels={labels} />
 
-  <!-- Layer 3: Two-Column Bento Insights Grid (Tax Brackets Chart + Insured Tiers) -->
+  <!-- Layer 3: Two-Column 2x2 Bento Insights Grid (Tax Rates, Inflation, Tax Allocation, Income Percentile) + Insured Tiers -->
   <section class="insights-section" aria-label={labels.insightsEyebrow}>
-    <div
-      class={initRes.applicable.progressiveTaxBrackets ? 'insights-bento-grid' : 'insights-bento-grid is-single-col'}
-      data-tw-insights-grid
-    >
+    <div class="insights-bento-grid" data-tw-insights-grid>
       <TwTaxBracketCard
         lang={lang}
         year={activeYear}
@@ -224,6 +225,26 @@ const initRes = calculateTwSalary({
         annualGross={initRes.annual.gross}
         labels={labels}
       />
+      <TwInflationPreviewCard
+        lang={lang}
+        annualSalary={initRes.annual.gross}
+        labels={labels}
+      />
+      <TwTaxAllocationPreviewCard
+        lang={lang}
+        year={activeYear}
+        residency={initialResidency}
+        incomeTax={initRes.annual.incomeTax}
+        annualSalary={initRes.annual.gross}
+        labels={labels}
+      />
+      <TwIncomePercentilePreviewCard
+        lang={lang}
+        annualSalary={initRes.annual.gross}
+        labels={labels}
+      />
+    </div>
+    <div class="insights-tiers-row">
       <TwInsuredTiersCard
         lang={lang}
         year={activeYear}
@@ -449,6 +470,7 @@ const initRes = calculateTwSalary({
     color: var(--text-3);
     margin-right: 6px;
     user-select: none;
+    flex-shrink: 0;
   }
 
   .big-input-wrap input {
@@ -457,7 +479,7 @@ const initRes = calculateTwSalary({
     background: transparent;
     color: var(--text);
     font-family: 'Inter', -apple-system, sans-serif;
-    font-size: 28px;
+    font-size: 30px;
     font-weight: 700;
     letter-spacing: -0.025em;
     font-variant-numeric: tabular-nums;
@@ -514,7 +536,7 @@ const initRes = calculateTwSalary({
     border-radius: 6px;
     padding: 10px 12px;
     font-family: 'Inter', -apple-system, sans-serif;
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     outline: none;
@@ -556,7 +578,7 @@ const initRes = calculateTwSalary({
     background: transparent;
     color: var(--text);
     font-family: 'Inter', -apple-system, sans-serif;
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     outline: none;
@@ -580,8 +602,8 @@ const initRes = calculateTwSalary({
     align-items: stretch;
   }
 
-  .insights-bento-grid.is-single-col {
-    grid-template-columns: minmax(0, 1fr);
+  .insights-tiers-row {
+    margin-top: 14px;
   }
 
   @media (max-width: 780px) {

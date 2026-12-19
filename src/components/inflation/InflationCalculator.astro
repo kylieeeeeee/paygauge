@@ -480,6 +480,28 @@ const rwGradId = `inf-rw-ssr-${lang}`;
       </div>
     </div>
   </section>
+
+  <script is:inline>
+    (function () {
+      try {
+        var mode = new URLSearchParams(window.location.search).get('mode');
+        if (mode !== 'wage') return;
+        var root = document.currentScript && document.currentScript.parentElement;
+        if (!root) return;
+        root.setAttribute('data-inflation-hydrating', '1');
+        var tabs = root.querySelector('[data-inf-tablist]');
+        if (tabs) tabs.setAttribute('data-active-index', '1');
+        root.querySelectorAll('[data-inf-tab]').forEach(function (btn) {
+          var isWage = btn.getAttribute('data-inf-tab') === 'wage';
+          btn.classList.toggle('active', isWage);
+          btn.setAttribute('aria-selected', isWage ? 'true' : 'false');
+        });
+        root.querySelectorAll('[data-inf-panel]').forEach(function (panel) {
+          panel.hidden = panel.getAttribute('data-inf-panel') !== 'wage';
+        });
+      } catch (e) {}
+    })();
+  </script>
 </div>
 
 <script>
@@ -520,6 +542,13 @@ const rwGradId = `inf-rw-ssr-${lang}`;
 
   .inf-tabs[data-active-index='1'] .inf-tab-thumb {
     transform: translateX(100%);
+  }
+
+  [data-inflation-hydrating='1'] .inf-tab-thumb,
+  [data-inflation-hydrating='1'] .inf-tab-btn,
+  [data-inflation-hydrating='1'] .inf-panel {
+    transition: none !important;
+    animation: none !important;
   }
 
   .inf-tab-btn {
@@ -645,11 +674,12 @@ const rwGradId = `inf-rw-ssr-${lang}`;
   }
 
   .big-currency {
-    font-size: 26px;
+    font-size: 20px;
     font-weight: 700;
     color: var(--text-3);
     margin-right: 6px;
     user-select: none;
+    flex-shrink: 0;
   }
 
   .big-input-wrap input {

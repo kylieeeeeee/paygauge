@@ -1,8 +1,8 @@
 // src/lib/site-nav.js
-// Data-driven multi-country, multi-language, and per-country sidebar tool registry
-// backed by src/i18n/locales.js and src/i18n/ dictionaries.
+// Data-driven multi-country, multi-language, per-country sidebar tool registry,
+// and context-preserving country switcher routing (AU <-> TW across all 5 modules).
 
-import { LOCALES, getDictionary, localizePath } from '../i18n/index.js';
+import { LOCALES, getDictionary, localizePath, stripLocalePrefix } from '../i18n/index.js';
 
 export const SITE_LANGUAGES = LOCALES;
 
@@ -10,16 +10,20 @@ export const SITE_COUNTRIES = Object.freeze([
   Object.freeze({
     code: 'au',
     shortCode: 'AU',
+    currencySymbol: 'AU$',
+    currencyCode: 'AUD',
     nameKey: 'countryAu',
     nameEn: getDictionary('en').nav.countryAu,
     nameZh: getDictionary('zh-TW').nav.countryAu,
-    basePath: '/',
-    hrefEn: localizePath('/', 'en'),
-    hrefZh: localizePath('/', 'zh-TW'),
+    basePath: '/au',
+    hrefEn: localizePath('/au', 'en'),
+    hrefZh: localizePath('/au', 'zh-TW'),
   }),
   Object.freeze({
     code: 'tw',
     shortCode: 'TW',
+    currencySymbol: 'NT$',
+    currencyCode: 'TWD',
     nameKey: 'countryTw',
     nameEn: getDictionary('en').nav.countryTw,
     nameZh: getDictionary('zh-TW').nav.countryTw,
@@ -29,9 +33,35 @@ export const SITE_COUNTRIES = Object.freeze([
   }),
 ]);
 
+export const COUNTRY_AVAILABLE_MODULES = Object.freeze({
+  au: Object.freeze(['home', 'tax-rates', 'inflation', 'tax-allocation', 'income-percentile']),
+  tw: Object.freeze(['home', 'tax-rates', 'inflation', 'tax-allocation', 'income-percentile']),
+});
+
+export const CROSS_COUNTRY_PRESERVED_PARAMS = Object.freeze({
+  inflation: Object.freeze(['mode']),
+});
+
+const MODULE_PATHS = Object.freeze({
+  au: Object.freeze({
+    home: '/au',
+    'tax-rates': '/au/tax-rates',
+    inflation: '/au/inflation',
+    'tax-allocation': '/au/tax-allocation',
+    'income-percentile': '/au/income-percentile',
+  }),
+  tw: Object.freeze({
+    home: '/tw',
+    'tax-rates': '/tw/tax-rates',
+    inflation: '/tw/inflation',
+    'tax-allocation': '/tw/tax-allocation',
+    'income-percentile': '/tw/income-percentile',
+  }),
+});
+
 const TOOL_DEFINITIONS = Object.freeze({
   au: Object.freeze([
-    Object.freeze({ id: 'salary', basePath: '/', icon: 'salary' }),
+    Object.freeze({ id: 'salary', basePath: '/au', icon: 'salary' }),
     Object.freeze({ id: 'inflation', basePath: '/au/inflation', icon: 'inflation' }),
     Object.freeze({ id: 'tax-rates', basePath: '/au/tax-rates', icon: 'tax-rates' }),
     Object.freeze({ id: 'tax-allocation', basePath: '/au/tax-allocation', icon: 'tax-allocation' }),
@@ -39,7 +69,10 @@ const TOOL_DEFINITIONS = Object.freeze({
   ]),
   tw: Object.freeze([
     Object.freeze({ id: 'salary', basePath: '/tw', icon: 'salary' }),
+    Object.freeze({ id: 'inflation', basePath: '/tw/inflation', icon: 'inflation' }),
     Object.freeze({ id: 'tax-rates', basePath: '/tw/tax-rates', icon: 'tax-rates' }),
+    Object.freeze({ id: 'tax-allocation', basePath: '/tw/tax-allocation', icon: 'tax-allocation' }),
+    Object.freeze({ id: 'income-percentile', basePath: '/tw/income-percentile', icon: 'income-percentile' }),
   ]),
 });
 
@@ -84,4 +117,99 @@ export function getCountryNameForLocale(country, lang = 'en') {
   const dict = getDictionary(lang);
   const key = country?.nameKey || (country?.code === 'tw' ? 'countryTw' : 'countryAu');
   return dict.nav?.[key] ?? country?.nameEn ?? dict.nav.countryAu;
+}
+
+/**
+ * Identify the active calculator module from any localized or root pathname
+ * (strips any query string or hash automatically).
+ */
+export function detectModuleFromPath(pathname = '/') {
+  const cleanPath = String(pathname || '/').split('?')[0].split('#')[0];
+  const stripped = stripLocalePrefix(cleanPath).replace(/\/+$/, '') || '/';
+  if (stripped === '/au/inflation' || stripped === '/tw/inflation') return 'inflation';
+  if (stripped === '/au/tax-rates' || stripped === '/tw/tax-rates') return 'tax-rates';
+  if (stripped === '/au/tax-allocation' || stripped === '/tw/tax-allocation') return 'tax-allocation';
+  if (stripped === '/au/income-percentile' || stripped === '/tw/income-percentile') return 'income-percentile';
+  return 'home';
+}
+
+/**
+ * Context-preserving country switcher:
+ * Maps the current route to the exact same module in `targetCountryCode` when available,
+ * falling back to the target country's home route otherwise.
+ * Drops country-specific query params (salary, amount, residency, year, basis, etc.)
+ * while preserving cross-country whitelisted sub-tab params (e.g. `mode=wage` on `/inflation`).
+ */
+export function resolveCountrySwitchPath(
+  currentPathname = '/',
+  targetCountryCode = 'au',
+  lang = 'en',
+  extraSearch = null
+) {
+  const target = getCountryByCode(targetCountryCode);
+  const activeModule = detectModuleFromPath(currentPathname);
+  const available = COUNTRY_AVAILABLE_MODULES[target.code] ?? ['home'];
+  const targetModule = available.includes(activeModule) ? activeModule : 'home';
+  const targetBasePath = MODULE_PATHS[target.code]?.[targetModule] ?? target.basePath;
+
+  const allowedKeys = CROSS_COUNTRY_PRESERVED_PARAMS[targetModule] ?? [];
+  let preservedParams = null;
+  if (allowedKeys.length > 0) {
+    const rawStr = String(currentPathname || '');
+    const qIdx = rawStr.indexOf('?');
+    const inlineQuery = qIdx >= 0 ? rawStr.slice(qIdx + 1).split('#')[0] : '';
+    const sourceParams =
+      extraSearch instanceof URLSearchParams
+        ? extraSearch
+        : typeof extraSearch === 'string' && extraSearch
+          ? new URLSearchParams(extraSearch.replace(/^\?/, ''))
+          : inlineQuery
+            ? new URLSearchParams(inlineQuery)
+            : null;
+    if (sourceParams) {
+      const next = new URLSearchParams();
+      for (const key of allowedKeys) {
+        const val = sourceParams.get(key);
+        if (val && val.trim() !== '') {
+          // On /inflation, only preserve explicit sub-tab values (e.g. 'wage')
+          if (key === 'mode' && val !== 'wage') continue;
+          next.set(key, val);
+        }
+      }
+      if (next.toString()) preservedParams = next;
+    }
+  }
+
+  return localizePath(targetBasePath, lang, preservedParams);
+}
+
+export const CURRENCY_ANCHOR_LABELS = Object.freeze({
+  au: Object.freeze({
+    en: 'FY 2026–27 Australia · AUD',
+    'zh-TW': '2026–27 澳洲財年 · AUD',
+    'zh-CN': '2026–27 澳大利亚财年 · AUD',
+    ko: '2026–27 호주 회계연도 · AUD',
+    ja: '2026–27 豪州会計年度 · AUD',
+    es: 'Año fiscal 2026–27 Australia · AUD',
+    vi: 'Năm tài chính 2026–27 Úc · AUD',
+    th: 'ปีงบประมาณ 2026–27 ออสเตรเลีย · AUD',
+    id: 'Tahun Fiskal 2026–27 Australia · AUD',
+  }),
+  tw: Object.freeze({
+    en: '2026 Taiwan (ROC 115) · TWD',
+    'zh-TW': '2026 年度（民國 115 年）· TWD',
+    'zh-CN': '2026 年度（民国 115 年）· TWD',
+    ko: '2026년 대만 (민국 115년) · TWD',
+    ja: '2026年 台湾（民国 115 年）· TWD',
+    es: '2026 Taiwán (ROC 115) · TWD',
+    vi: '2026 Đài Loan (ROC 115) · TWD',
+    th: '2026 ไต้หวัน (ROC 115) · TWD',
+    id: '2026 Taiwan (ROC 115) · TWD',
+  }),
+});
+
+export function getCurrencyAnchorLabel(countryCode = 'au', lang = 'en') {
+  const c = String(countryCode || 'au').toLowerCase() === 'tw' ? 'tw' : 'au';
+  const map = CURRENCY_ANCHOR_LABELS[c];
+  return map[lang] ?? map.en;
 }

@@ -72,7 +72,7 @@ const sliderMax = Math.max(300000, Math.ceil((initialSalary * 1.1) / 50000) * 50
 const sliderVal = Math.min(sliderMax, Math.max(0, Math.round(initialSalary)));
 const sliderPct = sliderMax > 0 ? Math.min(100, (sliderVal / sliderMax) * 100) : 0;
 
-const initBackHref = localizePath('/', lang, {
+const initBackHref = localizePath('/au', lang, {
   salary: Math.round(initialSalary),
   year: activeYear,
   residency: initialResidency,
@@ -614,10 +614,11 @@ const initBackHref = localizePath('/', lang, {
 
   .big-currency {
     font-family: 'Inter', -apple-system, sans-serif;
-    font-size: 26px;
+    font-size: 20px;
     font-weight: 700;
     color: var(--text-3);
     margin-right: 6px;
+    flex-shrink: 0;
     line-height: 1;
     user-select: none;
   }

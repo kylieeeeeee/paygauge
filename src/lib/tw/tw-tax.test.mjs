@@ -380,9 +380,10 @@ describe('Input modes, edge cases & 5 benchmark scenarios', () => {
     assert.equal(zero.monthly.laborInsurance, 0);
     assert.equal(zero.monthly.nhi, 0);
 
-    assert.equal(formatTwd(65000), 'NT$65,000');
-    assert.equal(formatTwd(-1200), '-NT$1,200');
-    assert.equal(formatTwd(40000, { prefix: '$' }), '$40,000');
+    assert.equal(formatTwd(65000), '$65,000');
+    assert.equal(formatTwd(-1200), '-$1,200');
+    assert.equal(formatTwd(65000, { showCode: true }), 'NT$65,000');
+    assert.equal(formatTwd(40000, { prefix: 'TWD ' }), 'TWD 40,000');
   });
 
   it('verifies all 5 benchmark scenarios for 2026 (115年 complete official year)', () => {

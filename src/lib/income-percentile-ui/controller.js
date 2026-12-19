@@ -503,7 +503,7 @@ function initSingleExplorer(root) {
     if (elBackCta) {
       elBackCta.setAttribute(
         'href',
-        localizePath('/', lang, salary > 0 ? { salary: Math.round(salary) } : null)
+        localizePath('/au', lang, salary > 0 ? { salary: Math.round(salary) } : null)
       );
     }
   }

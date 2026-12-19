@@ -1,59 +1,134 @@
 ---
 interface Props {
   code?: string;
+  size?: 'sm' | 'hero';
 }
 
-const { code = 'au' } = Astro.props;
+const { code = 'au', size = 'sm' } = Astro.props;
 const normalized = code.toLowerCase();
+const isHero = size === 'hero';
+const clipId = `au-canton-${isHero ? 'hero' : 'sm'}`;
 ---
 
 {normalized === 'au' && (
-  <svg
-    class="flag-svg"
-    width="20"
-    height="14"
-    viewBox="0 0 28 20"
-    fill="none"
-    aria-hidden="true"
-  >
-    <rect width="28" height="20" fill="#012169" />
-    <!-- Union Jack canton (14 x 10) -->
-    <g>
-      <path d="M0 0L14 10M14 0L0 10" stroke="#FFFFFF" stroke-width="2.1" />
-      <path d="M0 0L14 10M14 0L0 10" stroke="#C8102E" stroke-width="0.95" />
-      <path d="M7 0V10M0 5H14" stroke="#FFFFFF" stroke-width="3.2" />
-      <path d="M7 0V10M0 5H14" stroke="#C8102E" stroke-width="1.8" />
-    </g>
-    <!-- Commonwealth Star -->
-    <circle cx="7" cy="14.8" r="1.85" fill="#FFFFFF" />
-    <!-- Southern Cross -->
-    <circle cx="21" cy="4.2" r="1.15" fill="#FFFFFF" />
-    <circle cx="24.2" cy="8.2" r="1.15" fill="#FFFFFF" />
-    <circle cx="17.8" cy="9.1" r="1.15" fill="#FFFFFF" />
-    <circle cx="21" cy="15.8" r="1.2" fill="#FFFFFF" />
-    <circle cx="22.8" cy="11.4" r="0.72" fill="#FFFFFF" />
-  </svg>
+  isHero ? (
+    <svg
+      class="flag-svg flag-svg-hero"
+      width="104"
+      height="69"
+      viewBox="0 0 90 60"
+      fill="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <clipPath id={clipId}>
+          <rect width="45" height="30" />
+        </clipPath>
+      </defs>
+      <rect width="90" height="60" fill="#012169" />
+      <!-- Union Jack canton (45 x 30, 3:2) -->
+      <g clip-path={`url(#${clipId})`}>
+        <path d="M0 0L45 30M45 0L0 30" stroke="#FFFFFF" stroke-width="6" />
+        <path d="M0 0L45 30M45 0L0 30" stroke="#C8102E" stroke-width="2.4" />
+        <path d="M22.5 0V30M0 15H45" stroke="#FFFFFF" stroke-width="10" />
+        <path d="M22.5 0V30M0 15H45" stroke="#C8102E" stroke-width="6" />
+      </g>
+      <!-- Commonwealth Star (7-pointed) -->
+      <polygon
+        points="22.5,38.4 23.93,42.02 27.66,40.88 25.43,44.07 28.93,46.47 25.04,46.72 25.36,50.94 22.5,48.3 19.64,50.94 19.96,46.72 16.07,46.47 19.57,44.07 17.34,40.88 21.07,42.02"
+        fill="#FFFFFF"
+      />
+      <!-- Southern Cross (Alpha, Beta, Gamma, Delta 7-pointed + Epsilon 5-pointed) -->
+      <polygon
+        points="67.5,45.8 68.42,48.11 70.8,47.38 69.37,49.42 71.61,50.96 69.12,51.12 69.33,53.81 67.5,52.13 65.67,53.81 65.88,51.12 63.39,50.96 65.63,49.42 64.2,47.38 66.58,48.11"
+        fill="#FFFFFF"
+      />
+      <polygon
+        points="56.25,22.8 57.17,25.11 59.55,24.38 58.12,26.42 60.36,27.96 57.87,28.12 58.08,30.81 56.25,29.13 54.42,30.81 54.63,28.12 52.14,27.96 54.38,26.42 52.95,24.38 55.33,25.11"
+        fill="#FFFFFF"
+      />
+      <polygon
+        points="67.5,6.8 68.42,9.11 70.8,8.38 69.37,10.42 71.61,11.96 69.12,12.12 69.33,14.81 67.5,13.13 65.67,14.81 65.88,12.12 63.39,11.96 65.63,10.42 64.2,8.38 66.58,9.11"
+        fill="#FFFFFF"
+      />
+      <polygon
+        points="77.5,18.4 78.42,20.71 80.8,19.98 79.37,22.02 81.61,23.56 79.12,23.72 79.33,26.41 77.5,24.73 75.67,26.41 75.88,23.72 73.39,23.56 75.63,22.02 74.2,19.98 76.58,20.71"
+        fill="#FFFFFF"
+      />
+      <polygon
+        points="72.1,30.2 72.73,31.95 74.58,31.99 73.11,33.1 73.63,34.88 72.1,33.82 70.57,34.88 71.09,33.1 69.62,31.99 71.47,31.95"
+        fill="#FFFFFF"
+      />
+    </svg>
+  ) : (
+    <svg
+      class="flag-svg"
+      width="20"
+      height="14"
+      viewBox="0 0 28 20"
+      fill="none"
+      aria-hidden="true"
+    >
+      <rect width="28" height="20" fill="#012169" />
+      <!-- Union Jack canton (14 x 10) -->
+      <g>
+        <path d="M0 0L14 10M14 0L0 10" stroke="#FFFFFF" stroke-width="2.1" />
+        <path d="M0 0L14 10M14 0L0 10" stroke="#C8102E" stroke-width="0.95" />
+        <path d="M7 0V10M0 5H14" stroke="#FFFFFF" stroke-width="3.2" />
+        <path d="M7 0V10M0 5H14" stroke="#C8102E" stroke-width="1.8" />
+      </g>
+      <!-- Commonwealth Star -->
+      <circle cx="7" cy="14.8" r="1.85" fill="#FFFFFF" />
+      <!-- Southern Cross -->
+      <circle cx="21" cy="4.2" r="1.15" fill="#FFFFFF" />
+      <circle cx="24.2" cy="8.2" r="1.15" fill="#FFFFFF" />
+      <circle cx="17.8" cy="9.1" r="1.15" fill="#FFFFFF" />
+      <circle cx="21" cy="15.8" r="1.2" fill="#FFFFFF" />
+      <circle cx="22.8" cy="11.4" r="0.72" fill="#FFFFFF" />
+    </svg>
+  )
 )}
 
 {normalized === 'tw' && (
-  <svg
-    class="flag-svg"
-    width="20"
-    height="14"
-    viewBox="0 0 28 20"
-    fill="none"
-    aria-hidden="true"
-  >
-    <rect width="28" height="20" fill="#FE0000" />
-    <rect width="14" height="10" fill="#000095" />
-    <!-- 12-ray White Sun -->
-    <polygon
-      points="7,1.4 7.47,3.26 8.8,1.88 8.27,3.73 10.12,3.2 8.74,4.53 10.6,5 8.74,5.47 10.12,6.8 8.27,6.27 8.8,8.12 7.47,6.74 7,8.6 6.53,6.74 5.2,8.12 5.73,6.27 3.88,6.8 5.26,5.47 3.4,5 5.26,4.53 3.88,3.2 5.73,3.73 5.2,1.88 6.53,3.26"
-      fill="#FFFFFF"
-    />
-    <circle cx="7" cy="5" r="2.05" fill="#000095" />
-    <circle cx="7" cy="5" r="1.7" fill="#FFFFFF" />
-  </svg>
+  isHero ? (
+    <svg
+      class="flag-svg flag-svg-hero"
+      width="104"
+      height="69"
+      viewBox="0 0 90 60"
+      fill="none"
+      aria-hidden="true"
+    >
+      <rect width="90" height="60" fill="#FE0000" />
+      <rect width="45" height="30" fill="#000095" />
+      <!-- 12-ray White Sun (official ROC 3:2 proportions) -->
+      <polygon
+        points="22.5,3.75 24.01,9.37 28.13,5.26 26.62,10.88 32.24,9.38 28.13,13.49 33.75,15 28.13,16.51 32.24,20.62 26.62,19.12 28.13,24.74 24.01,20.63 22.5,26.25 20.99,20.63 16.87,24.74 18.38,19.12 12.76,20.62 16.87,16.51 11.25,15 16.87,13.49 12.76,9.38 18.38,10.88 16.87,5.26 20.99,9.37"
+        fill="#FFFFFF"
+      />
+      <circle cx="22.5" cy="15" r="6.4" fill="#000095" />
+      <circle cx="22.5" cy="15" r="5.625" fill="#FFFFFF" />
+    </svg>
+  ) : (
+    <svg
+      class="flag-svg"
+      width="20"
+      height="14"
+      viewBox="0 0 28 20"
+      fill="none"
+      aria-hidden="true"
+    >
+      <rect width="28" height="20" fill="#FE0000" />
+      <rect width="14" height="10" fill="#000095" />
+      <!-- 12-ray White Sun -->
+      <polygon
+        points="7,1.4 7.47,3.26 8.8,1.88 8.27,3.73 10.12,3.2 8.74,4.53 10.6,5 8.74,5.47 10.12,6.8 8.27,6.27 8.8,8.12 7.47,6.74 7,8.6 6.53,6.74 5.2,8.12 5.73,6.27 3.88,6.8 5.26,5.47 3.4,5 5.26,4.53 3.88,3.2 5.73,3.73 5.2,1.88 6.53,3.26"
+        fill="#FFFFFF"
+      />
+      <circle cx="7" cy="5" r="2.05" fill="#000095" />
+      <circle cx="7" cy="5" r="1.7" fill="#FFFFFF" />
+    </svg>
+  )
 )}
 
 <style>
@@ -64,5 +139,25 @@ const normalized = code.toLowerCase();
     border-radius: 3px;
     flex-shrink: 0;
     box-shadow: inset 0 0 0 0.5px rgba(128, 128, 128, 0.25);
+  }
+
+  .flag-svg-hero {
+    width: 104px;
+    height: 69px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: none;
+  }
+
+  :global([data-theme="light"]) .flag-svg-hero {
+    border-color: rgba(15, 23, 42, 0.08);
+  }
+
+  @media (max-width: 640px) {
+    .flag-svg-hero {
+      width: 84px;
+      height: 56px;
+      border-radius: 10px;
+    }
   }
 </style>

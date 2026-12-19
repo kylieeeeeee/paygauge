@@ -367,3 +367,147 @@ export function compareHistoricalTwIncomeTaxSeries(
     years.map((y) => calculateHistoricalTwIncomeTax(annualSalary, y, options))
   );
 }
+
+export const TW_HISTORICAL_TAX_YEARS_DESC = Object.freeze(
+  [...TW_HISTORICAL_TAX_YEARS].reverse()
+);
+
+/**
+ * Structured timeline of Taiwan's 6 major modern Individual Income Tax reforms
+ * spanning ROC 79–116 (1990–2027). Each milestone references canonical schedule years
+ * in `TW_HISTORICAL_TAX_SCHEDULES` for live tax-burden comparison.
+ */
+export const TW_TAX_REFORM_MILESTONES = Object.freeze([
+  Object.freeze({
+    id: 'reform-2026-2027',
+    key: 'reform2026_2027',
+    year: '2027',
+    startYear: '2026',
+    rocYear: 116,
+    startRocYear: 115,
+    periodYears: Object.freeze(['2026', '2027']),
+    matchYears: Object.freeze(['2026', '2027']),
+    compareFromYear: '2025',
+    regime: '5-tier-5to40',
+    stageVariant: 'latest',
+    bracketCount: 5,
+    rateRange: '5%–40%',
+  }),
+  Object.freeze({
+    id: 'reform-2022-2024',
+    key: 'reform2022_2024',
+    year: '2024',
+    startYear: '2022',
+    rocYear: 113,
+    startRocYear: 111,
+    periodYears: Object.freeze(['2022', '2024']),
+    matchYears: Object.freeze(['2022', '2023', '2024', '2025']),
+    compareFromYear: '2021',
+    regime: '5-tier-5to40',
+    stageVariant: 'cpi',
+    bracketCount: 5,
+    rateRange: '5%–40%',
+  }),
+  Object.freeze({
+    id: 'reform-2018',
+    key: 'reform2018',
+    year: '2018',
+    rocYear: 107,
+    periodYears: Object.freeze(['2018']),
+    matchYears: Object.freeze(['2018', '2019', '2020', '2021']),
+    compareFromYear: '2017',
+    regime: '5-tier-5to40',
+    stageVariant: 'optimization',
+    bracketCount: 5,
+    rateRange: '5%–40%',
+  }),
+  Object.freeze({
+    id: 'reform-2015',
+    key: 'reform2015',
+    year: '2015',
+    rocYear: 104,
+    periodYears: Object.freeze(['2015', '2017']),
+    matchYears: Object.freeze(['2015', '2016', '2017']),
+    compareFromYear: '2014',
+    regime: '6-tier-5to45',
+    stageVariant: 'richTax45',
+    bracketCount: 6,
+    rateRange: '5%–45%',
+  }),
+  Object.freeze({
+    id: 'reform-2010',
+    key: 'reform2010',
+    year: '2010',
+    rocYear: 99,
+    periodYears: Object.freeze(['2010']),
+    matchYears: Object.freeze(['2010', '2011', '2012', '2013', '2014']),
+    compareFromYear: '2009',
+    regime: '5-tier-5to40',
+    stageVariant: 'rateCut',
+    bracketCount: 5,
+    rateRange: '5%–40%',
+  }),
+  Object.freeze({
+    id: 'reform-1990',
+    key: 'reform1990',
+    year: '1990',
+    rocYear: 79,
+    periodYears: Object.freeze(['1990']),
+    matchYears: Object.freeze(
+      Array.from({ length: 20 }, (_, i) => String(1990 + i))
+    ),
+    compareFromYear: null,
+    regime: '5-tier-6to40',
+    stageVariant: 'baseline',
+    bracketCount: 5,
+    rateRange: '6%–40%',
+  }),
+]);
+
+/**
+ * Compute live Individual Income Tax comparison across Taiwan's 6 major tax reform
+ * milestones for a given annual salary, including tax delta vs. the 1990 baseline
+ * and vs. the immediate pre-reform year.
+ */
+export function getTwTaxReformTimelineComparison({
+  annualSalary = 1200000,
+  selectedYear = LATEST_HISTORICAL_TW_TAX_YEAR,
+  options = {},
+} = {}) {
+  const activeYear = normalizeHistoricalTwTaxYear(selectedYear);
+  const cleanSalary = Math.max(0, round2(Number(annualSalary) || 0));
+  const baseline1990 = calculateHistoricalTwIncomeTax(cleanSalary, '1990', options);
+
+  const rows = TW_TAX_REFORM_MILESTONES.map((m) => {
+    const calc = calculateHistoricalTwIncomeTax(cleanSalary, m.year, options);
+    const prevCalc = m.compareFromYear
+      ? calculateHistoricalTwIncomeTax(cleanSalary, m.compareFromYear, options)
+      : null;
+    const taxDiffVs1990 = Math.round(calc.incomeTax - baseline1990.incomeTax);
+    const taxSavingsVs1990 = Math.round(baseline1990.incomeTax - calc.incomeTax);
+    const taxDiffVsPrev = prevCalc ? Math.round(calc.incomeTax - prevCalc.incomeTax) : 0;
+
+    return Object.freeze({
+      ...m,
+      schedule: calc.schedule,
+      singleTaxFreeThreshold: calc.schedule.singleTaxFreeThreshold,
+      marginalTaxRate: calc.marginalTaxRate,
+      marginalTaxRatePct: calc.marginalTaxRatePct,
+      effectiveTaxRatePct: calc.effectiveTaxRatePct,
+      incomeTax: calc.incomeTax,
+      afterTaxBeforeSocialInsurance: calc.afterTaxSalaryBeforeSocialInsurance,
+      taxDiffVs1990,
+      taxSavingsVs1990,
+      taxDiffVsPrev,
+      isBaseline: m.year === '1990',
+      isSelected: m.matchYears.includes(activeYear),
+      isExactSelected: m.year === activeYear,
+    });
+  });
+
+  return Object.freeze({
+    annualSalary: cleanSalary,
+    selectedYear: activeYear,
+    rows: Object.freeze(rows),
+  });
+}

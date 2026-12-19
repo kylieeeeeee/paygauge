@@ -1,11 +1,11 @@
 # PayGauge
 
-> PayGauge (https://paygauge.app) is a free, no-registration, privacy-first suite of salary, income tax, retirement, inflation, public budget tax allocation, and national income percentile calculators built on official government public datasets (currently supporting Australia, with additional countries planned). Every calculation executes 100% locally in the user's browser with zero personal data uploaded to servers.
+> PayGauge (https://paygauge.app) is a free, no-registration, privacy-first suite of salary, income tax, retirement, inflation, public budget tax allocation, and national income percentile calculators built on official government public datasets (currently supporting Australia and ROC (Taiwan), with additional countries planned). Every calculation executes 100% locally in the user's browser with zero personal data uploaded to servers.
 
 ## Site Overview & Positioning
 
 - **Domain**: https://paygauge.app
-- **Platform Scope**: Official-data salary, tax, and economic calculators (currently live: Australia)
+- **Platform Scope**: Official-data salary, tax, and economic calculators (currently live: Australia & ROC (Taiwan), 5 full modules each)
 - **Cost & Access**: 100% free, no login or account required
 - **Privacy Architecture**: Client-side JavaScript calculations only; `localStorage` is used solely for UI preferences (theme, language, sidebar state, recent local shortcuts)
 - **Supported Locales (9)**:
@@ -35,14 +35,23 @@ PayGauge exposes its verified Australian calculation engines as a stateless, rea
   - `calculate_au_income_percentile`: Maps a gross annual salary in AUD to a national percentile rank among all Australian employees (`all`) or full-time employees (`fullTime`), with ABS median/mean comparisons and P10–P99 milestones (ABS 6337.0 Employee Earnings, August 2025).
   - `analyze_au_tax_insights`: Runs the Tax Cliff Radar to detect MLS cliff zones and break-even recovery income, distance to the next marginal tax bracket jump, and optimal superannuation salary sacrifice headroom after 15% contributions tax.
 
-## Australia Tool Routes
+## Global Entry & Australia Tool Routes
 
-- [Pay Overview (Australian Salary & Take-Home Pay Calculator)](https://paygauge.app/): Calculates FY 2020–21 to FY 2026–27 annual, monthly, fortnightly, and weekly take-home pay, income tax, LITO, 2% Medicare Levy (with low-income reduction and temporary-visa exemption), Medicare Levy Surcharge (single/family + dependent children), HECS-HELP repayments, Superannuation Guarantee (with Maximum Contribution Base cap and ABN/self-employed 0% SG mode), pre-tax salary sacrifice, concessional cap tracking, hourly rate + 25% casual loading, and Resident / Working Holiday Maker (417/462) / Non-resident tax statuses.
+- [PayGauge Global Country Selector](https://paygauge.app/): Decentralized global landing page linking to Australia (`AU$`, `/au`) and ROC (Taiwan) (`NT$`, `/tw`) across all 9 locales.
+- [Pay Overview (Australian Salary & Take-Home Pay Calculator)](https://paygauge.app/au): Calculates FY 2020–21 to FY 2026–27 annual, monthly, fortnightly, and weekly take-home pay, income tax, LITO, 2% Medicare Levy (with low-income reduction and temporary-visa exemption), Medicare Levy Surcharge (single/family + dependent children), HECS-HELP repayments, Superannuation Guarantee (with Maximum Contribution Base cap and ABN/self-employed 0% SG mode), pre-tax salary sacrifice, concessional cap tracking, hourly rate + 25% casual loading, and Resident / Working Holiday Maker (417/462) / Non-resident tax statuses.
 - [Australia Tax Rates & Formulas](https://paygauge.app/au/tax-rates): Interactive explorer of official ATO tax brackets (FY 2020–21 to FY 2026–27) for residents, WHM 417/462, and non-residents, marginal vs. effective rate step charts, statutory rule cards, and historical Stage 2 → Stage 3 → FY 2026–27 tax cut comparisons.
 - [Australia Inflation & Purchasing Power Calculator](https://paygauge.app/au/inflation): Converts historical purchasing power from 1948 Q3 to 2026 Q3 using official ABS All Groups CPI and runs a Real Wage Check comparing nominal pay raises against cumulative CPI inflation using the exact Fisher equation.
 - [Where Your Tax Goes (Federal Budget Tax Allocation)](https://paygauge.app/au/tax-allocation): Splits a taxpayer's personal income tax (optionally including 2% Medicare Levy; excluding HECS-HELP) across all 14 Australian Federal Budget spending functions at annual, monthly, weekly, and daily granularity.
 - [Australia Income Percentile Calculator](https://paygauge.app/au/income-percentile): Maps an annual gross salary to a national percentile rank among all Australian employees or full-time employees, alongside ABS official median/mean benchmarks and P10–P99 milestones.
 - **Salary After-Tax Reference Pages**: Pre-rendered static reference routes at `/salary/{amount}-after-tax-australia` (and `/{locale}/salary/{amount}-after-tax-australia`) for `$40,000`, `$50,000`, `$60,000`, `$70,000`, `$80,000`, `$90,000`, `$100,000`, `$120,000`, `$150,000`, and `$180,000`.
+
+## ROC (Taiwan) Tool Routes (All 9 Locales: `/tw/...` & `/{locale}/tw/...`)
+
+- [Taiwan Pay Overview (Salary, Social Insurance & Tax Calculator)](https://paygauge.app/tw): Calculates 2026–2027 (ROC 115–116) monthly/annual take-home pay, Labor Insurance (with/without 1% Employment Insurance), National Health Insurance (NHI, 0–3 dependents & 2.11% Supplementary Premium over 4× insured salary basis), Labor Pension (6% employer + 0–6% voluntary tax-exempt contribution), Individual Income Tax (5%–40%), and 183-day non-resident 6%/18% Tax Withheld at Source.
+- [Taiwan Tax Rates & Social Insurance Schedules](https://paygauge.app/tw/tax-rates): Interactive explorer of 38 years of official MOF Individual Income Tax brackets (1990–2027 / ROC 79–116), 183-day non-resident 6%/18% withholding cliffs, 2026–2027 Labor Insurance / NHI / Labor Pension statutory rules, and major tax reform comparisons.
+- [Taiwan Inflation & Real Wage Calculator](https://paygauge.app/tw/inflation): Cross-period purchasing power converter and Fisher-equation Real Wage Check powered by official DGBAS Consumer Price Index (CPI) data from Jan 1981 to Nov 2026 (base: 2021 = 100).
+- [Where Your Tax Goes in Taiwan (Central Government General Budget)](https://paygauge.app/tw/tax-allocation): Allocates an individual's annual Taiwan Individual Income Tax across all 9 official Central Government General Budget expenditure functions for 2001–2027 (ROC 90–116) with annual, monthly, weekly, and daily breakdowns, budget stage indicators (`enacted` vs. `proposal`), and zero-tax guards.
+- [Taiwan Employee Earnings Percentile Calculator](https://paygauge.app/tw/income-percentile): Maps gross annual total earnings in TWD to a national percentile rank among Taiwan industrial and services employees (`all` or `domesticFullTime`), with DGBAS 2025 official median/mean comparisons, P10–P99 milestones, and an interactive distribution curve.
 
 ## Compliance & Trust Pages
 
@@ -73,6 +82,15 @@ PayGauge exposes its verified Australian calculation engines as a stateless, rea
 ### 4. Australian Government Treasury — Federal Budget
 - **Publication**: Budget 2026–27, Budget Paper No. 1: Budget Strategy and Outlook, Statement 6, Table 6.3 (Estimates of expenses by function, accrual basis, page 225).
 - **Coverage**: All 14 general government sector spending functions summing to `$833,264m` (largest shares: Social security and welfare `37.05%`, Other purposes `19.64%`, Health `16.43%`, Education `6.88%`, Defence `6.25%`).
+
+### 5. ROC (Taiwan) Official Public Data Sources
+- **Ministry of Finance (MOF) / Taxation Administration**: 38-year Individual Income Tax progressive brackets, exemptions, standard & employment deductions (1990–2027 / ROC 79–116; 2027 finalized unchanged from 2026: NT$101,000 exemption, NT$136,000 single standard deduction, NT$227,000 employment deduction, NT$464,000 single tax-free base; 5%–40% brackets), plus 183-day non-resident flat 6%/18% withholding at 1.5× Minimum Wage.
+- **Bureau of Labor Insurance (BLI), Ministry of Labor**: Official 2026–2027 Labor Insurance contribution tables (with and without 1% Employment Insurance), Minimum Wage (NT$29,500 in 2026; NT$30,900 in 2027), and Labor Pension (6% employer + 0–6% voluntary, monthly wage cap NT$150,000).
+- **National Health Insurance Administration (NHIA), Ministry of Health and Welfare**: Category 1 Standard Premium schedule (5.17%, 30% employee / 60% employer / 10% government, 0–3 dependents cap) and 2.11% Supplementary Premium on cumulative annual bonuses exceeding 4× monthly Salary Basis.
+- **Directorate-General of Budget, Accounting and Statistics (DGBAS)**:
+  - **Consumer Price Index (CPI)**: Monthly & annual All Items CPI from Jan 1981 to Nov 2026 (551 months, 45 complete calendar years; base: 2021 = 100).
+  - **Central Government General Budget**: Annual Expenditures by Function (9 official categories, 2001–2027 / ROC 90–116 calendar-year series; excludes Supplementary General Budgets, Special Budgets, and the 18-month ROC 88 H2 & 89 transition period).
+  - **Employee Earnings Distribution (2025 / ROC 114)**: Industrial and services employees annual total earnings deciles (D1–D9), quartiles (Q1, Q3), median, and mean for both all employees and domestic full-time employees; piecewise-linear interpolation across official knots with a Pareto Type I right tail above D9 (display capped at 99.9%).
 
 ## Calculation Methodology Summary
 

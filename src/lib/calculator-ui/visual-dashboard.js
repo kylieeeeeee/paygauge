@@ -47,8 +47,13 @@ export function createVisualDashboardController(root, { onSliderInput, onSliderC
   const elSuperSg = q('super-bar-sg');
   const elSuperSac = q('super-bar-sac');
   const elSuperRight = q('super-band-right');
+  const elSuperMiniGrid = q('super-mini-grid');
+  const elSuperSgDot = q('super-sg-dot');
   const elSuperEmpLabel = q('super-emp-label');
   const elSuperEmpVal = q('super-emp-val');
+  const elSuperSacBox = q('super-sac-box');
+  const elSuperSacLabel = q('super-sac-label');
+  const elSuperSacVal = q('super-sac-val');
   const elSuperRemLabel = q('super-rem-label');
   const elSuperRemVal = q('super-rem-val');
 
@@ -276,20 +281,19 @@ export function createVisualDashboardController(root, { onSliderInput, onSliderC
     const superCopy = formatSuperBandCopy(lang, pkg);
     if (elSuperBadge) elSuperBadge.textContent = superCopy.badge;
     if (elSuperTotal) {
-      elSuperTotal.textContent = `${pkg.usedPct.toFixed(1)}%`;
+      elSuperTotal.textContent = `${formatAud(pkg.totalSuper)} / ${formatAud(pkg.concessionalCap)} (${pkg.usedPct.toFixed(1)}%)`;
       elSuperTotal.classList.toggle('is-warn', pkg.capExceeded);
     }
+    const hasSacrifice = pkg.salarySacrifice > 0;
     const hasBothSuper = pkg.employerPctOfCap > 0 && pkg.sacrificePctOfCap > 0;
     if (elSuperTrack) {
       elSuperTrack.classList.toggle('is-exceeded', pkg.capExceeded);
       elSuperTrack.classList.toggle('has-both', hasBothSuper);
     }
     if (elSuperSg) {
-      elSuperSg.style.display = pkg.employerPctOfCap > 0 ? '' : 'none';
       elSuperSg.style.width = `${pkg.employerPctOfCap.toFixed(2)}%`;
     }
     if (elSuperSac) {
-      elSuperSac.style.display = pkg.sacrificePctOfCap > 0 ? '' : 'none';
       elSuperSac.style.width = `${pkg.sacrificePctOfCap.toFixed(2)}%`;
     }
     if (elSuperRight) {
@@ -297,11 +301,26 @@ export function createVisualDashboardController(root, { onSliderInput, onSliderC
       elSuperRight.classList.toggle('is-warn', pkg.capExceeded);
     }
     const { dict } = useTranslations(lang);
+    if (elSuperMiniGrid) {
+      elSuperMiniGrid.classList.toggle('is-three-col', hasSacrifice);
+    }
+    if (elSuperSgDot) {
+      elSuperSgDot.style.display = hasSacrifice ? '' : 'none';
+    }
     if (elSuperEmpLabel) {
       elSuperEmpLabel.textContent = dict.calculator.superEmpLabel;
     }
     if (elSuperEmpVal) {
       elSuperEmpVal.textContent = formatAud(pkg.employerSuper);
+    }
+    if (elSuperSacBox) {
+      elSuperSacBox.style.display = hasSacrifice ? '' : 'none';
+    }
+    if (elSuperSacLabel) {
+      elSuperSacLabel.textContent = dict.calculator.rowSacrifice;
+    }
+    if (elSuperSacVal) {
+      elSuperSacVal.textContent = formatAud(pkg.salarySacrifice);
     }
     if (elSuperRemLabel) {
       elSuperRemLabel.textContent = pkg.capExceeded

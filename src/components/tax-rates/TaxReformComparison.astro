@@ -49,9 +49,7 @@ function deltaClass(val: number) {
             data-reform-fy={r.financialYear}
           >
             <td class="t-fy">
-              <button type="button" class="fy-row-btn" data-select-fy={r.financialYear}>
-                {formatFyDisplay(r.financialYear)}
-              </button>
+              <span class="fy-label">{formatFyDisplay(r.financialYear)}</span>
             </td>
             <td>
               <span class={`regime-pill is-${r.regimeKey}`}>
@@ -159,24 +157,15 @@ function deltaClass(val: number) {
     background: var(--surface-2);
   }
 
-  .tr-reform-table :global(.fy-row-btn) {
-    border: none;
-    background: transparent;
+  .tr-reform-table :global(.fy-label) {
     color: var(--text);
     font-family: 'Inter', -apple-system, sans-serif;
     font-size: 13px;
     font-weight: 700;
-    cursor: pointer;
-    padding: 2px 0;
     font-variant-numeric: tabular-nums;
-    transition: color 0.14s ease;
   }
 
-  .tr-reform-table :global(.fy-row-btn:hover) {
-    color: var(--accent);
-  }
-
-  .tr-reform-table :global(tbody tr.is-selected .fy-row-btn) {
+  .tr-reform-table :global(tbody tr.is-selected .fy-label) {
     color: var(--accent);
   }
 

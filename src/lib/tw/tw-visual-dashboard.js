@@ -54,7 +54,7 @@ export function createTwVisualDashboardController(root, { onSliderInput, onSlide
     if (!elSliderTicks) return;
     const spans = elSliderTicks.querySelectorAll('span');
     if (spans.length === 4) {
-      spans[0].textContent = 'NT$0';
+      spans[0].textContent = '$0';
       spans[1].textContent = formatCompactTwd(Math.round(maxVal / 3 / 10000) * 10000);
       spans[2].textContent = formatCompactTwd(Math.round((maxVal * 2) / 3 / 10000) * 10000);
       spans[3].textContent = formatCompactTwd(Math.round(maxVal / 10000) * 10000);

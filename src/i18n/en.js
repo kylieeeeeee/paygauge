@@ -6,22 +6,22 @@ export const en = Object.freeze({
   brand: 'PayGauge',
 
   meta: Object.freeze({
-    homeTitle: 'Australia Pay Calculator ({fyDisplay}) | PayGauge',
+    homeTitle: 'Australia After-Tax Salary Calculator | PayGauge',
     homeDescription:
       'FY 2026–27 Australian take-home pay calculator with the 15% tax bracket, 12% super, casual loading, and Working Holiday (417/462) rates.',
-    salaryLongTailTitle: '${amount} After Tax in Australia ({fyDisplay}) | PayGauge',
+    salaryLongTailTitle: 'Australia ${amount} After-Tax Salary | PayGauge',
     salaryLongTailDescription:
       'On ${amount} a year in Australia, you take home {netAnnual} per year ({netFortnightly} fortnightly).',
-    inflationTitle: 'Australia Inflation Calculator (ABS CPI) | PayGauge',
+    inflationTitle: 'Australia Inflation & Real Wage Calculator | PayGauge',
     inflationDescription:
       'Convert purchasing power across decades with official ABS All Groups CPI (1948–2026) and test whether your Australian salary kept up with inflation.',
-    taxRatesTitle: 'Australia Tax Rates & Formulas (2020–21 to 2026–27) | PayGauge',
+    taxRatesTitle: 'Australia Tax Rates & Brackets | PayGauge',
     taxRatesDescription:
       'Official ATO Australian income tax brackets (2020–21 to 2026–27) for residents, working holiday makers, and non-residents, plus Stage 3 comparisons, Medicare Levy, MLS, LITO, Super caps, and HECS-HELP thresholds.',
-    taxAllocationTitle: 'Where Your Tax Goes in Australia (Federal Budget Breakdown) | PayGauge',
+    taxAllocationTitle: 'Australia Where Your Tax Goes | PayGauge',
     taxAllocationDescription:
       'See how your Australian income tax is allocated across all 14 federal government spending functions using official FY 2026–27 Budget Paper No. 1 Statement 6 data.',
-    incomePercentileTitle: 'Australia Income Percentile Calculator (ABS Earnings Distribution) | PayGauge',
+    incomePercentileTitle: 'Australia Income Percentile Calculator | PayGauge',
     incomePercentileDescription:
       'Find your income percentile among Australian employees (all or full-time) using official ABS 6337.0 August 2025 earnings brackets, median/mean benchmarks, and P10–P99 thresholds.',
     privacyTitle: 'Privacy Policy | PayGauge',
@@ -36,12 +36,21 @@ export const en = Object.freeze({
     mcpTitle: 'MCP Server | PayGauge',
     mcpDescription:
       'Connect Claude, ChatGPT or Cursor to PayGauge\'s Australian tax, inflation, budget and income percentile calculators via MCP.',
-    twSalaryTitle: 'ROC (Taiwan) Salary & Tax Calculator ({year}) | PayGauge',
+    twSalaryTitle: 'ROC (Taiwan) After-Tax Salary Calculator | PayGauge',
     twSalaryDescription:
       'Calculate ROC (Taiwan) take-home pay with official Labor Insurance, National Health Insurance (NHI, 0–3 dependents & 2.11% Supplementary Premium), Labor Pension (6%), and Individual Income Tax or 183-day non-resident withholding.',
-    twTaxRatesTitle: 'ROC (Taiwan) Tax Rates, Labor Insurance & NHI Schedules (2026–2027) | PayGauge',
+    twTaxRatesTitle: 'ROC (Taiwan) Tax Rates & Brackets | PayGauge',
     twTaxRatesDescription:
       'Official ROC (Taiwan) Individual Income Tax brackets (5%–40%), exemptions & deductions, 183-day non-resident 6%/18% withholding thresholds, Labor Insurance, National Health Insurance (NHI) & Supplementary Premium, and Labor Pension (6%).',
+    twInflationTitle: 'ROC (Taiwan) Inflation & Real Wage Calculator | PayGauge',
+    twInflationDescription:
+      'Convert purchasing power across 1981–2026 using official DGBAS Consumer Price Index (CPI) data and test whether your Taiwan nominal wage kept up with inflation.',
+    twTaxAllocationTitle: 'ROC (Taiwan) Where Your Tax Goes | PayGauge',
+    twTaxAllocationDescription:
+      'See how your Taiwan Individual Income Tax is allocated across all 9 official Central Government General Budget expenditure functions (2001–2027 DGBAS data).',
+    twIncomePercentileTitle: 'ROC (Taiwan) Income Percentile Calculator | PayGauge',
+    twIncomePercentileDescription:
+      'Find your annual earnings percentile among Taiwan industrial and services employees (all or domestic full-time) using official 2025 DGBAS deciles, median/mean benchmarks, and P10–P99 milestones.',
   }),
 
   nav: Object.freeze({
@@ -76,6 +85,12 @@ export const en = Object.freeze({
       'Based on official ROC (Taiwan) BLI, NHIA & MOF published tables (2026–2027), incl. 2.11% 2nd-gen NHI bonus rule & 183-day withholding. Excludes employer occupational accident insurance. Estimate only.',
     twTaxRates:
       'Source: ROC (Taiwan) Ministry of Finance (MOF), Bureau of Labor Insurance (BLI), and National Health Insurance Administration (NHIA) official schedules (2026–2027). Reference only.',
+    twInflation:
+      'Source: Directorate-General of Budget, Accounting and Statistics (DGBAS) Consumer Price Index (CPI), Jan 1981 – Nov 2026 (base: 2021 = 100). Reference only.',
+    twTaxAllocation:
+      'Source: DGBAS Central Government General Budget — Annual Expenditures by Function (2001–2027 / ROC 90–116; excludes Supplementary & Special Budgets) and MOF Individual Income Tax schedules. Reference only.',
+    twIncomePercentile:
+      'Source: DGBAS 2025 (ROC 114) Median and Distribution of Annual Total Earnings of Industrial and Services Employees. Piecewise-linear interpolation across official D1–D9 deciles with Pareto right tail (capped at 99.9%).',
     legal: Object.freeze({
       about: 'About',
       mcp: 'MCP Server',
@@ -120,14 +135,14 @@ export const en = Object.freeze({
     effective: 'Effective tax rate',
     barNet: 'Take-home',
     barTax: 'Income tax',
-    barMed: 'Medicare',
+    barMed: 'Medicare levy',
     colItem: 'Breakdown',
     colYear: 'Year',
     colMonth: 'Month',
     colFortnight: 'Fortnight',
     colWeek: 'Week',
     rowGross: 'Gross',
-    rowSacrifice: 'Salary sacrifice',
+    rowSacrifice: 'Salary Sacrifice',
     rowTax: 'Income tax',
     rowMedicare: 'Medicare',
     rowMls: 'Medicare Levy Surcharge',
@@ -146,6 +161,7 @@ export const en = Object.freeze({
     advSacrifice: 'Salary sacrifice to super',
     advMaxConcessional: 'Maximise concessional super cap',
     advUnitYear: 'AUD / yr',
+    advUnitHour: 'AUD / hr',
     advNoSuper: 'No Super Guarantee',
     advNoSuperHint: 'ABN / self-employed ($0 employer super)',
     advCustomSuper: 'Custom super rate',
@@ -193,7 +209,7 @@ export const en = Object.freeze({
     donutCenterLabel: 'Total package',
     donutNet: 'Take-home',
     donutTax: 'Tax & levies',
-    donutSuper: 'Total super',
+    donutSuper: 'Superannuation',
     donutCapRemLabel: 'Remaining super cap',
     donutCapExcessLabel: 'Over concessional cap',
     superEmpLabel: 'Employer SG',

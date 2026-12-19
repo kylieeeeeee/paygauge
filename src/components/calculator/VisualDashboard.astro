@@ -193,7 +193,7 @@ const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
             class={pkg.capExceeded ? 'band-stat is-warn' : 'band-stat'}
             data-dash="super-band-total"
           >
-            {`${pkg.usedPct.toFixed(1)}%`}
+            {`${formatAud(pkg.totalSuper)} / ${formatAud(pkg.concessionalCap)} (${pkg.usedPct.toFixed(1)}%)`}
           </strong>
         </div>
 
@@ -204,20 +204,37 @@ const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
           <div
             class="super-bar-sg"
             data-dash="super-bar-sg"
-            style={`width:${pkg.employerPctOfCap.toFixed(2)}%;${pkg.employerPctOfCap <= 0 ? 'display:none;' : ''}`}
+            style={`width:${pkg.employerPctOfCap.toFixed(2)}%;`}
           ></div>
           <div
             class="super-bar-sac"
             data-dash="super-bar-sac"
-            style={`width:${pkg.sacrificePctOfCap.toFixed(2)}%;${pkg.sacrificePctOfCap <= 0 ? 'display:none;' : ''}`}
+            style={`width:${pkg.sacrificePctOfCap.toFixed(2)}%;`}
           ></div>
         </div>
       </div>
 
-      <div class="super-mini-grid">
+      <div
+        class={`super-mini-grid${pkg.salarySacrifice > 0 ? ' is-three-col' : ''}`}
+        data-dash="super-mini-grid"
+      >
         <div class="super-mini-box">
-          <span data-dash="super-emp-label">{labels.superEmpLabel}</span>
+          <span class="super-mini-head">
+            <i class="sb-dot sg" data-dash="super-sg-dot" style={pkg.salarySacrifice > 0 ? '' : 'display:none;'}></i>
+            <span data-dash="super-emp-label">{labels.superEmpLabel}</span>
+          </span>
           <strong data-dash="super-emp-val">{formatAud(pkg.employerSuper)}</strong>
+        </div>
+        <div
+          class="super-mini-box"
+          data-dash="super-sac-box"
+          style={pkg.salarySacrifice > 0 ? '' : 'display:none;'}
+        >
+          <span class="super-mini-head">
+            <i class="sb-dot sac"></i>
+            <span data-dash="super-sac-label">{labels.rowSacrifice}</span>
+          </span>
+          <strong data-dash="super-sac-val">{formatAud(pkg.salarySacrifice)}</strong>
         </div>
         <div class="super-mini-box">
           <span data-dash="super-rem-label">
@@ -568,10 +585,14 @@ const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
     gap: 10px;
   }
 
+  .super-mini-grid.is-three-col {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .super-mini-box {
     background: var(--surface-2);
     border-radius: 6px;
-    padding: 16px 18px;
+    padding: 15px 15px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -585,21 +606,45 @@ const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
     color: var(--text-2);
   }
 
+  .super-mini-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .sb-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .sb-dot.sg {
+    background: #2563eb;
+  }
+
+  .sb-dot.sac {
+    background: #7dd3fc;
+  }
+
   .super-mini-box > strong {
     font-family: 'Inter', -apple-system, sans-serif;
-    font-size: 19px;
+    font-size: clamp(16px, 1.8vw, 19px);
     font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--text);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   .super-mini-box > strong.is-warn {
     color: var(--warn);
   }
 
-  @media (max-width: 460px) {
-    .super-mini-grid {
+  @media (max-width: 520px) {
+    .super-mini-grid,
+    .super-mini-grid.is-three-col {
       grid-template-columns: 1fr;
     }
   }
@@ -608,7 +653,8 @@ const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 6px 10px;
   }
 
   .band-sub {
@@ -620,7 +666,7 @@ const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
 
   .band-stat {
     font-family: 'Inter', -apple-system, sans-serif;
-    font-size: 16px;
+    font-size: 13.5px;
     font-weight: 700;
     color: var(--chart-super);
     font-variant-numeric: tabular-nums;
@@ -698,7 +744,7 @@ const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
     flex: 0 0 auto;
     min-width: 0;
     border-radius: 3px;
-    background: var(--chart-super);
+    background: #2563eb;
     transition: width 0.22s ease, background 0.2s ease;
   }
 
@@ -707,7 +753,7 @@ const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
     flex: 0 0 auto;
     min-width: 0;
     border-radius: 3px;
-    background: var(--chart-super-sac);
+    background: #7dd3fc;
     transition: width 0.22s ease, background 0.2s ease;
   }
 

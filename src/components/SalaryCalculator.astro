@@ -151,7 +151,7 @@ const initialAnnualForSlider =
             {initialMode === 'hourly' ? labels.amountHourly : labels.amountAnnual}
           </label>
           <span class="unit-tag" data-el="amount-unit">
-            {initialMode === 'hourly' ? 'AUD' : labels.advUnitYear}
+            {initialMode === 'hourly' ? labels.advUnitHour : labels.advUnitYear}
           </span>
         </div>
         <div class="big-input-wrap">
@@ -460,11 +460,12 @@ const initialAnnualForSlider =
   }
 
   .big-currency {
-    font-size: 26px;
+    font-size: 20px;
     font-weight: 700;
     color: var(--text-3);
     margin-right: 6px;
     user-select: none;
+    flex-shrink: 0;
   }
 
   .big-input-wrap input {

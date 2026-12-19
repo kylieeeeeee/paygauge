@@ -7,22 +7,22 @@ export const ja = Object.freeze({
   brand: 'PayGauge',
 
   meta: Object.freeze({
-    homeTitle: 'オーストラリア手取り給与計算 ({fyDisplay})｜ワーホリ・留学生の時給・年収試算 | PayGauge',
+    homeTitle: 'オーストラリア手取り給与計算 | PayGauge',
     homeDescription:
       'ATO 2026–27 公式税率（15% 税率区分、12% スーパー Super）に対応。オーストラリアの年収・時給、25% カジュアル手当、ワーホリ（417/462）の手取り額を即座に計算。',
-    salaryLongTailTitle: 'オーストラリア年収 ${amount} の手取り計算 ({fyDisplay}) | PayGauge',
+    salaryLongTailTitle: 'オーストラリア年収${amount}手取り給与 | PayGauge',
     salaryLongTailDescription:
       'オーストラリアで年収 ${amount} の場合、ATO 2026–27 税率による推定手取りは年間 {netAnnual}（隔週 {netFortnightly}）です。',
-    inflationTitle: 'オーストラリア インフレ・購買力計算ツール (ABS 公式 CPI) | PayGauge',
+    inflationTitle: 'オーストラリアインフレ・実質賃金計算 | PayGauge',
     inflationDescription:
       'オーストラリア統計局（ABS）公式の四半期 All Groups CPI（1948–2026）を使い、過去の貨幣価値換算と実質賃金の増減をチェックできます。',
-    taxRatesTitle: 'オーストラリア年度別所得税率・計算式 (2020–21 ～ 2026–27) | PayGauge',
+    taxRatesTitle: 'オーストラリア歴代税率・税率区分 | PayGauge',
     taxRatesDescription:
       'ATO 2020–21 ～ 2026–27 の所得税率区分、居住者・ワーホリ・非居住者の限界税率ステップ図、Stage 3 減税比較、メディケア税（Medicare Levy）、MLS、LITO、Super 上限・HECS-HELP 基準を網羅。',
-    taxAllocationTitle: 'オーストラリア税金の使い道試算（連邦予算の内訳） | PayGauge',
+    taxAllocationTitle: 'オーストラリア税金の使途 | PayGauge',
     taxAllocationDescription:
       'オーストラリア連邦予算 FY 2026–27（Budget Paper No. 1, Statement 6, Table 6.3）に基づき、あなたが納める所得税が14の政府支出分野に年・月・週・日単位でどう配分されるか試算します。',
-    incomePercentileTitle: 'オーストラリア所得パーセンタイル試算 (ABS 公式賃金分布) | PayGauge',
+    incomePercentileTitle: 'オーストラリア所得パーセンタイル | PayGauge',
     incomePercentileDescription:
       'ABS 6337.0（2025年8月）公式賃金分布に基づき、全雇用者・フルタイム雇用者における年収パーセンタイル、週給区分、中央値・平均値との差、P10–P99 基準を確認できます。',
     privacyTitle: 'プライバシーポリシー | PayGauge',
@@ -37,12 +37,21 @@ export const ja = Object.freeze({
     mcpTitle: 'MCPサーバー | PayGauge',
     mcpDescription:
       'Claude・ChatGPT・Cursor から MCP で PayGauge の豪州税金・インフレ・予算・所得パーセンタイル計算を直接使えます。',
-    twSalaryTitle: '台湾 手取り給与・社会保険・所得税計算 ({year}) | PayGauge',
+    twSalaryTitle: '台湾手取り給与計算 | PayGauge',
     twSalaryDescription:
       '台湾の公式テーブルに基づき、月給・年収の手取り額、労働保険、全民健康保険（全民健保・被扶養者0〜3人・補充保険料）、労働者退職年金 (6%) 任意拠出の節税、183日未満非居住者源泉徴収を試算。',
-    twTaxRatesTitle: '台湾 総合所得税率・労働保険・全民健康保険料率一覧 (2026–2027) | PayGauge',
+    twTaxRatesTitle: '台湾歴代税率・税率区分 | PayGauge',
     twTaxRatesDescription:
       '台湾の総合所得税率（5%〜40%）、基礎控除（免税額）・標準控除・給与所得特別控除、183日未満非居住者6%/18%源泉徴収基準、労働保険、全民健康保険（全民健保）および労働者退職年金 (6%) ルールを総覧。',
+    twInflationTitle: '台湾インフレ・実質賃金計算 | PayGauge',
+    twInflationDescription:
+      '行政院主計総処 (DGBAS) 公式の消費者物価指数 (CPI)（1981年1月〜2026年11月）で購買力換算と名目賃金・実質賃金の比較を行えます。',
+    twTaxAllocationTitle: '台湾税金の使途 | PayGauge',
+    twTaxAllocationDescription:
+      '行政院主計総処 (DGBAS) の2001–2027年中央政府総予算・政事別歳出に基づき、総合所得税が9大分野へ年・月・週・日単位でいくら配分されるかを可視化します。',
+    twIncomePercentileTitle: '台湾所得パーセンタイル | PayGauge',
+    twIncomePercentileDescription:
+      '行政院主計総処 (DGBAS) の2025年工業・サービス業被雇用者年間総給与分布（全体／本国籍フルタイム）で年収順位・中央値比較・P10–P99基準を確認できます。',
   }),
 
   nav: Object.freeze({
@@ -77,6 +86,12 @@ export const ja = Object.freeze({
       '台湾 労働部労働保険局（BLI）・衛生福利部中央健康保険署（NHIA）・財政部（MOF）の公式基準表に基づく試算（2026–2027、補充保険料2.11%・183日源泉徴収を含む）。業種別労災保険は除く。参考値です。',
     twTaxRates:
       '出典: 台湾 財政部（MOF）・労働部労働保険局（BLI）・衛生福利部中央健康保険署（NHIA）公式税率・保険料率表（2026–2027）。参考値です。',
+    twInflation:
+      '出典: 行政院主計総処 (DGBAS) 消費者物価指数 (CPI)（1981年1月〜2026年11月、基準：2021年＝100）。参考値です。',
+    twTaxAllocation:
+      '出典: 行政院主計総処 (DGBAS) 中央政府総予算・歳出政事別予算比較総表（2001–2027年；補正・特別予算を除く）および財政部総合所得税式。参考値です。',
+    twIncomePercentile:
+      '出典: 行政院主計総処 (DGBAS) 2025年（民国114年）工業・サービス業被雇用者年間総給与中央値・分布統計（公式十分位点の区分線形補間＋Pareto右裾推計）。参考値です。',
     legal: Object.freeze({
       about: 'サイトについて',
       privacy: 'プライバシー',
@@ -128,7 +143,7 @@ export const ja = Object.freeze({
     colFortnight: '隔週',
     colWeek: '週額',
     rowGross: '額面給与',
-    rowSacrifice: 'サラリー・サクリファイス',
+    rowSacrifice: '給与天引き',
     rowTax: '所得税',
     rowMedicare: 'メディケア税',
     rowMls: 'メディケア税課徴金 (MLS)',
@@ -147,6 +162,7 @@ export const ja = Object.freeze({
     advSacrifice: '給与天引き（Super 拠出）',
     advMaxConcessional: '年間優遇拠出上限まで自動入力',
     advUnitYear: 'AUD / 年',
+    advUnitHour: 'AUD / 時',
     advNoSuper: '雇用主の強制 Super なし',
     advNoSuperHint: '個人事業主 ABN モード（雇用主拠出 $0）',
     advCustomSuper: 'カスタム Super 率',
@@ -195,7 +211,7 @@ export const ja = Object.freeze({
     donutCenterLabel: '総報酬パッケージ',
     donutNet: '手取り額',
     donutTax: '税金・付加税',
-    donutSuper: '合計 Super',
+    donutSuper: '退職年金 Super',
     donutCapRemLabel: '残り優遇拠出枠',
     donutCapExcessLabel: '優遇拠出上限を超過',
     superEmpLabel: '雇用主拠出 (SG)',

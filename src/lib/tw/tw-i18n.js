@@ -9,6 +9,13 @@ import { formatTwd, getTwTaxTable } from './tw-tax.js';
 
 export function formatTwYearLabel(year, lang) {
   const code = normalizeLocale(lang);
+  const westYear = Number(year);
+  if (Number.isInteger(westYear) && westYear >= 1912) {
+    const rocYear = westYear - 1911;
+    if (code === 'zh-TW') return `${westYear}（民國 ${rocYear} 年）`;
+    if (code === 'zh-CN') return `${westYear}（民国 ${rocYear} 年）`;
+    return `${westYear} (ROC ${rocYear})`;
+  }
   const table = getTwTaxTable(year);
   if (code === 'zh-TW') return `${table.year}（民國 ${table.rocYear} 年）`;
   if (code === 'zh-CN') return `${table.year}（民国 ${table.rocYear} 年）`;
@@ -19,17 +26,18 @@ export function formatTwYearOption(lang, year) {
   return formatTwYearLabel(year, lang);
 }
 
-export function formatTwCompactTwd(n) {
+export function formatTwCompactTwd(n, { showCode = false, prefix } = {}) {
+  const sym = prefix ?? (showCode ? 'NT$' : '$');
   const num = Number(n) || 0;
   const abs = Math.abs(num);
   if (abs >= 1000000) {
-    return 'NT$' + Number((num / 1000000).toFixed(2)) + 'M';
+    return `${sym}${Number((num / 1000000).toFixed(2))}M`;
   }
   if (abs >= 1000) {
     const k = num / 1000;
-    return 'NT$' + (Number.isInteger(k) ? k : Number(k.toFixed(1))) + 'k';
+    return `${sym}${Number.isInteger(k) ? k : Number(k.toFixed(1))}k`;
   }
-  return 'NT$' + Math.round(num).toLocaleString('zh-TW');
+  return `${sym}${Math.round(num).toLocaleString('zh-TW')}`;
 }
 
 export function interpolateTw(template, vars = {}) {
@@ -39,10 +47,10 @@ export function interpolateTw(template, vars = {}) {
   );
 }
 
-export function formatSignedTwd(n) {
+export function formatSignedTwd(n, opts = {}) {
   const rounded = Math.round(Number.isFinite(n) ? n : 0);
-  if (rounded === 0) return 'NT$0';
-  return `${rounded > 0 ? '+' : '-'}${formatTwd(Math.abs(rounded))}`;
+  if (rounded === 0) return formatTwd(0, opts);
+  return `${rounded > 0 ? '+' : '-'}${formatTwd(Math.abs(rounded), opts)}`;
 }
 
 const TW_LOCALE_OVERRIDES = Object.freeze({
@@ -90,17 +98,23 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     advDep2: '+2 口',
     advDep3: '+3 口以上',
     advIncludeEi: '參加 1% 就業保險',
-    advIncludeEiHint: '外籍移工／一般外籍白領可關閉',
+    advIncludeEiHint: '本國人、外籍／陸港澳配偶或具永居（APRC）外籍專才適用，一般外籍工作者可關閉。',
     advLpEligible: '適用勞退新制（雇主提撥 6%）',
-    advLpEligibleHint: '不適用勞退新制之外籍工作者可關閉',
+    advLpEligibleHint: '本國人、外籍配偶、永居者及外籍專業人才適用（2026 新制），外籍移工可關閉。',
     advExtraDeductions: '額外扣除額',
+    trHeroKickerNonRes: '適用扣繳率',
     trColRangeNet: '綜合所得淨額區間',
     trColRangeNonRes: '單月給付區間',
+    trColRateNonRes: '扣繳率',
     trColFormula: '累進速算公式',
+    trColFormulaNonRes: '計稅公式',
     trOver: '{start} 以上',
     trFormulaNet: '淨額 × {ratePct}% − {diff}',
     trFormulaNetNoDiff: '淨額 × {ratePct}%',
     trFormulaFlat: '給付總額 × {ratePct}%（就源扣繳）',
+    trFormulaNonRes: '全月給付總額 × {ratePct}%',
+    trNonResTableNote:
+      '註：{year}（民國 {rocYear} 年）最低工資 {minW}，1.5 倍扣繳門檻為 {th}／月；非居住者採全額就源扣繳，依法免辦綜合所得稅結算申報，不適用免稅額與標準扣除額。',
     trProvisionalNote:
       '註：116 年（2027）綜合所得稅級距與免稅／扣除額已正式定案沿用 115 年度標準；勞保與最低工資採 116 年官方表；116 年健保分級表尚未另行公告，暫行沿用 115 年官方標準。',
     trTableTitleNonRes: '非居住者（未滿 183 天）薪資就源扣繳率',
@@ -114,10 +128,11 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleNhiDetail:
       '第一類受僱者一般保險費率 5.17%（勞工 30%・雇主 60%・政府 10%）；投保金額下限 {floor}、上限 {cap}，眷屬超過 3 口以 3 口計。',
     trRuleSuppNhiDetail:
-      '同年度累計獎金超過當月健保投保金額 4 倍之超出部分，計收 2.11% 補充保險費（單次計費上限 NT$10,000,000）。',
+      '同年度累計獎金超過當月健保投保金額 4 倍之超出部分，計收 2.11% 補充保險費（單次計費上限 $10,000,000）。',
     trRuleLpDetail:
-      '雇主依法另行提撥 6%，勞工可自願提繳 0–6% 免計入年度薪資所得課稅；月提繳工資上限 {cap}（年自提上限 NT$108,000）。',
+      '雇主依法另行提撥 6%，勞工可自願提繳 0–6% 免計入年度薪資所得課稅；月提繳工資上限 {cap}（年自提上限 $108,000）。',
     trRulesTitle: '免稅額、勞健保與法定門檻總覽',
+    trRulesTitleNonRes: '法定門檻與勞健保費率總覽',
     trRuleDeductionsTitle: '免稅額與標準扣除額',
     trRuleLiTitle: '勞工保險（勞保）',
     trRuleNhiTitle: '全民健康保險（健保）',
@@ -131,6 +146,32 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trColDiff2026: '較 2026 實領',
     trColEmployerLp: '雇主勞退 (6%)',
     trBaselineTag: '基準年',
+    trHistoricalScopeNote:
+      '目前檢視 {year}（民國 {rocYear} 年）歷史個人綜合所得稅制。勞保、健保與勞退費率表僅涵蓋 2026–2027 年度，1990–2025 歷史年度聚焦呈現該年度課稅級距、免稅額與扣除額。',
+    trStatAfterTaxOnly: '稅後所得（不含勞健保）',
+    trRuleRegimeTitle: '歷年課稅級距結構',
+    trRuleRegimeDetail:
+      '該年度採 {count} 級累進稅率（{minRate}%–{maxRate}%），最高級距起徵綜合所得淨額 {topMin}；資料取自財政部賦稅署官方歷年公告。',
+    trReformTitle: '台灣重大所得稅改革歷程（1990–2027）',
+    trReformColYear: '年度',
+    trReformColMilestone: '稅制階段',
+    trReformColEffective: '有效稅率',
+    trReformColStructure: '稅率級距',
+    trReformColTaxFree: '單身免稅門檻',
+    trReformColIncomeTax: '應納所得稅',
+    trReformColDelta: '較 1990 省稅',
+    trReform1990Title: '現代五級制',
+    trReform1990Desc: '由早期多級制簡化為 6%–40% 五級制與固定扣除額結構',
+    trReform2010Title: '賦改降稅',
+    trReform2010Desc: '6%／13%／21% 調降至 5%／12%／20%',
+    trReform2015Title: '45% 富人稅',
+    trReform2015Desc: '綜合所得淨額逾 $10,000,000 新增 45% 第 6 級距',
+    trReform2018Title: '稅制優化',
+    trReform2018Desc: '廢除 45% 回歸五級制，標扣調高至 $120,000、薪扣至 $200,000',
+    trReform2022_2024Title: 'CPI 連動調升',
+    trReform2022_2024Desc: '2022 與 2024 兩度達 3% 門檻調高免稅額、扣除額與級距上限',
+    trReform2026_2027Title: '最新 CPI 連動',
+    trReform2026_2027Desc: '免稅額 $101,000、單身標扣 $136,000、薪扣 $227,000，5% 上限 $610,000',
   },
 
   'zh-CN': {
@@ -177,17 +218,23 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     advDep2: '+2 口',
     advDep3: '+3 口以上',
     advIncludeEi: '参加 1% 就业保险',
-    advIncludeEiHint: '外籍移工／一般外籍白领可关闭',
+    advIncludeEiHint: '本地居民、外籍／港澳配偶或具永居（APRC）外籍专才适用，一般外籍工作者可关闭。',
     advLpEligible: '适用劳退新制（雇主提拨 6%）',
-    advLpEligibleHint: '不适用劳退新制之外籍工作者可关闭',
+    advLpEligibleHint: '本地居民、外籍配偶、永居者及外籍专业人才适用（2026 新制），外籍移工可关闭。',
     advExtraDeductions: '额外扣除额',
+    trHeroKickerNonRes: '适用扣缴率',
     trColRangeNet: '综合所得净额区间',
     trColRangeNonRes: '单月给付区间',
+    trColRateNonRes: '扣缴率',
     trColFormula: '累进速算公式',
+    trColFormulaNonRes: '计税公式',
     trOver: '{start} 以上',
     trFormulaNet: '净额 × {ratePct}% − {diff}',
     trFormulaNetNoDiff: '净额 × {ratePct}%',
     trFormulaFlat: '给付总额 × {ratePct}%（就源扣缴）',
+    trFormulaNonRes: '全月给付总额 × {ratePct}%',
+    trNonResTableNote:
+      '注：{year}（民国 {rocYear} 年）最低工资 {minW}，1.5 倍扣缴门槛为 {th}／月；非居住者采全额就源扣缴，依法免办综合所得税结算申报，不适用免税额与标准扣除额。',
     trProvisionalNote:
       '注：2027（民国 116 年）综合所得税级距与免税／扣除额已正式定案沿用 2026（民国 115 年）标准；劳保与最低工资采 2027 官方表；2027 健保分级表尚未另行公告，暂行沿用 2026 官方标准。',
     trTableTitleNonRes: '非居住者（未满 183 天）薪资就源扣缴率',
@@ -201,10 +248,11 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleNhiDetail:
       '第一类受雇者一般保险费率 5.17%（劳工 30%・雇主 60%・政府 10%）；投保金额下限 {floor}、上限 {cap}，眷属超过 3 口以 3 口计。',
     trRuleSuppNhiDetail:
-      '同年度累计奖金超过当月健保投保金额 4 倍之超出部分，计收 2.11% 补充保险费（单次计费上限 NT$10,000,000）。',
+      '同年度累计奖金超过当月健保投保金额 4 倍之超出部分，计收 2.11% 补充保险费（单次计费上限 $10,000,000）。',
     trRuleLpDetail:
-      '雇主依法另行提拨 6%，劳工可自愿提缴 0–6% 免计入年度薪资所得课税；月提缴工资上限 {cap}（年自提上限 NT$108,000）。',
+      '雇主依法另行提拨 6%，劳工可自愿提缴 0–6% 免计入年度薪资所得课税；月提缴工资上限 {cap}（年自提上限 $108,000）。',
     trRulesTitle: '免税额、劳健保与法定门槛总览',
+    trRulesTitleNonRes: '法定门槛与劳健保费率总览',
     trRuleDeductionsTitle: '免税额与标准扣除额',
     trRuleLiTitle: '劳工保险（劳保）',
     trRuleNhiTitle: '全民健康保险（健保）',
@@ -218,6 +266,32 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trColDiff2026: '较 2026 实发',
     trColEmployerLp: '雇主劳退 (6%)',
     trBaselineTag: '基准年',
+    trHistoricalScopeNote:
+      '当前查看 {year}（民国 {rocYear} 年）历史个人综合所得税制。劳保、健保与劳退费率表仅涵盖 2026–2027 年度，1990–2025 历史年度聚焦呈现该年度课税级距、免税额与扣除额。',
+    trStatAfterTaxOnly: '税后所得（不含劳健保）',
+    trRuleRegimeTitle: '历年课税级距结构',
+    trRuleRegimeDetail:
+      '该年度采 {count} 级累进税率（{minRate}%–{maxRate}%），最高级距起征综合所得净额 {topMin}；数据取自财政部赋税署官方历年公告。',
+    trReformTitle: '台湾重大所得税改革历程（1990–2027）',
+    trReformColYear: '年度',
+    trReformColMilestone: '税制阶段',
+    trReformColEffective: '有效税率',
+    trReformColStructure: '税率级距',
+    trReformColTaxFree: '单身免税门槛',
+    trReformColIncomeTax: '应纳所得税',
+    trReformColDelta: '较 1990 省税',
+    trReform1990Title: '现代五级制',
+    trReform1990Desc: '由早期多级制简化为 6%–40% 五级制与固定扣除额结构',
+    trReform2010Title: '赋改降税',
+    trReform2010Desc: '6%／13%／21% 调降至 5%／12%／20%',
+    trReform2015Title: '45% 富人税',
+    trReform2015Desc: '综合所得净额逾 $10,000,000 新增 45% 第 6 级距',
+    trReform2018Title: '税制优化',
+    trReform2018Desc: '废除 45% 回归五级制，标扣调高至 $120,000、薪扣至 $200,000',
+    trReform2022_2024Title: 'CPI 连动调升',
+    trReform2022_2024Desc: '2022 与 2024 两度达 3% 门槛调高免税额、扣除额与级距上限',
+    trReform2026_2027Title: '最新 CPI 连动',
+    trReform2026_2027Desc: '免税额 $101,000、单身标扣 $136,000、薪扣 $227,000，5% 上限 $610,000',
   },
 
   en: {
@@ -264,17 +338,23 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     advDep2: '+2',
     advDep3: '+3+',
     advIncludeEi: 'Include 1% Employment Insurance',
-    advIncludeEiHint: 'Switch off for migrant / non-APRC foreign workers',
+    advIncludeEiHint: 'Applies to citizens, foreign spouses, or APRC foreign professionals; others may turn off.',
     advLpEligible: 'Eligible for Labor Pension (6%)',
-    advLpEligibleHint: 'Switch off if excluded from the new pension system',
+    advLpEligibleHint: 'Applies to citizens, foreign spouses, APRC holders & foreign professionals (2026 rule); migrant workers may turn off.',
     advExtraDeductions: 'Extra deductions',
+    trHeroKickerNonRes: 'Withholding Rate',
     trColRangeNet: 'Net taxable income',
     trColRangeNonRes: 'Monthly payment',
+    trColRateNonRes: 'Withholding Rate',
     trColFormula: 'Tax formula',
+    trColFormulaNonRes: 'Calculation Formula',
     trOver: '{start} and over',
     trFormulaNet: 'Net × {ratePct}% − {diff}',
     trFormulaNetNoDiff: 'Net × {ratePct}%',
     trFormulaFlat: 'Gross × {ratePct}% (flat withholding)',
+    trFormulaNonRes: 'Monthly gross pay × {ratePct}%',
+    trNonResTableNote:
+      'Note: For {year} (ROC {rocYear}), Minimum Wage is {minW} (1.5× threshold: {th}/mo). Non-residents are subject to Tax Withheld at Source with Exemption from Filing an Income Tax Return, and no Exemptions or Standard Deduction apply.',
     trProvisionalNote:
       'Note: 2027 (ROC 116) Individual Income Tax brackets and deductions are officially finalized (unchanged from 2026), and 2027 Labor Insurance & Minimum Wage tables are official. The 2027 NHI payroll schedule is not yet separately gazetted and provisionally applies 2026 tables.',
     trTableTitleNonRes: 'Non-resident (<183 days) Tax Withheld at Source',
@@ -288,10 +368,11 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleNhiDetail:
       'Category 1 Standard Premium rate 5.17% (30% employee / 60% employer / 10% gov); Salary Basis {floor}–{cap}; dependents capped at 3.',
     trRuleSuppNhiDetail:
-      'Cumulative annual bonuses exceeding 4× monthly NHI Salary Basis incur 2.11% Supplementary Premium (single-payment cap NT$10,000,000).',
+      'Cumulative annual bonuses exceeding 4× monthly NHI Salary Basis incur 2.11% Supplementary Premium (single-payment cap $10,000,000).',
     trRuleLpDetail:
-      'Employer contributes 6% on top of pay; employees may make Voluntary Labor Pension Contributions (0–6%) tax-exempt; monthly cap {cap} (NT$108,000/yr voluntary cap).',
+      'Employer contributes 6% on top of pay; employees may make Voluntary Labor Pension Contributions (0–6%) tax-exempt; monthly cap {cap} ($108,000/yr voluntary cap).',
     trRulesTitle: 'Deductions, Social Insurance & Statutory Caps',
+    trRulesTitleNonRes: 'Statutory Thresholds & Social Insurance Rates',
     trRuleDeductionsTitle: 'Exemptions & Standard Deduction',
     trRuleLiTitle: 'Labor Insurance',
     trRuleNhiTitle: 'National Health Insurance (NHI)',
@@ -305,6 +386,32 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trColDiff2026: 'vs. 2026 net',
     trColEmployerLp: 'Employer LP (6%)',
     trBaselineTag: 'Baseline',
+    trHistoricalScopeNote:
+      'Viewing {year} (ROC {rocYear}) historical Individual Income Tax schedule. Labor Insurance, National Health Insurance (NHI), and Labor Pension tables cover 2026–2027 only; 1990–2025 focuses on historical tax brackets, exemptions, and deductions.',
+    trStatAfterTaxOnly: 'After income tax (excl. LI/NHI)',
+    trRuleRegimeTitle: 'Historical Tax Bracket Structure',
+    trRuleRegimeDetail:
+      '{count}-tier progressive Individual Income Tax ({minRate}%–{maxRate}%), top bracket starting at Net Consolidated Income {topMin}; sourced from Ministry of Finance records.',
+    trReformTitle: 'Taiwan Major Individual Income Tax Reforms (1990–2027)',
+    trReformColYear: 'Year',
+    trReformColMilestone: 'Tax Regime',
+    trReformColEffective: 'Effective Rate',
+    trReformColStructure: 'Brackets',
+    trReformColTaxFree: 'Single Tax-Free',
+    trReformColIncomeTax: 'Income Tax',
+    trReformColDelta: 'vs. 1990 Saved',
+    trReform1990Title: 'Modern 5-Tier',
+    trReform1990Desc: 'Simplified legacy tiers into a 5-bracket (6%–40%) structure with fixed deductions',
+    trReform2010Title: 'Rate Reduction',
+    trReform2010Desc: 'Cut bottom three rates from 6%/13%/21% to 5%/12%/20%',
+    trReform2015Title: '45% Top Bracket',
+    trReform2015Desc: 'Added a 45% 6th bracket for Net Consolidated Income over $10,000,000',
+    trReform2018Title: 'Tax Optimization',
+    trReform2018Desc: 'Repealed 45% tier back to 5%–40%; raised Standard Deduction to $120k & Employment Income deduction to $200k',
+    trReform2022_2024Title: 'CPI Indexation',
+    trReform2022_2024Desc: 'Triggered 3% CPI threshold twice (2022 & 2024), lifting exemptions, deductions & bracket caps',
+    trReform2026_2027Title: 'Latest CPI Index',
+    trReform2026_2027Desc: 'Exemption $101k, Standard Deduction $136k, Employment deduction $227k ($464k tax-free); 5% cap $610k',
   },
 
   ko: {
@@ -351,17 +458,23 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     advDep2: '+2명',
     advDep3: '+3명+',
     advIncludeEi: '1% 고용보험 가입',
-    advIncludeEiHint: '일반 외국인 근로자는 해제 가능',
+    advIncludeEiHint: '내국인·외국인 배우자·영주권(APRC) 전문인력 적용, 일반 외국인 근로자는 해제 가능.',
     advLpEligible: '신제 퇴직연금 적용 (6%)',
-    advLpEligibleHint: '미적용 외국인 근로자는 해제',
+    advLpEligibleHint: '내국인·외국인 배우자·영주권자·외국인 전문인력 적용(2026 신제도), 외국인 이주근로자는 해제 가능.',
     advExtraDeductions: '추가 공제액',
+    trHeroKickerNonRes: '원천징수 세율',
     trColRangeNet: '과세표준 구간',
     trColRangeNonRes: '월 지급액 구간',
+    trColRateNonRes: '원천징수 세율',
     trColFormula: '누진 산출 공식',
+    trColFormulaNonRes: '산출 공식',
     trOver: '{start} 이상',
     trFormulaNet: '과세표준 × {ratePct}% − {diff}',
     trFormulaNetNoDiff: '과세표준 × {ratePct}%',
     trFormulaFlat: '지급총액 × {ratePct}% (원천징수)',
+    trFormulaNonRes: '월 지급총액 × {ratePct}%',
+    trNonResTableNote:
+      '참고: {year}년(민국 {rocYear}년) 최저임금은 {minW}이며 1.5배 원천징수 기준은 월 {th}입니다. 비거주자는 원천징수로 과세가 종결되어 확정신고 면제 대상이며 면세액·표준공제액이 적용되지 않습니다.',
     trProvisionalNote:
       '참고: 2027년(민국 116년) 종합소득세 구간·공제는 2026년 기준 유지로 공식 확정되었으며 노동보험·최저임금도 2027년 공식표를 사용합니다. 건강보험 등급표만 미공고로 2026년 기준을 잠정 적용합니다.',
     trTableTitleNonRes: '비거주자 (183일 미만) 원천징수 세율',
@@ -375,10 +488,11 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleNhiDetail:
       '제1류 직장가입자 일반 건강보험료율 5.17% (본인 30%·고용주 60%·정부 10%); 보수월액 {floor}–{cap}, 부양가족 최대 3명.',
     trRuleSuppNhiDetail:
-      '연간 누적 상여금이 월 건강보험 보수월액의 4배를 초과하는 금액에 2.11% 추가 건강보험료 부과 (1회 상한 NT$10,000,000).',
+      '연간 누적 상여금이 월 건강보험 보수월액의 4배를 초과하는 금액에 2.11% 추가 건강보험료 부과 (1회 상한 $10,000,000).',
     trRuleLpDetail:
-      '고용주 6% 의무 적립, 근로자 자발적 퇴직연금 납입 0–6% 비과세; 월 상한 {cap} (연 자발납입 상한 NT$108,000).',
+      '고용주 6% 의무 적립, 근로자 자발적 퇴직연금 납입 0–6% 비과세; 월 상한 {cap} (연 자발납입 상한 $108,000).',
     trRulesTitle: '공제·사회보험 및 법정 기준 요약',
+    trRulesTitleNonRes: '법정 기준 및 사회보험 요율 요약',
     trRuleDeductionsTitle: '면세액 및 표준공제액',
     trRuleLiTitle: '노동보험 (勞保)',
     trRuleNhiTitle: '전민건강보험 (NHI / 健保)',
@@ -392,6 +506,32 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trColDiff2026: '2026 대비 실수령',
     trColEmployerLp: '고용주 퇴직연금 (6%)',
     trBaselineTag: '기준연도',
+    trHistoricalScopeNote:
+      '{year}년(민국 {rocYear}년) 과거 종합소득세 제도를 보고 있습니다. 노동보험·전민건강보험(NHI)·퇴직연금 요율표는 2026–2027년만 지원하며, 1990–2025년은 세율 구간과 공제액에 집중 표시합니다.',
+    trStatAfterTaxOnly: '세후 소득 (보험료 제외)',
+    trRuleRegimeTitle: '과거 세율 구간 구조',
+    trRuleRegimeDetail:
+      '{count}단계 누진세율({minRate}%–{maxRate}%), 최고 구간 과세표준 시작액 {topMin}; 재정부 공식 연도별 고시 기준.',
+    trReformTitle: '대만 주요 종합소득세 개혁 연혁 (1990–2027)',
+    trReformColYear: '연도',
+    trReformColMilestone: '세제 단계',
+    trReformColEffective: '실효세율',
+    trReformColStructure: '세율 구간',
+    trReformColTaxFree: '단신 비과세 기준',
+    trReformColIncomeTax: '납부세액',
+    trReformColDelta: '1990년 대비 절세',
+    trReform1990Title: '현대 5단계제',
+    trReform1990Desc: '기존 다단계 구간을 6%–40% 5단계 및 정액 공제 구조로 단순화',
+    trReform2010Title: '세율 인하 개혁',
+    trReform2010Desc: '6%/13%/21% 세율을 5%/12%/20%로 인하',
+    trReform2015Title: '45% 최고구간',
+    trReform2015Desc: '과세표준 $10,000,000 초과 시 45% 제6구간 도입',
+    trReform2018Title: '세제 최적화',
+    trReform2018Desc: '45% 구간 폐지 후 5%–40% 복귀; 표준공제액 $120,000·근로소득 특별공제액 $200,000 상향',
+    trReform2022_2024Title: 'CPI 물가연동',
+    trReform2022_2024Desc: '2022·2024년 두 차례 CPI 3% 도달로 면세액·공제액 및 구간 상한 상향',
+    trReform2026_2027Title: '최신 CPI 연동',
+    trReform2026_2027Desc: '면세액 $101,000·표준공제액 $136,000·근로소득 공제 $227,000, 5% 상한 $610,000',
   },
 
   ja: {
@@ -438,17 +578,23 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     advDep2: '+2人',
     advDep3: '+3人+',
     advIncludeEi: '就業保険（1%）に加入',
-    advIncludeEiHint: '外国人労働者等はオフ切替可',
+    advIncludeEiHint: '本国籍・外国籍配偶者・永住権(APRC)専門人材が対象。一般の外国籍労働者はオフ可。',
     advLpEligible: '労退新制対象（雇用主 6%）',
-    advLpEligibleHint: '対象外の外国籍労働者はオフ',
+    advLpEligibleHint: '本国籍・外国籍配偶者・永住者・外国専門人材が対象（2026年新制度）。外国人技能労働者はオフ可。',
     advExtraDeductions: '追加控除額',
+    trHeroKickerNonRes: '適用源泉徴収税率',
     trColRangeNet: '課税所得純額',
     trColRangeNonRes: '月額支給区分',
+    trColRateNonRes: '源泉徴収税率',
     trColFormula: '累進速算式',
+    trColFormulaNonRes: '計算式',
     trOver: '{start} 以上',
     trFormulaNet: '純額 × {ratePct}% − {diff}',
     trFormulaNetNoDiff: '純額 × {ratePct}%',
     trFormulaFlat: '支給総額 × {ratePct}%（源泉徴収）',
+    trFormulaNonRes: '月間支給総額 × {ratePct}%',
+    trNonResTableNote:
+      '注：{year}年（民国{rocYear}年）の最低賃金は {minW}、1.5倍の源泉徴収基準は月額 {th} です。非居住者は源泉徴収により課税が完了し確定申告不要で、基礎控除・標準控除は適用されません。',
     trProvisionalNote:
       '注：2027年（民国116年）の総合所得税区分・控除額は2026年基準の継続が正式確定しており、労働保険・最低賃金も2027年公式表を使用します。全民健康保険料額表のみ未公表のため2026年公式基準を暫定適用しています。',
     trTableTitleNonRes: '非居住者（183日未満）源泉徴収税率',
@@ -462,10 +608,11 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleNhiDetail:
       '第1類被用者の一般保険料率 5.17%（本人 30%・事業主 60%・政府 10%）；標準報酬月額 {floor}–{cap}、被扶養者上限 3 人。',
     trRuleSuppNhiDetail:
-      '年間累計賞与が標準報酬月額の 4 倍を超える部分に 2.11% の補充保険料を課徴（単回上限 NT$10,000,000）。',
+      '年間累計賞与が標準報酬月額の 4 倍を超える部分に 2.11% の補充保険料を課徴（単回上限 $10,000,000）。',
     trRuleLpDetail:
-      '事業主が給与外で 6% 拠出、従業員は 0–6% の労働者任意拠出が可能（非課税）；月額上限 {cap}（年上限 NT$108,000）。',
+      '事業主が給与外で 6% 拠出、従業員は 0–6% の労働者任意拠出が可能（非課税）；月額上限 {cap}（年上限 $108,000）。',
     trRulesTitle: '控除・社会保険・法定基準の概要',
+    trRulesTitleNonRes: '法定基準・社会保険料率の概要',
     trRuleDeductionsTitle: '基礎控除（免税額）・標準控除',
     trRuleLiTitle: '労働保険',
     trRuleNhiTitle: '全民健康保険（全民健保）',
@@ -479,6 +626,32 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trColDiff2026: '2026年比手取り',
     trColEmployerLp: '雇用主労退 (6%)',
     trBaselineTag: '基準年',
+    trHistoricalScopeNote:
+      '{year}年（民国{rocYear}年）の総合所得税制を表示しています。労働保険・全民健康保険（全民健保）・労働者退職年金の料率表は 2026–2027 年のみ対応し、1990–2025 年は税率区分と各種控除を表示します。',
+    trStatAfterTaxOnly: '税引後所得（社会保険除く）',
+    trRuleRegimeTitle: '当時の税率区分構造',
+    trRuleRegimeDetail:
+      '{count}段階の累進税率（{minRate}%–{maxRate}%）、最高区分は課税所得 {topMin} 超；財政部公式資料に基づく。',
+    trReformTitle: '台湾の主な総合所得税改革の歩み（1990–2027）',
+    trReformColYear: '年度',
+    trReformColMilestone: '税制区分',
+    trReformColEffective: '実効税率',
+    trReformColStructure: '税率区分',
+    trReformColTaxFree: '単身非課税枠',
+    trReformColIncomeTax: '納付税額',
+    trReformColDelta: '1990年比節税',
+    trReform1990Title: '現行5段階制',
+    trReform1990Desc: '従来の多段階区分を 6%–40% の5段階と定額控除構造へ簡素化',
+    trReform2010Title: '税率引き下げ',
+    trReform2010Desc: '6%／13%／21% を 5%／12%／20% へ引き下げ',
+    trReform2015Title: '45% 富裕層課税',
+    trReform2015Desc: '課税所得 $10,000,000 超に対し 45% の第6区分を導入',
+    trReform2018Title: '税制最適化',
+    trReform2018Desc: '45%区分を廃止し5段階へ回帰；標準控除 $120,000・給与所得特別控除 $200,000 へ引き上げ',
+    trReform2022_2024Title: 'CPI 連動改定',
+    trReform2022_2024Desc: '2022年・2024年の2度 CPI 3% 到達により基礎控除・各種控除・区分上限を引き上げ',
+    trReform2026_2027Title: '最新 CPI 連動',
+    trReform2026_2027Desc: '免税額 $101,000・標準控除 $136,000・給与控除 $227,000、5%上限 $610,000',
   },
 
   es: {
@@ -525,17 +698,23 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     advDep2: '+2',
     advDep3: '+3+',
     advIncludeEi: 'Incluir 1% Seguro de Empleo',
-    advIncludeEiHint: 'Desactivar para trabajadores extranjeros sin APRC',
+    advIncludeEiHint: 'Aplica a ciudadanos, cónyuges extranjeros o profesionales con APRC; otros pueden desactivarlo.',
     advLpEligible: 'Elegible para Pensión Laboral (6%)',
-    advLpEligibleHint: 'Desactivar si está excluido del nuevo sistema',
+    advLpEligibleHint: 'Aplica a ciudadanos, cónyuges extranjeros, titulares de APRC y profesionales extranjeros (norma 2026); trabajadores migrantes pueden desactivarlo.',
     advExtraDeductions: 'Deducciones extra',
+    trHeroKickerNonRes: 'Tasa de retención',
     trColRangeNet: 'Ingreso neto gravable',
     trColRangeNonRes: 'Pago mensual',
+    trColRateNonRes: 'Tasa de retención',
     trColFormula: 'Fórmula fiscal',
+    trColFormulaNonRes: 'Fórmula de cálculo',
     trOver: '{start} o más',
     trFormulaNet: 'Neto × {ratePct}% − {diff}',
     trFormulaNetNoDiff: 'Neto × {ratePct}%',
     trFormulaFlat: 'Bruto × {ratePct}% (retención fija)',
+    trFormulaNonRes: 'Pago mensual bruto × {ratePct}%',
+    trNonResTableNote:
+      'Nota: En {year} (ROC {rocYear}), el salario mínimo es {minW} (umbral 1.5×: {th}/mes). Los no residentes tributan por retención en la fuente, están exentos de declaración anual y no aplican exenciones ni deducción estándar.',
     trProvisionalNote:
       'Nota: Los tramos y deducciones del Impuesto a la renta 2027 están confirmados oficialmente (sin cambios frente a 2026), junto con Seguro laboral y salario mínimo 2027. Solo la tabla NHI 2027 aplica provisionalmente la base 2026.',
     trTableTitleNonRes: 'Retención en la fuente — No residente (<183 días)',
@@ -549,10 +728,11 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleNhiDetail:
       'Cuota básica categoría 1 del 5.17% (30% empleado / 60% empleador / 10% gobierno); base salarial {floor}–{cap}; máx. 3 dependientes.',
     trRuleSuppNhiDetail:
-      'Bonos anuales acumulados que superen 4× la base salarial NHI pagan 2.11% de cuota complementaria (tope NT$10,000,000).',
+      'Bonos anuales acumulados que superen 4× la base salarial NHI pagan 2.11% de cuota complementaria (tope $10,000,000).',
     trRuleLpDetail:
-      'El empleador aporta 6%; aporte voluntario de pensión 0–6% exento del impuesto a la renta; tope mensual {cap} (tope anual voluntario NT$108,000).',
+      'El empleador aporta 6%; aporte voluntario de pensión 0–6% exento del impuesto a la renta; tope mensual {cap} (tope anual voluntario $108,000).',
     trRulesTitle: 'Deducciones, Seguros y Topes Legales',
+    trRulesTitleNonRes: 'Umbrales Legales y Tasas de Seguro Social',
     trRuleDeductionsTitle: 'Exención personal y deducción estándar',
     trRuleLiTitle: 'Seguro laboral',
     trRuleNhiTitle: 'Seguro Nacional de Salud (NHI)',
@@ -566,6 +746,32 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trColDiff2026: 'vs. neto 2026',
     trColEmployerLp: 'Pensión empl. (6%)',
     trBaselineTag: 'Base',
+    trHistoricalScopeNote:
+      'Mostrando el Impuesto a la renta histórico de {year} (ROC {rocYear}). Las tablas de Seguro laboral, Seguro Nacional de Salud (NHI) y Pensión laboral solo cubren 2026–2027; 1990–2025 se centra en tramos y deducciones históricas.',
+    trStatAfterTaxOnly: 'Neto tras impuesto (sin seguros)',
+    trRuleRegimeTitle: 'Estructura de tramos históricos',
+    trRuleRegimeDetail:
+      'Sistema progresivo de {count} tramos ({minRate}%–{maxRate}%), tramo máximo desde ingreso neto {topMin}; datos oficiales del Ministerio de Finanzas.',
+    trReformTitle: 'Principales reformas del Impuesto a la renta en Taiwán (1990–2027)',
+    trReformColYear: 'Año',
+    trReformColMilestone: 'Régimen fiscal',
+    trReformColEffective: 'Tasa efectiva',
+    trReformColStructure: 'Tramos',
+    trReformColTaxFree: 'Umbral libre',
+    trReformColIncomeTax: 'Impuesto',
+    trReformColDelta: 'Ahorro vs. 1990',
+    trReform1990Title: '5 tramos moderno',
+    trReform1990Desc: 'Simplificó los tramos previos a 5 niveles (6%–40%) con deducciones fijas',
+    trReform2010Title: 'Recorte de tasas',
+    trReform2010Desc: 'Bajó las tasas del 6%/13%/21% al 5%/12%/20%',
+    trReform2015Title: 'Tramo 45%',
+    trReform2015Desc: 'Añadió el tramo del 45% para ingresos netos superiores a $10,000,000',
+    trReform2018Title: 'Optimización fiscal',
+    trReform2018Desc: 'Eliminó el 45% volviendo a 5%–40%; subió deducción estándar a $120k y salarial a $200k',
+    trReform2022_2024Title: 'Indexación IPC',
+    trReform2022_2024Desc: 'Superó el umbral del 3% dos veces (2022 y 2024), elevando exenciones, deducciones y tramos',
+    trReform2026_2027Title: 'Último ajuste IPC',
+    trReform2026_2027Desc: 'Exención $101k, estándar $136k, salarial $227k ($464k libre); tope 5% en $610k',
   },
 
   vi: {
@@ -612,17 +818,23 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     advDep2: '+2',
     advDep3: '+3+',
     advIncludeEi: 'Tham gia 1% Bảo hiểm việc làm',
-    advIncludeEiHint: 'Lao động nước ngoài không có APRC có thể tắt',
+    advIncludeEiHint: 'Áp dụng cho công dân, vợ/chồng người nước ngoài hoặc chuyên gia có APRC; lao động nước ngoài khác có thể tắt.',
     advLpEligible: 'Áp dụng Hưu trí Lao động (6%)',
-    advLpEligibleHint: 'Tắt nếu không thuộc diện hệ thống hưu trí mới',
+    advLpEligibleHint: 'Áp dụng cho công dân, vợ/chồng người nước ngoài, người có APRC & chuyên gia nước ngoài (quy định 2026); lao động di trú có thể tắt.',
     advExtraDeductions: 'Khấu trừ bổ sung',
+    trHeroKickerNonRes: 'Thuế suất khấu trừ',
     trColRangeNet: 'Thu nhập chịu thuế ròng',
     trColRangeNonRes: 'Thu nhập tháng',
+    trColRateNonRes: 'Thuế suất khấu trừ',
     trColFormula: 'Công thức tính thuế',
+    trColFormulaNonRes: 'Công thức tính thuế',
     trOver: 'Từ {start} trở lên',
     trFormulaNet: 'Ròng × {ratePct}% − {diff}',
     trFormulaNetNoDiff: 'Ròng × {ratePct}%',
     trFormulaFlat: 'Tổng nhận × {ratePct}% (khấu trừ tại nguồn)',
+    trFormulaNonRes: 'Tổng thu nhập tháng × {ratePct}%',
+    trNonResTableNote:
+      'Lưu ý: Năm {year} (ROC {rocYear}), mức lương cơ bản là {minW} (ngưỡng 1,5 lần: {th}/tháng). Người không cư trú áp dụng khấu trừ trực tiếp tại nguồn, miễn khai báo kết toán thuế và không áp dụng mức miễn thuế hay khấu trừ tiêu chuẩn.',
     trProvisionalNote:
       'Lưu ý: Biểu thuế thu nhập tổng hợp năm 2027 đã được chốt chính thức giữ nguyên như năm 2026 cùng bảng Bảo hiểm lao động và mức lương cơ bản 2027; chỉ bảng phân cấp mức đóng BHYT 2027 tạm áp dụng theo năm 2026.',
     trTableTitleNonRes: 'Người không cư trú (<183 ngày) — Khấu trừ trực tiếp tại nguồn',
@@ -636,10 +848,11 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleNhiDetail:
       'Phí bảo hiểm thông thường nhóm 1 là 5,17% (30% NLĐ / 60% chủ thuê / 10% nhà nước); mức đóng {floor}–{cap}; người thân tối đa 3.',
     trRuleSuppNhiDetail:
-      'Tổng tiền thưởng năm vượt quá 4 lần mức đóng bảo hiểm tháng chịu 2,11% phí bảo hiểm bổ sung (trần NT$10,000,000).',
+      'Tổng tiền thưởng năm vượt quá 4 lần mức đóng bảo hiểm tháng chịu 2,11% phí bảo hiểm bổ sung (trần $10,000,000).',
     trRuleLpDetail:
-      'Chủ thuê đóng thêm 6%; tự nguyện đóng quỹ hưu trí 0–6% được miễn thuế; trần lương tháng {cap} (trần tự nguyện năm NT$108,000).',
+      'Chủ thuê đóng thêm 6%; tự nguyện đóng quỹ hưu trí 0–6% được miễn thuế; trần lương tháng {cap} (trần tự nguyện năm $108,000).',
     trRulesTitle: 'Miễn Trừ, Bảo Hiểm & Ngưỡng Luật Định',
+    trRulesTitleNonRes: 'Ngưỡng Luật Định & Tỷ Lệ Bảo Hiểm',
     trRuleDeductionsTitle: 'Mức miễn thuế & khấu trừ tiêu chuẩn',
     trRuleLiTitle: 'Bảo hiểm lao động',
     trRuleNhiTitle: 'Bảo hiểm y tế toàn dân (NHI)',
@@ -653,6 +866,32 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trColDiff2026: 'So với 2026',
     trColEmployerLp: 'Hưu trí chủ đóng (6%)',
     trBaselineTag: 'Năm gốc',
+    trHistoricalScopeNote:
+      'Đang xem biểu Thuế thu nhập tổng hợp lịch sử năm {year} (ROC {rocYear}). Biểu Bảo hiểm lao động, Bảo hiểm y tế toàn dân (NHI) và Quỹ hưu trí lao động chỉ áp dụng cho 2026–2027; giai đoạn 1990–2025 tập trung vào bậc thuế và mức miễn trừ.',
+    trStatAfterTaxOnly: 'Sau thuế (chưa trừ BH)',
+    trRuleRegimeTitle: 'Cấu trúc bậc thuế lịch sử',
+    trRuleRegimeDetail:
+      'Biểu thuế lũy tiến {count} bậc ({minRate}%–{maxRate}%), bậc cao nhất từ thu nhập tính thuế ròng {topMin}; theo công bố của Bộ Tài chính.',
+    trReformTitle: 'Các đợt cải cách Thuế thu nhập tổng hợp Đài Loan (1990–2027)',
+    trReformColYear: 'Năm',
+    trReformColMilestone: 'Giai đoạn thuế',
+    trReformColEffective: 'Thuế suất thực tế',
+    trReformColStructure: 'Bậc thuế',
+    trReformColTaxFree: 'Ngưỡng miễn thuế',
+    trReformColIncomeTax: 'Thuế phải nộp',
+    trReformColDelta: 'Tiết kiệm vs. 1990',
+    trReform1990Title: '5 bậc hiện đại',
+    trReform1990Desc: 'Tinh gọn thành 5 bậc 6%–40% cùng cơ cấu miễn trừ cố định',
+    trReform2010Title: 'Giảm thuế suất',
+    trReform2010Desc: 'Hạ từ 6%/13%/21% xuống còn 5%/12%/20%',
+    trReform2015Title: 'Bậc thuế 45%',
+    trReform2015Desc: 'Bổ sung bậc 6 mức 45% cho thu nhập tính thuế ròng trên $10,000,000',
+    trReform2018Title: 'Tối ưu hóa thuế',
+    trReform2018Desc: 'Bãi bỏ bậc 45% về lại 5%–40%; tăng khấu trừ tiêu chuẩn lên $120k, tiền lương lên $200k',
+    trReform2022_2024Title: 'Điều chỉnh CPI',
+    trReform2022_2024Desc: 'Hai lần vượt ngưỡng CPI 3% (2022 & 2024), nâng mức miễn thuế, khấu trừ và trần bậc thuế',
+    trReform2026_2027Title: 'Điều chỉnh CPI mới',
+    trReform2026_2027Desc: 'Miễn thuế $101k, tiêu chuẩn $136k, tiền lương $227k ($464k miễn thuế); trần 5% $610k',
   },
 
   th: {
@@ -699,17 +938,23 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     advDep2: '+2',
     advDep3: '+3+',
     advIncludeEi: 'ร่วมประกันการจ้างงาน 1%',
-    advIncludeEiHint: 'แรงงานต่างชาติทั่วไปสามารถปิดได้',
+    advIncludeEiHint: 'ใช้กับพลเมือง คู่สมรสต่างชาติ หรือผู้เชี่ยวชาญต่างชาติที่ถือ APRC แรงงานต่างชาติทั่วไปสามารถปิดได้',
     advLpEligible: 'เข้าร่วมกองทุนเกษียณใหม่ (6%)',
-    advLpEligibleHint: 'ปิดหากไม่เข้าเกณฑ์กองทุนเกษียณใหม่',
+    advLpEligibleHint: 'ใช้กับพลเมือง คู่สมรสต่างชาติ ผู้ถือ APRC และผู้เชี่ยวชาญต่างชาติ (กฎปี 2026) แรงงานต่างชาติทั่วไปสามารถปิดได้',
     advExtraDeductions: 'ค่าลดหย่อนเพิ่มเติม',
+    trHeroKickerNonRes: 'อัตราหัก ณ ที่จ่าย',
     trColRangeNet: 'เงินได้สุทธิที่ต้องเสียภาษี',
     trColRangeNonRes: 'รายรับต่อเดือน',
+    trColRateNonRes: 'อัตราหัก ณ ที่จ่าย',
     trColFormula: 'สูตรคำนวณภาษี',
+    trColFormulaNonRes: 'สูตรคำนวณ',
     trOver: 'ตั้งแต่ {start} ขึ้นไป',
     trFormulaNet: 'สุทธิ × {ratePct}% − {diff}',
     trFormulaNetNoDiff: 'สุทธิ × {ratePct}%',
     trFormulaFlat: 'ยอดจ่าย × {ratePct}% (หัก ณ ที่จ่าย)',
+    trFormulaNonRes: 'ยอดจ่ายรายเดือนรวม × {ratePct}%',
+    trNonResTableNote:
+      'หมายเหตุ: ปี {year} (ROC {rocYear}) ค่าจ้างขั้นต่ำคือ {minW} (เกณฑ์ 1.5 เท่า: {th}/เดือน) ผู้ไม่มีถิ่นที่อยู่เสียภาษีแบบหักภาษี ณ ที่จ่าย โดยไม่ต้องยื่นแบบแสดงรายการเสียภาษี และไม่ได้รับค่าลดหย่อนส่วนตัวหรือมาตรฐาน',
     trProvisionalNote:
       'หมายเหตุ: ขั้นอัตราภาษีเงินได้บุคคลธรรมดาปี 2027 ประกาศใช้อัตราเดิมของปี 2026 อย่างเป็นทางการแล้ว พร้อมตารางประกันภัยแรงงานและค่าจ้างขั้นต่ำปี 2027 ส่วนตารางฐานคำนวณระบบประกันสุขภาพปี 2027 ใช้เกณฑ์ปี 2026 ชั่วคราว',
     trTableTitleNonRes: 'ผู้ไม่มีถิ่นที่อยู่ (<183 วัน) — หักภาษี ณ ที่จ่าย',
@@ -723,10 +968,11 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleNhiDetail:
       'เงินสมทบทั่วไปกลุ่ม 1 อัตรา 5.17% (ลูกจ้าง 30% / นายจ้าง 60% / รัฐ 10%) ฐานเงินคำนวณ {floor}–{cap} สมาชิกในครอบครัวสูงสุด 3 คน',
     trRuleSuppNhiDetail:
-      'โบนัสสะสมทั้งปีส่วนที่เกิน 4 เท่าของฐานเงินคำนวณค่าประกันสุขภาพ เสียเงินสมทบเพิ่มเติม 2.11% (เพดานครั้งละ NT$10,000,000)',
+      'โบนัสสะสมทั้งปีส่วนที่เกิน 4 เท่าของฐานเงินคำนวณค่าประกันสุขภาพ เสียเงินสมทบเพิ่มเติม 2.11% (เพดานครั้งละ $10,000,000)',
     trRuleLpDetail:
-      'นายจ้างสมทบ 6% และลูกจ้างสมทบภาคสมัครใจ 0–6% ลดหย่อนภาษีได้ เพดานฐานเดือนละ {cap} (สูงสุดปีละ NT$108,000)',
+      'นายจ้างสมทบ 6% และลูกจ้างสมทบภาคสมัครใจ 0–6% ลดหย่อนภาษีได้ เพดานฐานเดือนละ {cap} (สูงสุดปีละ $108,000)',
     trRulesTitle: 'ค่าลดหย่อน ประกันภัยแรงงาน ระบบประกันสุขภาพ และเพดานกฎหมาย',
+    trRulesTitleNonRes: 'เกณฑ์กฎหมายและอัตราประกันภัยแรงงานและระบบประกันสุขภาพ',
     trRuleDeductionsTitle: 'ค่าลดหย่อนส่วนตัวและมาตรฐาน',
     trRuleLiTitle: 'ประกันภัยแรงงาน',
     trRuleNhiTitle: 'ระบบประกันสุขภาพ (NHI)',
@@ -740,6 +986,32 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trColDiff2026: 'เทียบสุทธิ 2026',
     trColEmployerLp: 'นายจ้างสมทบ (6%)',
     trBaselineTag: 'ปีฐาน',
+    trHistoricalScopeNote:
+      'กำลังดูโครงสร้างภาษีเงินได้บุคคลธรรมดาปี {year} (ROC {rocYear}) ตารางประกันภัยแรงงาน ระบบประกันสุขภาพ (NHI) และกองทุนบำเหน็จบำนาญแรงงานครอบคลุมเฉพาะปี 2026–2027 ส่วนปี 1990–2025 แสดงเฉพาะขั้นอัตราภาษีและค่าลดหย่อน',
+    trStatAfterTaxOnly: 'หลังหักภาษี (ไม่รวมประกัน)',
+    trRuleRegimeTitle: 'โครงสร้างขั้นอัตราภาษีย้อนหลัง',
+    trRuleRegimeDetail:
+      'อัตราก้าวหน้า {count} ขั้น ({minRate}%–{maxRate}%) ขั้นสูงสุดเริ่มที่เงินได้สุทธิ {topMin} อ้างอิงประกาศกระทรวงการคลัง',
+    trReformTitle: 'ประวัติการปฏิรูปภาษีเงินได้บุคคลธรรมดาไต้หวัน (1990–2027)',
+    trReformColYear: 'ปีภาษี',
+    trReformColMilestone: 'ช่วงระบบภาษี',
+    trReformColEffective: 'อัตราภาษีที่แท้จริง',
+    trReformColStructure: 'ขั้นอัตราภาษี',
+    trReformColTaxFree: 'เกณฑ์ยกเว้นโสด',
+    trReformColIncomeTax: 'ภาษีที่ต้องชำระ',
+    trReformColDelta: 'ประหยัดเทียบปี 1990',
+    trReform1990Title: 'ระบบ 5 ขั้นยุคใหม่',
+    trReform1990Desc: 'ปรับลดขั้นเดิมเป็น 5 ขั้น 6%–40% พร้อมโครงสร้างค่าลดหย่อนคงที่',
+    trReform2010Title: 'ลดอัตราภาษี',
+    trReform2010Desc: 'ปรับลดอัตราจาก 6%/13%/21% เป็น 5%/12%/20%',
+    trReform2015Title: 'ขั้นภาษี 45%',
+    trReform2015Desc: 'เพิ่มขั้นที่ 6 อัตรา 45% สำหรับเงินได้สุทธิเกิน $10,000,000',
+    trReform2018Title: 'ปรับปรุงระบบภาษี',
+    trReform2018Desc: 'ยกเลิกขั้น 45% กลับเป็น 5%–40% เพิ่มค่าลดหย่อนมาตรฐานเป็น $120k และเงินเดือนเป็น $200k',
+    trReform2022_2024Title: 'ปรับตาม CPI',
+    trReform2022_2024Desc: 'ปรับขึ้น 2 ครั้ง (2022 และ 2024) เมื่อ CPI ถึง 3% ทั้งค่าลดหย่อนและเพดานขั้นภาษี',
+    trReform2026_2027Title: 'ปรับ CPI ล่าสุด',
+    trReform2026_2027Desc: 'ส่วนตัว $101k มาตรฐาน $136k เงินเดือน $227k (ยกเว้น $464k) เพดาน 5% ที่ $610k',
   },
 
   id: {
@@ -786,17 +1058,23 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     advDep2: '+2',
     advDep3: '+3+',
     advIncludeEi: 'Ikut Asuransi pekerjaan 1%',
-    advIncludeEiHint: 'Matikan untuk pekerja migran / asing non-APRC',
+    advIncludeEiHint: 'Berlaku untuk warga negara, pasangan asing, atau profesional asing pemegang APRC; pekerja asing umum dapat mematikan.',
     advLpEligible: 'Berhak atas Dana Pensiun (6%)',
-    advLpEligibleHint: 'Matikan jika tidak termasuk sistem pensiun baru',
+    advLpEligibleHint: 'Berlaku untuk warga negara, pasangan asing, pemegang APRC & profesional asing (aturan 2026); pekerja migran dapat mematikan.',
     advExtraDeductions: 'Pengurang tambahan',
+    trHeroKickerNonRes: 'Tarif pemotongan',
     trColRangeNet: 'Penghasilan kena pajak bersih',
     trColRangeNonRes: 'Pembayaran bulanan',
+    trColRateNonRes: 'Tarif pemotongan',
     trColFormula: 'Rumus pajak',
+    trColFormulaNonRes: 'Rumus perhitungan',
     trOver: '{start} ke atas',
     trFormulaNet: 'Bersih × {ratePct}% − {diff}',
     trFormulaNetNoDiff: 'Bersih × {ratePct}%',
     trFormulaFlat: 'Bruto × {ratePct}% (potong final)',
+    trFormulaNonRes: 'Total gaji bulanan × {ratePct}%',
+    trNonResTableNote:
+      'Catatan: Tahun {year} (ROC {rocYear}), upah minimum {minW} (batas 1,5×: {th}/bln). Non-penduduk tetap dipotong langsung dari sumber, tidak perlu pelaporan pajak tahunan, dan tidak mendapat PTKP maupun potongan standar.',
     trProvisionalNote:
       'Catatan: Tarif pajak penghasilan menyeluruh 2027 telah ditetapkan resmi mengikuti standar 2026 bersama tabel Asuransi Tenaga Kerja & upah minimum 2027; hanya tabel NHI 2027 yang sementara menggunakan standar 2026.',
     trTableTitleNonRes: 'Non-penduduk tetap (<183 hari) — Dipotong langsung dari sumber',
@@ -810,10 +1088,11 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleNhiDetail:
       'Premi umum kategori 1 sebesar 5,17% (30% karyawan / 60% majikan / 10% pemerintah); nilai tanggungan {floor}–{cap}; maks. 3 anggota keluarga.',
     trRuleSuppNhiDetail:
-      'Bonus tahunan kumulatif di atas 4× nilai tanggungan NHI dikenakan premi tambahan 2,11% (batas NT$10,000,000).',
+      'Bonus tahunan kumulatif di atas 4× nilai tanggungan NHI dikenakan premi tambahan 2,11% (batas $10,000,000).',
     trRuleLpDetail:
-      'Majikan menyetor 6%; iuran pensiun sukarela karyawan 0–6% bebas pajak; batas bulanan {cap} (batas sukarela tahunan NT$108,000).',
+      'Majikan menyetor 6%; iuran pensiun sukarela karyawan 0–6% bebas pajak; batas bulanan {cap} (batas sukarela tahunan $108,000).',
     trRulesTitle: 'Potongan, Asuransi & Batas Hukum',
+    trRulesTitleNonRes: 'Batas Hukum & Tarif Asuransi Sosial',
     trRuleDeductionsTitle: 'PTKP & Potongan Standar',
     trRuleLiTitle: 'Asuransi Tenaga Kerja',
     trRuleNhiTitle: 'Asuransi Kesehatan Nasional (NHI)',
@@ -827,6 +1106,32 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trColDiff2026: 'vs. bersih 2026',
     trColEmployerLp: 'Pensiun prsh (6%)',
     trBaselineTag: 'Dasar',
+    trHistoricalScopeNote:
+      'Menampilkan tarif pajak penghasilan menyeluruh historis {year} (ROC {rocYear}). Tabel Asuransi Tenaga Kerja, Asuransi Kesehatan Nasional (NHI), dan Dana pensiun hanya mencakup 2026–2027; 1990–2025 fokus pada lapisan tarif dan PTKP/potongan historis.',
+    trStatAfterTaxOnly: 'Setelah pajak (tanpa asuransi)',
+    trRuleRegimeTitle: 'Struktur lapisan tarif historis',
+    trRuleRegimeDetail:
+      'Tarif progresif {count} lapisan ({minRate}%–{maxRate}%), lapisan tertinggi mulai penghasilan neto {topMin}; bersumber dari Kementerian Keuangan.',
+    trReformTitle: 'Tonggak Reformasi Pajak Penghasilan Taiwan (1990–2027)',
+    trReformColYear: 'Tahun',
+    trReformColMilestone: 'Tahap sistem pajak',
+    trReformColEffective: 'Tarif efektif',
+    trReformColStructure: 'Lapisan Tarif',
+    trReformColTaxFree: 'Batas Bebas Pajak',
+    trReformColIncomeTax: 'Pajak Terutang',
+    trReformColDelta: 'Hemat vs. 1990',
+    trReform1990Title: '5 lapisan modern',
+    trReform1990Desc: 'Menyederhanakan struktur lama menjadi 5 lapisan 6%–40% dengan potongan tetap',
+    trReform2010Title: 'Pemotongan tarif',
+    trReform2010Desc: 'Menurunkan tarif dari 6%/13%/21% menjadi 5%/12%/20%',
+    trReform2015Title: 'Lapisan 45%',
+    trReform2015Desc: 'Menambah lapisan ke-6 sebesar 45% untuk penghasilan neto di atas $10,000,000',
+    trReform2018Title: 'Optimasi pajak',
+    trReform2018Desc: 'Menghapus lapisan 45% kembali ke 5%–40%; menaikkan potongan standar $120k & gaji $200k',
+    trReform2022_2024Title: 'Penyesuaian CPI',
+    trReform2022_2024Desc: 'Dua kali melampaui ambang CPI 3% (2022 & 2024), menaikkan PTKP, potongan & batas lapisan',
+    trReform2026_2027Title: 'Indeks CPI terbaru',
+    trReform2026_2027Desc: 'PTKP $101k, standar $136k, gaji $227k (bebas pajak $464k); batas 5% $610k',
   },
 });
 
@@ -863,6 +1168,12 @@ export function getTwCalcLabels(lang) {
     insightsEyebrow: c.insightsEyebrow,
     taxCardTitle: c.taxCardTitle,
     taxCardLink: c.taxCardLink,
+    inflationCardTitle: c.inflationCardTitle,
+    inflationCardCta: c.inflationCardCta,
+    taxAllocCardTitle: c.taxAllocCardTitle,
+    taxAllocCardCta: c.taxAllocCardCta,
+    incomePctCardTitle: c.incomePctCardTitle,
+    incomePctCardCta: c.incomePctCardCta,
     // Taiwan-specific statutory terms
     provisionalNote: ov.trProvisionalNote,
     ...ov,
@@ -889,6 +1200,7 @@ export function getTwTaxRatesLabels(lang) {
     salaryLabel: tr.salaryLabel,
     unitYear: ov.unitYear,
     heroKicker: tr.heroKicker,
+    heroKickerNonRes: ov.trHeroKickerNonRes,
     statEffective: tr.statEffective,
     statIncomeTax: tr.statIncomeTax,
     statTakeHome: tr.statTakeHome,
@@ -902,7 +1214,9 @@ export function getTwTaxRatesLabels(lang) {
     colRangeNet: ov.trColRangeNet,
     colRangeNonRes: ov.trColRangeNonRes,
     colRate: tr.colRate,
+    colRateNonRes: ov.trColRateNonRes,
     colFormula: ov.trColFormula,
+    colFormulaNonRes: ov.trColFormulaNonRes,
     badgeCurrent: tr.badgeCurrent,
     upToLabel: ov.trUpToLabel,
     overLabel: ov.trOver,
@@ -910,8 +1224,11 @@ export function getTwTaxRatesLabels(lang) {
     formulaNet: ov.trFormulaNet,
     formulaNetNoDiff: ov.trFormulaNetNoDiff,
     formulaFlat: ov.trFormulaFlat,
+    formulaNonRes: ov.trFormulaNonRes,
+    nonResTableNote: ov.trNonResTableNote,
     provisionalNote: ov.trProvisionalNote,
     rulesTitle: ov.trRulesTitle,
+    rulesTitleNonRes: ov.trRulesTitleNonRes,
     ruleZeroTaxTitle: ov.trRuleDeductionsTitle,
     ruleZeroTaxDetail: ov.trRuleZeroTaxDetail,
     ruleDeductionsTitle: ov.trRuleDeductionsTitle,
@@ -935,6 +1252,31 @@ export function getTwTaxRatesLabels(lang) {
     colDiff2026: ov.trColDiff2026,
     colEmployerLp: ov.trColEmployerLp,
     baselineTag: ov.trBaselineTag,
+    historicalScopeNote: ov.trHistoricalScopeNote,
+    statAfterTaxOnly: ov.trStatAfterTaxOnly,
+    ruleRegimeTitle: ov.trRuleRegimeTitle,
+    ruleRegimeDetail: ov.trRuleRegimeDetail,
+    reformTitle: ov.trReformTitle,
+    reformColYear: ov.trReformColYear,
+    reformColMilestone: ov.trReformColMilestone,
+    reformColMarginal: tr.colMarginal,
+    reformColEffective: ov.trReformColEffective,
+    reformColStructure: ov.trReformColStructure,
+    reformColTaxFree: ov.trReformColTaxFree,
+    reformColIncomeTax: ov.trReformColIncomeTax,
+    reformColDelta: ov.trReformColDelta,
+    reform1990Title: ov.trReform1990Title,
+    reform1990Desc: ov.trReform1990Desc,
+    reform2010Title: ov.trReform2010Title,
+    reform2010Desc: ov.trReform2010Desc,
+    reform2015Title: ov.trReform2015Title,
+    reform2015Desc: ov.trReform2015Desc,
+    reform2018Title: ov.trReform2018Title,
+    reform2018Desc: ov.trReform2018Desc,
+    reform2022_2024Title: ov.trReform2022_2024Title,
+    reform2022_2024Desc: ov.trReform2022_2024Desc,
+    reform2026_2027Title: ov.trReform2026_2027Title,
+    reform2026_2027Desc: ov.trReform2026_2027Desc,
     pageTitle: dict.meta.twTaxRatesTitle,
   };
 }
@@ -945,7 +1287,7 @@ export function formatTwBracketRange(lang, min, max, isNonResident = false) {
     if (max === null) return l.overTemplate.replace('{start}', formatTwd(min));
     return `≤ ${formatTwd(max)}`;
   }
-  const start = min <= 0 ? 'NT$0' : formatTwd(min);
+  const start = min <= 0 ? '$0' : formatTwd(min);
   if (max === null) {
     return l.overTemplate.replace('{start}', start);
   }
@@ -972,11 +1314,54 @@ export function formatTwBracketFormula(lang, row) {
 export function formatTwRuleCardsCopy(lang, snapshot) {
   const code = normalizeLocale(lang);
   const l = getTwTaxRatesLabels(code);
-  const { table, taxSchedule, nhiSchedule, residency } = snapshot;
+  const { table, taxSchedule, nhiSchedule, residency, isHistoricalOnly } = snapshot;
   const baseSingle =
     taxSchedule.exemption.general +
     taxSchedule.standardDeduction.single +
     taxSchedule.specialDeductions.salary;
+
+  const d1 = {
+    'zh-TW': `單身上班族基本免稅門檻：免稅額 ${formatTwd(taxSchedule.exemption.general)}（70 歲以上 ${formatTwd(taxSchedule.exemption.senior70Plus)}）＋標準扣除額 ${formatTwd(taxSchedule.standardDeduction.single)}（配偶合併 ${formatTwd(taxSchedule.standardDeduction.married)}）＋薪資所得特別扣除額 ${formatTwd(taxSchedule.specialDeductions.salary)}。`,
+    'zh-CN': `单身上班族基本免税门槛：免税额 ${formatTwd(taxSchedule.exemption.general)}（70 岁以上 ${formatTwd(taxSchedule.exemption.senior70Plus)}）＋标准扣除额 ${formatTwd(taxSchedule.standardDeduction.single)}（配偶合并 ${formatTwd(taxSchedule.standardDeduction.married)}）＋薪资所得特别扣除额 ${formatTwd(taxSchedule.specialDeductions.salary)}。`,
+    ko: `싱글 근로자 기본 공제 합계: 면세액 ${formatTwd(taxSchedule.exemption.general)} (70세 이상 ${formatTwd(taxSchedule.exemption.senior70Plus)}) + 표준공제액 ${formatTwd(taxSchedule.standardDeduction.single)} (부부합산 ${formatTwd(taxSchedule.standardDeduction.married)}) + 근로소득 특별공제액 ${formatTwd(taxSchedule.specialDeductions.salary)}.`,
+    ja: `単身給与所得者の基礎控除合計：免税額 ${formatTwd(taxSchedule.exemption.general)}（70歳以上 ${formatTwd(taxSchedule.exemption.senior70Plus)}）＋標準控除 ${formatTwd(taxSchedule.standardDeduction.single)}（夫婦合算 ${formatTwd(taxSchedule.standardDeduction.married)}）＋給与所得特別控除 ${formatTwd(taxSchedule.specialDeductions.salary)}。`,
+    es: `Umbral libre base (soltero): exención personal ${formatTwd(taxSchedule.exemption.general)} (70+: ${formatTwd(taxSchedule.exemption.senior70Plus)}) + deducción estándar ${formatTwd(taxSchedule.standardDeduction.single)} (casado ${formatTwd(taxSchedule.standardDeduction.married)}) + deducción salarial ${formatTwd(taxSchedule.specialDeductions.salary)}.`,
+    vi: `Ngưỡng miễn thuế cơ bản (độc thân): mức miễn thuế ${formatTwd(taxSchedule.exemption.general)} (70+: ${formatTwd(taxSchedule.exemption.senior70Plus)}) + khấu trừ tiêu chuẩn ${formatTwd(taxSchedule.standardDeduction.single)} (vợ chồng ${formatTwd(taxSchedule.standardDeduction.married)}) + khấu trừ đặc biệt thu nhập tiền lương ${formatTwd(taxSchedule.specialDeductions.salary)}.`,
+    th: `เกณฑ์ยกเว้นภาษีขั้นพื้นฐาน (โสด): ค่าลดหย่อนส่วนตัว ${formatTwd(taxSchedule.exemption.general)} (70+: ${formatTwd(taxSchedule.exemption.senior70Plus)}) + ค่าลดหย่อนมาตรฐาน ${formatTwd(taxSchedule.standardDeduction.single)} (คู่สมรส ${formatTwd(taxSchedule.standardDeduction.married)}) + เงินเดือน ${formatTwd(taxSchedule.specialDeductions.salary)}`,
+    id: `Batas bebas pajak dasar (lajang): PTKP ${formatTwd(taxSchedule.exemption.general)} (70+: ${formatTwd(taxSchedule.exemption.senior70Plus)}) + potongan standar ${formatTwd(taxSchedule.standardDeduction.single)} (menikah ${formatTwd(taxSchedule.standardDeduction.married)}) + potongan khusus gaji ${formatTwd(taxSchedule.specialDeductions.salary)}.`,
+    en: `Single employee tax-free base: Exemptions ${formatTwd(taxSchedule.exemption.general)} (70+: ${formatTwd(taxSchedule.exemption.senior70Plus)}) + Standard Deduction ${formatTwd(taxSchedule.standardDeduction.single)} (married ${formatTwd(taxSchedule.standardDeduction.married)}) + Special Deduction for Employment Income ${formatTwd(taxSchedule.specialDeductions.salary)}.`,
+  };
+
+  if (isHistoricalOnly || !table || !nhiSchedule) {
+    const topBracket = taxSchedule.brackets[taxSchedule.brackets.length - 1];
+    const bottomBracket = taxSchedule.brackets[0];
+    const minRate = Math.round(bottomBracket.rate * 100);
+    const maxRate = Math.round(topBracket.rate * 100);
+    return [
+      {
+        id: 'deductions',
+        visible: true,
+        title: l.ruleDeductionsTitle,
+        headline: formatTwd(baseSingle),
+        detail: d1[code] ?? d1.en,
+        accent: 'accent',
+      },
+      {
+        id: 'regime',
+        visible: true,
+        title: l.ruleRegimeTitle,
+        headline: `${minRate}%–${maxRate}%`,
+        detail: interpolateTw(l.ruleRegimeDetail, {
+          count: taxSchedule.brackets.length,
+          minRate,
+          maxRate,
+          topMin: formatTwd(topBracket.min),
+        }),
+        accent: 'super',
+      },
+    ];
+  }
+
   const li = table.laborInsurance;
   const lp = table.laborPension;
   const nr = table.nonResidentWithholding;
@@ -986,6 +1371,7 @@ export function formatTwRuleCardsCopy(lang, snapshot) {
     laborInsurance: true,
     nhiStandard: true,
     nhiSupplementary: true,
+    laborPension: residency === 'resident',
   };
   const nhiRate = nhiSchedule.generalRate ?? nhiSchedule.rate;
   const liCap = li.maxInsuredSalary ?? li.tiers[li.tiers.length - 1]?.insuredSalary ?? 0;
@@ -994,18 +1380,6 @@ export function formatTwRuleCardsCopy(lang, snapshot) {
     nhiSchedule.tiers[nhiSchedule.tiers.length - 1]?.insuredAmount ??
     0;
   const lpCap = lp.maxMonthlyInsuredWage ?? lp.maxInsuredWage ?? 150000;
-
-  const d1 = {
-    'zh-TW': `單身上班族基本免稅門檻：免稅額 ${formatTwd(taxSchedule.exemption.general)}＋標準扣除額 ${formatTwd(taxSchedule.standardDeduction.single)}（配偶合併 ${formatTwd(taxSchedule.standardDeduction.married)}）＋薪資所得特別扣除額 ${formatTwd(taxSchedule.specialDeductions.salary)}。`,
-    'zh-CN': `单身上班族基本免税门槛：免税额 ${formatTwd(taxSchedule.exemption.general)}＋标准扣除额 ${formatTwd(taxSchedule.standardDeduction.single)}（配偶合并 ${formatTwd(taxSchedule.standardDeduction.married)}）＋薪资所得特别扣除额 ${formatTwd(taxSchedule.specialDeductions.salary)}。`,
-    ko: `싱글 근로자 기본 공제 합계: 면세액 ${formatTwd(taxSchedule.exemption.general)} + 표준공제액 ${formatTwd(taxSchedule.standardDeduction.single)} (부부합산 ${formatTwd(taxSchedule.standardDeduction.married)}) + 근로소득 특별공제액 ${formatTwd(taxSchedule.specialDeductions.salary)}.`,
-    ja: `単身給与所得者の基礎控除合計：免税額 ${formatTwd(taxSchedule.exemption.general)}＋標準控除 ${formatTwd(taxSchedule.standardDeduction.single)}（夫婦合算 ${formatTwd(taxSchedule.standardDeduction.married)}）＋給与所得特別控除 ${formatTwd(taxSchedule.specialDeductions.salary)}。`,
-    es: `Umbral libre base (soltero): exención personal ${formatTwd(taxSchedule.exemption.general)} + deducción estándar ${formatTwd(taxSchedule.standardDeduction.single)} (casado ${formatTwd(taxSchedule.standardDeduction.married)}) + deducción salarial ${formatTwd(taxSchedule.specialDeductions.salary)}.`,
-    vi: `Ngưỡng miễn thuế cơ bản (độc thân): mức miễn thuế ${formatTwd(taxSchedule.exemption.general)} + khấu trừ tiêu chuẩn ${formatTwd(taxSchedule.standardDeduction.single)} (vợ chồng ${formatTwd(taxSchedule.standardDeduction.married)}) + khấu trừ đặc biệt thu nhập tiền lương ${formatTwd(taxSchedule.specialDeductions.salary)}.`,
-    th: `เกณฑ์ยกเว้นภาษีขั้นพื้นฐาน (โสด): ค่าลดหย่อนส่วนตัว ${formatTwd(taxSchedule.exemption.general)} + ค่าลดหย่อนมาตรฐาน ${formatTwd(taxSchedule.standardDeduction.single)} (คู่สมรส ${formatTwd(taxSchedule.standardDeduction.married)}) + เงินเดือน ${formatTwd(taxSchedule.specialDeductions.salary)}`,
-    id: `Batas bebas pajak dasar (lajang): PTKP ${formatTwd(taxSchedule.exemption.general)} + potongan standar ${formatTwd(taxSchedule.standardDeduction.single)} (menikah ${formatTwd(taxSchedule.standardDeduction.married)}) + potongan khusus gaji ${formatTwd(taxSchedule.specialDeductions.salary)}.`,
-    en: `Single employee tax-free base: Exemptions ${formatTwd(taxSchedule.exemption.general)} + Standard Deduction ${formatTwd(taxSchedule.standardDeduction.single)} (married ${formatTwd(taxSchedule.standardDeduction.married)}) + Special Deduction for Employment Income ${formatTwd(taxSchedule.specialDeductions.salary)}.`,
-  };
 
   const d2 = {
     'zh-TW': `普通事故 ${(li.ordinaryRate * 100).toFixed(1)}%＋就業保險 ${(li.employmentInsuranceRate * 100).toFixed(0)}%（合計 ${(li.combinedRate * 100).toFixed(1)}%），勞工負擔 20%、雇主 70%、政府 10%；投保薪資上限 ${formatTwd(liCap)}（${li.tiers.length} 級）。`,
@@ -1044,16 +1418,42 @@ export function formatTwRuleCardsCopy(lang, snapshot) {
   };
 
   const d5 = {
-    'zh-TW': `雇主依法另行提撥 6%（不扣員工薪資），勞工另可自願提繳 0–6% 並自當年度綜所稅總額全額免稅扣除；月提繳工資上限 ${formatTwd(lpCap)}（年自提上限 NT$108,000）。`,
-    'zh-CN': `雇主依法另行提拨 6%（不扣员工薪资），劳工另可自愿提缴 0–6% 并自当年度综所税总额全额免税扣除；月提缴工资上限 ${formatTwd(lpCap)}（年自提上限 NT$108,000）。`,
-    ko: `고용주 법정 6% 추가 적립(급여 외), 근로자 0–6% 자발적 납입분은 연 종합소득세 전액 비과세 공제; 월 기준 상한 ${formatTwd(lpCap)} (연 자발납입 상한 NT$108,000).`,
-    ja: `事業主が給与外で 6% 拠出、従業員は 0–6% の労働者任意拠出が可能（全額所得控除対象）；月額基準上限 ${formatTwd(lpCap)}（年間任意拠出上限 NT$108,000）。`,
-    es: `El empleador aporta 6% adicional; el empleado puede realizar un aporte voluntario de pensión (0–6%) exento; tope salarial mensual ${formatTwd(lpCap)} (tope anual voluntario NT$108,000).`,
-    vi: `Chủ thuê đóng thêm 6%; người lao động có thể tự nguyện đóng quỹ hưu trí 0–6% được miễn thuế; trần lương tháng ${formatTwd(lpCap)} (trần tự nguyện năm NT$108,000).`,
-    th: `นายจ้างสมทบเพิ่ม 6% และลูกจ้างสามารถสมทบภาคสมัครใจ 0–6% เพื่อหักลดหย่อนภาษีได้ เพดานฐานเดือนละ ${formatTwd(lpCap)} (สูงสุดปีละ NT$108,000)`,
-    id: `Majikan menyetor 6% di luar gaji; karyawan dapat menyetor iuran pensiun sukarela 0–6% bebas pajak; batas upah bulanan ${formatTwd(lpCap)} (batas sukarela tahunan NT$108,000).`,
-    en: `Employer contributes 6% on top of salary; employees may make Voluntary Labor Pension Contributions (0–6%) tax-exempt; monthly wage cap ${formatTwd(lpCap)} (NT$108,000/yr voluntary cap).`,
+    'zh-TW': `雇主依法另行提撥 6%（不扣員工薪資），勞工另可自願提繳 0–6% 並自當年度綜所稅總額全額免稅扣除；月提繳工資上限 ${formatTwd(lpCap)}（年自提上限 $108,000）。`,
+    'zh-CN': `雇主依法另行提拨 6%（不扣员工薪资），劳工另可自愿提缴 0–6% 并自当年度综所税总额全额免税扣除；月提缴工资上限 ${formatTwd(lpCap)}（年自提上限 $108,000）。`,
+    ko: `고용주 법정 6% 추가 적립(급여 외), 근로자 0–6% 자발적 납입분은 연 종합소득세 전액 비과세 공제; 월 기준 상한 ${formatTwd(lpCap)} (연 자발납입 상한 $108,000).`,
+    ja: `事業主が給与外で 6% 拠出、従業員は 0–6% の労働者任意拠出が可能（全額所得控除対象）；月額基準上限 ${formatTwd(lpCap)}（年間任意拠出上限 $108,000）。`,
+    es: `El empleador aporta 6% adicional; el empleado puede realizar un aporte voluntario de pensión (0–6%) exento; tope salarial mensual ${formatTwd(lpCap)} (tope anual voluntario $108,000).`,
+    vi: `Chủ thuê đóng thêm 6%; người lao động có thể tự nguyện đóng quỹ hưu trí 0–6% được miễn thuế; trần lương tháng ${formatTwd(lpCap)} (trần tự nguyện năm $108,000).`,
+    th: `นายจ้างสมทบเพิ่ม 6% และลูกจ้างสามารถสมทบภาคสมัครใจ 0–6% เพื่อหักลดหย่อนภาษีได้ เพดานฐานเดือนละ ${formatTwd(lpCap)} (สูงสุดปีละ $108,000)`,
+    id: `Majikan menyetor 6% di luar gaji; karyawan dapat menyetor iuran pensiun sukarela 0–6% bebas pajak; batas upah bulanan ${formatTwd(lpCap)} (batas sukarela tahunan $108,000).`,
+    en: `Employer contributes 6% on top of salary; employees may make Voluntary Labor Pension Contributions (0–6%) tax-exempt; monthly wage cap ${formatTwd(lpCap)} ($108,000/yr voluntary cap).`,
   };
+
+  const lpNonResHeadline = {
+    'zh-TW': '條件適用',
+    'zh-CN': '条件适用',
+    ko: '조건부 적용',
+    ja: '条件付き適用',
+    es: 'Condicional',
+    vi: 'Có điều kiện',
+    th: 'ใช้ตามเงื่อนไข',
+    id: 'Bersyarat',
+    en: 'Conditional',
+  };
+
+  const d5NonRes = {
+    'zh-TW': '一般外籍工作者不適用勞退新制；僅本國人、外籍／陸港澳配偶或具永久居留（APRC）資格者適用雇主 6% 提撥，且非居住者採全額就源扣繳，不計自提節稅。',
+    'zh-CN': '一般外籍工作者不适用劳退新制；仅本国人、外籍／陆港澳配偶或具永久居留（APRC）资格者适用雇主 6% 提拨，且非居住者采全额就源扣缴，不计自提节税。',
+    ko: '일반 외국인 근로자는 신제 근로자 퇴직연금(勞退) 미적용 대상이며, 내국인·외국인/중화권 배우자·영주권(APRC) 보유자만 고용주 6% 적립이 적용됩니다. 또한 비거주자는 전액 원천징수되므로 자발적 납입 절세가 적용되지 않습니다.',
+    ja: '一般的な外国籍労働者は労退新制の対象外です。台湾籍、外国籍・中港澳配偶者、または永久居留証（APRC）保持者のみ事業主 6% 拠出が適用され、非居住者は全額源泉徴収のため任意拠出の節税は適用されません。',
+    es: 'La mayoría de los trabajadores extranjeros están excluidos de la Pensión laboral; solo nacionales, cónyuges extranjeros/de HK/Macao/China continental o titulares de APRC califican para el 6% del empleador, y los no residentes tributan por retención en la fuente sin deducción fiscal por aporte voluntario.',
+    vi: 'Đa số lao động nước ngoài không thuộc diện Quỹ hưu trí lao động mới; chỉ công dân Đài Loan, vợ/chồng người nước ngoài/Trung Quốc/HK/Ma Cao hoặc người có thẻ thường trú (APRC) mới được chủ thuê đóng 6%, và người không cư trú áp dụng khấu trừ trực tiếp tại nguồn, không tính miễn thuế tự nguyện đóng.',
+    th: 'แรงงานต่างชาติทั่วไปไม่อยู่ในระบบกองทุนบำเหน็จบำนาญแรงงานใหม่ เฉพาะพลเมืองไต้หวัน คู่สมรสต่างชาติ/จีน/ฮ่องกง/มาเก๊า หรือผู้ถือบัตรถิ่นที่อยู่ถาวร (APRC) เท่านั้นที่นายจ้างสมทบ 6% และผู้ไม่มีถิ่นที่อยู่เสียภาษีแบบหักภาษี ณ ที่จ่ายเต็มจำนวน ไม่นับสิทธิ์ลดหย่อนจากเงินสมทบภาคสมัครใจ',
+    id: 'Sebagian besar pekerja asing tidak termasuk skema Dana pensiun tenaga kerja baru; hanya warga lokal, pasangan asing/Tiongkok/HK/Makau, atau pemegang APRC yang berhak atas setoran majikan 6%, dan non-penduduk tetap dipotong langsung dari sumber tanpa pengurangan pajak iuran sukarela.',
+    en: 'Most foreign workers are excluded from the new Labor Pension system; only ROC nationals, foreign/HK/Macau/Mainland spouses, or APRC holders qualify for the 6% employer contribution, and non-residents are subject to flat Tax Withheld at Source with no voluntary pension tax deduction.',
+  };
+
+  const isNonResWithholding = Boolean(app.nonResidentWithholding);
 
   const d6 = {
     'zh-TW': `同一課稅年度在臺居留未滿 183 天者不適用免稅額與扣除額：單月薪資給付總額在最低工資 1.5 倍（${formatTwd(nr.threshold)}）以下扣繳 6%，超過則全額扣繳 18%。`,
@@ -1110,11 +1510,11 @@ export function formatTwRuleCardsCopy(lang, snapshot) {
     },
     {
       id: 'lp',
-      visible: true,
+      visible: Boolean(app.laborPension),
       title: l.ruleLpTitle,
-      headline: '6% + 6%',
-      detail: d5[code] ?? d5.en,
-      accent: 'super',
+      headline: isNonResWithholding ? (lpNonResHeadline[code] ?? lpNonResHeadline.en) : '6% + 6%',
+      detail: isNonResWithholding ? (d5NonRes[code] ?? d5NonRes.en) : (d5[code] ?? d5.en),
+      accent: isNonResWithholding ? 'muted' : 'super',
     },
   ];
 

@@ -517,10 +517,11 @@ const initBackHref = `${baseCalcHref}?salary=${Math.round(initRes.annualIncome)}
 
   .big-currency {
     font-family: 'Inter', -apple-system, sans-serif;
-    font-size: 26px;
+    font-size: 20px;
     font-weight: 700;
     color: var(--text-3);
     margin-right: 6px;
+    flex-shrink: 0;
     line-height: 1;
     user-select: none;
   }
@@ -645,7 +646,7 @@ const initBackHref = `${baseCalcHref}?salary=${Math.round(initRes.annualIncome)}
 
   .mini-box > strong {
     font-family: 'Inter', -apple-system, sans-serif;
-    font-size: 19px;
+    font-size: clamp(15px, 1.55vw, 18.5px);
     font-weight: 700;
     color: var(--text);
     font-variant-numeric: tabular-nums;
@@ -654,7 +655,7 @@ const initBackHref = `${baseCalcHref}?salary=${Math.round(initRes.annualIncome)}
   }
 
   .mini-box > strong.is-compact {
-    font-size: 17px;
+    font-size: clamp(14px, 1.4vw, 16.5px);
   }
 
   .mini-box > strong.is-accent {

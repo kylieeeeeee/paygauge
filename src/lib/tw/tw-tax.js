@@ -52,7 +52,7 @@ export const TW_RESIDENCY_CAPABILITIES = Object.freeze({
     nhiStandard: true,
     nhiSupplementary: true,
     defaultLaborPensionEligible: false,
-    taxRatesCardLayout: 'nonResident',
+    taxRatesCardLayout: '2col',
   }),
 });
 
@@ -853,7 +853,7 @@ export function calculateTwSalary(input = {}, config = null) {
  * @param {{ prefix?: string }} [options]
  */
 export function formatTwd(n, options = {}) {
-  const prefix = options.prefix ?? 'NT$';
+  const prefix = options.prefix ?? (options.showCode ? 'NT$' : '$');
   const rounded = Math.round(Number(n) || 0);
   if (rounded < 0) {
     return `-${prefix}${Math.abs(rounded).toLocaleString('zh-TW')}`;

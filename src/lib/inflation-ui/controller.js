@@ -430,7 +430,7 @@ function initInflationTool(root) {
 
   const tabList = root.querySelector('[data-inf-tablist]');
 
-  function switchTab(nextTab) {
+  function switchTab(nextTab, { syncUrl = true } = {}) {
     if (nextTab !== 'power' && nextTab !== 'wage') return;
     closeOtherDropdowns(null);
     activeTab = nextTab;
@@ -446,6 +446,18 @@ function initInflationTool(root) {
       const isActive = panel.getAttribute('data-inf-panel') === activeTab;
       panel.hidden = !isActive;
     });
+    if (syncUrl && typeof window !== 'undefined' && window.history?.replaceState) {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('tab');
+        if (activeTab === 'wage') {
+          url.searchParams.set('mode', 'wage');
+        } else {
+          url.searchParams.delete('mode');
+        }
+        window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+      } catch {}
+    }
   }
 
   function applyUrlParams() {
@@ -469,9 +481,9 @@ function initInflationTool(root) {
           }
         }
       }
-      const tabParam = params.get('tab');
-      if (tabParam === 'wage' || tabParam === 'power') {
-        switchTab(tabParam);
+      const modeParam = params.get('mode') ?? params.get('tab');
+      if (modeParam === 'wage' || modeParam === 'power') {
+        switchTab(modeParam, { syncUrl: params.has('tab') });
       }
     } catch {
       // Ignore malformed URL params
@@ -745,6 +757,13 @@ function initInflationTool(root) {
   applyUrlParams();
   updatePurchasingPower();
   updateRealWage();
+  if (root.getAttribute('data-inflation-hydrating') === '1') {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        root.removeAttribute('data-inflation-hydrating');
+      });
+    });
+  }
 }
 
 export function initInflationCalculators() {

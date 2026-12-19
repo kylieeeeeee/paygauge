@@ -7,24 +7,24 @@ export const zhCn = Object.freeze({
   brand: 'PayGauge',
 
   meta: Object.freeze({
-    homeTitle: '澳洲税后工资计算器（{fyDisplay}）｜留学生时薪、打工度假实发测算 | PayGauge',
+    homeTitle: '澳大利亚税后薪资试算 | PayGauge',
     homeDescription:
-      '基于 ATO 2026–27 官方税率（15% 税阶、12% 养老金 Super），计算澳洲年薪、时薪、25% Casual 加薪与 417/462 税后实发工资。',
-    salaryLongTailTitle: '澳洲年薪 ${amount} 税后实发测算（{fyDisplay}） | PayGauge',
+      '基于 ATO 2026–27 官方税率（15% 税阶、12% 养老金 Super），计算澳大利亚年薪、时薪、25% Casual 加薪与 417/462 税后实发工资。',
+    salaryLongTailTitle: '澳大利亚${amount}税后薪资试算 | PayGauge',
     salaryLongTailDescription:
-      '澳洲年薪 ${amount} 澳币，按 ATO 2026–27 官方税率测算税后到手约每年 {netAnnual}（每两周 {netFortnightly}）。',
-    inflationTitle: '澳洲通胀与购买力计算器（ABS 官方 CPI） | PayGauge',
+      '澳大利亚年薪 ${amount} 澳币，按 ATO 2026–27 官方税率测算税后到手约每年 {netAnnual}（每两周 {netFortnightly}）。',
+    inflationTitle: '澳大利亚通胀与实际购买力薪资 | PayGauge',
     inflationDescription:
-      '根据澳大利亚统计局（ABS）历年季度 All Groups CPI（1948–2026），换算跨期购买力并检验澳洲工资涨幅是否跑赢通胀。',
-    taxRatesTitle: '澳洲历年税率与计算公式（2020–21 至 2026–27） | PayGauge',
+      '根据澳大利亚统计局（ABS）历年季度 All Groups CPI（1948–2026），换算跨期购买力并检验澳大利亚工资涨幅是否跑赢通胀。',
+    taxRatesTitle: '澳大利亚历年税率与级距 | PayGauge',
     taxRatesDescription:
-      '完整收录 ATO 2020–21 至 2026–27 澳洲个人所得税税阶、居民／打工度假／非居民边际税率阶梯图、Stage 3 税改对比、医保税（Medicare Levy）、MLS、LITO、养老金（Super）与 HECS-HELP 门槛。',
-    taxAllocationTitle: '澳洲政府税金去向测算（联邦预算分配） | PayGauge',
+      '完整收录 ATO 2020–21 至 2026–27 澳大利亚个人所得税税阶、居民／打工度假／非居民边际税率阶梯图、Stage 3 税改对比、医保税（Medicare Levy）、MLS、LITO、养老金（Super）与 HECS-HELP 门槛。',
+    taxAllocationTitle: '澳大利亚政府税金去向 | PayGauge',
     taxAllocationDescription:
-      '输入年薪与税务身份，按澳洲联邦预算 FY 2026–27（Budget Paper No. 1, Statement 6, Table 6.3）拆解个人所得税在 14 项政府支出中的年、月、周、日去向。',
-    incomePercentileTitle: '澳洲全国收入百分位测算（ABS 官方薪资分布） | PayGauge',
+      '输入年薪与税务身份，按澳大利亚联邦预算 FY 2026–27（Budget Paper No. 1, Statement 6, Table 6.3）拆解个人所得税在 14 项政府支出中的年、月、周、日去向。',
+    incomePercentileTitle: '澳大利亚薪资百分位 | PayGauge',
     incomePercentileDescription:
-      '输入年薪查询你在澳洲雇员中的全国收入百分位（Top %）、ABS 周薪区间、与官方中位数及平均数对比，以及 P10–P99 薪资门槛曲线。',
+      '输入年薪查询你在澳大利亚雇员中的全国收入百分位（Top %）、ABS 周薪区间、与官方中位数及平均数对比，以及 P10–P99 薪资门槛曲线。',
     privacyTitle: '隐私政策 | PayGauge',
     privacyDescription:
       'PayGauge 隐私政策：所有薪资与税务测算均在浏览器本地运行、服务器零个人数据上传；说明 localStorage 偏好设置及 Google AdSense / Analytics 第三方 Cookie 披露。',
@@ -36,17 +36,26 @@ export const zhCn = Object.freeze({
       '了解 PayGauge — 免费、免注册、注重隐私，基于各国官方公开数据打造的薪资、税率、通胀与收入百分位测算工具。',
     mcpTitle: 'MCP 接入 | PayGauge',
     mcpDescription:
-      '让 Claude、ChatGPT、Cursor 通过 MCP 直接使用 PayGauge 的澳洲税务、通胀、预算与收入百分位计算。',
-    twSalaryTitle: '中华民国薪资与劳健保税后计算器（{year}）｜劳退自提、二代健保、综所税 | PayGauge',
+      '让 Claude、ChatGPT、Cursor 通过 MCP 直接使用 PayGauge 的澳大利亚税务、通胀、预算与收入百分位计算。',
+    twSalaryTitle: '中华民国税后薪资试算 | PayGauge',
     twSalaryDescription:
       '依据中华民国劳保局、健保署与财政部官方分级表，精准测算月薪／年薪税后实发、劳保（含／不含就保）、健保（0–3口眷属与二代补充保费）、劳退自提节税与 183 天外籍扣缴。',
-    twTaxRatesTitle: '中华民国所得税率、劳健保费率与免税额总表（2026–2027） | PayGauge',
+    twTaxRatesTitle: '中华民国历年税率与级距 | PayGauge',
     twTaxRatesDescription:
       '完整收录中华民国 115–116 年度个人综合所得税级距（5%–40%）、免税额与标准／薪资特别扣除额、外籍未满 183 天 6%/18% 扣缴门槛、劳保费率、健保与二代健保 4 倍补充保费及劳退 6% 规则。',
+    twInflationTitle: '中华民国通胀与实际购买力薪资 | PayGauge',
+    twInflationDescription:
+      '依据行政院主计总处（DGBAS）官方消费者物价总指数（1981 年 1 月至 2026 年 11 月），换算跨期购买力并检验名义薪资与实质薪资变化。',
+    twTaxAllocationTitle: '中华民国政府税金去向 | PayGauge',
+    twTaxAllocationDescription:
+      '依据行政院主计总处 2001–2027 年中央政府总预算岁出政事别数据，拆分个人综合所得税在 9 大政府支出领域的年、月、周、日去向。',
+    twIncomePercentileTitle: '中华民国薪资百分位 | PayGauge',
+    twIncomePercentileDescription:
+      '依据行政院主计总处 2025 年（民国 114 年）工业及服务业受雇员工全年总薪资分布，查询你在全体受雇员工或本地全职受雇员工中的百分位与 P10–P99 门槛。',
   }),
 
   nav: Object.freeze({
-    countryAu: '澳洲',
+    countryAu: '澳大利亚',
     countryTw: '中华民国',
     toggleSidebar: '切换侧边栏',
     selectCountry: '选择国家或地区',
@@ -69,7 +78,7 @@ export const zhCn = Object.freeze({
     taxRates:
       '数据来源：澳大利亚税务局（Australian Taxation Office, ATO）公开税率与门槛（适用 2020–21 至 2026–27 财年，当前查看 {fyDisplay}），仅供参考。',
     taxAllocation:
-      '数据来源：澳洲联邦预算 FY 2026–27（Budget Paper No. 1, Statement 6, Table 6.3）与 ATO 官方税率。仅分摊个人所得税（可选纳入 2% 医保税 Medicare Levy），不含 HECS-HELP 助学贷款还款。',
+      '数据来源：澳大利亚联邦预算 FY 2026–27（Budget Paper No. 1, Statement 6, Table 6.3）与 ATO 官方税率。仅分摊个人所得税（可选纳入 2% 医保税 Medicare Levy），不含 HECS-HELP 助学贷款还款。',
     incomePercentile:
       '数据来源：澳大利亚统计局 ABS 6337.0 Employee Earnings（2025 年 8 月，对象为全澳雇员）。按官方每周 $100 薪资区间分段线性插值（高薪右尾采用 Pareto 推估），以周薪 × 52 换算年薪，与原始样本中位数可能存在约 1% 统计落差。',
     legalPage: 'PayGauge — 免费、注重隐私的薪资与税务公开数据测算工具。',
@@ -77,6 +86,12 @@ export const zhCn = Object.freeze({
       '依据中华民国劳动部劳保局、卫福部健保署与财政部官方公开分级表测算（2026–2027，含二代健保 2.11% 与 183 天扣缴规则），不含行业别职灾保险费，仅供参考。',
     twTaxRates:
       '数据来源：中华民国财政部赋税署、劳动部劳工保险局与卫福部中央健康保险署官方公开级距与费率表（民国 115–116 年 / 2026–2027），仅供参考。',
+    twInflation:
+      '数据来源：行政院主计总处（DGBAS）消费者物价总指数（1981 年 1 月至 2026 年 11 月，基期：2021 年 = 100），仅供参考。',
+    twTaxAllocation:
+      '数据来源：行政院主计总处「中央政府总预算岁出政事别预算比较总表（2001–2027 年度历年制主序列；排除追加减与特别预算）」与财政部综所税公式，仅供参考。',
+    twIncomePercentile:
+      '数据来源：行政院主计总处「2025 年（民国 114 年）工业及服务业受雇员工全年总薪资中位数及分布统计结果」，依官方十分位数（D1–D9）采分段线性插值与 Pareto 右尾推估，仅供参考。',
     legal: Object.freeze({
       about: '关于我们',
       privacy: '隐私政策',
@@ -97,7 +112,7 @@ export const zhCn = Object.freeze({
   }),
 
   calculator: Object.freeze({
-    eyebrow: '{fyDisplay} 澳洲财年',
+    eyebrow: '{fyDisplay} 澳大利亚财年',
     heading: '薪资总览',
     sub: 'ATO {fyDisplay} 税率，{firstBracketPct}% 税阶，{statutorySuperPct}% Super',
     taxYear: '财年',
@@ -121,14 +136,14 @@ export const zhCn = Object.freeze({
     effective: '实际税率',
     barNet: '实发',
     barTax: '个税',
-    barMed: '医保税',
+    barMed: '国民保健征收费',
     colItem: '项目',
     colYear: '年',
     colMonth: '月',
     colFortnight: '两周',
     colWeek: '周',
     rowGross: '税前工资',
-    rowSacrifice: '税前工资牺牲',
+    rowSacrifice: '薪酬牺牲',
     rowTax: '个人所得税',
     rowMedicare: '国民保健征收费',
     rowMls: '国民保健征收附加费（MLS）',
@@ -147,6 +162,7 @@ export const zhCn = Object.freeze({
     advSacrifice: '薪酬牺牲（转入退休公积金 Super）',
     advMaxConcessional: '一键填满年度优惠缴纳上限',
     advUnitYear: 'AUD / 年',
+    advUnitHour: 'AUD / 时',
     advNoSuper: '无雇主强制 Super',
     advNoSuperHint: '自雇 ABN 模式（雇主缴纳 $0）',
     advCustomSuper: '自定义 Super 比例',
@@ -195,7 +211,7 @@ export const zhCn = Object.freeze({
     donutCenterLabel: '总薪资',
     donutNet: '税后实发',
     donutTax: '税与附加费',
-    donutSuper: '养老金 Super',
+    donutSuper: '退休公积金 Super',
     donutCapRemLabel: '剩余优惠缴纳额度',
     donutCapExcessLabel: '超出优惠缴纳上限',
     superEmpLabel: '雇主缴纳 (SG)',
@@ -216,11 +232,11 @@ export const zhCn = Object.freeze({
     upcomingTitle: '第二阶段预览卡片',
     upcomingInflation: '通胀购买力变化',
     upcomingGovSpend: '你的税金去哪了',
-    upcomingPercentile: '澳洲薪资百分位',
+    upcomingPercentile: '澳大利亚薪资百分位',
   }),
 
   inflation: Object.freeze({
-    eyebrow: '澳洲通胀（ABS 官方 CPI）',
+    eyebrow: '澳大利亚通胀（ABS 官方 CPI）',
     heading: '通胀测算',
     sub: '根据澳大利亚统计局（ABS）历年季度 All Groups CPI，换算跨期购买力并检验工资是否跑赢通胀。',
     tabPower: '跨期购买力换算',
@@ -519,7 +535,7 @@ export const zhCn = Object.freeze({
         'PayGauge 提供的所有测算结果、税率表、图表与分析均仅供一般信息参考与教育用途，不构成正式税务、会计、法律、养老金或理财建议。在做出实际报税或财务决策前，请咨询当地合格税务代理、专业会计师或所属国家税务机关。',
       sourcesTitle: '官方公开数据来源与统计估算误差免责',
       sourcesBody:
-        '本站所有计算均基于各国官方公开数据构建，包括当地税务机关发布的所得税税阶与法定标准、官方统计机构发布的消费者物价指数（CPI）与雇员薪资统计，以及国家财政预算报告（例如澳洲的 ATO、ABS 与联邦预算书）。跨期通胀购买力换算、周期薪资换算年薪，以及分段线性插值与高薪 Pareto 右尾推估，与个人实际税单或未分组原始样本之间可能存在合理的舍入与统计误差。',
+        '本站所有计算均基于各国官方公开数据构建，包括当地税务机关发布的所得税税阶与法定标准、官方统计机构发布的消费者物价指数（CPI）与雇员薪资统计，以及国家财政预算报告（例如澳大利亚的 ATO、ABS 与联邦预算书）。跨期通胀购买力换算、周期薪资换算年薪，以及分段线性插值与高薪 Pareto 右尾推估，与个人实际税单或未分组原始样本之间可能存在合理的舍入与统计误差。',
       ipTitle: '知识产权声明',
       ipBody:
         '政府公开数据版权归属各所属国家政府机构并按其公开许可使用。PayGauge 的原创界面设计、可视化图表、计算代码与多语言文案均受知识产权法律保护，未经许可不得用于商业转载或复制。',
@@ -555,9 +571,9 @@ export const zhCn = Object.freeze({
       faqA4: '不可以。所有结果仅供一般参考与个人规划，不能替代当地合格税务代理、会计师或官方税务机关的正式评税。',
     }),
     salaryFaq: Object.freeze({
-      q1: '澳洲 {fyDisplay} 财年年薪 ${amount} 税后实发是多少？',
-      a1: '按澳洲 {fyDisplay} 财年税务居民标准测算（不含 HECS-HELP 与 MLS），年薪 ${amount} 预计税后到手约每年 {netAnnual}（每两周约 {netFortnightly}），包含个人所得税 {incomeTax} 和医保税（Medicare Levy）{medicareLevy}。',
-      q2: '澳洲 {fyDisplay} 财年年薪 ${amount} 的雇主法定养老金（Super）有多少？',
+      q1: '澳大利亚 {fyDisplay} 财年年薪 ${amount} 税后实发是多少？',
+      a1: '按澳大利亚 {fyDisplay} 财年税务居民标准测算（不含 HECS-HELP 与 MLS），年薪 ${amount} 预计税后到手约每年 {netAnnual}（每两周约 {netFortnightly}），包含个人所得税 {incomeTax} 和医保税（Medicare Levy）{medicareLevy}。',
+      q2: '澳大利亚 {fyDisplay} 财年年薪 ${amount} 的雇主法定养老金（Super）有多少？',
       a2: '按 {fyDisplay} 财年法定养老金缴存比例（Superannuation Guarantee）{superPct}% 计算，年薪 ${amount} 之外雇主需额外缴纳每年 {superAnnual} 的养老金。',
     }),
   }),

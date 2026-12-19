@@ -12,16 +12,18 @@ export function formatRatePct(rate) {
   return String(Number((rate * 100).toFixed(2)));
 }
 
-export function formatCompactAud(n) {
+export function formatCompactAud(n, { showCode = false, prefix } = {}) {
+  const sym = prefix ?? (showCode ? 'AU$' : '$');
   const abs = Math.abs(n);
+  const sign = n < 0 ? '-' : '';
   if (abs >= 1000000) {
-    return '$' + Number((n / 1000000).toFixed(2)) + 'M';
+    return `${sign}${sym}${Number((abs / 1000000).toFixed(2))}M`;
   }
   if (abs >= 1000) {
-    const k = n / 1000;
-    return '$' + (Number.isInteger(k) ? k : Number(k.toFixed(1))) + 'k';
+    const k = abs / 1000;
+    return `${sign}${sym}${Number.isInteger(k) ? k : Number(k.toFixed(1))}k`;
   }
-  return '$' + Math.round(n).toLocaleString('en-AU');
+  return `${sign}${sym}${Math.round(abs).toLocaleString('en-AU')}`;
 }
 
 /**

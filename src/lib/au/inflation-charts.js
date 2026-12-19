@@ -18,24 +18,25 @@ function round1(n) {
   return Math.round(n * 10) / 10;
 }
 
-export function formatChartCurrency(val) {
+export function formatChartCurrency(val, { showCode = false, prefix } = {}) {
+  const sym = prefix ?? (showCode ? 'AU$' : '$');
   const abs = Math.abs(val);
   const sign = val < 0 ? '-' : '';
   if (abs >= 1_000_000) {
-    return `${sign}$${Number((abs / 1_000_000).toFixed(2))}M`;
+    return `${sign}${sym}${Number((abs / 1_000_000).toFixed(2))}M`;
   }
   if (abs >= 10_000) {
     const k = abs / 1000;
-    return `${sign}$${k >= 100 ? Math.round(k) : Number(k.toFixed(1))}k`;
+    return `${sign}${sym}${k >= 100 ? Math.round(k) : Number(k.toFixed(1))}k`;
   }
   if (abs >= 1_000) {
     const k = abs / 1000;
-    return `${sign}$${Number(k.toFixed(1))}k`;
+    return `${sign}${sym}${Number(k.toFixed(1))}k`;
   }
   if (abs >= 100) {
-    return `${sign}$${Math.round(abs)}`;
+    return `${sign}${sym}${Math.round(abs)}`;
   }
-  return `${sign}$${Number(abs.toFixed(2))}`;
+  return `${sign}${sym}${Number(abs.toFixed(2))}`;
 }
 
 function niceStep(range, targetSteps = 3) {

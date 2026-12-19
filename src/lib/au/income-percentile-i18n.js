@@ -14,21 +14,29 @@ export function getIncomePercentileLabels(lang = 'en') {
   };
 }
 
-export function formatSignedAudWhole(n) {
+export function formatSignedAudWhole(n, { showCode = false, prefix } = {}) {
+  const sym = prefix ?? (showCode ? 'AU$' : '$');
   const rounded = Math.round(Number(n || 0));
-  if (rounded === 0) return '$0';
+  if (rounded === 0) return `${sym}0`;
   const sign = rounded > 0 ? '+' : '-';
-  return `${sign}$${Math.abs(rounded).toLocaleString(CURRENCY_LOCALE)}`;
+  return `${sign}${sym}${Math.abs(rounded).toLocaleString(CURRENCY_LOCALE)}`;
 }
 
-export function formatAudWhole(n) {
-  return '$' + Math.round(Number(n || 0)).toLocaleString(CURRENCY_LOCALE);
+export function formatAudWhole(n, { showCode = false, prefix } = {}) {
+  const sym = prefix ?? (showCode ? 'AU$' : '$');
+  const rounded = Math.round(Number(n || 0));
+  if (rounded < 0) return `-${sym}${Math.abs(rounded).toLocaleString(CURRENCY_LOCALE)}`;
+  return `${sym}${rounded.toLocaleString(CURRENCY_LOCALE)}`;
 }
 
-export function formatAud2(n) {
+export function formatAud2(n, { showCode = false, prefix } = {}) {
+  const sym = prefix ?? (showCode ? 'AU$' : '$');
+  const num = Number(n || 0);
+  const sign = num < 0 ? '-' : '';
   return (
-    '$' +
-    Number(n || 0).toLocaleString(CURRENCY_LOCALE, {
+    sign +
+    sym +
+    Math.abs(num).toLocaleString(CURRENCY_LOCALE, {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })
@@ -53,7 +61,7 @@ export function formatPercentilePreviewBadge(percentile, lang = 'en') {
 }
 
 export function formatCompactWeeklyLabel(weeklyLabel) {
-  return String(weeklyLabel || '').replace(/\s*-\s*/, '–');
+  return String(weeklyLabel || '').replace(/\s*-\s*/, '–').replace(/AU\$/g, '$');
 }
 
 export function formatCompactAnnualRange(annualMin, annualMax, lang = 'en') {

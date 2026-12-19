@@ -191,6 +191,7 @@ describe('Dictionary key parity, interpolation & budget category mapping', () =>
     assert.equal(formatAudLocked(1210.5, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), '$1,210.50');
     assert.equal(formatAudLocked(-5900), '-$5,900');
     assert.equal(formatAudLocked(5900, { signed: true }), '+$5,900');
+    assert.equal(formatAudLocked(80000, { showCode: true }), 'AU$80,000');
   });
 });
 

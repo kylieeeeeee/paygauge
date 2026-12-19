@@ -12,7 +12,12 @@ import {
   getTwCapabilities,
 } from './tw-tax.js';
 import { analyzeTwTaxInsights } from './tax-cliff-radar.js';
-import { getTwTaxRatesSnapshot, buildTwPreviewTaxStepChartGeometry } from './tw-insights.js';
+import {
+  getTwTaxRatesSnapshot,
+  buildTwPreviewTaxStepChartGeometry,
+  buildTwTaxRatesStepChartGeometry,
+} from './tw-insights.js';
+import { TW_HISTORICAL_TAX_YEARS, TW_TAX_REFORM_MILESTONES } from './tw-historical-tax-data.js';
 import { formatTwRuleCardsCopy, getTwCalcLabels, getTwTaxRatesLabels } from './tw-i18n.js';
 
 const RESIDENCIES = ['resident', 'nonResident'];
@@ -196,12 +201,16 @@ describe('PayGauge TW — Combinatorial Matrix Invariants', () => {
           const cards = formatTwRuleCardsCopy(lang, snapshot);
           const ids = cards.map((c) => c.id);
 
-          assert.equal(cards.length, 5, `${lang}/${year}/${residency} should render 5 symmetric cards`);
           if (residency === 'resident') {
+            assert.equal(cards.length, 5, `${lang}/${year}/resident should render 5 symmetric cards`);
             assert.ok(ids.includes('deductions'));
+            assert.ok(ids.includes('lp'));
             assert.ok(!ids.includes('non-res'));
           } else {
+            assert.equal(cards.length, 4, `${lang}/${year}/nonResident should render 4 symmetric cards (2x2)`);
+            assert.equal(snapshot.calc.applicable.taxRatesCardLayout, '2col');
             assert.ok(!ids.includes('deductions'));
+            assert.ok(!ids.includes('lp'));
             assert.ok(ids.includes('non-res'));
           }
 
@@ -226,11 +235,85 @@ describe('PayGauge TW — Combinatorial Matrix Invariants', () => {
       }
     }
 
-    // Verify preview step chart X-axis ticks have >= 62px spacing (no overlapping labels)
-    const chart = buildTwPreviewTaxStepChartGeometry(1200000, '2027', 'resident');
-    for (let i = 1; i < chart.xTicks.length; i++) {
-      const gap = chart.xTicks[i].x - chart.xTicks[i - 1].x;
-      assert.ok(gap >= 62, `Preview chart X-axis ticks overlap: gap=${gap}`);
+    // Verify preview step chart X-axis ticks have >= 62px spacing and >= 72px right-edge spacing
+    for (const residency of RESIDENCIES) {
+      for (const year of SUPPORTED_TW_TAX_YEARS) {
+        const chart = buildTwPreviewTaxStepChartGeometry(1200000, year, residency);
+        for (let i = 1; i < chart.xTicks.length; i++) {
+          const gap = chart.xTicks[i].x - chart.xTicks[i - 1].x;
+          const minRequired = i === chart.xTicks.length - 1 ? 72 : 62;
+          assert.ok(gap >= minRequired, `Preview chart X-axis ticks overlap (${year}/${residency}): gap=${gap}`);
+        }
+      }
+    }
+
+    // Verify ALL 38 historical years (resident) dual-curve X-axis ticks never overlap (rightmost >= 86px)
+    for (const yr of TW_HISTORICAL_TAX_YEARS) {
+      for (const sal of [500000, 1500000, 6000000, 12000000]) {
+        const dualChart = buildTwTaxRatesStepChartGeometry({ salary: sal, year: yr, residency: 'resident' });
+        assertNoInvalidValues(dualChart, `dualChart(${yr},${sal})`);
+        assert.ok(dualChart.fullLinePath.startsWith('M '), `Missing fullLinePath for ${yr}`);
+        assert.ok(dualChart.effectiveLinePath.startsWith('M '), `Missing effectiveLinePath for ${yr}`);
+        for (let i = 1; i < dualChart.xTicks.length; i++) {
+          const gap = dualChart.xTicks[i].x - dualChart.xTicks[i - 1].x;
+          const minRequired = i === dualChart.xTicks.length - 1 ? 86 : 62;
+          assert.ok(gap >= minRequired, `Dual-curve X-axis ticks overlap in ${yr} (sal=${sal}): gap=${gap}`);
+        }
+      }
+    }
+
+    // Verify Non-Resident dual-curve step chart (6% -> 18% cliff at 1.5x min wage * 12, defaultDomain 1,500,000)
+    const expectedNonResCliff = { '2026': 531000, '2027': 556200 };
+    for (const yr of SUPPORTED_TW_TAX_YEARS) {
+      const nrChart = buildTwTaxRatesStepChartGeometry({ salary: 900000, year: yr, residency: 'nonResident' });
+      assertNoInvalidValues(nrChart, `nrChart(${yr})`);
+      assert.equal(nrChart.defaultDomain, 1500000, `${yr} nonResident defaultDomain must be 1,500,000`);
+      assert.equal(nrChart.xMax, 1500000, `${yr} nonResident xMax at 900k must be 1,500,000`);
+      assert.equal(nrChart.stepSegments.length, 2);
+      assert.equal(nrChart.stepSegments[0].rate, 0.06);
+      assert.equal(nrChart.stepSegments[1].rate, 0.18);
+      assert.equal(nrChart.stepSegments[1].threshold, expectedNonResCliff[yr]);
+      assert.ok(nrChart.fullLinePath.startsWith('M '));
+      assert.ok(nrChart.effectiveLinePath.startsWith('M '));
+      for (let i = 1; i < nrChart.xTicks.length; i++) {
+        const gap = nrChart.xTicks[i].x - nrChart.xTicks[i - 1].x;
+        const minRequired = i === nrChart.xTicks.length - 1 ? 86 : 62;
+        assert.ok(gap >= minRequired, `Non-resident X-axis ticks overlap in ${yr}: gap=${gap}`);
+      }
+    }
+
+    // Verify key historical snapshots & 2-col historical rule cards
+    for (const yr of ['1990', '2009', '2010', '2015', '2017', '2018', '2024', '2026', '2027']) {
+      const histSnap = getTwTaxRatesSnapshot({ salary: 1500000, year: yr, residency: 'resident' });
+      if (yr === '2015' || yr === '2017') {
+        assert.equal(histSnap.bracketRows.length, 6, `${yr} must have 6 brackets (45% era)`);
+      } else {
+        assert.equal(histSnap.bracketRows.length, 5, `${yr} must have 5 brackets`);
+      }
+      if (Number(yr) <= 2025) {
+        assert.equal(histSnap.isHistoricalOnly, true);
+        assert.equal(histSnap.applicable.laborInsurance, false);
+        assert.equal(histSnap.applicable.nhiStandard, false);
+        for (const lang of ALL_LOCALES) {
+          const histCards = formatTwRuleCardsCopy(lang, histSnap);
+          assert.equal(histCards.length, 2, `Historical year ${yr} (${lang}) should render 2 symmetric cards`);
+        }
+      }
+    }
+    assert.equal(TW_HISTORICAL_TAX_YEARS.length, 38);
+
+    for (const lang of ALL_LOCALES) {
+      const trLabels = getTwTaxRatesLabels(lang);
+      assert.ok(trLabels.historicalScopeNote && trLabels.reformTitle, `Missing historical/reform labels in ${lang}`);
+      assert.ok(trLabels.heroKickerNonRes && trLabels.colRateNonRes && trLabels.colFormulaNonRes, `Missing non-res labels in ${lang}`);
+      assert.ok(trLabels.formulaNonRes && trLabels.nonResTableNote && trLabels.rulesTitleNonRes, `Missing non-res note/title in ${lang}`);
+      assert.ok(trLabels.reformColMarginal && trLabels.reformColEffective, `Missing reform columns in ${lang}`);
+      for (const m of TW_TAX_REFORM_MILESTONES) {
+        assert.ok(trLabels[`${m.key}Title`], `Missing ${m.key}Title in ${lang}`);
+      }
+      const calcLabels = getTwCalcLabels(lang);
+      assert.ok(calcLabels.advIncludeEiHint && calcLabels.advIncludeEiHint.includes('APRC'), `Missing APRC 2026 EI hint in ${lang}`);
+      assert.ok(calcLabels.advLpEligibleHint && calcLabels.advLpEligibleHint.includes('2026'), `Missing 2026 LP hint in ${lang}`);
     }
   });
 });

@@ -597,6 +597,10 @@ export function calculateAuSalary(input, config) {
   };
 }
 
-export function formatAud(n) {
-  return '$' + Math.round(n).toLocaleString('en-AU');
+export function formatAud(n, { showCode = false, prefix } = {}) {
+  const sym = prefix ?? (showCode ? 'AU$' : '$');
+  const safe = Number(n || 0);
+  const rounded = Math.round(safe);
+  if (rounded < 0) return `-${sym}${Math.abs(rounded).toLocaleString('en-AU')}`;
+  return `${sym}${rounded.toLocaleString('en-AU')}`;
 }

@@ -156,7 +156,9 @@ function initSingleCalculator(root) {
     }
     if (elAmountUnit) {
       elAmountUnit.textContent =
-        mode === 'hourly' ? 'AUD' : useTranslations(currentLang).t('calculator.advUnitYear');
+        mode === 'hourly'
+          ? useTranslations(currentLang).t('calculator.advUnitHour')
+          : useTranslations(currentLang).t('calculator.advUnitYear');
     }
     if (!preserveAmount && elAmount) {
       const currentNum = parseFormattedNumber(elAmount.value);
@@ -180,7 +182,7 @@ function initSingleCalculator(root) {
       elAmountLabel.textContent = mode === 'hourly' ? labels.amountHourly : labels.amountAnnual;
     }
     if (elAmountUnit) {
-      elAmountUnit.textContent = mode === 'hourly' ? 'AUD' : labels.advUnitYear;
+      elAmountUnit.textContent = mode === 'hourly' ? labels.advUnitHour : labels.advUnitYear;
     }
     if (elFinancialYear) {
       elFinancialYear.setAttribute('aria-label', labels.taxYear);
@@ -411,28 +413,34 @@ function initSingleCalculator(root) {
     setOut('eff-rate', res.effectiveTaxRate + '%');
 
     const gross = res.annual.gross;
-    const barNet = root.querySelector('[data-out="bar-net"]');
-    const barTax = root.querySelector('[data-out="bar-tax"]');
-    const barMed = root.querySelector('[data-out="bar-med"]');
+    const barSegs = [
+      { key: 'net', amount: Math.max(0, res.annual.netPay || 0) },
+      { key: 'tax', amount: Math.max(0, res.annual.incomeTax || 0) },
+      {
+        key: 'med',
+        amount: Math.max(
+          0,
+          (res.annual.medicareLevy || 0) + (res.annual.medicareLevySurcharge || 0)
+        ),
+      },
+      { key: 'sac', amount: Math.max(0, res.annual.salarySacrifice || 0) },
+      { key: 'help', amount: Math.max(0, res.annual.helpRepayment || 0) },
+    ];
+    const barTotal = barSegs.reduce((sum, s) => sum + s.amount, 0);
 
-    if (gross > 0) {
-      const pNet = (res.annual.netPay / gross) * 100;
-      const pTax = ((res.annual.incomeTax + res.annual.helpRepayment) / gross) * 100;
-      const pMed =
-        ((res.annual.medicareLevy + res.annual.medicareLevySurcharge) / gross) * 100;
-      if (barNet) barNet.style.width = `${pNet}%`;
-      if (barTax) barTax.style.width = `${pTax}%`;
-      if (barMed) barMed.style.width = `${pMed}%`;
-      setOut('pct-net', pNet.toFixed(1) + '%');
-      setOut('pct-tax', pTax.toFixed(1) + '%');
-      setOut('pct-med', pMed.toFixed(1) + '%');
-    } else {
-      if (barNet) barNet.style.width = '0%';
-      if (barTax) barTax.style.width = '0%';
-      if (barMed) barMed.style.width = '0%';
-      setOut('pct-net', '0%');
-      setOut('pct-tax', '0%');
-      setOut('pct-med', '0%');
+    for (const seg of barSegs) {
+      const barEl = root.querySelector(`[data-out="bar-${seg.key}"]`);
+      const legEl = root.querySelector(`[data-legend="${seg.key}"]`);
+      const show = gross > 0 && seg.amount > 0;
+      const pct = barTotal > 0 ? (seg.amount / barTotal) * 100 : 0;
+      if (barEl) {
+        barEl.style.display = show ? '' : 'none';
+        barEl.style.width = show ? `${pct.toFixed(4)}%` : '0%';
+      }
+      if (legEl) {
+        legEl.style.display = show ? '' : 'none';
+      }
+      setOut(`pct-${seg.key}`, show ? pct.toFixed(1) + '%' : '0.0%');
     }
 
     // Dynamic breakdown rows: only show when annual amount > 0

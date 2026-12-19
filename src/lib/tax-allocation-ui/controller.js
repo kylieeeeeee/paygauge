@@ -465,7 +465,7 @@ function initSingleExplorer(root) {
     if (elBackCta) {
       elBackCta.setAttribute(
         'href',
-        localizePath('/', lang, {
+        localizePath('/au', lang, {
           ...(salary > 0 ? { salary: Math.round(salary) } : {}),
           year: financialYear,
           residency,

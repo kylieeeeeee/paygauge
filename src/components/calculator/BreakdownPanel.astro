@@ -8,12 +8,19 @@ interface Props {
 
 const { initRes, labels } = Astro.props;
 const gross = initRes.annual.gross;
-const pNet = gross > 0 ? (initRes.annual.netPay / gross) * 100 : 0;
-const pTax = gross > 0 ? ((initRes.annual.incomeTax + initRes.annual.helpRepayment) / gross) * 100 : 0;
-const pMed =
-  gross > 0
-    ? ((initRes.annual.medicareLevy + initRes.annual.medicareLevySurcharge) / gross) * 100
-    : 0;
+const amtNet = Math.max(0, initRes.annual.netPay || 0);
+const amtTax = Math.max(0, initRes.annual.incomeTax || 0);
+const amtMed = Math.max(
+  0,
+  (initRes.annual.medicareLevy || 0) + (initRes.annual.medicareLevySurcharge || 0)
+);
+const amtSac = Math.max(0, initRes.annual.salarySacrifice || 0);
+const amtHelp = Math.max(0, initRes.annual.helpRepayment || 0);
+const pNet = gross > 0 ? (amtNet / gross) * 100 : 0;
+const pTax = gross > 0 ? (amtTax / gross) * 100 : 0;
+const pMed = gross > 0 ? (amtMed / gross) * 100 : 0;
+const pSac = gross > 0 ? (amtSac / gross) * 100 : 0;
+const pHelp = gross > 0 ? (amtHelp / gross) * 100 : 0;
 ---
 
 <div class="output-stack">
@@ -22,26 +29,58 @@ const pMed =
     <div class="hero-figure" data-out="hero-net">{formatAud(initRes.annual.netPay)}</div>
 
     <div class="split-bar">
-      <div class="bar-net" data-out="bar-net" style={`width:${pNet.toFixed(2)}%;`}></div>
-      <div class="bar-tax" data-out="bar-tax" style={`width:${pTax.toFixed(2)}%;`}></div>
-      <div class="bar-med" data-out="bar-med" style={`width:${pMed.toFixed(2)}%;`}></div>
+      <div
+        class="bar-net"
+        data-out="bar-net"
+        style={`width:${pNet.toFixed(4)}%;${amtNet > 0 ? '' : 'display:none;'}`}
+      ></div>
+      <div
+        class="bar-tax"
+        data-out="bar-tax"
+        style={`width:${pTax.toFixed(4)}%;${amtTax > 0 ? '' : 'display:none;'}`}
+      ></div>
+      <div
+        class="bar-med"
+        data-out="bar-med"
+        style={`width:${pMed.toFixed(4)}%;${amtMed > 0 ? '' : 'display:none;'}`}
+      ></div>
+      <div
+        class="bar-sac"
+        data-out="bar-sac"
+        style={`width:${pSac.toFixed(4)}%;${amtSac > 0 ? '' : 'display:none;'}`}
+      ></div>
+      <div
+        class="bar-help"
+        data-out="bar-help"
+        style={`width:${pHelp.toFixed(4)}%;${amtHelp > 0 ? '' : 'display:none;'}`}
+      ></div>
     </div>
 
     <div class="bar-legend">
-      <span>
+      <span data-legend="net" style={amtNet > 0 ? '' : 'display:none;'}>
         <i class="dot net"></i>
         <span data-i18n="barNet">{labels.barNet}</span>
         <b data-out="pct-net">{pNet.toFixed(1)}%</b>
       </span>
-      <span>
+      <span data-legend="tax" style={amtTax > 0 ? '' : 'display:none;'}>
         <i class="dot tax"></i>
         <span data-i18n="barTax">{labels.barTax}</span>
         <b data-out="pct-tax">{pTax.toFixed(1)}%</b>
       </span>
-      <span>
+      <span data-legend="med" style={amtMed > 0 ? '' : 'display:none;'}>
         <i class="dot med"></i>
         <span data-i18n="barMed">{labels.barMed}</span>
         <b data-out="pct-med">{pMed.toFixed(1)}%</b>
+      </span>
+      <span data-legend="sac" style={amtSac > 0 ? '' : 'display:none;'}>
+        <i class="dot sac"></i>
+        <span data-i18n="rowSacrifice">{labels.rowSacrifice}</span>
+        <b data-out="pct-sac">{pSac.toFixed(1)}%</b>
+      </span>
+      <span data-legend="help" style={amtHelp > 0 ? '' : 'display:none;'}>
+        <i class="dot help"></i>
+        <span data-i18n="rowHelp">{labels.rowHelp}</span>
+        <b data-out="pct-help">{pHelp.toFixed(1)}%</b>
       </span>
     </div>
 
@@ -227,6 +266,16 @@ const pMed =
     border-radius: 2px;
     transition: width 0.2s ease;
   }
+  .bar-sac {
+    background: var(--chart-super);
+    border-radius: 2px;
+    transition: width 0.2s ease;
+  }
+  .bar-help {
+    background: #8b5cf6;
+    border-radius: 2px;
+    transition: width 0.2s ease;
+  }
 
   .bar-legend {
     display: flex;
@@ -261,6 +310,12 @@ const pMed =
   }
   .dot.med {
     background: var(--warn);
+  }
+  .dot.sac {
+    background: var(--chart-super);
+  }
+  .dot.help {
+    background: #8b5cf6;
   }
 
   .mini-metrics {

@@ -9,9 +9,12 @@ import {
   TW_HISTORICAL_TAX_METADATA,
   TW_HISTORICAL_TAX_SCHEDULES,
   TW_HISTORICAL_TAX_YEARS,
+  TW_HISTORICAL_TAX_YEARS_DESC,
+  TW_TAX_REFORM_MILESTONES,
   calculateHistoricalTwIncomeTax,
   compareHistoricalTwIncomeTaxSeries,
   getHistoricalTwTaxSchedule,
+  getTwTaxReformTimelineComparison,
   normalizeHistoricalTwTaxYear,
 } from './tw-historical-tax-data.js';
 
@@ -128,5 +131,35 @@ describe('TW historical tax calculation parity with tw-tax.js', () => {
     assert.equal(series[37].year, 2027);
     // Tax burden on fixed nominal NT$1,000,000 fell significantly from 1990 to 2027
     assert.ok(series[0].incomeTax > series[37].incomeTax);
+  });
+
+  it('exposes 6 structured Taiwan tax reform milestones and live timeline comparison', () => {
+    assert.equal(TW_HISTORICAL_TAX_YEARS_DESC.length, 38);
+    assert.equal(TW_HISTORICAL_TAX_YEARS_DESC[0], '2027');
+    assert.equal(TW_HISTORICAL_TAX_YEARS_DESC[37], '1990');
+
+    assert.equal(TW_TAX_REFORM_MILESTONES.length, 6);
+    assert.deepEqual(
+      TW_TAX_REFORM_MILESTONES.map((m) => m.year),
+      ['2027', '2024', '2018', '2015', '2010', '1990']
+    );
+
+    const timeline = getTwTaxReformTimelineComparison({
+      annualSalary: 1500000,
+      selectedYear: '2016',
+    });
+    assert.equal(timeline.rows.length, 6);
+    // Descending order: index 0 is 2027 (latest), index 5 is 1990 (baseline)
+    assert.equal(timeline.rows[5].isBaseline, true);
+    assert.equal(timeline.rows[5].taxDiffVs1990, 0);
+    assert.equal(timeline.rows[5].taxSavingsVs1990, 0);
+    // 2016 falls within the 2015–2017 Fiscal Health Plan milestone (index 3)
+    assert.equal(timeline.rows[3].isSelected, true);
+    assert.equal(timeline.rows[3].bracketCount, 6);
+    assert.equal(timeline.rows[3].rateRange, '5%–45%');
+    // 2026–2027 single tax-free threshold is NT$464,000 (index 0)
+    assert.equal(timeline.rows[0].singleTaxFreeThreshold, 464000);
+    assert.ok(timeline.rows[0].taxDiffVs1990 < 0);
+    assert.ok(timeline.rows[0].taxSavingsVs1990 > 0);
   });
 });

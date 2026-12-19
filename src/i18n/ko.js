@@ -7,22 +7,22 @@ export const ko = Object.freeze({
   brand: 'PayGauge',
 
   meta: Object.freeze({
-    homeTitle: '호주 세후 급여 계산기 ({fyDisplay}) | 워홀·유학생 시급 및 연봉 실수령액 | PayGauge',
+    homeTitle: '호주 세후 급여 계산기 | PayGauge',
     homeDescription:
       'ATO 2026–27 공식 세율(15% 구간, 12% 연금 Super) 기준 호주 연봉·시급, 25% 캐주얼 수당 및 워킹홀리데이(417/462) 세후 실수령액 계산기.',
-    salaryLongTailTitle: '호주 연봉 ${amount} 세후 실수령액 ({fyDisplay}) | PayGauge',
+    salaryLongTailTitle: '호주 연봉 ${amount} 세후 급여 | PayGauge',
     salaryLongTailDescription:
       '호주 연봉 ${amount} 기준 ATO 2026–27 세율 적용 시 예상 세후 실수령액은 연 {netAnnual}(격주 {netFortnightly})입니다.',
-    inflationTitle: '호주 인플레이션·구매력 계산기 (ABS 공식 CPI) | PayGauge',
+    inflationTitle: '호주 인플레이션 및 실질 임금 계산기 | PayGauge',
     inflationDescription:
       '호주 통계청(ABS) 분기별 공식 All Groups CPI(1948–2026)로 화폐 구매력 변화를 환산하고 내 연봉이 물가 상승률을 이겼는지 확인하세요.',
-    taxRatesTitle: '호주 연도별 소득세율 및 계산 공식 (2020–21 ~ 2026–27) | PayGauge',
+    taxRatesTitle: '호주 연도별 소득세율 및 구간 | PayGauge',
     taxRatesDescription:
       'ATO 2020–21 ~ 2026–27 호주 개인소득세 구간, 거주자·워킹홀리데이·비거주자 세율 계단 차트, Stage 3 감세 비교, 메디케어 세금(Medicare Levy), MLS, LITO, 연금(Super) 및 HECS-HELP 기준 총정리.',
-    taxAllocationTitle: '호주 내 세금 사용처 계산기 (연방 예산 배분) | PayGauge',
+    taxAllocationTitle: '호주 정부 세금 사용처 | PayGauge',
     taxAllocationDescription:
       '호주 연방 예산 FY 2026–27(Budget Paper No. 1, Statement 6, Table 6.3) 공식 데이터를 바탕으로 내가 낸 소득세가 14개 정부 분야에 연·월·주·일별로 얼마나 쓰이는지 확인하세요.',
-    incomePercentileTitle: '호주 소득 백분위 계산기 (ABS 공식 급여 분포) | PayGauge',
+    incomePercentileTitle: '호주 소득 백분위 계산기 | PayGauge',
     incomePercentileDescription:
       'ABS 6337.0(2025년 8월) 공식 급여 분포를 기반으로 호주 전체·풀타임 근로자 중 내 연봉 백분위, 주급 구간, 중위·평균 대비 차이 및 P10–P99 기준을 확인하세요.',
     privacyTitle: '개인정보처리방침 | PayGauge',
@@ -37,12 +37,21 @@ export const ko = Object.freeze({
     mcpTitle: 'MCP 서버 | PayGauge',
     mcpDescription:
       'Claude, ChatGPT, Cursor에서 MCP로 PayGauge의 호주 세금·인플레이션·예산·소득 백분위 계산기를 바로 사용하세요.',
-    twSalaryTitle: '대만 급여·세후 실수령액 계산기 ({year}) | 노동보험·건강보험·소득세 | PayGauge',
+    twSalaryTitle: '대만 세후 급여 계산기 | PayGauge',
     twSalaryDescription:
       '대만 공식 노동보험(勞保)·건강보험(健保, 부양가족 0~3명 및 2세대 보너스 보험료)·퇴직연금(勞退 6%)·종합소득세 및 183일 비거주자 원천징수 기준 세후 급여 계산기.',
-    twTaxRatesTitle: '대만 소득세율·노동보험·건강보험 요율표 (2026–2027) | PayGauge',
+    twTaxRatesTitle: '대만 연도별 소득세율 및 구간 | PayGauge',
     twTaxRatesDescription:
       '대만 개인종합소득세 구간(5%–40%), 기본공제·표준공제·근로소득특별공제, 183일 미만 비거주자 6%/18% 원천징수 기준, 노동보험(勞保), 건강보험(健保) 및 퇴직연금(勞退 6%) 공식 규정 정리.',
+    twInflationTitle: '대만 인플레이션 및 실질 임금 계산기 | PayGauge',
+    twInflationDescription:
+      '행정원 주계총처 (DGBAS) 공식 소비자물가지수 (CPI) 데이터(1981–2026)로 구매력 변화와 명목·실질 임금 격차를 계산하세요.',
+    twTaxAllocationTitle: '대만 정부 세금 사용처 | PayGauge',
+    twTaxAllocationDescription:
+      '행정원 주계총처 (DGBAS) 2001–2027년 중앙정부 총예산 기능별 세출 데이터를 바탕으로 종합소득세의 연·월·주·일별 사용처를 확인하세요.',
+    twIncomePercentileTitle: '대만 소득 백분위 계산기 | PayGauge',
+    twIncomePercentileDescription:
+      '행정원 주계총처 (DGBAS) 2025년 산업·서비스업 임금근로자 연간 총급여 분포(전체 / 내국인 풀타임)로 나의 연봉 백분위와 P10–P99 기준을 확인하세요.',
   }),
 
   nav: Object.freeze({
@@ -77,6 +86,12 @@ export const ko = Object.freeze({
       '대만 노동보험국(BLI)·건강보험서(NHIA)·재정부(MOF) 공식 등급표 기준(2026–2027, 2세대 건강보험 2.11% 및 183일 원천징수 포함). 업종별 산재보험 제외, 참고용 추정치입니다.',
     twTaxRates:
       '출처: 대만 재정부(MOF)·노동보험국(BLI)·건강보험서(NHIA) 공식 세율 및 등급표(2026–2027). 참고용입니다.',
+    twInflation:
+      '출처: 행정원 주계총처 (DGBAS) 소비자물가지수 (CPI) (1981년 1월–2026년 11월, 기준: 2021년 = 100). 참고용입니다.',
+    twTaxAllocation:
+      '출처: 행정원 주계총처 (DGBAS) 중앙정부 총예산 기능별 세출 비교총표 (2001–2027; 추가경정·특별예산 제외) 및 재정부 종합소득세 공식. 참고용입니다.',
+    twIncomePercentile:
+      '출처: 행정원 주계총처 (DGBAS) 2025년(민국 114년) 산업·서비스업 임금근로자 연간 총급여 중앙값 및 분포 통계. 공식 십분위수 선형보간 및 Pareto 우측 꼬리 추정.',
     legal: Object.freeze({
       about: '소개',
       privacy: '개인정보처리방침',
@@ -121,14 +136,14 @@ export const ko = Object.freeze({
     effective: '실효 세율',
     barNet: '실수령',
     barTax: '소득세',
-    barMed: '메디케어',
+    barMed: '메디케어 세',
     colItem: '항목',
     colYear: '연간',
     colMonth: '월간',
     colFortnight: '격주',
     colWeek: '주간',
     rowGross: '세전 급여',
-    rowSacrifice: '급여 희생 (Salary Sacrifice)',
+    rowSacrifice: '급여희생',
     rowTax: '소득세',
     rowMedicare: '메디케어 세',
     rowMls: '메디케어 추가 요금 (MLS)',
@@ -147,6 +162,7 @@ export const ko = Object.freeze({
     advSacrifice: '급여희생 (Super 추가 납입)',
     advMaxConcessional: '연간 세제혜택 납입 한도 최대로 채우기',
     advUnitYear: 'AUD / 년',
+    advUnitHour: 'AUD / 시간',
     advNoSuper: '고용주 의무 Super 없음',
     advNoSuperHint: '자영업 ABN 모드 (고용주 납입 $0)',
     advCustomSuper: '사용자 지정 Super 비율',
@@ -195,7 +211,7 @@ export const ko = Object.freeze({
     donutCenterLabel: '총 보상액',
     donutNet: '세후 실수령액',
     donutTax: '세금 및 부과금',
-    donutSuper: '총 연금 Super',
+    donutSuper: '연금 Super',
     donutCapRemLabel: '잔여 세제혜택 한도',
     donutCapExcessLabel: '세제혜택 한도 초과',
     superEmpLabel: '고용주 납입 (SG)',

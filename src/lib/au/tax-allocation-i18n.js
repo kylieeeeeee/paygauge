@@ -26,16 +26,23 @@ export function getCategoryShortName(cat, lang = 'en') {
   return dict.taxAllocation.categoriesShort[cat.id] ?? dict.taxAllocation.categories[cat.id] ?? cat.nameEn;
 }
 
-export function formatAud2(n) {
+export function formatAud2(n, { showCode = false, prefix } = {}) {
+  const sym = prefix ?? (showCode ? 'AU$' : '$');
+  const num = Number(n || 0);
+  const sign = num < 0 ? '-' : '';
   return (
-    '$' +
-    Number(n || 0).toLocaleString(CURRENCY_LOCALE, {
+    sign +
+    sym +
+    Math.abs(num).toLocaleString(CURRENCY_LOCALE, {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })
   );
 }
 
-export function formatAudWhole(n) {
-  return '$' + Math.round(Number(n || 0)).toLocaleString(CURRENCY_LOCALE);
+export function formatAudWhole(n, { showCode = false, prefix } = {}) {
+  const sym = prefix ?? (showCode ? 'AU$' : '$');
+  const rounded = Math.round(Number(n || 0));
+  if (rounded < 0) return `-${sym}${Math.abs(rounded).toLocaleString(CURRENCY_LOCALE)}`;
+  return `${sym}${rounded.toLocaleString(CURRENCY_LOCALE)}`;
 }

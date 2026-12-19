@@ -19,9 +19,11 @@ import {
   getCountryByCode,
   getCountryNameForLocale,
   getToolsForCountry,
+  resolveCountrySwitchPath,
 } from '../lib/site-nav.js';
 import { buildWebApplicationSchema } from '../lib/seo-schema.js';
 import { SITE_URL } from '../lib/site-config.js';
+import { getGlobalHomeText } from '../lib/global-home-i18n.js';
 
 interface Props {
   title: string;
@@ -31,7 +33,19 @@ interface Props {
   country?: string;
   countryCode?: string;
   activeNav?: 'salary' | 'inflation' | 'tax-rates' | 'tax-allocation' | 'income-percentile' | 'none';
-  footerMode?: 'tax' | 'tw-salary' | 'tw-tax-rates' | 'inflation' | 'tax-rates' | 'tax-allocation' | 'income-percentile' | 'legal';
+  footerMode?:
+    | 'global'
+    | 'tax'
+    | 'tw-salary'
+    | 'tw-tax-rates'
+    | 'tw-inflation'
+    | 'tw-tax-allocation'
+    | 'tw-income-percentile'
+    | 'inflation'
+    | 'tax-rates'
+    | 'tax-allocation'
+    | 'income-percentile'
+    | 'legal';
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   includeWebAppSchema?: boolean;
 }
@@ -42,7 +56,7 @@ const {
   lang = 'en',
   canonicalPath = '/',
   country,
-  countryCode = 'au',
+  countryCode,
   activeNav,
   footerMode,
   jsonLd,
@@ -56,42 +70,57 @@ const siteOrigin = Astro.site ? String(Astro.site).replace(/\/+$/, '') : SITE_UR
 const canonicalHref = `${siteOrigin}${localizePath(strippedPath, activeLang)}`;
 const alternateLinks = getAlternateLinks(strippedPath, siteOrigin);
 
+const resolvedCountryCode =
+  countryCode ??
+  (strippedPath === '/'
+    ? 'global'
+    : strippedPath === '/tw' || strippedPath.startsWith('/tw/')
+      ? 'tw'
+      : 'au');
+const isGlobalLanding = resolvedCountryCode === 'global';
+
 const resolvedNav =
   activeNav ??
-  (strippedPath === '/privacy' ||
+  (isGlobalLanding ||
+  strippedPath === '/privacy' ||
   strippedPath === '/terms' ||
   strippedPath === '/about' ||
   strippedPath === '/mcp'
     ? 'none'
-    : strippedPath.startsWith('/au/tax-allocation')
+    : strippedPath.startsWith('/au/tax-allocation') || strippedPath.startsWith('/tw/tax-allocation')
       ? 'tax-allocation'
-      : strippedPath.startsWith('/au/income-percentile')
+      : strippedPath.startsWith('/au/income-percentile') || strippedPath.startsWith('/tw/income-percentile')
         ? 'income-percentile'
         : strippedPath.startsWith('/au/tax-rates') || strippedPath.startsWith('/tw/tax-rates')
           ? 'tax-rates'
-          : strippedPath.startsWith('/au/inflation')
+          : strippedPath.startsWith('/au/inflation') || strippedPath.startsWith('/tw/inflation')
             ? 'inflation'
             : 'salary');
 const resolvedFooterMode =
   footerMode ??
-  (resolvedNav === 'none'
-    ? 'legal'
-    : resolvedNav === 'inflation'
-      ? 'inflation'
-      : resolvedNav === 'tax-rates'
-        ? 'tax-rates'
-        : resolvedNav === 'tax-allocation'
-          ? 'tax-allocation'
-          : resolvedNav === 'income-percentile'
-            ? 'income-percentile'
-            : 'tax');
+  (isGlobalLanding
+    ? 'global'
+    : resolvedNav === 'none'
+      ? 'legal'
+      : resolvedNav === 'inflation'
+        ? 'inflation'
+        : resolvedNav === 'tax-rates'
+          ? 'tax-rates'
+          : resolvedNav === 'tax-allocation'
+            ? 'tax-allocation'
+            : resolvedNav === 'income-percentile'
+              ? 'income-percentile'
+              : 'tax');
 
-const activeCountry = getCountryByCode(countryCode);
-const sidebarTools = getToolsForCountry(activeCountry.code);
-const homeHref = localizePath(activeCountry.basePath, activeLang);
+const activeCountry = isGlobalLanding ? null : getCountryByCode(resolvedCountryCode);
+const sidebarTools = activeCountry ? getToolsForCountry(activeCountry.code) : [];
+const brandHomeHref = localizePath('/', activeLang);
+const globalLabel = getGlobalHomeText(activeLang).globalLabel;
 
-const localizedCountry = getCountryNameForLocale(activeCountry, activeLang);
-const allCountryNames = LOCALES.map((l) => getCountryNameForLocale(activeCountry, l.code));
+const localizedCountry = activeCountry ? getCountryNameForLocale(activeCountry, activeLang) : '';
+const allCountryNames = activeCountry
+  ? LOCALES.map((l) => getCountryNameForLocale(activeCountry, l.code))
+  : [];
 const hasCountryInTitle = Boolean(
   (country && title.toLowerCase().includes(country.toLowerCase())) ||
     allCountryNames.some((n) => n && title.toLowerCase().includes(n.toLowerCase()))
@@ -103,21 +132,27 @@ const fullTitle = title.includes(brandName)
     : `${title} | ${brandName}`;
 
 const footerKey =
-  resolvedFooterMode === 'legal'
+  resolvedFooterMode === 'legal' || resolvedFooterMode === 'global'
     ? 'legalPage'
     : resolvedFooterMode === 'tw-salary'
       ? 'twSalary'
       : resolvedFooterMode === 'tw-tax-rates'
         ? 'twTaxRates'
-        : resolvedFooterMode === 'inflation'
-        ? 'inflation'
-        : resolvedFooterMode === 'tax-allocation'
-          ? 'taxAllocation'
-          : resolvedFooterMode === 'income-percentile'
-            ? 'incomePercentile'
-            : resolvedFooterMode === 'tax-rates'
-              ? 'taxRates'
-              : 'tax';
+        : resolvedFooterMode === 'tw-inflation'
+          ? 'twInflation'
+          : resolvedFooterMode === 'tw-tax-allocation'
+            ? 'twTaxAllocation'
+            : resolvedFooterMode === 'tw-income-percentile'
+              ? 'twIncomePercentile'
+              : resolvedFooterMode === 'inflation'
+                ? 'inflation'
+                : resolvedFooterMode === 'tax-allocation'
+                  ? 'taxAllocation'
+                  : resolvedFooterMode === 'income-percentile'
+                    ? 'incomePercentile'
+                    : resolvedFooterMode === 'tax-rates'
+                      ? 'taxRates'
+                      : 'tax';
 
 const legalPages = [
   { id: 'about', basePath: '/about' },
@@ -137,6 +172,7 @@ const jsonLdSchemas = [
           description,
           url: canonicalHref,
           inLanguage: activeLangObj.htmlLang,
+          priceCurrency: activeCountry?.code === 'tw' ? 'TWD' : 'AUD',
         }),
       ]
     : []),
@@ -157,13 +193,16 @@ const clientLocaleMeta = Object.fromEntries(
       loc.code,
       {
         htmlLang: loc.htmlLang,
-        homeHref: localizePath(activeCountry.basePath, loc.code),
-        countryName: getCountryNameForLocale(activeCountry, loc.code),
+        brandHomeHref: localizePath('/', loc.code),
+        homeHref: activeCountry ? localizePath(activeCountry.basePath, loc.code) : localizePath('/', loc.code),
+        countryName: activeCountry
+          ? getCountryNameForLocale(activeCountry, loc.code)
+          : getGlobalHomeText(loc.code).globalLabel,
         countries: Object.fromEntries(
           SITE_COUNTRIES.map((c) => [
             c.code,
             {
-              href: localizePath(c.basePath, loc.code),
+              href: resolveCountrySwitchPath(strippedPath, c.code, loc.code),
               name: getCountryNameForLocale(c, loc.code),
             },
           ])
@@ -205,7 +244,7 @@ const headLocales = LOCALES.map((l) => ({
 }));
 ---
 <!doctype html>
-<html lang={activeLangObj.htmlLang} data-theme="dark" class="dark">
+<html lang={activeLangObj.htmlLang} data-theme="dark" class="dark" data-global-landing={isGlobalLanding ? 'true' : undefined}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -402,7 +441,8 @@ const headLocales = LOCALES.map((l) => ({
         --switch-off: #d1d1d6;
       }
 
-      html[data-sidebar="collapsed"] {
+      html[data-sidebar="collapsed"],
+      html[data-global-landing="true"] {
         --sidebar-offset: 0px;
       }
 
@@ -479,6 +519,25 @@ const headLocales = LOCALES.map((l) => ({
         -webkit-backdrop-filter: saturate(180%) blur(20px);
         border-bottom: 1px solid var(--divider);
         view-transition-name: site-header;
+      }
+
+      html[data-global-landing="true"] header.topbar {
+        background: transparent;
+        border-bottom-color: transparent;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+
+      .topbar-currency {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        color: var(--text-3);
+        line-height: 1;
+        padding: 0 4px;
+        user-select: none;
+        flex-shrink: 0;
       }
 
       .nav-inner {
@@ -829,6 +888,24 @@ const headLocales = LOCALES.map((l) => ({
         transition: margin-left 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
+      html[data-global-landing="true"] .app-stage {
+        min-height: 100svh;
+        padding-top: 0;
+      }
+
+      html[data-global-landing="true"] main {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 56px 24px 20px;
+      }
+
+      html[data-global-landing="true"] footer {
+        border-top: none;
+        padding: 12px 24px 22px;
+      }
+
       /* Cross-document View Transitions */
       ::view-transition-group(site-header) {
         z-index: 98;
@@ -948,6 +1025,14 @@ const headLocales = LOCALES.map((l) => ({
 
       .hero-block {
         margin-bottom: 34px;
+      }
+
+      .hero-kicker-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
       }
 
       .eyebrow {
@@ -1127,73 +1212,92 @@ const headLocales = LOCALES.map((l) => ({
     <header class="topbar">
       <div class="nav-inner">
         <div class="topbar-left">
-          <button
-            type="button"
-            class="sidebar-toggle-btn"
-            data-sidebar-toggle
-            aria-label={dict.nav.toggleSidebar}
-            title={dict.nav.toggleSidebar}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <path d="M4 7h16" />
-              <path d="M4 12h16" />
-              <path d="M4 17h16" />
-            </svg>
-          </button>
-          <a class="brand" href={homeHref} data-brand-link aria-label={brandName}>
-            <BrandLogo brandName={brandName} height={22} />
-          </a>
+          {!isGlobalLanding && (
+            <>
+              <button
+                type="button"
+                class="sidebar-toggle-btn"
+                data-sidebar-toggle
+                aria-label={dict.nav.toggleSidebar}
+                title={dict.nav.toggleSidebar}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <path d="M4 7h16" />
+                  <path d="M4 12h16" />
+                  <path d="M4 17h16" />
+                </svg>
+              </button>
+              <a class="brand" href={brandHomeHref} data-brand-link aria-label={brandName}>
+                <BrandLogo brandName={brandName} height={22} />
+              </a>
+            </>
+          )}
         </div>
 
         <div class="nav-right">
-          <!-- Country Dropdown (with rounded inline SVG flag) -->
-          <div class="top-dd" data-top-dd="country">
-            <button
-              type="button"
-              class="top-dd-trigger"
-              data-top-dd-trigger
-              aria-haspopup="listbox"
-              aria-expanded="false"
-              aria-label={dict.nav.selectCountry}
-            >
-              <CountryFlagSvg code={activeCountry.code} />
-              <span
-                class="top-dd-label-full"
-                data-country-trigger-label
-              >
-                {localizedCountry}
-              </span>
-              <span class="top-dd-label-short">{activeCountry.shortCode}</span>
-              <svg class="top-dd-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </button>
+          {!isGlobalLanding && activeCountry && resolvedNav !== 'none' && (
+            <span class="topbar-currency" data-topbar-currency aria-label={activeCountry.currencyCode}>
+              {activeCountry.currencyCode}
+            </span>
+          )}
 
-            <ul class="top-dd-menu" role="listbox" data-top-dd-menu>
-              {SITE_COUNTRIES.map((c) => {
-                const active = c.code === activeCountry.code;
-                return (
-                  <li role="presentation">
-                    <a
-                      href={localizePath(c.basePath, activeLang)}
-                      role="option"
-                      class={active ? 'top-dd-option active' : 'top-dd-option'}
-                      data-country-option={c.code}
-                      aria-selected={active ? 'true' : 'false'}
-                    >
-                      <span class="top-dd-opt-left">
-                        <CountryFlagSvg code={c.code} />
-                        <span data-country-opt-label>{getCountryNameForLocale(c, activeLang)}</span>
-                      </span>
-                      <svg class="top-dd-check" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                        <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-                      </svg>
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+          {!isGlobalLanding && (
+            <div class="top-dd" data-top-dd="country">
+              <button
+                type="button"
+                class="top-dd-trigger"
+                data-top-dd-trigger
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-label={dict.nav.selectCountry}
+              >
+                {activeCountry ? (
+                  <CountryFlagSvg code={activeCountry.code} />
+                ) : (
+                  <svg class="top-dd-globe" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9.5" />
+                    <path d="M2.5 12h19" />
+                    <path d="M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19Z" />
+                  </svg>
+                )}
+                <span
+                  class="top-dd-label-full"
+                  data-country-trigger-label
+                >
+                  {activeCountry ? localizedCountry : globalLabel}
+                </span>
+                <span class="top-dd-label-short">{activeCountry ? activeCountry.shortCode : 'ALL'}</span>
+                <svg class="top-dd-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+
+              <ul class="top-dd-menu" role="listbox" data-top-dd-menu>
+                {SITE_COUNTRIES.map((c) => {
+                  const active = Boolean(activeCountry && c.code === activeCountry.code);
+                  return (
+                    <li role="presentation">
+                      <a
+                        href={resolveCountrySwitchPath(strippedPath, c.code, activeLang)}
+                        role="option"
+                        class={active ? 'top-dd-option active' : 'top-dd-option'}
+                        data-country-option={c.code}
+                        aria-selected={active ? 'true' : 'false'}
+                      >
+                        <span class="top-dd-opt-left">
+                          <CountryFlagSvg code={c.code} />
+                          <span data-country-opt-label>{getCountryNameForLocale(c, activeLang)}</span>
+                        </span>
+                        <svg class="top-dd-check" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                          <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
 
           <!-- Language Dropdown (with Globe icon + native language names) -->
           <div class="top-dd" data-top-dd="lang">
@@ -1257,9 +1361,11 @@ const headLocales = LOCALES.map((l) => ({
       </div>
     </header>
 
-    <div class="sidebar-backdrop" data-sidebar-backdrop aria-hidden="true"></div>
+    {!isGlobalLanding && (
+      <>
+        <div class="sidebar-backdrop" data-sidebar-backdrop aria-hidden="true"></div>
 
-    <aside class="app-sidebar" id="app-sidebar" aria-label={dict.nav.toolsNav}>
+        <aside class="app-sidebar" id="app-sidebar" aria-label={dict.nav.toolsNav}>
       <nav class="sidebar-nav" aria-label={dict.nav.calculatorsNav}>
         {sidebarTools.map((tool) => {
           const isActive = resolvedNav === tool.id;
@@ -1307,7 +1413,9 @@ const headLocales = LOCALES.map((l) => ({
           );
         })}
       </nav>
-    </aside>
+        </aside>
+      </>
+    )}
 
     <div class="app-stage">
       <main>
@@ -1372,18 +1480,46 @@ const headLocales = LOCALES.map((l) => ({
                 {footerByLocale[activeLang]}
               </span>
               <div class="footer-links">
+                <a href="https://www.mof.gov.tw/" target="_blank" rel="noopener">
+                  mof.gov.tw ↗
+                </a>
                 <a href="https://www.bli.gov.tw/" target="_blank" rel="noopener">
                   bli.gov.tw ↗
                 </a>
                 <a href="https://www.nhi.gov.tw/" target="_blank" rel="noopener">
                   nhi.gov.tw ↗
                 </a>
+              </div>
+            </>
+          ) : resolvedFooterMode === 'tw-inflation' || resolvedFooterMode === 'tw-income-percentile' ? (
+            <>
+              <span data-static-footer>
+                {footerByLocale[activeLang]}
+              </span>
+              <div class="footer-links">
+                <a href="https://www.stat.gov.tw/" target="_blank" rel="noopener">
+                  stat.gov.tw ↗
+                </a>
+                <a href="https://www.dgbas.gov.tw/" target="_blank" rel="noopener">
+                  dgbas.gov.tw ↗
+                </a>
+              </div>
+            </>
+          ) : resolvedFooterMode === 'tw-tax-allocation' ? (
+            <>
+              <span data-static-footer>
+                {footerByLocale[activeLang]}
+              </span>
+              <div class="footer-links">
+                <a href="https://www.dgbas.gov.tw/" target="_blank" rel="noopener">
+                  dgbas.gov.tw ↗
+                </a>
                 <a href="https://www.mof.gov.tw/" target="_blank" rel="noopener">
                   mof.gov.tw ↗
                 </a>
               </div>
             </>
-          ) : resolvedFooterMode === 'legal' ? (
+          ) : resolvedFooterMode === 'legal' || resolvedFooterMode === 'global' ? (
             <span data-static-footer>
               {footerByLocale[activeLang]}
             </span>
@@ -1489,7 +1625,24 @@ const headLocales = LOCALES.map((l) => ({
           if (opt.classList.contains('active')) {
             e.preventDefault();
             closeAllTopDropdowns();
+            return;
           }
+          // Preserve whitelisted cross-country sub-tab params (e.g. ?mode=wage on /inflation)
+          const rawHref = opt.getAttribute('href');
+          if (!rawHref) return;
+          try {
+            const currentParams = new URLSearchParams(window.location.search);
+            const targetUrl = new URL(rawHref, window.location.origin);
+            if (/\/(au|tw)\/inflation\/?$/.test(targetUrl.pathname)) {
+              const mode = currentParams.get('mode');
+              if (mode === 'wage') {
+                targetUrl.searchParams.set('mode', 'wage');
+              } else {
+                targetUrl.searchParams.delete('mode');
+              }
+              opt.setAttribute('href', targetUrl.pathname + targetUrl.search + targetUrl.hash);
+            }
+          } catch {}
         });
       });
 
@@ -1593,7 +1746,7 @@ const headLocales = LOCALES.map((l) => ({
             });
 
             document.querySelectorAll('[data-brand-link]').forEach((el) => {
-              if (meta.homeHref) el.setAttribute('href', meta.homeHref);
+              if (meta.brandHomeHref) el.setAttribute('href', meta.brandHomeHref);
             });
 
             document.querySelectorAll('[data-sidebar-toggle]').forEach((el) => {

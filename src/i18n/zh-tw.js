@@ -7,22 +7,22 @@ export const zhTw = Object.freeze({
   brand: 'PayGauge',
 
   meta: Object.freeze({
-    homeTitle: '澳洲稅後薪資試算（{fyDisplay}）｜留學生時薪、打工度假實領計算機 | PayGauge',
+    homeTitle: '澳洲稅後薪資試算 | PayGauge',
     homeDescription:
       'ATO 2026–27 稅率（15% 稅階、12% 退休金 Super），計算澳洲年薪、時薪、25% Casual 加給與 417/462 稅後實領。',
-    salaryLongTailTitle: '澳洲年薪 ${amount} 稅後實領試算（{fyDisplay}） | PayGauge',
+    salaryLongTailTitle: '澳洲${amount}稅後薪資試算 | PayGauge',
     salaryLongTailDescription:
       '澳洲年薪 ${amount} 澳幣，依 ATO 2026–27 稅率估算稅後實領約每年 {netAnnual}（每兩週 {netFortnightly}）。',
-    inflationTitle: '澳洲通膨與購買力試算（ABS 官方 CPI） | PayGauge',
+    inflationTitle: '澳洲通膨與實質薪資 | PayGauge',
     inflationDescription:
       '以澳洲統計局（ABS）官方歷年季度 All Groups CPI（1948–2026）換算跨期購買力，並檢驗你的澳洲薪資漲幅是否跑贏通膨。',
-    taxRatesTitle: '澳洲歷年稅率與計算公式（2020–21 至 2026–27） | PayGauge',
+    taxRatesTitle: '澳洲歷年稅率與級距 | PayGauge',
     taxRatesDescription:
       '完整收錄 ATO 2020–21 至 2026–27 澳洲個人所得稅級距、居民／打工度假／非居民邊際稅率階梯圖、Stage 3 稅改對照、健保稅（Medicare Levy）、MLS、LITO、退休金（Super）與 HECS-HELP 門檻。',
-    taxAllocationTitle: '澳洲政府稅金去向試算（聯邦預算分配） | PayGauge',
+    taxAllocationTitle: '澳洲政府稅金去向 | PayGauge',
     taxAllocationDescription:
       '輸入年薪與稅務身分，依澳洲聯邦預算 FY 2026–27（Budget Paper No. 1, Statement 6, Table 6.3）精確拆分個人所得稅在 14 項政府支出的年、月、週、日去向。',
-    incomePercentileTitle: '澳洲全國收入百分位試算（ABS 官方薪資分布） | PayGauge',
+    incomePercentileTitle: '澳洲薪資百分位 | PayGauge',
     incomePercentileDescription:
       '輸入年薪查詢你在澳洲受僱者中的全國收入百分位（Top %）、ABS 週薪級距、與官方中位數及平均數比較，以及 P10–P99 薪資門檻分布曲線。',
     privacyTitle: '隱私權政策 | PayGauge',
@@ -37,12 +37,21 @@ export const zhTw = Object.freeze({
     mcpTitle: 'MCP 串接 | PayGauge',
     mcpDescription:
       '讓 Claude、ChatGPT、Cursor 透過 MCP 直接使用 PayGauge 的澳洲稅務、通膨、預算與收入百分位計算。',
-    twSalaryTitle: '中華民國薪資與勞健保稅後試算（{year}）｜勞退自提、二代健保、綜所稅 | PayGauge',
+    twSalaryTitle: '中華民國稅後薪資試算 | PayGauge',
     twSalaryDescription:
       '依中華民國勞保局、健保署與財政部官方分級表，精算月薪／年薪稅後實領、勞保（含／不含就保）、健保（0–3口眷屬與二代補充保費）、勞退自提節稅與 183 天外籍扣繳。',
-    twTaxRatesTitle: '中華民國所得稅率、勞健保費率與免稅額總表（2026–2027） | PayGauge',
+    twTaxRatesTitle: '中華民國歷年稅率與級距 | PayGauge',
     twTaxRatesDescription:
       '完整收錄中華民國 115–116 年度個人綜合所得稅級距（5%–40%）、免稅額與標準／薪資特別扣除額、外籍未滿 183 天 6%/18% 扣繳門檻、勞保費率、健保與二代健保 4 倍補充保費及勞退 6% 規則。',
+    twInflationTitle: '中華民國通膨與實質薪資 | PayGauge',
+    twInflationDescription:
+      '依行政院主計總處（DGBAS）官方消費者物價總指數（民國 70 年 1 月至 115 年 11 月），換算跨期購買力並檢驗名目薪資與實質薪資變化。',
+    twTaxAllocationTitle: '中華民國政府稅金去向 | PayGauge',
+    twTaxAllocationDescription:
+      '依行政院主計總處民國 90–116 年中央政府總預算歲出政事別資料，拆分你的個人綜合所得稅在社會福利、教育科學文化、國防、經濟發展等 9 大項目的年、月、週、日去向。',
+    twIncomePercentileTitle: '中華民國薪資百分位 | PayGauge',
+    twIncomePercentileDescription:
+      '依行政院主計總處 114 年（2025）工業及服務業受僱員工全年總薪資分布，查詢你在全體受僱員工或本國籍全時受僱員工中的薪資百分位、中位數／平均數比較與 P10–P99 門檻。',
   }),
 
   nav: Object.freeze({
@@ -77,6 +86,12 @@ export const zhTw = Object.freeze({
       '依中華民國勞動部勞保局、衛福部健保署與財政部官方公開分級表試算（2026–2027，含二代健保 2.11% 與 183 天扣繳規則），不含行業別職災保險費，僅供參考。',
     twTaxRates:
       '資料來源：中華民國財政部賦稅署、勞動部勞工保險局與衛福部中央健康保險署官方公開級距與費率表（民國 115–116 年 / 2026–2027），僅供參考。',
+    twInflation:
+      '資料來源：行政院主計總處（DGBAS）消費者物價總指數（民國 70 年 1 月至 115 年 11 月，基期：民國 110 年 = 100），僅供參考。',
+    twTaxAllocation:
+      '資料來源：行政院主計總處「中央政府總預算歲出政事別預算比較總表（民國 90–116 年度曆年制主序列；排除追加減與特別預算）」與財政部綜所稅公式，僅供參考。',
+    twIncomePercentile:
+      '資料來源：行政院主計總處「114 年（2025）工業及服務業受僱員工全年總薪資中位數及分布統計結果」，依官方十分位數（D1–D9）採分段線性插值與 Pareto 右尾推估，僅供參考。',
     legal: Object.freeze({
       about: '關於我們',
       mcp: 'MCP 串接',
@@ -121,14 +136,14 @@ export const zhTw = Object.freeze({
     effective: '實際稅率',
     barNet: '實領',
     barTax: '所得稅',
-    barMed: '健保稅',
+    barMed: '國民保健徵收費',
     colItem: '項目',
     colYear: '年',
     colMonth: '月',
     colFortnight: '雙週',
     colWeek: '週',
     rowGross: '稅前薪資',
-    rowSacrifice: '稅前薪資犧牲',
+    rowSacrifice: '薪酬犧牲',
     rowTax: '所得稅',
     rowMedicare: '國民保健徵收費',
     rowMls: '國民保健徵收附加費（MLS）',
@@ -147,6 +162,7 @@ export const zhTw = Object.freeze({
     advSacrifice: '薪酬犧牲（撥入退休公積金 Super）',
     advMaxConcessional: '一鍵填滿年度優惠提撥上限',
     advUnitYear: 'AUD / 年',
+    advUnitHour: 'AUD / 時',
     advNoSuper: '無雇主強制 Super',
     advNoSuperHint: '自僱 ABN 模式（雇主提撥 $0）',
     advCustomSuper: '自訂 Super 比例',
@@ -194,7 +210,7 @@ export const zhTw = Object.freeze({
     donutCenterLabel: '總薪資',
     donutNet: '稅後實領',
     donutTax: '稅與附加費',
-    donutSuper: '退休金 Super',
+    donutSuper: '退休公積金 Super',
     donutCapRemLabel: '剩餘優惠提撥額度',
     donutCapExcessLabel: '超出優惠提撥上限',
     superEmpLabel: '雇主提撥 (SG)',

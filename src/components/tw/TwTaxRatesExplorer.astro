@@ -1,21 +1,28 @@
 ---
 import {
   DEFAULT_TW_TAX_YEAR,
-  SUPPORTED_TW_TAX_YEARS,
   TW_TAX_TABLES,
   formatTwd,
   resolveIncomeTaxSchedule,
   resolveNhiSchedule,
 } from '../../lib/tw/tw-tax.js';
 import {
+  TW_HISTORICAL_TAX_YEARS_DESC,
+  getTwTaxReformTimelineComparison,
+} from '../../lib/tw/tw-historical-tax-data.js';
+import {
+  buildTwTaxRatesStepChartGeometry,
+  getTwSliderMaxForSalary,
+  normalizeTwTaxRatesYear,
+} from '../../lib/tw/tw-insights.js';
+import {
+  formatSignedTwd,
   formatTwBracketRange,
   formatTwCompactTwd,
   formatTwYearOption,
-  getTwCalcLabels,
   getTwTaxRatesLabels,
   interpolateTw,
 } from '../../lib/tw/tw-i18n.js';
-import { buildTwStepChartGeometry } from '../../lib/tw/tw-tax-rates-ui.js';
 import { formatNumberWithCommas } from '../../lib/format-number-input.js';
 import AnimatedSelect from '../inflation/AnimatedSelect.astro';
 
@@ -31,48 +38,40 @@ const {
   initialSalary = 900000,
 } = Astro.props;
 
-const activeYear = SUPPORTED_TW_TAX_YEARS.includes(initialYear)
-  ? initialYear
-  : DEFAULT_TW_TAX_YEAR;
+const activeYear = normalizeTwTaxRatesYear(initialYear);
 
 const tr = getTwTaxRatesLabels(lang);
-const calcLabels = getTwCalcLabels(lang);
 
-const yearOptions = SUPPORTED_TW_TAX_YEARS.map((yr) => {
-  const tbl = TW_TAX_TABLES[yr];
-  return {
-    value: yr,
-    label: formatTwYearOption(lang, tbl.year, tbl.rocYear),
-  };
-});
+const yearOptions = TW_HISTORICAL_TAX_YEARS_DESC.map((yr) => ({
+  value: yr,
+  label: formatTwYearOption(lang, yr),
+}));
 
-const table = TW_TAX_TABLES[activeYear];
-const taxInfo = resolveIncomeTaxSchedule(table);
-const nhiInfo = resolveNhiSchedule(table);
-const taxSched = taxInfo.schedule;
-const nhiSched = nhiInfo.schedule;
-const liSched = table.laborInsurance;
-const lpSched = table.laborPension;
-
-const initChart = buildTwStepChartGeometry({
+const initChart = buildTwTaxRatesStepChartGeometry({
   salary: initialSalary,
   year: activeYear,
   residency: 'resident',
 });
-const snap = initChart.res;
+const snap = initChart.snapshot;
+const table = snap.table || TW_TAX_TABLES[DEFAULT_TW_TAX_YEAR];
+const taxInfo = resolveIncomeTaxSchedule(table);
+const nhiInfo = resolveNhiSchedule(table);
+const taxSched = snap.taxSchedule;
+const nhiSched = snap.nhiSchedule || nhiInfo.schedule;
+const liSched = table.laborInsurance;
+const lpSched = table.laborPension;
 
-const gradId = `twtr-grad-ssr-${lang}`;
-const clipId = `twtr-clip-ssr-${lang}`;
-const sliderMax = 6000000;
-const sliderVal = Math.min(sliderMax, Math.max(0, Math.round(initialSalary)));
-const sliderPct = (sliderVal / sliderMax) * 100;
+const gradId = `tw-tr-step-grad-ssr-${lang}`;
+const clipId = `tw-tr-step-clip-ssr-${lang}`;
+const sliderMax = getTwSliderMaxForSalary(snap.salary, initChart.defaultDomain);
+const sliderVal = Math.min(sliderMax, Math.max(0, Math.round(snap.salary)));
+const sliderPct = sliderMax > 0 ? Math.min(100, (sliderVal / sliderMax) * 100) : 0;
 
 const zeroFloor =
   taxSched.exemption.general +
   taxSched.standardDeduction.single +
   taxSched.specialDeductions.salary;
 const thStr = formatTwd(table.nonResidentWithholding.threshold);
-const liFirst = liSched.tiers[0];
 const liLast = liSched.tiers[liSched.tiers.length - 1];
 const nhiFirst = nhiSched.tiers[0];
 const nhiLast = nhiSched.tiers[nhiSched.tiers.length - 1];
@@ -81,6 +80,16 @@ const fmtRate = (d: number) => {
   return String(p);
 };
 const presets = [500000, 900000, 1500000, 3000000];
+const initTimeline = getTwTaxReformTimelineComparison({
+  annualSalary: initialSalary,
+  selectedYear: activeYear,
+});
+
+function formatMilestoneYear(m: (typeof initTimeline.rows)[number], locale: string) {
+  if (locale === 'zh-TW') return `${m.year} (民國 ${m.rocYear})`;
+  if (locale === 'zh-CN') return `${m.year} (民国 ${m.rocYear})`;
+  return `${m.year} (ROC ${m.rocYear})`;
+}
 ---
 
 <div
@@ -167,23 +176,23 @@ const presets = [500000, 900000, 1500000, 3000000];
     </div>
 
     <div class="card hero-card">
-      <div class="hero-kicker" data-twtr-i18n="heroKicker">{tr.heroKicker}</div>
+      <div class="hero-kicker" data-twtr-out="hero-kicker">{tr.heroKicker}</div>
       <div class="hero-figure" data-twtr-out="heroMarginal">
-        {`${snap.tax.marginalTaxRatePercent}%`}
+        {`${snap.marginalPct}%`}
       </div>
 
       <div class="mini-metrics">
         <div class="mini-box">
           <span data-twtr-i18n="statEffective">{tr.statEffective}</span>
-          <strong data-twtr-out="statEffective">{`${snap.effectiveTaxRate.toFixed(2)}%`}</strong>
+          <strong data-twtr-out="statEffective">{`${snap.effectiveIncomeTaxRate.toFixed(2)}%`}</strong>
         </div>
         <div class="mini-box">
           <span data-twtr-i18n="statIncomeTax">{tr.statIncomeTax}</span>
-          <strong data-twtr-out="statIncomeTax">{formatTwd(snap.annual.incomeTax)}</strong>
+          <strong data-twtr-out="statIncomeTax">{formatTwd(snap.calc.annual.incomeTax)}</strong>
         </div>
         <div class="mini-box">
-          <span data-twtr-i18n="statTakeHome">{tr.statTakeHome}</span>
-          <strong class="is-accent" data-twtr-out="statTakeHome">{formatTwd(snap.annual.netPay)}</strong>
+          <span data-twtr-out="statTakeHomeLabel">{tr.statTakeHome}</span>
+          <strong class="is-accent" data-twtr-out="statTakeHome">{formatTwd(snap.calc.annual.netPay)}</strong>
         </div>
       </div>
     </div>
@@ -193,14 +202,13 @@ const presets = [500000, 900000, 1500000, 3000000];
   <section
     class="card tr-chart-card"
     data-twtr="chart-section"
-    style={snap.applicable.progressiveTaxBrackets ? '' : 'display:none;'}
   >
     <div class="tr-chart-header">
       <h2 class="tr-chart-title" data-twtr-i18n="chartTitle">{tr.chartTitle}</h2>
       <div class="tr-chart-legend">
         <span class="tr-legend-item">
           <span class="tr-legend-swatch is-marginal"></span>
-          <span data-twtr-i18n="chartLegendMarginal">{tr.chartLegendMarginal}</span>
+          <span data-twtr-out="chart-legend-marginal">{tr.chartLegendMarginal}</span>
         </span>
         <span class="tr-legend-item">
           <span class="tr-legend-swatch is-effective"></span>
@@ -223,7 +231,7 @@ const presets = [500000, 900000, 1500000, 3000000];
             <stop offset="100%" stop-color="var(--danger)" stop-opacity="0.01" />
           </linearGradient>
           <clipPath id={clipId}>
-            <rect x="0" y="0" width={initChart.clipWidth} height={initChart.vbH} />
+            <rect data-tr="clip-rect" x="0" y="0" width={initChart.clipWidth} height={initChart.vbH} />
           </clipPath>
         </defs>
 
@@ -256,6 +264,7 @@ const presets = [500000, 900000, 1500000, 3000000];
           seg.width >= 34 ? (
             <text
               class={seg.isCurrent ? 'tr-step-label is-current' : 'tr-step-label'}
+              data-tr-step={seg.index}
               x={seg.midX}
               y={Math.max(14, seg.y - 7)}
               text-anchor="middle"
@@ -266,25 +275,53 @@ const presets = [500000, 900000, 1500000, 3000000];
         )}
 
         {initChart.hasUserMarker && (
-          <g class="tr-marker">
-            <line
-              class="tr-drop-line"
-              x1={initChart.userX}
-              y1={initChart.padT - 2}
-              x2={initChart.userX}
-              y2={initChart.baseY}
+          <g class="tr-marker" data-tr="marker">
+            {initChart.showDropLine && (
+              <line
+                class="tr-drop-line"
+                data-tr="drop-line"
+                x1={initChart.userX}
+                y1={initChart.padT - 2}
+                x2={initChart.userX}
+                y2={initChart.baseY}
+              />
+            )}
+            <circle
+              class="tr-dot-eff-halo"
+              data-tr="dot-eff-halo"
+              cx={initChart.userEffectiveX}
+              cy={initChart.userEffectiveY}
+              r="5.5"
             />
-            <circle class="tr-dot-eff-halo" cx={initChart.userX} cy={initChart.userEffectiveY} r="5.5" />
-            <circle class="tr-dot-eff" cx={initChart.userX} cy={initChart.userEffectiveY} r="3.2" />
-            <circle class="tr-dot-halo" cx={initChart.userX} cy={initChart.userMarginalY} r="6.5" />
-            <circle class="tr-dot" cx={initChart.userX} cy={initChart.userMarginalY} r="3.6" />
+            <circle
+              class="tr-dot-eff"
+              data-tr="dot-eff"
+              cx={initChart.userEffectiveX}
+              cy={initChart.userEffectiveY}
+              r="3.2"
+            />
+            <circle
+              class="tr-dot-halo"
+              data-tr="dot-halo"
+              cx={initChart.userX}
+              cy={initChart.userMarginalY}
+              r="6.5"
+            />
+            <circle
+              class="tr-dot"
+              data-tr="dot"
+              cx={initChart.userX}
+              cy={initChart.userMarginalY}
+              r="3.6"
+            />
             <text
               class="tr-marker-tag"
+              data-tr="marker-tag"
               x={initChart.userLabelX}
               y={14}
               text-anchor={initChart.userLabelAnchor}
             >
-              {`${initChart.userSalaryCompact} (${snap.tax.marginalTaxRatePercent}% / ${snap.effectiveTaxRate.toFixed(1)}%)`}
+              {`${initChart.userSalaryCompact} (${snap.marginalPct}% / ${snap.effectiveIncomeTaxRate.toFixed(1)}%)`}
             </text>
           </g>
         )}
@@ -320,9 +357,9 @@ const presets = [500000, 900000, 1500000, 3000000];
         />
         <div class="tr-slider-ticks" data-twtr="slider-ticks">
           <span>$0</span>
-          <span>$2M</span>
-          <span>$4M</span>
-          <span>$6M</span>
+          <span>{formatTwCompactTwd(Math.round(sliderMax / 3))}</span>
+          <span>{formatTwCompactTwd(Math.round((sliderMax * 2) / 3))}</span>
+          <span>{formatTwCompactTwd(sliderMax)}</span>
         </div>
       </div>
     </div>
@@ -341,27 +378,24 @@ const presets = [500000, 900000, 1500000, 3000000];
           <thead>
             <tr>
               <th data-twtr-out="col-range">{tr.colRange}</th>
-              <th class="t-right" data-twtr-i18n="colRate">{tr.colRate}</th>
-              <th data-twtr-i18n="colFormula">{tr.colFormula}</th>
+              <th class="t-right" data-twtr-out="col-rate">{tr.colRate}</th>
+              <th data-twtr-out="col-formula">{tr.colFormula}</th>
             </tr>
           </thead>
           <tbody data-twtr="brackets-tbody">
-            {taxSched.brackets.map((b) => {
-              const pct = `${fmtRate(b.rate)}%`;
+            {snap.bracketRows.map((b, idx) => {
               const diff = formatTwd(b.progressiveDifference);
-              const isCurrent =
-                snap.tax.netTaxableIncome > 0 ? snap.tax.bracketLevel === b.level : b.level === 1;
               return (
-                <tr class={isCurrent ? 'is-current' : ''}>
+                <tr class={b.isCurrent ? 'is-current' : ''} data-bracket-idx={idx}>
                   <td class="t-range">
                     <span>{formatTwBracketRange(lang, b.min, b.max)}</span>
-                    <span class="tr-active-badge" aria-hidden={isCurrent ? 'false' : 'true'}>
+                    <span class="tr-active-badge" aria-hidden={b.isCurrent ? 'false' : 'true'}>
                       {tr.badgeCurrent}
                     </span>
                   </td>
-                  <td class="t-right t-rate">{pct}</td>
+                  <td class="t-right t-rate">{`${b.ratePct}%`}</td>
                   <td class="t-formula">
-                    {b.progressiveDifference > 0 ? `× ${pct} − ${diff}` : `× ${pct}`}
+                    {b.progressiveDifference > 0 ? `× ${b.ratePct}% − ${diff}` : `× ${b.ratePct}%`}
                   </td>
                 </tr>
               );
@@ -374,15 +408,27 @@ const presets = [500000, 900000, 1500000, 3000000];
     <p
       class="tr-provisional-note"
       data-twtr-out="provisional-note"
-      style={taxInfo.isProvisionalFallback || nhiInfo.isProvisionalFallback ? '' : 'display:none;'}
+      style={snap.provisionalNoteActive ? '' : 'display:none;'}
     >
-      {interpolateTw(calcLabels.provisionalNote, { year: table.year, rocYear: table.rocYear })}
+      {tr.provisionalNote}
     </p>
+    <p
+      class="tr-historical-note"
+      data-twtr-out="historical-note"
+      style={snap.isHistoricalOnly ? '' : 'display:none;'}
+    >
+      {interpolateTw(tr.historicalScopeNote, { year: snap.year, rocYear: snap.rocYear })}
+    </p>
+    <p
+      class="tr-historical-note"
+      data-twtr-out="non-res-note"
+      style="display:none;"
+    ></p>
   </section>
 
   <!-- Statutory Rules Summary Grid (strictly gated by applicable.* with symmetric columns) -->
   <section class="tr-rules-section" aria-labelledby="tw-rules-heading">
-    <h2 class="tr-rules-heading" id="tw-rules-heading" data-twtr-i18n="rulesTitle">{tr.rulesTitle}</h2>
+    <h2 class="tr-rules-heading" id="tw-rules-heading" data-twtr-out="rules-title">{tr.rulesTitle}</h2>
 
     <div class="tr-rules-grid" data-twtr="rules-grid" data-visible-count="5">
       <article class="rule-card" data-rule-card="deductions">
@@ -399,6 +445,14 @@ const presets = [500000, 900000, 1500000, 3000000];
             sal: formatTwd(taxSched.specialDeductions.salary),
           })}
         </p>
+      </article>
+
+      <article class="rule-card" data-rule-card="regime" hidden={!snap.isHistoricalOnly}>
+        <div class="rule-top">
+          <h3 class="rule-title" data-twtr-i18n="ruleRegimeTitle">{tr.ruleRegimeTitle}</h3>
+          <div class="rule-headline is-super" data-twtr-out="rule-regime-head">5%–40%</div>
+        </div>
+        <p class="rule-detail" data-twtr-out="rule-regime-detail"></p>
       </article>
 
       <article class="rule-card" data-rule-card="non-res" hidden={!snap.applicable.nonResidentWithholding}>
@@ -461,6 +515,58 @@ const presets = [500000, 900000, 1500000, 3000000];
           {interpolateTw(tr.ruleLpDetail, { cap: formatTwd(lpSched.maxMonthlyInsuredWage) })}
         </p>
       </article>
+    </div>
+  </section>
+
+  <!-- 6 Major Taiwan Tax Reforms Timeline (1990–2027), static reference table mirroring AU TaxReformComparison -->
+  <section class="card tr-reform-card" data-twtr="reform-card">
+    <div class="tr-reform-head">
+      <h2 class="tr-section-title" data-twtr-i18n="reformTitle">{tr.reformTitle}</h2>
+    </div>
+
+    <div class="table-scroll">
+      <table class="tr-reform-table">
+        <thead>
+          <tr>
+            <th data-twtr-i18n="reformColYear">{tr.reformColYear}</th>
+            <th data-twtr-i18n="reformColMilestone">{tr.reformColMilestone}</th>
+            <th class="t-right" data-twtr-i18n="reformColMarginal">{tr.reformColMarginal}</th>
+            <th class="t-right" data-twtr-i18n="reformColEffective">{tr.reformColEffective}</th>
+            <th class="t-right" data-twtr-i18n="reformColTaxFree">{tr.reformColTaxFree}</th>
+            <th class="t-right" data-twtr-i18n="reformColIncomeTax">{tr.reformColIncomeTax}</th>
+            <th class="t-right" data-twtr-i18n="reformColDelta">{tr.reformColDelta}</th>
+          </tr>
+        </thead>
+        <tbody data-twtr="reform-tbody">
+          {initTimeline.rows.map((r) => {
+            const title = (tr as Record<string, string>)[`${r.key}Title`] || r.key;
+            const deltaCls = r.isBaseline
+              ? 't-muted'
+              : r.taxSavingsVs1990 > 0
+                ? 'is-positive'
+                : r.taxSavingsVs1990 < 0
+                  ? 'is-negative'
+                  : 't-muted';
+            return (
+              <tr class={r.isSelected ? 'is-selected' : ''} data-reform-year={r.year}>
+                <td class="t-fy">
+                  <span class="fy-label">{formatMilestoneYear(r, lang)}</span>
+                </td>
+                <td>
+                  <span class={`regime-pill is-${r.stageVariant}`}>{title}</span>
+                </td>
+                <td class="t-right t-num">{`${r.marginalTaxRatePct}%`}</td>
+                <td class="t-right t-num">{`${r.effectiveTaxRatePct.toFixed(2)}%`}</td>
+                <td class="t-right t-num">{formatTwd(r.singleTaxFreeThreshold)}</td>
+                <td class="t-right t-num t-strong">{formatTwd(r.incomeTax)}</td>
+                <td class={`t-right t-num ${deltaCls}`}>
+                  {r.isBaseline ? tr.baselineTag : formatSignedTwd(r.taxSavingsVs1990)}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   </section>
 </div>
@@ -599,11 +705,12 @@ const presets = [500000, 900000, 1500000, 3000000];
   }
 
   .big-currency {
-    font-size: 26px;
+    font-size: 20px;
     font-weight: 700;
     color: var(--text-3);
     margin-right: 6px;
     user-select: none;
+    flex-shrink: 0;
   }
 
   .big-input-wrap input {
@@ -671,22 +778,6 @@ const presets = [500000, 900000, 1500000, 3000000];
     color: var(--accent);
     font-variant-numeric: tabular-nums;
     margin-bottom: 20px;
-    transform-origin: left center;
-  }
-
-  .hero-figure.is-fy-flash {
-    animation: heroFyFlash 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  @keyframes heroFyFlash {
-    0% {
-      opacity: 0.55;
-      transform: translateY(2px) scale(0.99);
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
   }
 
   .mini-metrics {
@@ -1091,6 +1182,15 @@ const presets = [500000, 900000, 1500000, 3000000];
     line-height: 1.5;
   }
 
+  .tr-historical-note {
+    margin-top: 10px;
+    padding-left: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-3);
+    line-height: 1.55;
+  }
+
   /* 6-Card Statutory Rules Summary Grid (exact AU TaxRulesGrid CSS) */
   .tr-rules-section {
     display: flex;
@@ -1112,6 +1212,8 @@ const presets = [500000, 900000, 1500000, 3000000];
     gap: 14px;
   }
 
+  .tr-rules-grid.is-two-col,
+  .tr-rules-grid[data-visible-count='2'],
   .tr-rules-grid[data-visible-count='4'] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1147,6 +1249,7 @@ const presets = [500000, 900000, 1500000, 3000000];
 
   @media (max-width: 600px) {
     .tr-rules-grid,
+    .tr-rules-grid[data-visible-count='2'],
     .tr-rules-grid[data-visible-count='4'],
     .tr-rules-grid[data-visible-count='5'] {
       grid-template-columns: minmax(0, 1fr);
@@ -1198,11 +1301,126 @@ const presets = [500000, 900000, 1500000, 3000000];
     font-variant-numeric: tabular-nums;
   }
 
+  /* 6 Major Taiwan Tax Reforms Timeline Table (exact AU TaxReformComparison CSS) */
+  .tr-reform-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 22px 24px 16px;
+  }
+
+  .tr-reform-table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tr-reform-table th {
+    text-align: left;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-3);
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--divider);
+    white-space: nowrap;
+  }
+
+  .tr-reform-table th:first-child,
+  .tr-reform-table :global(td:first-child) {
+    padding-left: 8px;
+  }
+
+  .tr-reform-table th:last-child,
+  .tr-reform-table :global(td:last-child) {
+    padding-right: 8px;
+  }
+
+  .tr-reform-table :global(th.t-right),
+  .tr-reform-table :global(td.t-right) {
+    text-align: right;
+  }
+
+  .tr-reform-table :global(td) {
+    padding: 11px 10px;
+    font-size: 13px;
+    color: var(--text-2);
+    border-bottom: 1px solid var(--divider);
+    white-space: nowrap;
+  }
+
+  .tr-reform-table :global(tbody tr:last-child td) {
+    border-bottom: none;
+  }
+
+  .tr-reform-table :global(tbody tr.is-selected) {
+    background: var(--surface-2);
+  }
+
+  .tr-reform-table :global(.t-fy) {
+    white-space: nowrap;
+  }
+
+  .tr-reform-table :global(.fy-label) {
+    color: var(--text);
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tr-reform-table :global(tbody tr.is-selected .fy-label) {
+    color: var(--accent);
+  }
+
+  .tr-reform-table :global(.regime-pill) {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-2);
+    white-space: nowrap;
+  }
+
+  .tr-reform-table :global(.regime-pill.is-latest) {
+    color: var(--accent);
+  }
+
+  .tr-reform-table :global(.regime-pill.is-cpi) {
+    color: var(--chart-super);
+  }
+
+  .tr-reform-table :global(.regime-pill.is-richTax45) {
+    color: var(--danger);
+  }
+
+  .tr-reform-table :global(td.t-num) {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .tr-reform-table :global(td.t-strong) {
+    font-weight: 700;
+  }
+
+  .tr-reform-table :global(td.t-muted) {
+    color: var(--text-3);
+    font-weight: 500;
+  }
+
+  .tr-reform-table :global(td.is-positive) {
+    color: var(--accent);
+  }
+
+  .tr-reform-table :global(td.is-negative) {
+    color: var(--danger);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .tr-res-thumb,
     .tr-svg.is-schedule-swap,
-    .tr-row-indicator,
-    .hero-figure.is-fy-flash {
+    .tr-row-indicator {
       transition: none;
       animation: none;
     }

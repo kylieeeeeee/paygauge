@@ -9,10 +9,10 @@ export function formatFyDisplay(fy) {
   return String(fy || '').replace('-', '–');
 }
 
-export function formatSignedAud(n) {
+export function formatSignedAud(n, opts = {}) {
   const rounded = Math.round(Number.isFinite(n) ? n : 0);
-  if (rounded === 0) return '$0';
-  return `${rounded > 0 ? '+' : '-'}${formatAud(Math.abs(rounded))}`;
+  if (rounded === 0) return formatAud(0, opts);
+  return `${rounded > 0 ? '+' : '-'}${formatAud(Math.abs(rounded), opts)}`;
 }
 
 export function formatBracketRange(lang, threshold, limit) {
@@ -213,7 +213,7 @@ export function formatRuleCardsCopy(lang, rules) {
   if (!m.appliesToResidency) {
     const map = {
       'zh-TW': '非居民與打工度假簽證（417/462）免徵 2% 健保稅，僅適用澳洲稅務居民。',
-      'zh-CN': '非居民与打工度假签证（417/462）免征 2% 医保税，仅适用澳洲税务居民。',
+      'zh-CN': '非居民与打工度假签证（417/462）免征 2% 医保税，仅适用澳大利亚税务居民。',
       ko: '비거주자 및 워킹홀리데이(417/462) 비자는 2% 메디케어 세금이 면제되며 호주 세법상 거주자에게만 적용됩니다.',
       ja: '非居住者およびワーキングホリデー（417/462）は 2% メディケア税が免除され、豪州税務居住者のみ対象です。',
       es: 'Los no residentes y titulares de visa Working Holiday (417/462) están exentos del 2% de Medicare Levy (solo residentes fiscales australianos).',
@@ -244,7 +244,7 @@ export function formatRuleCardsCopy(lang, rules) {
   } else {
     const map = {
       'zh-TW': `澳洲稅務居民基本稅率為應稅所得 ${m.ratePct}%（適用 ${fyDisp} 財年），低收入納稅人依年度 ATO 公告適用減免。`,
-      'zh-CN': `澳洲税务居民基本税率为应税所得 ${m.ratePct}%（适用 ${fyDisp} 财年），低收入纳税人按年度 ATO 公告适用减免。`,
+      'zh-CN': `澳大利亚税务居民基本税率为应税所得 ${m.ratePct}%（适用 ${fyDisp} 财年），低收入纳税人按年度 ATO 公告适用减免。`,
       ko: `호주 세법상 거주자 기준 과세소득의 ${m.ratePct}% (${fyDisp} 회계연도)이며 저소득자는 ATO 연간 기준에 따라 감면됩니다.`,
       ja: `豪州税務居住者の標準税率は課税所得の ${m.ratePct}%（${fyDisp} 年度）で、低所得者には ATO の減免基準が適用されます。`,
       es: `Tasa estándar del ${m.ratePct}% sobre el ingreso gravable para residentes fiscales australianos en FY ${fyDisp}, con reducciones anuales de la ATO para bajos ingresos.`,
@@ -282,7 +282,7 @@ export function formatRuleCardsCopy(lang, rules) {
   if (!lito.appliesToResidency) {
     const map = {
       'zh-TW': 'LITO 僅限澳洲稅務居民享有，非居民與打工度假簽證不適用。',
-      'zh-CN': 'LITO 仅限澳洲税务居民享有，非居民与打工度假签证不适用。',
+      'zh-CN': 'LITO 仅限澳大利亚税务居民享有，非居民与打工度假签证不适用。',
       ko: 'LITO는 호주 세법상 거주자 전용 세액공제로, 비거주자 및 워킹홀리데이 비자에는 적용되지 않습니다.',
       ja: 'LITO は豪州税務居住者限定の税額控除であり、非居住者・ワーホリビザには適用されません。',
       es: 'LITO aplica únicamente a residentes fiscales en Australia (no aplica a WHM ni no residentes).',
@@ -412,7 +412,7 @@ export function formatRuleCardsCopy(lang, rules) {
       : null
     : {
         'zh-TW': '僅適用於 2026–27 財年澳洲稅務居民。',
-        'zh-CN': '仅适用于 2026–27 财年澳洲税务居民。',
+        'zh-CN': '仅适用于 2026–27 财年澳大利亚税务居民。',
         ko: ' 2026–27 회계연도 호주 세법상 거주자에게만 적용.',
         ja: ' 2026–27 年度の豪州税務居住者のみ対象です。',
         es: ' Aplica solo a residentes fiscales australianos en FY 2026–27.',
@@ -424,7 +424,7 @@ export function formatRuleCardsCopy(lang, rules) {
   const stdExtra = stdExtraMap ? (stdExtraMap[code] ?? stdExtraMap.en) : '';
   const stdMap = {
     'zh-TW': `2026–27 財年起，澳洲稅務居民可直接申報 $1,000 工作費用標準扣除額（免附收據）；實際支出較高者仍可憑證列舉。${stdExtra}`,
-    'zh-CN': `2026–27 财年起，澳洲税务居民可直接申报 $1,000 工作费用标准扣除额（免附收据）；实际支出较高者仍可凭票据实报。${stdExtra}`,
+    'zh-CN': `2026–27 财年起，澳大利亚税务居民可直接申报 $1,000 工作费用标准扣除额（免附收据）；实际支出较高者仍可凭票据实报。${stdExtra}`,
     ko: `2026–27 회계연도부터 호주 세법상 거주자는 영수증 없이 $1,000 업무 경비 표준 공제를 신청할 수 있습니다(실제 경비가 더 크면 증빙 청구 가능).${stdExtra}`,
     ja: `2026–27 年度より、豪州税務居住者は領収書不要で $1,000 の標準経費控除を申請可能（実費が上回る場合は実費申告も可）。${stdExtra}`,
     es: `Desde FY 2026–27, los residentes fiscales australianos pueden reclamar una deducción laboral estándar de $1,000 sin recibos (o justificar gastos reales mayores).${stdExtra}`,

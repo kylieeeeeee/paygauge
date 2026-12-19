@@ -1,0 +1,196 @@
+// tests/dist-build-regression.test.mjs
+// Post-build static HTML regression guard scanning dist/ across all 9 locales.
+// Verifies:
+// 1. Minimalist global landing (/ & /[locale]) renders inline SVG flags, hides top-left Logo
+//    and country switcher, and links to both AU (AUD) and TW (TWD) with no AU lock-in.
+// 2. All 45 Taiwan pages (dist/tw/** & dist/*/tw/**) contain zero `>undefined<`, zero `NaN`,
+//    zero Australian government domains, topbar TWD badge, zero hero-currency-pill / stage-badge,
+//    and exact official Taiwan government links per module.
+// 3. All 45 Australia pages (dist/au/** & dist/*/au/**) display topbar AUD badge, zero hero-currency-pill,
+//    zero `>undefined<`, and brand logo links to localized global root.
+// 4. Unified <title> format across all 9 locales (ends with ` | PayGauge`, zero duplicate,
+//    country prefix rules for zh-tw / zh-cn / en) and zero residual `澳洲` in dist/zh-cn/**.
+
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { LOCALES } from '../src/i18n/locales.js';
+
+const DIST_DIR = path.resolve(process.cwd(), 'dist');
+
+function walkHtmlFiles(dir, acc = []) {
+  if (!fs.existsSync(dir)) return acc;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      walkHtmlFiles(full, acc);
+    } else if (entry.isFile() && entry.name.endsWith('.html')) {
+      acc.push(full);
+    }
+  }
+  return acc;
+}
+
+function toRelPosix(fullPath) {
+  return path.relative(DIST_DIR, fullPath).split(path.sep).join('/');
+}
+
+function extractTitle(html) {
+  const m = html.match(/<title>([^<]*)<\/title>/i);
+  return m ? m[1].trim() : '';
+}
+
+describe('Build output static HTML regression checks (dist/)', () => {
+  it('exists and contains global landing, AU 5-module, TW 5-module, and AU long-tail pages across all 9 locales', () => {
+    assert.ok(fs.existsSync(DIST_DIR), 'dist/ directory must exist (run npm run build first)');
+    const allHtml = walkHtmlFiles(DIST_DIR);
+    assert.ok(allHtml.length >= 180, `Expected >= 180 built HTML pages, found ${allHtml.length}`);
+
+    for (const loc of LOCALES) {
+      const prefix = loc.slug ? `${loc.slug}/` : '';
+      for (const rel of [
+        `${prefix}index.html`,
+        `${prefix}au/index.html`,
+        `${prefix}au/inflation/index.html`,
+        `${prefix}au/tax-rates/index.html`,
+        `${prefix}au/tax-allocation/index.html`,
+        `${prefix}au/income-percentile/index.html`,
+        `${prefix}tw/index.html`,
+        `${prefix}tw/inflation/index.html`,
+        `${prefix}tw/tax-rates/index.html`,
+        `${prefix}tw/tax-allocation/index.html`,
+        `${prefix}tw/income-percentile/index.html`,
+        `${prefix}salary/80000-after-tax-australia/index.html`,
+      ]) {
+        assert.ok(fs.existsSync(path.join(DIST_DIR, rel)), `Missing expected built page: dist/${rel}`);
+      }
+    }
+  });
+
+  it('verifies all 9 global landing pages render inline SVG flags, hide top-left logo & country switcher, and link to AU (AUD) and TW (TWD)', () => {
+    for (const loc of LOCALES) {
+      const rel = loc.slug ? `${loc.slug}/index.html` : 'index.html';
+      const html = fs.readFileSync(path.join(DIST_DIR, rel), 'utf8');
+      const title = extractTitle(html);
+      const expectedAuHref = loc.prefix ? `${loc.prefix}/au` : '/au';
+      const expectedTwHref = loc.prefix ? `${loc.prefix}/tw` : '/tw';
+
+      const headerMatch = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/i);
+      const headerHtml = headerMatch ? headerMatch[0] : '';
+
+      assert.ok(!html.includes('>undefined<'), `${rel} must not contain >undefined<`);
+      assert.ok(!html.includes('ato.gov.au'), `${rel} global landing must not bind ato.gov.au`);
+      assert.ok(title.startsWith('PayGauge | '), `${rel} global title must start with "PayGauge | ", got "${title}"`);
+      assert.ok(!title.includes('PayGauge | PayGauge'), `${rel} must not duplicate PayGauge in title`);
+      assert.ok(html.includes('flag-svg-hero') && html.includes('<svg'), `${rel} must render inline SVG flags`);
+      assert.ok(!headerHtml.includes('class="brand"'), `${rel} global landing must not render top-left brand logo`);
+      assert.ok(!headerHtml.includes('data-top-dd="country"'), `${rel} global landing must not render country switcher`);
+      assert.ok(!headerHtml.includes('data-topbar-currency'), `${rel} global landing must not render topbar currency badge`);
+      assert.ok(html.includes('>AUD<'), `${rel} global landing must display AUD under AU flag`);
+      assert.ok(html.includes('>TWD<'), `${rel} global landing must display TWD under TW flag`);
+      assert.ok(html.includes(`href="${expectedAuHref}"`), `${rel} must link to ${expectedAuHref}`);
+      assert.ok(html.includes(`href="${expectedTwHref}"`), `${rel} must link to ${expectedTwHref}`);
+    }
+  });
+
+  it('verifies all 45 Taiwan HTML pages have unified titles, topbar TWD, zero redundant badges, zero AU gov links, and exact TW gov footer links', () => {
+    const allHtml = walkHtmlFiles(DIST_DIR);
+    const twFiles = allHtml.filter((f) => {
+      const rel = toRelPosix(f);
+      return rel.startsWith('tw/') || /^[^/]+\/tw\//.test(rel);
+    });
+
+    assert.equal(twFiles.length, LOCALES.length * 5, `Expected ${LOCALES.length * 5} Taiwan HTML pages, found ${twFiles.length}`);
+
+    for (const full of twFiles) {
+      const rel = toRelPosix(full);
+      const html = fs.readFileSync(full, 'utf8');
+      const title = extractTitle(html);
+
+      assert.ok(!html.includes('>undefined<'), `${rel} contains >undefined<`);
+      assert.ok(!/(?:>NaN<|NaN%|NT\$NaN|AU\$NaN)/.test(html), `${rel} contains NaN output`);
+      assert.ok(!html.includes('ato.gov.au'), `${rel} leaked ato.gov.au`);
+      assert.ok(!html.includes('abs.gov.au'), `${rel} leaked abs.gov.au`);
+      assert.ok(!html.includes('budget.gov.au'), `${rel} leaked budget.gov.au`);
+      assert.ok(!html.includes('rba.gov.au'), `${rel} leaked rba.gov.au`);
+      assert.ok(!html.includes('class="source-caption"'), `${rel} must not duplicate source-caption inside cards`);
+      assert.ok(!html.includes('hero-currency-pill'), `${rel} must not render Hero KPI currency pill`);
+      assert.ok(!html.includes('hero-currency-meta'), `${rel} must not render hero-currency-meta`);
+      assert.ok(!html.includes('data-ta="stage-badge"'), `${rel} must not render orange budget stage-badge`);
+      assert.ok(html.includes('data-topbar-currency') && html.includes('>TWD<'), `${rel} must display topbar TWD currency badge`);
+
+      // Unified title checks
+      assert.ok(title.endsWith(' | PayGauge'), `${rel} title must end with " | PayGauge", got "${title}"`);
+      assert.ok(!title.includes('undefined'), `${rel} title contains undefined: "${title}"`);
+      assert.ok(!title.includes('PayGauge | PayGauge'), `${rel} title duplicates PayGauge: "${title}"`);
+
+      if (rel.startsWith('zh-tw/tw/')) {
+        assert.ok(/^中華民國[^\s]/.test(title), `${rel} zh-tw title must start with 中華民國 with no space, got "${title}"`);
+      } else if (rel.startsWith('zh-cn/tw/')) {
+        assert.ok(/^中华民国[^\s]/.test(title), `${rel} zh-cn title must start with 中华民国 with no space, got "${title}"`);
+      } else if (rel.startsWith('tw/')) {
+        assert.ok(title.startsWith('ROC (Taiwan) '), `${rel} en title must start with "ROC (Taiwan) ", got "${title}"`);
+      }
+
+      if (rel.endsWith('/tw/index.html') || rel === 'tw/index.html' || rel.includes('/tw/tax-rates/') || rel.startsWith('tw/tax-rates/')) {
+        assert.ok(html.includes('mof.gov.tw'), `${rel} missing mof.gov.tw footer link`);
+        assert.ok(html.includes('bli.gov.tw'), `${rel} missing bli.gov.tw footer link`);
+        assert.ok(html.includes('nhi.gov.tw'), `${rel} missing nhi.gov.tw footer link`);
+      } else if (rel.includes('tw/inflation/') || rel.includes('tw/income-percentile/')) {
+        assert.ok(html.includes('stat.gov.tw'), `${rel} missing stat.gov.tw footer link`);
+      } else if (rel.includes('tw/tax-allocation/')) {
+        assert.ok(html.includes('dgbas.gov.tw'), `${rel} missing dgbas.gov.tw footer link`);
+        assert.ok(html.includes('mof.gov.tw'), `${rel} missing mof.gov.tw footer link`);
+      }
+    }
+  });
+
+  it('verifies all 45 Australia HTML pages have unified titles, topbar AUD, zero redundant pills, and brand logo links to global root', () => {
+    const allHtml = walkHtmlFiles(DIST_DIR);
+    const auFiles = allHtml.filter((f) => {
+      const rel = toRelPosix(f);
+      return rel.startsWith('au/') || /^[^/]+\/au\//.test(rel);
+    });
+
+    assert.equal(auFiles.length, LOCALES.length * 5, `Expected ${LOCALES.length * 5} Australia HTML pages, found ${auFiles.length}`);
+
+    for (const full of auFiles) {
+      const rel = toRelPosix(full);
+      const html = fs.readFileSync(full, 'utf8');
+      const title = extractTitle(html);
+      const localeMatch = rel.match(/^([^/]+)\/au\//);
+      const expectedBrandHref = localeMatch ? `/${localeMatch[1]}` : '/';
+
+      assert.ok(!html.includes('>undefined<'), `${rel} contains >undefined<`);
+      assert.ok(!html.includes('hero-currency-pill'), `${rel} must not render Hero KPI currency pill`);
+      assert.ok(!html.includes('hero-currency-meta'), `${rel} must not render hero-currency-meta`);
+      assert.ok(html.includes('data-topbar-currency') && html.includes('>AUD<'), `${rel} must display topbar AUD currency badge`);
+      assert.ok(title.endsWith(' | PayGauge'), `${rel} title must end with " | PayGauge", got "${title}"`);
+      assert.ok(!title.includes('undefined'), `${rel} title contains undefined: "${title}"`);
+      assert.ok(!title.includes('PayGauge | PayGauge'), `${rel} title duplicates PayGauge: "${title}"`);
+      assert.ok(
+        html.includes(`class="brand" href="${expectedBrandHref}"`),
+        `${rel} brand logo should link to global root ${expectedBrandHref}`
+      );
+    }
+  });
+
+  it('verifies dist/zh-cn/** has zero residual "澳洲" (all unified to "澳大利亚")', () => {
+    const zhCnDir = path.join(DIST_DIR, 'zh-cn');
+    assert.ok(fs.existsSync(zhCnDir), 'dist/zh-cn/ directory must exist');
+    const zhCnFiles = walkHtmlFiles(zhCnDir);
+    assert.ok(zhCnFiles.length >= 20, `Expected >= 20 zh-cn HTML files, found ${zhCnFiles.length}`);
+
+    for (const full of zhCnFiles) {
+      const rel = toRelPosix(full);
+      const html = fs.readFileSync(full, 'utf8');
+      // Strip embedded multi-locale JSON blobs that legitimately store zh-TW strings for client-side locale switching
+      const visibleHtml = html.replace(/<script[^>]*type="application\/json"[^>]*>[\s\S]*?<\/script>/gi, '');
+      assert.ok(
+        !visibleHtml.includes('澳洲'),
+        `${rel} still contains residual "澳洲" in Simplified Chinese HTML`
+      );
+    }
+  });
+});

@@ -237,14 +237,15 @@ export function getAlternateLinks(canonicalPath = '/', siteOrigin = '') {
  */
 export function formatAudLocked(
   amount,
-  { minimumFractionDigits = 0, maximumFractionDigits = 0, signed = false } = {}
+  { minimumFractionDigits = 0, maximumFractionDigits = 0, signed = false, showCode = false, prefix } = {}
 ) {
+  const sym = prefix ?? (showCode ? 'AU$' : '$');
   const safe = Number.isFinite(Number(amount)) ? Number(amount) : 0;
   const absFormatted = Math.abs(safe).toLocaleString(CURRENCY_LOCALE, {
     minimumFractionDigits,
     maximumFractionDigits,
   });
-  if (safe < 0) return `-$${absFormatted}`;
-  if (signed && safe > 0) return `+$${absFormatted}`;
-  return `$${absFormatted}`;
+  if (safe < 0) return `-${sym}${absFormatted}`;
+  if (signed && safe > 0) return `+${sym}${absFormatted}`;
+  return `${sym}${absFormatted}`;
 }

@@ -5,12 +5,13 @@
 import { AU_CPI_METADATA } from './cpi-data.js';
 import { CURRENCY_LOCALE, useTranslations } from '../../i18n/index.js';
 
-export function formatAudExact(n, { decimals = 2 } = {}) {
+export function formatAudExact(n, { decimals = 2, showCode = false, prefix } = {}) {
+  const sym = prefix ?? (showCode ? 'AU$' : '$');
   const safe = Number.isFinite(n) ? n : 0;
   const sign = safe < 0 ? '-' : '';
   return (
     sign +
-    '$' +
+    sym +
     Math.abs(safe).toLocaleString(CURRENCY_LOCALE, {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
@@ -18,8 +19,8 @@ export function formatAudExact(n, { decimals = 2 } = {}) {
   );
 }
 
-export function formatAudWhole(n) {
-  return formatAudExact(Math.round(Number.isFinite(n) ? n : 0), { decimals: 0 });
+export function formatAudWhole(n, opts = {}) {
+  return formatAudExact(Math.round(Number.isFinite(n) ? n : 0), { ...opts, decimals: 0 });
 }
 
 export function formatSignedPct(pct, decimals = 2) {

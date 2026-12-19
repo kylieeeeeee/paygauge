@@ -10,6 +10,11 @@ interface Props {
 
 const { lang, snapshot, labels } = Astro.props;
 const cards = formatTwRuleCardsCopy(lang, snapshot);
+const isTwoCol =
+  snapshot.applicable?.taxRatesCardLayout === '2col' ||
+  snapshot.applicable?.taxRatesCardLayout === 'historical-2col' ||
+  cards.length === 2 ||
+  cards.length === 4;
 ---
 
 <section class="tr-rules-section" aria-labelledby="tw-rules-heading">
@@ -17,7 +22,11 @@ const cards = formatTwRuleCardsCopy(lang, snapshot);
     {labels.rulesTitle}
   </h2>
 
-  <div class="tr-rules-grid" data-tr="rules-grid">
+  <div
+    class={isTwoCol ? 'tr-rules-grid is-two-col' : 'tr-rules-grid'}
+    data-tr="rules-grid"
+    data-visible-count={String(cards.length)}
+  >
     {cards.map((c) => (
       <article class="rule-card" data-rule-card={c.id}>
         <div class="rule-top">
@@ -53,6 +62,10 @@ const cards = formatTwRuleCardsCopy(lang, snapshot);
     gap: 14px;
   }
 
+  .tr-rules-grid.is-two-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   @media (max-width: 920px) {
     .tr-rules-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -60,7 +73,8 @@ const cards = formatTwRuleCardsCopy(lang, snapshot);
   }
 
   @media (max-width: 600px) {
-    .tr-rules-grid {
+    .tr-rules-grid,
+    .tr-rules-grid.is-two-col {
       grid-template-columns: minmax(0, 1fr);
     }
   }

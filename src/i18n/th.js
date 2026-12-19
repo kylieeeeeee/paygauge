@@ -8,22 +8,22 @@ export const th = Object.freeze({
   brand: 'PayGauge',
 
   meta: Object.freeze({
-    homeTitle: 'คำนวณเงินเดือนสุทธิออสเตรเลีย ({fyDisplay}) | นักเรียนต่างชาติ & วีซ่า 462 | PayGauge',
+    homeTitle: 'ออสเตรเลียคำนวณเงินเดือนสุทธิ | PayGauge',
     homeDescription:
       'คำนวณเงินเดือนสุทธิและค่าแรงรายชั่วโมงในออสเตรเลียตามอัตราภาษี ATO 2026–27 (ขั้นภาษี 15%, กองทุนเกษียณ 12% Super), ค่าชดเชย Casual 25% และวีซ่า Working Holiday (417/462)',
-    salaryLongTailTitle: 'เงินเดือน ${amount} หลังหักภาษีในออสเตรเลีย ({fyDisplay}) | PayGauge',
+    salaryLongTailTitle: 'ออสเตรเลียเงินเดือน${amount}หลังหักภาษี | PayGauge',
     salaryLongTailDescription:
       'เงินเดือนปีละ ${amount} AUD ในออสเตรเลีย รับสุทธิประมาณ {netAnnual} ต่อปี ({netFortnightly} ต่อ 2 สัปดาห์)',
-    inflationTitle: 'คำนวณเงินเฟ้อออสเตรเลีย (ดัชนี CPI ทางการ ABS) | PayGauge',
+    inflationTitle: 'ออสเตรเลียคำนวณเงินเฟ้อและค่าจ้างที่แท้จริง | PayGauge',
     inflationDescription:
       'เปรียบเทียบอำนาจซื้อข้ามทศวรรษด้วยดัชนี All Groups CPI ทางการจาก ABS (1948–2026) และตรวจว่าเงินเดือนในออสเตรเลียโตทันเงินเฟ้อหรือไม่',
-    taxRatesTitle: 'อัตราภาษีและสูตรคำนวณภาษีออสเตรเลีย (2020–21 ถึง 2026–27) | PayGauge',
+    taxRatesTitle: 'ออสเตรเลียอัตราภาษีและขั้นภาษี | PayGauge',
     taxRatesDescription:
       'ตารางอัตราภาษีเงินได้บุคคลธรรมดาทางการของ ATO (2020–21 ถึง 2026–27) สำหรับผู้มีถิ่นที่อยู่ทางภาษี, วีซ่า Working Holiday (417/462) และผู้ไม่มีถิ่นที่อยู่ พร้อมเปรียบเทียบปฏิรูปภาษี (Stage 3), ภาษีประกันสุขภาพ (Medicare Levy), MLS, LITO, กองทุนเกษียณ (Super) และเกณฑ์ HECS-HELP',
-    taxAllocationTitle: 'ภาษีของคุณในออสเตรเลียถูกใช้ไปที่ไหน (งบประมาณรัฐบาลกลาง) | PayGauge',
+    taxAllocationTitle: 'ออสเตรเลียภาษีของคุณถูกใช้ไปที่ไหน | PayGauge',
     taxAllocationDescription:
       'ดูสัดส่วนภาษีเงินได้บุคคลธรรมดาในออสเตรเลียที่ถูกจัดสรรไปยัง 14 หมวดรายจ่ายของรัฐบาลกลางตามข้อมูลทางการ FY 2026–27 Budget Paper No. 1 Statement 6',
-    incomePercentileTitle: 'เปอร์เซ็นไทล์รายได้ในออสเตรเลีย (การกระจายรายได้ ABS) | PayGauge',
+    incomePercentileTitle: 'ออสเตรเลียเปอร์เซ็นไทล์รายได้ | PayGauge',
     incomePercentileDescription:
       'ตรวจสอบอันดับเปอร์เซ็นไทล์รายได้ของคุณในกลุ่มลูกจ้างออสเตรเลีย (ทั้งหมดหรือเต็มเวลา) จากข้อมูลทางการ ABS 6337.0 สิงหาคม 2025 พร้อมค่ามัธยฐาน ค่าเฉลี่ย และเกณฑ์ P10–P99',
     privacyTitle: 'นโยบายความเป็นส่วนตัว | PayGauge',
@@ -38,12 +38,21 @@ export const th = Object.freeze({
     mcpTitle: 'MCP Server | PayGauge',
     mcpDescription:
       'เชื่อม Claude, ChatGPT หรือ Cursor กับเครื่องคำนวณภาษี เงินเฟ้อ งบประมาณ และอันดับรายได้ออสเตรเลียของ PayGauge ผ่าน MCP',
-    twSalaryTitle: 'คำนวณเงินเดือนสุทธิและภาษีไต้หวัน ({year}) | ประกันภัยแรงงาน・ระบบประกันสุขภาพ | PayGauge',
+    twSalaryTitle: 'ไต้หวันคำนวณเงินเดือนสุทธิ | PayGauge',
     twSalaryDescription:
       'คำนวณเงินเดือนสุทธิในไต้หวันตามตารางทางการของประกันภัยแรงงาน ระบบประกันสุขภาพ (NHI และเงินสมทบค่าประกันสุขภาพเพิ่มเติม 2.11%) กองทุนบำเหน็จบำนาญแรงงาน (6%) และภาษีเงินได้บุคคลธรรมดาหรือหักภาษี ณ ที่จ่ายไม่ถึง 183 วัน',
-    twTaxRatesTitle: 'อัตราภาษีเงินได้ ประกันภัยแรงงาน และระบบประกันสุขภาพไต้หวัน (2026–2027) | PayGauge',
+    twTaxRatesTitle: 'ไต้หวันอัตราภาษีและขั้นภาษี | PayGauge',
     twTaxRatesDescription:
       'ตารางขั้นอัตราภาษีเงินได้บุคคลธรรมดาไต้หวัน (5%–40%), ค่าลดหย่อนส่วนตัวและมาตรฐาน, เกณฑ์หักภาษี ณ ที่จ่าย 6%/18% ไม่ถึง 183 วัน, ประกันภัยแรงงาน, ระบบประกันสุขภาพ (NHI) และกองทุนบำเหน็จบำนาญแรงงาน (6%)',
+    twInflationTitle: 'ไต้หวันคำนวณเงินเฟ้อและค่าจ้างที่แท้จริง | PayGauge',
+    twInflationDescription:
+      'เทียบกำลังซื้อช่วงปี 1981–2026 ด้วยดัชนีราคาผู้บริโภค (CPI) ทางการจาก DGBAS และตรวจสอบว่าค่าจ้างของคุณเติบโตชนะเงินเฟ้อหรือไม่',
+    twTaxAllocationTitle: 'ไต้หวันภาษีของคุณถูกใช้ไปที่ไหน | PayGauge',
+    twTaxAllocationDescription:
+      'ดูว่าภาษีเงินได้บุคคลธรรมดาของคุณในไต้หวันถูกจัดสรรไปยังรายจ่ายประจำปีทั้ง 9 ด้านของงบประมาณแผ่นดินรัฐบาลกลางอย่างไร (ข้อมูลทางการ DGBAS ปี 2001–2027)',
+    twIncomePercentileTitle: 'ไต้หวันเปอร์เซ็นไทล์รายได้ | PayGauge',
+    twIncomePercentileDescription:
+      'ตรวจสอบอันดับรายได้รวมต่อปีของคุณในกลุ่มลูกจ้างไต้หวัน (ทั้งหมดหรือเต็มเวลาสัญชาติไต้หวัน) เทียบค่ามัธยฐาน ค่าเฉลี่ย และเกณฑ์ P10–P99 จากข้อมูลทางการ DGBAS ปี 2025',
   }),
 
   nav: Object.freeze({
@@ -78,6 +87,12 @@ export const th = Object.freeze({
       'อ้างอิงตารางทางการจาก BLI, NHIA และ MOF ไต้หวัน (2026–2027) รวมค่าธรรมเนียมเสริม NHI 2.11% และเกณฑ์หักภาษี 183 วัน ไม่รวมประกันอุบัติเหตุจากการทำงานของนายจ้าง เพื่อการอ้างอิงเท่านั้น',
     twTaxRates:
       'ที่มา: ตารางอัตราภาษี ประกันภัยแรงงาน และระบบประกันสุขภาพทางการจาก MOF, BLI และ NHIA ไต้หวัน (2026–2027) เพื่อการอ้างอิงเท่านั้น',
+    twInflation:
+      'ที่มา: สำนักงานงบประมาณ บัญชี และสถิติ (DGBAS) ดัชนีราคาผู้บริโภค (CPI) ม.ค. 1981 – พ.ย. 2026 (ปีฐาน 2021 = 100) เพื่อการอ้างอิงเท่านั้น',
+    twTaxAllocation:
+      'ที่มา: DGBAS งบประมาณแผ่นดินรัฐบาลกลาง รายจ่ายประจำปีตามลักษณะงาน (2001–2027; ไม่รวมงบเพิ่มเติมและงบพิเศษ) และอัตราภาษีกระทรวงการคลัง เพื่อการอ้างอิงเท่านั้น',
+    twIncomePercentile:
+      'ที่มา: DGBAS ปี 2025 (ROC 114) สถิติค่ามัธยฐานและการกระจายรายได้รวมต่อปีของลูกจ้าง ประมาณค่าเชิงเส้นตามเดไซล์ D1–D9 ร่วมกับการแจกแจง Pareto เพื่อการอ้างอิงเท่านั้น',
     legal: Object.freeze({
       about: 'เกี่ยวกับเรา',
       privacy: 'ความเป็นส่วนตัว',
@@ -121,14 +136,14 @@ export const th = Object.freeze({
     effective: 'อัตราภาษีแท้จริง',
     barNet: 'รับสุทธิ',
     barTax: 'ภาษีเงินได้',
-    barMed: 'Medicare',
+    barMed: 'การหักค่าเมดิแคร์',
     colItem: 'รายการ',
     colYear: 'รายปี',
     colMonth: 'รายเดือน',
     colFortnight: 'ทุก 2 สัปดาห์',
     colWeek: 'รายสัปดาห์',
     rowGross: 'รายได้ก่อนหักภาษี',
-    rowSacrifice: 'สมทบ Super ก่อนภาษี (Salary Sacrifice)',
+    rowSacrifice: 'การสละเงินเดือนเข้ากองทุนบำนาญ',
     rowTax: 'ภาษีเงินได้',
     rowMedicare: 'การหักค่าเมดิแคร์ (Medicare levy)',
     rowMls: 'การหักค่าเมดิแคร์ที่เก็บเพิ่ม (MLS)',
@@ -147,6 +162,7 @@ export const th = Object.freeze({
     advSacrifice: 'การสละเงินเดือนเข้ากองทุนบำนาญ (Super)',
     advMaxConcessional: 'เติมเต็มเพดานสิทธิประโยชน์ทางภาษีของ Super',
     advUnitYear: 'AUD / ปี',
+    advUnitHour: 'AUD / ชม.',
     advNoSuper: 'ไม่มี Super ภาคบังคับจากนายจ้าง',
     advNoSuperHint: 'อาชีพอิสระ (ABN) ($0 Super จากนายจ้าง)',
     advCustomSuper: 'กำหนดอัตรา Super เอง',
@@ -195,7 +211,7 @@ export const th = Object.freeze({
     donutCenterLabel: 'แพ็กเกจรวม',
     donutNet: 'รับสุทธิ',
     donutTax: 'ภาษีทั้งหมด',
-    donutSuper: 'รวม Super',
+    donutSuper: 'ซูเปอร์ (Super)',
     donutCapRemLabel: 'วงเงิน Super คงเหลือ',
     donutCapExcessLabel: 'เกินเพดานลดหย่อนภาษี',
     superEmpLabel: 'นายจ้างสมทบ (SG)',

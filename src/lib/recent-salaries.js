@@ -37,8 +37,9 @@ export function saveRecentHistory(history) {
   }
 }
 
-export function formatChipAmount(val) {
-  return '$' + val.toLocaleString('en-AU', { maximumFractionDigits: 2 });
+export function formatChipAmount(val, { showCode = false, prefix } = {}) {
+  const sym = prefix ?? (showCode ? 'AU$' : '$');
+  return sym + val.toLocaleString('en-AU', { maximumFractionDigits: 2 });
 }
 
 export function commitRecentSalary(targetMode, rawVal) {

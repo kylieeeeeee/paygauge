@@ -26,6 +26,7 @@ export function buildWebApplicationSchema({
   url,
   inLanguage = 'en',
   applicationCategory = 'FinanceApplication',
+  priceCurrency = 'AUD',
   featureList = null,
 }) {
   const schema = {
@@ -42,7 +43,7 @@ export function buildWebApplicationSchema({
     offers: {
       '@type': 'Offer',
       price: '0',
-      priceCurrency: 'AUD',
+      priceCurrency,
     },
     publisher: getPublisher(),
   };

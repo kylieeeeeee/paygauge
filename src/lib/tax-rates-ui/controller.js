@@ -30,11 +30,12 @@ import {
   getTaxRatesLabels,
 } from '../au/tax-rates-i18n.js';
 
-let svgSeq = 0;
+import {
+  createDualCurveStepChartAnimator,
+  easeOutCubic,
+} from '../charts/tax-step-chart-animator.js';
 
-function easeOutCubic(t) {
-  return 1 - (1 - t) ** 3;
-}
+let svgSeq = 0;
 
 function escapeHtml(str) {
   return String(str)
@@ -224,364 +225,44 @@ function initSingleExplorer(root) {
     hasPositionedIndicator = true;
   }
 
-  // SVG chart animation state
-  let lastScheduleKey = '';
-  let lastFyResKey = '';
-  let lastWasTopBracket = false;
-  let currentVisualX = null;
-  let currentVisualEffX = null;
-  let currentVisualEffY = null;
-  let currentVisualXMax = null;
-  let currentVisualSalary = null;
-  let animFrame = null;
-  let animTargetX = null;
-  let domainAnimFrame = null;
-  let latestChart = null;
-  let latestEffX = null;
-  let latestEffY = null;
-
-  function buildChartScaffold(chart) {
-    if (!elSvg) return;
-
-    const yGrid = chart.yTicks
-      .map(
-        (t) =>
-          `<g>` +
-          `<line class="tr-grid" x1="${chart.padL}" y1="${t.y}" x2="${chart.vbW - chart.padR}" y2="${t.y}" />` +
-          `<text class="tr-axis-label" x="${chart.padL - 8}" y="${t.y + 3.5}" text-anchor="end">${t.label}</text>` +
-          `</g>`
-      )
-      .join('');
-
-    const stepLabels = chart.stepSegments
-      .filter((seg) => seg.width >= 34)
-      .map((seg) => {
-        const cls = seg.isCurrent ? 'tr-step-label is-current' : 'tr-step-label';
-        const yPos = Math.max(14, seg.y - 7);
-        return `<text class="${cls}" data-tr-step="${seg.index}" x="${seg.midX}" y="${yPos}" text-anchor="middle">${seg.rateLabel}</text>`;
-      })
-      .join('');
-
-    const xLabels = chart.xTicks
-      .map(
-        (t) =>
-          `<text class="tr-axis-label" x="${t.x}" y="${chart.vbH - 8}" text-anchor="${t.anchor}">${t.label}</text>`
-      )
-      .join('');
-
-    elSvg.setAttribute('viewBox', `0 0 ${chart.vbW} ${chart.vbH}`);
-    elSvg.innerHTML =
-      `<defs>` +
-      `<linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">` +
-      `<stop offset="0%" stop-color="var(--danger)" stop-opacity="0.22" />` +
-      `<stop offset="100%" stop-color="var(--danger)" stop-opacity="0.01" />` +
-      `</linearGradient>` +
-      `<clipPath id="${clipId}">` +
-      `<rect data-tr="clip-rect" x="0" y="0" width="0" height="${chart.vbH}" />` +
-      `</clipPath>` +
-      `</defs>` +
-      yGrid +
-      `<path class="tr-area-bg" d="${chart.fullAreaPath}" />` +
-      `<path class="tr-line-bg" d="${chart.fullLinePath}" />` +
-      `<g clip-path="url(#${clipId})">` +
-      `<path class="tr-area-active" d="${chart.fullAreaPath}" fill="url(#${gradId})" />` +
-      `<path class="tr-line-active" d="${chart.fullLinePath}" />` +
-      `</g>` +
-      `<path class="tr-line-effective" d="${chart.effectiveLinePath}" />` +
-      stepLabels +
-      `<g class="tr-marker" data-tr="marker" style="display:none;">` +
-      `<line class="tr-drop-line" data-tr="drop-line" x1="0" y1="${chart.padT - 2}" x2="0" y2="${chart.baseY}" />` +
-      `<circle class="tr-dot-eff-halo" data-tr="dot-eff-halo" cx="0" cy="0" r="5.5" />` +
-      `<circle class="tr-dot-eff" data-tr="dot-eff" cx="0" cy="0" r="3.2" />` +
-      `<circle class="tr-dot-halo" data-tr="dot-halo" cx="0" cy="0" r="6.5" />` +
-      `<circle class="tr-dot" data-tr="dot" cx="0" cy="0" r="3.6" />` +
-      `<text class="tr-marker-tag" data-tr="marker-tag" x="0" y="14" text-anchor="middle"></text>` +
-      `</g>` +
-      xLabels;
-  }
-
-  function applyChartMarker(chart, xPos, effXPos, effYPos, { finished = false } = {}) {
-    if (!elSvg) return;
-    const clipRect = elSvg.querySelector('[data-tr="clip-rect"]');
-    const marker = elSvg.querySelector('[data-tr="marker"]');
-    const dropLine = elSvg.querySelector('[data-tr="drop-line"]');
-    const dotEffHalo = elSvg.querySelector('[data-tr="dot-eff-halo"]');
-    const dotEff = elSvg.querySelector('[data-tr="dot-eff"]');
-    const dotHalo = elSvg.querySelector('[data-tr="dot-halo"]');
-    const dot = elSvg.querySelector('[data-tr="dot"]');
-    const tag = elSvg.querySelector('[data-tr="marker-tag"]');
-
-    if (!chart.hasUserMarker) {
-      if (clipRect) clipRect.setAttribute('width', '0');
-      if (marker) marker.style.display = 'none';
-      return;
-    }
-
-    const clipW =
-      finished && chart.snapshot.bracketInfo.isTopBracket ? chart.vbW : Math.max(0, xPos);
-    if (clipRect) clipRect.setAttribute('width', clipW.toFixed(2));
-
-    const safeEffY = Number.isFinite(effYPos) ? effYPos : chart.userEffectiveY;
-
-    if (marker) marker.style.display = '';
-    if (dropLine) {
-      dropLine.style.display = chart.showDropLine ? '' : 'none';
-      dropLine.setAttribute('x1', xPos.toFixed(2));
-      dropLine.setAttribute('x2', xPos.toFixed(2));
-    }
-    if (dotEffHalo) {
-      dotEffHalo.setAttribute('cx', effXPos.toFixed(2));
-      dotEffHalo.setAttribute('cy', safeEffY.toFixed(2));
-    }
-    if (dotEff) {
-      dotEff.setAttribute('cx', effXPos.toFixed(2));
-      dotEff.setAttribute('cy', safeEffY.toFixed(2));
-    }
-    if (dotHalo) {
-      dotHalo.setAttribute('cx', xPos.toFixed(2));
-      dotHalo.setAttribute('cy', String(chart.userMarginalY));
-    }
-    if (dot) {
-      dot.setAttribute('cx', xPos.toFixed(2));
-      dot.setAttribute('cy', String(chart.userMarginalY));
-    }
-    if (tag) {
+  // SVG chart animation controller (shared with Taiwan /tw/tax-rates)
+  const chartAnimator = createDualCurveStepChartAnimator({
+    svgEl: elSvg,
+    gradId,
+    clipId,
+    dataPrefix: 'tr',
+    getScheduleMeta: (chart) => ({
+      fyResKey: `${chart.snapshot.financialYear}:${chart.snapshot.residency}`,
+      xMax: chart.xMax,
+      salary: chart.snapshot.salary,
+      isTopBracket: chart.snapshot.bracketInfo.isTopBracket,
+      currentBracketIndex: chart.snapshot.bracketInfo.currentIndex,
+    }),
+    buildGeometryForDomain: ({ salary: targetSalary, xMaxOverride, context }) =>
+      buildTaxRatesStepChartGeometry({
+        salary: targetSalary,
+        financialYear: context.financialYear,
+        residency: context.residency,
+        xMaxOverride,
+      }),
+    formatMarkerTag: (chart) => {
       const snap = chart.snapshot;
-      tag.setAttribute('x', String(chart.userLabelX));
-      tag.setAttribute('text-anchor', chart.userLabelAnchor);
-      tag.textContent = `${chart.userSalaryCompact} (${snap.marginalPct}% / ${snap.effectiveIncomeTaxRate.toFixed(1)}%)`;
-    }
-  }
+      return `${chart.userSalaryCompact} (${snap.marginalPct}% / ${snap.effectiveIncomeTaxRate.toFixed(1)}%)`;
+    },
+  });
 
   function cancelDomainAnim() {
-    if (domainAnimFrame !== null) {
-      cancelAnimationFrame(domainAnimFrame);
-      domainAnimFrame = null;
-    }
-  }
-
-  function animateDomainTransition(
-    fromXMax,
-    toXMax,
-    fromSalary,
-    toSalary,
-    targetFy,
-    targetResidency,
-    durationMs = 320
-  ) {
-    cancelDomainAnim();
-    if (animFrame !== null) {
-      cancelAnimationFrame(animFrame);
-      animFrame = null;
-      animTargetX = null;
-    }
-
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-
-    if (prefersReduced || Math.abs(toXMax - fromXMax) < 1) {
-      const finalChart = buildTaxRatesStepChartGeometry({
-        salary: toSalary,
-        financialYear: targetFy,
-        residency: targetResidency,
-        xMaxOverride: toXMax,
-      });
-      buildChartScaffold(finalChart);
-      currentVisualXMax = finalChart.xMax;
-      currentVisualSalary = toSalary;
-      currentVisualX = finalChart.hasUserMarker ? finalChart.userX : 0;
-      currentVisualEffX = finalChart.hasUserMarker ? finalChart.userEffectiveX : 0;
-      currentVisualEffY = finalChart.hasUserMarker ? finalChart.userEffectiveY : finalChart.baseY;
-      lastScheduleKey = `${targetFy}:${targetResidency}:${finalChart.xMax}`;
-      latestChart = finalChart;
-      latestEffX = currentVisualEffX;
-      latestEffY = currentVisualEffY;
-      applyChartMarker(finalChart, currentVisualX, currentVisualEffX, currentVisualEffY, { finished: true });
-      return;
-    }
-
-    const startTime = performance.now();
-    function tick(now) {
-      const t = Math.min(1, (now - startTime) / durationMs);
-      const eased = easeOutCubic(t);
-      const interpXMax = fromXMax + (toXMax - fromXMax) * eased;
-      const interpSalary = fromSalary + (toSalary - fromSalary) * eased;
-      const frameChart = buildTaxRatesStepChartGeometry({
-        salary: t >= 1 ? toSalary : interpSalary,
-        financialYear: targetFy,
-        residency: targetResidency,
-        xMaxOverride: t >= 1 ? toXMax : interpXMax,
-      });
-
-      buildChartScaffold(frameChart);
-      currentVisualXMax = frameChart.xMax;
-      currentVisualSalary = frameChart.snapshot.salary;
-      currentVisualX = frameChart.hasUserMarker ? frameChart.userX : 0;
-      currentVisualEffX = frameChart.hasUserMarker ? frameChart.userEffectiveX : 0;
-      currentVisualEffY = frameChart.hasUserMarker ? frameChart.userEffectiveY : frameChart.baseY;
-      lastScheduleKey = `${targetFy}:${targetResidency}:${frameChart.xMax}`;
-      latestChart = frameChart;
-      latestEffX = currentVisualEffX;
-      latestEffY = currentVisualEffY;
-      applyChartMarker(frameChart, currentVisualX, currentVisualEffX, currentVisualEffY, { finished: t >= 1 });
-
-      if (t < 1) {
-        domainAnimFrame = requestAnimationFrame(tick);
-      } else {
-        domainAnimFrame = null;
-      }
-    }
-    domainAnimFrame = requestAnimationFrame(tick);
+    chartAnimator.cancelDomainAnim();
   }
 
   function renderChart(chart, { instant = false } = {}) {
-    if (!elSvg) return;
-    const fyResKey = `${chart.snapshot.financialYear}:${chart.snapshot.residency}`;
-    const scheduleKey = `${fyResKey}:${chart.xMax}`;
-    const hadPrevious = lastScheduleKey !== '';
-    const fyResChanged = fyResKey !== lastFyResKey;
-    const domainChanged =
-      hadPrevious &&
-      !fyResChanged &&
-      currentVisualXMax !== null &&
-      Math.abs(chart.xMax - currentVisualXMax) > 1;
-
-    // Smoothly morph the X-axis, green curve, and green dot when domain expands or retracts
-    if (domainChanged && !instant) {
-      lastWasTopBracket = chart.hasUserMarker && chart.snapshot.bracketInfo.isTopBracket;
-      animateDomainTransition(
-        currentVisualXMax,
-        chart.xMax,
-        currentVisualSalary ?? chart.snapshot.salary,
-        chart.snapshot.salary,
-        chart.snapshot.financialYear,
-        chart.snapshot.residency,
-        320
-      );
-      return;
-    }
-
-    cancelDomainAnim();
-    const scheduleChanged = scheduleKey !== lastScheduleKey;
-    const prevX = currentVisualX;
-    const prevEffX = currentVisualEffX;
-    const prevEffY = currentVisualEffY;
-
-    if (scheduleChanged) {
-      if (animFrame !== null) {
-        cancelAnimationFrame(animFrame);
-        animFrame = null;
-        animTargetX = null;
-      }
-      buildChartScaffold(chart);
-      lastScheduleKey = scheduleKey;
-      lastFyResKey = fyResKey;
-      currentVisualXMax = chart.xMax;
-      currentVisualX = null;
-      currentVisualEffX = null;
-      currentVisualEffY = null;
-
-      if (hadPrevious && fyResChanged && !instant) {
-        elSvg.classList.remove('is-schedule-swap');
-        void elSvg.getBoundingClientRect();
-        elSvg.classList.add('is-schedule-swap');
-      }
-    }
-
-    elSvg.querySelectorAll('[data-tr-step]').forEach((node) => {
-      const idx = Number(node.getAttribute('data-tr-step'));
-      node.classList.toggle(
-        'is-current',
-        chart.hasUserMarker && idx === chart.snapshot.bracketInfo.currentIndex
-      );
+    chartAnimator.render(chart, {
+      instant,
+      context: {
+        financialYear: chart.snapshot.financialYear,
+        residency: chart.snapshot.residency,
+      },
     });
-
-    const isTop = chart.hasUserMarker && chart.snapshot.bracketInfo.isTopBracket;
-    const targetX = chart.hasUserMarker ? chart.userX : 0;
-    const targetEffX = chart.hasUserMarker ? chart.userEffectiveX : 0;
-    const targetEffY = chart.hasUserMarker ? chart.userEffectiveY : chart.baseY;
-    currentVisualSalary = chart.snapshot.salary;
-    latestChart = chart;
-    latestEffX = targetEffX;
-    latestEffY = targetEffY;
-
-    // If an animation is already sweeping toward the same red-clip target while actively scrubbing,
-    // keep the red sweep uninterrupted while immediately updating the salary readout and green dot.
-    if (
-      instant &&
-      !scheduleChanged &&
-      animFrame !== null &&
-      animTargetX !== null &&
-      Math.abs(animTargetX - targetX) < 0.5
-    ) {
-      lastWasTopBracket = isTop;
-      currentVisualEffX = targetEffX;
-      currentVisualEffY = targetEffY;
-      applyChartMarker(chart, currentVisualX ?? targetX, targetEffX, targetEffY, { finished: false });
-      return;
-    }
-
-    const crossedTop = isTop !== lastWasTopBracket;
-    lastWasTopBracket = isTop;
-
-    const effJumped = prevEffX !== null && Math.abs(targetEffX - prevEffX) > 6;
-    const xJumped = prevX !== null && Math.abs(targetX - prevX) > 16;
-    const shouldAnimate =
-      chart.hasUserMarker &&
-      hadPrevious &&
-      (crossedTop || (!instant && (scheduleChanged || xJumped || effJumped)));
-
-    if (shouldAnimate) {
-      const startX =
-        prevX !== null
-          ? scheduleChanged
-            ? Math.min(prevX, targetX) * 0.65 + chart.padL * 0.35
-            : prevX
-          : chart.padL;
-      const startEffX = prevEffX !== null ? prevEffX : startX;
-      const startEffY = prevEffY !== null ? prevEffY : targetEffY;
-      const animateEff = !instant;
-      const startTime = performance.now();
-      const duration = scheduleChanged || crossedTop ? 240 : 220;
-
-      if (animFrame !== null) cancelAnimationFrame(animFrame);
-      animTargetX = targetX;
-      function tick(now) {
-        const activeChart = latestChart || chart;
-        const t = Math.min(1, (now - startTime) / duration);
-        const eased = easeOutCubic(t);
-        const x = startX + (targetX - startX) * eased;
-        const goalEffX = latestEffX ?? targetEffX;
-        const goalEffY = latestEffY ?? targetEffY;
-        const effX = animateEff ? startEffX + (goalEffX - startEffX) * eased : goalEffX;
-        const effY = animateEff ? startEffY + (goalEffY - startEffY) * eased : goalEffY;
-        currentVisualX = x;
-        currentVisualEffX = effX;
-        currentVisualEffY = effY;
-        applyChartMarker(activeChart, x, effX, effY, { finished: t >= 1 });
-        if (t < 1) {
-          animFrame = requestAnimationFrame(tick);
-        } else {
-          animFrame = null;
-          animTargetX = null;
-          currentVisualX = targetX;
-          currentVisualEffX = goalEffX;
-          currentVisualEffY = goalEffY;
-        }
-      }
-      animFrame = requestAnimationFrame(tick);
-    } else {
-      if (animFrame !== null) {
-        cancelAnimationFrame(animFrame);
-        animFrame = null;
-        animTargetX = null;
-      }
-      currentVisualX = targetX;
-      currentVisualEffX = targetEffX;
-      currentVisualEffY = targetEffY;
-      applyChartMarker(chart, targetX, targetEffX, targetEffY, { finished: true });
-    }
   }
 
   function syncResidencyUi() {
@@ -737,6 +418,7 @@ function initSingleExplorer(root) {
     const salary = parseFormattedNumber(elSalary?.value);
     syncSliderUi(salary, { isDragging: isSliderDragging });
     // Keep chart X-axis locked during active slider drag so releasing recoils smoothly in sync with the slider
+    const currentVisualXMax = chartAnimator.getCurrentVisualXMax();
     const dragXMaxOverride =
       isSliderDragging && currentVisualXMax !== null && salary <= currentVisualXMax
         ? currentVisualXMax
@@ -845,7 +527,7 @@ function initSingleExplorer(root) {
           const diffText = r.isBaseline ? labels.baselineTag : formatSignedAud(r.netDiffVs2324);
           return (
             `<tr class="${r.isSelected ? 'is-selected' : ''}" data-reform-fy="${r.financialYear}">` +
-            `<td class="t-fy"><button type="button" class="fy-row-btn" data-select-fy="${r.financialYear}">${formatFyDisplay(r.financialYear)}</button></td>` +
+            `<td class="t-fy"><span class="fy-label">${formatFyDisplay(r.financialYear)}</span></td>` +
             `<td><span class="regime-pill is-${r.regimeKey}">${escapeHtml(getRegimeLabel(lang, r.regimeKey))}</span></td>` +
             `<td class="t-right t-num">${r.marginalPct}%</td>` +
             `<td class="t-right t-num">${formatAud(r.incomeTax)}</td>` +
@@ -863,7 +545,7 @@ function initSingleExplorer(root) {
     if (elBackCta) {
       elBackCta.setAttribute(
         'href',
-        localizePath('/', lang, {
+        localizePath('/au', lang, {
           ...(salary > 0 ? { salary: Math.round(salary) } : {}),
           year: snap.financialYear,
           residency: snap.residency,
@@ -939,19 +621,6 @@ function initSingleExplorer(root) {
     elSlider.addEventListener('change', () => {
       recentSalaries.commit(elSlider.value);
       update({ isSliderDragging: false });
-    });
-  }
-
-  if (elReformTbody) {
-    elReformTbody.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-select-fy]');
-      if (!btn) return;
-      const nextFy = btn.getAttribute('data-select-fy');
-      if (!nextFy || nextFy === financialYear) return;
-      financialYear = normalizeFinancialYear(nextFy);
-      fyDropdown.setValue(financialYear);
-      root.setAttribute('data-financial-year', financialYear);
-      update();
     });
   }
 

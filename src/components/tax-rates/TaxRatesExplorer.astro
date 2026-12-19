@@ -56,7 +56,7 @@ const initComparison = getHistoricalTaxComparison({
   selectedYear: initialYear,
 });
 
-const initBackHref = localizePath('/', lang, {
+const initBackHref = localizePath('/au', lang, {
   salary: Math.round(initSnapshot.salary),
   year: initSnapshot.financialYear,
   residency: initSnapshot.residency,
@@ -339,11 +339,12 @@ const initBackHref = localizePath('/', lang, {
   }
 
   .big-currency {
-    font-size: 26px;
+    font-size: 20px;
     font-weight: 700;
     color: var(--text-3);
     margin-right: 6px;
     user-select: none;
+    flex-shrink: 0;
   }
 
   .big-input-wrap input {

@@ -8,22 +8,22 @@ export const id = Object.freeze({
   brand: 'PayGauge',
 
   meta: Object.freeze({
-    homeTitle: 'Kalkulator Gaji Bersih Australia ({fyDisplay}) | Pelajar & WHV 462 | PayGauge',
+    homeTitle: 'Australia Kalkulator Gaji Bersih | PayGauge',
     homeDescription:
       'Hitung gaji bersih dan upah per jam di Australia dengan tarif resmi ATO 2026–27 (lapisan pajak 15%, dana pensiun 12% Super), tunjangan Casual 25%, dan visa Working Holiday (417/462).',
-    salaryLongTailTitle: 'Gaji ${amount} Setelah Pajak di Australia ({fyDisplay}) | PayGauge',
+    salaryLongTailTitle: 'Australia Gaji Bersih ${amount} | PayGauge',
     salaryLongTailDescription:
       'Dengan gaji ${amount} AUD per tahun di Australia, perkiraan gaji bersih Anda adalah {netAnnual} per tahun ({netFortnightly} per dua minggu).',
-    inflationTitle: 'Kalkulator Inflasi Australia (IHK/CPI Resmi ABS) | PayGauge',
+    inflationTitle: 'Australia Kalkulator Inflasi & Upah Riil | PayGauge',
     inflationDescription:
       'Konversi daya beli lintas dekade menggunakan All Groups CPI resmi ABS (1948–2026) dan cek apakah gaji Anda di Australia mengalahkan inflasi.',
-    taxRatesTitle: 'Tarif & Rumus Pajak Penghasilan Australia (2020–21 hingga 2026–27) | PayGauge',
+    taxRatesTitle: 'Australia Tarif & Lapisan Pajak | PayGauge',
     taxRatesDescription:
       'Tabel tarif pajak resmi ATO (2020–21 hingga 2026–27) untuk residen pajak, Working Holiday (417/462), dan non-residen, lengkap dengan perbandingan reformasi (Stage 3), pajak kesehatan (Medicare Levy), MLS, LITO, dana pensiun (Super), dan ambang HECS-HELP.',
-    taxAllocationTitle: 'Ke Mana Perginya Pajak Anda di Australia (APBN Federal) | PayGauge',
+    taxAllocationTitle: 'Australia Alokasi Pajak Pemerintah | PayGauge',
     taxAllocationDescription:
       'Lihat rincian alokasi pajak penghasilan pribadi Anda di Australia ke 14 pos belanja Pemerintah Federal berdasarkan data resmi FY 2026–27 Budget Paper No. 1 Statement 6.',
-    incomePercentileTitle: 'Persentil Pendapatan Australia (Distribusi Gaji ABS) | PayGauge',
+    incomePercentileTitle: 'Australia Kalkulator Persentil Pendapatan | PayGauge',
     incomePercentileDescription:
       'Cek posisi persentil gaji Anda di antara pekerja Australia (semua atau penuh waktu) berdasarkan data resmi ABS 6337.0 Agustus 2025, median, rata-rata, dan batas P10–P99.',
     privacyTitle: 'Kebijakan Privasi | PayGauge',
@@ -38,12 +38,21 @@ export const id = Object.freeze({
     mcpTitle: 'MCP Server | PayGauge',
     mcpDescription:
       'Hubungkan Claude, ChatGPT, atau Cursor ke kalkulator pajak, inflasi, anggaran, dan persentil pendapatan Australia dari PayGauge lewat MCP.',
-    twSalaryTitle: 'Kalkulator Gaji Bersih & Pajak Taiwan ({year}) | Asuransi Tenaga Kerja & NHI | PayGauge',
+    twSalaryTitle: 'Taiwan Kalkulator Gaji Bersih | PayGauge',
     twSalaryDescription:
       'Hitung gaji bersih di Taiwan menggunakan tabel resmi Asuransi Tenaga Kerja, Asuransi Kesehatan Nasional (NHI & premi tambahan bonus 2,11%), Dana pensiun tenaga kerja (6%), serta Pajak penghasilan menyeluruh atau pemotongan 183 hari.',
-    twTaxRatesTitle: 'Tarif Pajak, Asuransi Tenaga Kerja & NHI Taiwan (2026–2027) | PayGauge',
+    twTaxRatesTitle: 'Taiwan Tarif & Lapisan Pajak | PayGauge',
     twTaxRatesDescription:
       'Tabel resmi lapisan pajak penghasilan menyeluruh Taiwan (5%–40%), PTKP & potongan standar, aturan pemotongan 6%/18% non-penduduk tetap (<183 hari), Asuransi Tenaga Kerja, Asuransi Kesehatan Nasional (NHI), dan Dana pensiun tenaga kerja (6%).',
+    twInflationTitle: 'Taiwan Kalkulator Inflasi & Upah Riil | PayGauge',
+    twInflationDescription:
+      'Konversi daya beli tahun 1981–2026 dengan Indeks Harga Konsumen (IHK / CPI) resmi DGBAS dan uji apakah kenaikan gaji Anda mengalahkan inflasi di Taiwan.',
+    twTaxAllocationTitle: 'Taiwan Alokasi Pajak Pemerintah | PayGauge',
+    twTaxAllocationDescription:
+      'Lihat bagaimana Pajak penghasilan menyeluruh Anda di Taiwan dialokasikan ke 9 fungsi belanja Anggaran Umum Pemerintah Pusat (data resmi DGBAS 2001–2027).',
+    twIncomePercentileTitle: 'Taiwan Kalkulator Persentil Pendapatan | PayGauge',
+    twIncomePercentileDescription:
+      'Temukan peringkat persentil gaji tahunan Anda di antara karyawan industri & jasa Taiwan (semua atau penuh waktu lokal) berdasarkan data resmi DGBAS 2025 dan ambang P10–P99.',
   }),
 
   nav: Object.freeze({
@@ -78,6 +87,12 @@ export const id = Object.freeze({
       'Berdasarkan tabel resmi BLI, NHIA & MOF Taiwan (2026–2027), termasuk premi tambahan NHI 2,11% & aturan pajak 183 hari. Tidak termasuk asuransi kecelakaan kerja pemberi kerja. Hanya estimasi.',
     twTaxRates:
       'Sumber: tabel resmi MOF, BLI & NHIA Taiwan (2026–2027). Hanya sebagai referensi.',
+    twInflation:
+      'Sumber: Direktorat Jenderal Anggaran, Akuntansi, dan Statistik (DGBAS) Indeks Harga Konsumen (IHK / CPI), Jan 1981 – Nov 2026 (dasar: 2021 = 100). Hanya referensi.',
+    twTaxAllocation:
+      'Sumber: DGBAS Anggaran Umum Pemerintah Pusat — Belanja Tahunan Berdasarkan Fungsi (2001–2027; tidak termasuk anggaran tambahan & khusus) dan tarif MOF. Hanya referensi.',
+    twIncomePercentile:
+      'Sumber: DGBAS 2025 (ROC 114) Statistik Median & Distribusi Gaji Tahunan Karyawan. Interpolasi linear bertahap pada desil D1–D9 dengan ekor kanan Pareto. Hanya referensi.',
     legal: Object.freeze({
       about: 'Tentang',
       privacy: 'Privasi',
@@ -121,14 +136,14 @@ export const id = Object.freeze({
     effective: 'Tarif pajak efektif',
     barNet: 'Gaji bersih',
     barTax: 'Pajak PPh',
-    barMed: 'Medicare',
+    barMed: 'Pungutan Medicare',
     colItem: 'Rincian',
     colYear: 'Tahun',
     colMonth: 'Bulan',
     colFortnight: '2 minggu',
     colWeek: 'Minggu',
     rowGross: 'Gaji kotor',
-    rowSacrifice: 'Potong gaji ke Super (Salary Sacrifice)',
+    rowSacrifice: 'Pengorbanan gaji',
     rowTax: 'Pajak penghasilan',
     rowMedicare: 'Pungutan Medicare',
     rowMls: 'Pungutan tambahan untuk Medicare (MLS)',
@@ -147,6 +162,7 @@ export const id = Object.freeze({
     advSacrifice: 'Pengorbanan gaji ke dana pensiun (Super)',
     advMaxConcessional: 'Maksimalkan batas kontribusi Super konsesional',
     advUnitYear: 'AUD / thn',
+    advUnitHour: 'AUD / jam',
     advNoSuper: 'Tanpa Super wajib pemberi kerja',
     advNoSuperHint: 'Pekerja mandiri (ABN) ($0 Super pemberi kerja)',
     advCustomSuper: 'Tarif Super kustom',
@@ -195,7 +211,7 @@ export const id = Object.freeze({
     donutCenterLabel: 'Paket total',
     donutNet: 'Gaji bersih',
     donutTax: 'Pajak & levy',
-    donutSuper: 'Total Super',
+    donutSuper: 'Dana pensiun Super',
     donutCapRemLabel: 'Sisa kuota Super',
     donutCapExcessLabel: 'Melebihi batas konsesional',
     superEmpLabel: 'Super wajib (SG)',

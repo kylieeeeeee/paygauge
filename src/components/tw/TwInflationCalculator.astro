@@ -1,0 +1,1166 @@
+---
+import { formatNumberWithCommas } from '../../lib/format-number-input.js';
+import AnimatedSelect from '../inflation/AnimatedSelect.astro';
+import {
+  buildTwPurchasingPowerChartGeometry,
+  buildTwRealWageChartGeometry,
+} from '../../lib/tw-ui/tw-inflation-charts.js';
+import {
+  DEFAULT_TW_CURR_SALARY,
+  DEFAULT_TW_INFLATION_AMOUNT,
+  DEFAULT_TW_PAST_SALARY,
+  formatSignedPct,
+  formatTwMonthOptionLabel,
+  formatTwRealWageGapNote,
+  formatTwYearsSpan,
+  formatTwdExact,
+  formatTwdWhole,
+  getTwInflationPageLabels,
+} from '../../lib/tw-ui/tw-inflation-i18n.js';
+
+interface Props {
+  lang?: string;
+}
+
+const { lang = 'en' } = Astro.props;
+const labels = getTwInflationPageLabels(lang);
+
+// Descending years from latest (2026) down to 1981 (ROC 70–115)
+const allYears = Array.from({ length: 2026 - 1981 + 1 }, (_, i) => 2026 - i);
+const yearOptions = allYears.map((y) => ({ value: String(y), label: String(y) }));
+
+const fullMonthOptions = ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 'annual'] as const).map((m) => ({
+  value: String(m),
+  label: formatTwMonthOptionLabel(lang, m),
+}));
+const latestYearMonthOptions = ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] as const).map((m) => ({
+  value: String(m),
+  label: formatTwMonthOptionLabel(lang, m),
+}));
+
+const defaultAmount = DEFAULT_TW_INFLATION_AMOUNT;
+const defaultFromYear = 2021;
+const defaultFromMonth = 11;
+const defaultToYear = 2026;
+const defaultToMonth = 11;
+
+const defaultPastSalary = DEFAULT_TW_PAST_SALARY;
+const defaultCurrSalary = DEFAULT_TW_CURR_SALARY;
+
+const initPowerChart = buildTwPurchasingPowerChartGeometry({
+  amount: defaultAmount,
+  fromPeriod: `${defaultFromYear}-${String(defaultFromMonth).padStart(2, '0')}`,
+  toPeriod: `${defaultToYear}-${String(defaultToMonth).padStart(2, '0')}`,
+});
+const initPower = initPowerChart.result;
+
+const initWageChart = buildTwRealWageChartGeometry({
+  pastSalary: defaultPastSalary,
+  currentSalary: defaultCurrSalary,
+  pastPeriod: `${defaultFromYear}-${String(defaultFromMonth).padStart(2, '0')}`,
+  currentPeriod: `${defaultToYear}-${String(defaultToMonth).padStart(2, '0')}`,
+});
+const initWage = initWageChart.result;
+
+const initWageAccent = initWage.status === 'behind' ? 'var(--danger)' : 'var(--accent)';
+
+const ppGradId = `tw-inf-pp-ssr-${lang}`;
+const rwGradId = `tw-inf-rw-ssr-${lang}`;
+---
+
+<div class="inf-workspace" data-tw-inflation-root data-lang={lang}>
+  <!-- Clean 2-tab switcher with sliding capsule thumb -->
+  <div class="inf-tabs" role="tablist" aria-label={labels.heading} data-inf-tablist data-active-index="0">
+    <span class="inf-tab-thumb" aria-hidden="true"></span>
+    <button
+      type="button"
+      role="tab"
+      class="inf-tab-btn active"
+      data-inf-tab="power"
+      aria-selected="true"
+      data-inf-i18n="tabPower"
+    >
+      {labels.tabPower}
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="inf-tab-btn"
+      data-inf-tab="wage"
+      aria-selected="false"
+      data-inf-i18n="tabWage"
+    >
+      {labels.tabWage}
+    </button>
+  </div>
+
+  <!-- TAB A: Cross-Period Purchasing Power -->
+  <section class="inf-panel" data-inf-panel="power" role="tabpanel">
+    <div class="inf-bento">
+      <!-- Left: Controls Card -->
+      <div class="card controls-card">
+        <div class="input-group">
+          <div class="label-row">
+            <label for="tw-pp-amount" data-inf-i18n="ppAmountLabel">{labels.ppAmountLabel}</label>
+            <span class="unit-tag" data-inf-i18n="unitCurrency">{labels.unitCurrency}</span>
+          </div>
+          <div class="big-input-wrap">
+            <span class="big-currency">$</span>
+            <input
+              id="tw-pp-amount"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              spellcheck="false"
+              value={formatNumberWithCommas(defaultAmount)}
+              data-pp="amount"
+            />
+          </div>
+          <div class="quick-row">
+            <button type="button" class="quick-chip" data-pp-amount-chip="1000">$1k</button>
+            <button type="button" class="quick-chip" data-pp-amount-chip="50000">$50k</button>
+            <button type="button" class="quick-chip" data-pp-amount-chip="600000">$600k</button>
+            <button type="button" class="quick-chip" data-pp-amount-chip="1000000">$1M</button>
+          </div>
+        </div>
+
+        <div class="period-stack">
+          <div class="input-group">
+            <div class="label-row">
+              <label for="tw-pp-from-year" data-inf-i18n="ppFromLabel">{labels.ppFromLabel}</label>
+            </div>
+            <div class="period-select-grid">
+              <AnimatedSelect
+                id="tw-pp-from-year"
+                dataAttr="data-pp"
+                dataName="fromYear"
+                ariaLabel={labels.ppFromLabel}
+                value={String(defaultFromYear)}
+                options={yearOptions}
+                align="left"
+              />
+              <AnimatedSelect
+                dataAttr="data-pp"
+                dataName="fromMonth"
+                ariaLabel="From month"
+                value={String(defaultFromMonth)}
+                options={fullMonthOptions}
+                align="right"
+              />
+            </div>
+          </div>
+
+          <div class="input-group">
+            <div class="to-header-row">
+              <label for="tw-pp-to-year" data-inf-i18n="ppToLabel">{labels.ppToLabel}</label>
+              <button type="button" class="swap-btn" data-pp="swap" title={labels.ppSwapTitle} aria-label={labels.ppSwapTitle}>
+                <svg class="swap-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4" />
+                </svg>
+              </button>
+            </div>
+            <div class="period-select-grid">
+              <AnimatedSelect
+                id="tw-pp-to-year"
+                dataAttr="data-pp"
+                dataName="toYear"
+                ariaLabel={labels.ppToLabel}
+                value={String(defaultToYear)}
+                options={yearOptions}
+                align="left"
+              />
+              <AnimatedSelect
+                dataAttr="data-pp"
+                dataName="toMonth"
+                ariaLabel="Target month"
+                value={String(defaultToMonth)}
+                options={latestYearMonthOptions}
+                align="right"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="preset-block">
+          <span class="preset-label" data-inf-i18n="ppPresetLabel">{labels.ppPresetLabel}</span>
+          <div class="quick-row quick-row-2">
+            <button type="button" class="quick-chip" data-pp-preset="2021:11:2026:11" data-inf-i18n="ppPreset5y">{labels.ppPreset5y}</button>
+            <button type="button" class="quick-chip" data-pp-preset="2016:11:2026:11" data-inf-i18n="ppPreset10y">{labels.ppPreset10y}</button>
+            <button type="button" class="quick-chip" data-pp-preset="2015:annual:2026:11" data-inf-i18n="ppPreset2015">{labels.ppPreset2015}</button>
+            <button type="button" class="quick-chip" data-pp-preset="2000:annual:2026:11" data-inf-i18n="ppPreset2000">{labels.ppPreset2000}</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Stacked Hero Card + CPI Details Table -->
+      <div class="output-stack">
+        <div class="card hero-card">
+          <div class="hero-kicker" data-inf-i18n="ppResultEyebrow">{labels.ppResultEyebrow}</div>
+          <div class="hero-figure" data-inf-out="ppEquivalent">
+            {formatTwdExact(initPower.equivalentAmount, { decimals: 0 })}
+          </div>
+
+          <div class="mini-metrics" style="margin-top: 20px;">
+            <div class="mini-box">
+              <span data-inf-i18n="ppStatCumulative">{labels.ppStatCumulative}</span>
+              <strong class="is-warn" data-inf-out="ppCumulative">
+                {formatSignedPct(initPower.cumulativeInflationPct, 2)}
+              </strong>
+            </div>
+            <div class="mini-box">
+              <span data-inf-i18n="ppStatCagr">{labels.ppStatCagr}</span>
+              <strong data-inf-out="ppCagr">
+                {`${formatSignedPct(initPower.cagrPct, 2)} ${labels.ppPerYear}`}
+              </strong>
+            </div>
+            <div class="mini-box">
+              <span data-inf-i18n="ppStatSpan">{labels.ppStatSpan}</span>
+              <strong data-inf-out="ppSpan">
+                {formatTwYearsSpan(lang, initPower.yearsElapsed)}
+              </strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="card table-card">
+          <table class="cpi-table">
+            <tbody>
+              <tr>
+                <td data-inf-out="ppFromLabel">{`${labels.ppCpiFrom} (${initPower.from.key})`}</td>
+                <td class="t-num" data-inf-out="ppFromCpi">{initPower.from.cpi.toFixed(2)}</td>
+              </tr>
+              <tr>
+                <td data-inf-out="ppToLabel">{`${labels.ppCpiTo} (${initPower.to.key})`}</td>
+                <td class="t-num" data-inf-out="ppToCpi">{initPower.to.cpi.toFixed(2)}</td>
+              </tr>
+              <tr class="t-strong">
+                <td data-inf-i18n="ppCpiRatio">{labels.ppCpiRatio}</td>
+                <td class="t-num" data-inf-out="ppRatio">{`×${initPower.cpiRatio.toFixed(4)}`}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full-Width Purchasing Power SVG Chart Card -->
+    <div class="card chart-card">
+      <div class="chart-header">
+        <h2 class="chart-title" data-inf-i18n="ppChartTitle">{labels.ppChartTitle}</h2>
+        <span class="hover-pill" data-pp="hoverReadout">
+          {labels.ppChartHoverHint}
+        </span>
+      </div>
+
+      <div class="svg-wrap">
+        <svg
+          class="inf-svg"
+          data-pp="svg"
+          viewBox={`0 0 ${initPowerChart.vbW} ${initPowerChart.vbH}`}
+          role="img"
+          aria-label={labels.ppChartTitle}
+        >
+          <defs>
+            <linearGradient id={ppGradId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--warn)" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="var(--warn)" stop-opacity="0.01" />
+            </linearGradient>
+          </defs>
+          {initPowerChart.yTicks.map((t) => (
+            <g>
+              <line class="inf-grid" x1={initPowerChart.padL} y1={t.y} x2={initPowerChart.vbW - initPowerChart.padR} y2={t.y} />
+              <text class="inf-axis-label" x={initPowerChart.padL - 8} y={t.y + 3.5} text-anchor="end">{t.label}</text>
+            </g>
+          ))}
+          <line class="inf-baseline" x1={initPowerChart.padL} y1={initPowerChart.baselineY} x2={initPowerChart.vbW - initPowerChart.padR} y2={initPowerChart.baselineY} />
+          {initPowerChart.areaPath && <path class="inf-area" d={initPowerChart.areaPath} fill={`url(#${ppGradId})`} />}
+          <path class="inf-line" d={initPowerChart.linePath} />
+          <circle class="inf-start-dot" cx={initPowerChart.first.x} cy={initPowerChart.first.y} r="3.2" />
+          <text class="inf-point-label is-start" x={initPowerChart.first.x + 4} y={Math.max(15, initPowerChart.first.y - 10)} text-anchor="start">
+            {initPowerChart.first.formatted}
+          </text>
+          <circle class="inf-dot-halo" cx={initPowerChart.last.x} cy={initPowerChart.last.y} r="6.5" />
+          <circle class="inf-dot" cx={initPowerChart.last.x} cy={initPowerChart.last.y} r="3.6" />
+          <text class="inf-point-label is-end" x={initPowerChart.last.x} y={Math.max(15, initPowerChart.last.y - 11)} text-anchor="end">
+            {initPowerChart.last.formatted}
+          </text>
+          {initPowerChart.xTicks.map((t) => (
+            <text class="inf-axis-label" x={t.x} y={initPowerChart.vbH - 7} text-anchor={t.anchor}>{t.label}</text>
+          ))}
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB B: Nominal vs. Real Salary Check -->
+  <section class="inf-panel" data-inf-panel="wage" role="tabpanel" hidden>
+    <div class="inf-bento">
+      <!-- Left: Controls Card -->
+      <div class="card controls-card">
+        <div class="input-group">
+          <div class="label-row">
+            <label for="tw-rw-past-salary" data-inf-i18n="rwPastSalaryLabel">{labels.rwPastSalaryLabel}</label>
+            <span class="unit-tag" data-inf-i18n="unitYear">{labels.unitYear}</span>
+          </div>
+          <div class="big-input-wrap">
+            <span class="big-currency">$</span>
+            <input
+              id="tw-rw-past-salary"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              spellcheck="false"
+              value={formatNumberWithCommas(defaultPastSalary)}
+              data-rw="pastSalary"
+            />
+          </div>
+          <div class="period-select-grid" style="margin-top: 8px;">
+            <AnimatedSelect
+              dataAttr="data-rw"
+              dataName="pastYear"
+              ariaLabel={labels.rwPastPeriodLabel}
+              value={String(defaultFromYear)}
+              options={yearOptions}
+              align="left"
+            />
+            <AnimatedSelect
+              dataAttr="data-rw"
+              dataName="pastMonth"
+              ariaLabel="Past month"
+              value={String(defaultFromMonth)}
+              options={fullMonthOptions}
+              align="right"
+            />
+          </div>
+        </div>
+
+        <div class="divider-line"></div>
+
+        <div class="input-group">
+          <div class="label-row">
+            <label for="tw-rw-curr-salary" data-inf-i18n="rwCurrSalaryLabel">{labels.rwCurrSalaryLabel}</label>
+            <span class="unit-tag" data-inf-i18n="unitYear">{labels.unitYear}</span>
+          </div>
+          <div class="big-input-wrap">
+            <span class="big-currency">$</span>
+            <input
+              id="tw-rw-curr-salary"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              spellcheck="false"
+              value={formatNumberWithCommas(defaultCurrSalary)}
+              data-rw="currSalary"
+            />
+          </div>
+          <div class="period-select-grid" style="margin-top: 8px;">
+            <AnimatedSelect
+              dataAttr="data-rw"
+              dataName="currYear"
+              ariaLabel={labels.rwCurrPeriodLabel}
+              value={String(defaultToYear)}
+              options={yearOptions}
+              align="left"
+            />
+            <AnimatedSelect
+              dataAttr="data-rw"
+              dataName="currMonth"
+              ariaLabel="Current month"
+              value={String(defaultToMonth)}
+              options={latestYearMonthOptions}
+              align="right"
+            />
+          </div>
+        </div>
+
+        <div class="preset-block">
+          <span class="preset-label" data-inf-i18n="rwPresetLabel">{labels.rwPresetLabel}</span>
+          <div class="quick-row quick-row-3">
+            <button type="button" class="quick-chip" data-rw-preset="3" data-inf-i18n="rwPreset3y">{labels.rwPreset3y}</button>
+            <button type="button" class="quick-chip" data-rw-preset="5" data-inf-i18n="rwPreset5y">{labels.rwPreset5y}</button>
+            <button type="button" class="quick-chip" data-rw-preset="10" data-inf-i18n="rwPreset10y">{labels.rwPreset10y}</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Verdict Stack -->
+      <div class="output-stack">
+        <div class="card hero-card">
+          <div class="hero-kicker" data-inf-i18n="rwResultEyebrow">{labels.rwResultEyebrow}</div>
+          <div
+            class={`hero-figure ${initWage.status === 'ahead' ? 'is-ahead' : initWage.status === 'behind' ? 'is-behind' : ''}`}
+            data-inf-out="rwRealPct"
+          >
+            {formatSignedPct(initWage.realChangePct, 2)}
+          </div>
+
+          <div class="mini-metrics" style="margin-top: 20px;">
+            <div class="mini-box">
+              <span data-inf-i18n="rwStatNominal">{labels.rwStatNominal}</span>
+              <strong data-inf-out="rwNominal">
+                {formatSignedPct(initWage.nominalChangePct, 2)}
+              </strong>
+            </div>
+            <div class="mini-box">
+              <span data-inf-i18n="rwStatInflation">{labels.rwStatInflation}</span>
+              <strong class="is-warn" data-inf-out="rwInflation">
+                {formatSignedPct(initWage.cumulativeInflationPct, 2)}
+              </strong>
+            </div>
+            <div class="mini-box">
+              <span data-inf-i18n="rwStatPastDollars">{labels.rwStatPastDollars}</span>
+              <strong data-inf-out="rwPastDollars">
+                {formatTwdWhole(initWage.currentSalaryInPastDollars)}
+              </strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Break-Even Callout Card -->
+        <div class="card breakeven-card">
+          <div class="hero-kicker" data-inf-i18n="rwBreakEvenPrefix">{labels.rwBreakEvenPrefix}</div>
+          <strong class="breakeven-amount" data-inf-out="rwBreakEven">
+            {formatTwdWhole(initWage.breakEvenSalary)}
+          </strong>
+          <div class="breakeven-foot">
+            <span class="breakeven-suffix" data-inf-i18n="rwBreakEvenSuffix">{labels.rwBreakEvenSuffix}</span>
+            <span class="breakeven-note" data-inf-out="rwBreakEvenNote">
+              {formatTwRealWageGapNote(lang, initWage)}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full-Width Real Wage Trajectory SVG Chart -->
+    <div class="card chart-card">
+      <div class="chart-header">
+        <h2 class="chart-title" data-inf-i18n="rwChartTitle">{labels.rwChartTitle}</h2>
+        <div class="chart-legend">
+          <span class="legend-item">
+            <span class="legend-dash"></span>
+            <span data-inf-i18n="rwLegendBreakEven">{labels.rwLegendBreakEven}</span>
+          </span>
+          <span class="legend-item">
+            <span class="legend-dot" data-rw="actualLegendDot" style={`background:${initWageAccent};`}></span>
+            <span data-inf-i18n="rwLegendActual">{labels.rwLegendActual}</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg
+          class="inf-svg"
+          data-rw="svg"
+          viewBox={`0 0 ${initWageChart.vbW} ${initWageChart.vbH}`}
+          role="img"
+          aria-label={labels.rwChartTitle}
+        >
+          <defs>
+            <linearGradient id={rwGradId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color={initWageAccent} stop-opacity="0.20" />
+              <stop offset="100%" stop-color={initWageAccent} stop-opacity="0.04" />
+            </linearGradient>
+          </defs>
+          {initWageChart.yTicks.map((t) => (
+            <g>
+              <line class="inf-grid" x1={initWageChart.padL} y1={t.y} x2={initWageChart.vbW - initWageChart.padR} y2={t.y} />
+              <text class="inf-axis-label" x={initWageChart.padL - 8} y={t.y + 3.5} text-anchor="end">{t.label}</text>
+            </g>
+          ))}
+          {initWageChart.diffAreaPath && <path d={initWageChart.diffAreaPath} fill={`url(#${rwGradId})`} />}
+          <path class="rw-line-breakeven" d={initWageChart.breakEvenLinePath} />
+          <path class="rw-line-actual" d={initWageChart.actualLinePath} style={`stroke:${initWageAccent};`} />
+          <circle class="inf-start-dot" cx={initWageChart.first.x} cy={initWageChart.first.yActual} r="3.2" />
+          <circle class="rw-dot-breakeven" cx={initWageChart.last.x} cy={initWageChart.last.yBreakEven} r="3.4" />
+          <circle cx={initWageChart.last.x} cy={initWageChart.last.yActual} r="6.5" fill={initWageAccent} fill-opacity="0.22" />
+          <circle cx={initWageChart.last.x} cy={initWageChart.last.yActual} r="3.6" fill={initWageAccent} stroke="var(--surface)" stroke-width="1.6" />
+          {initWageChart.xTicks.map((t) => (
+            <text class="inf-axis-label" x={t.x} y={initWageChart.vbH - 7} text-anchor={t.anchor}>{t.label}</text>
+          ))}
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      try {
+        var mode = new URLSearchParams(window.location.search).get('mode');
+        if (mode !== 'wage') return;
+        var root = document.currentScript && document.currentScript.parentElement;
+        if (!root) return;
+        root.setAttribute('data-inflation-hydrating', '1');
+        var tabs = root.querySelector('[data-inf-tablist]');
+        if (tabs) tabs.setAttribute('data-active-index', '1');
+        root.querySelectorAll('[data-inf-tab]').forEach(function (btn) {
+          var isWage = btn.getAttribute('data-inf-tab') === 'wage';
+          btn.classList.toggle('active', isWage);
+          btn.setAttribute('aria-selected', isWage ? 'true' : 'false');
+        });
+        root.querySelectorAll('[data-inf-panel]').forEach(function (panel) {
+          panel.hidden = panel.getAttribute('data-inf-panel') !== 'wage';
+        });
+      } catch (e) {}
+    })();
+  </script>
+</div>
+
+<script>
+  import { initTwInflationCalculators } from '../../lib/tw-ui/tw-inflation-controller.js';
+  initTwInflationCalculators();
+</script>
+
+<style>
+  .inf-workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .inf-tabs {
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 999px;
+    align-self: flex-start;
+  }
+
+  .inf-tab-thumb {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+    border-radius: 999px;
+    background: var(--pill-active-bg);
+    pointer-events: none;
+    z-index: 0;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .inf-tabs[data-active-index='1'] .inf-tab-thumb {
+    transform: translateX(100%);
+  }
+
+  [data-inflation-hydrating='1'] .inf-tab-thumb,
+  [data-inflation-hydrating='1'] .inf-tab-btn,
+  [data-inflation-hydrating='1'] .inf-panel {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .inf-tab-btn {
+    position: relative;
+    z-index: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    font-family: inherit;
+    letter-spacing: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 9px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    transition: color 0.18s ease;
+  }
+
+  .inf-tab-btn:hover:not(.active) {
+    color: var(--text);
+  }
+
+  .inf-tab-btn.active {
+    color: var(--pill-active-text);
+  }
+
+  .inf-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: infPanelIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes infPanelIn {
+    0% {
+      opacity: 0.45;
+      transform: translateY(3px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .inf-panel[hidden] {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .inf-tab-thumb {
+      transition: none;
+    }
+    .inf-panel {
+      animation: none;
+    }
+  }
+
+  .inf-bento {
+    display: grid;
+    grid-template-columns: 356px minmax(0, 1fr);
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 24px;
+    min-width: 0;
+  }
+
+  .controls-card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+
+  .label-row label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .unit-tag {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-3);
+    letter-spacing: 0.01em;
+  }
+
+  .big-input-wrap {
+    display: flex;
+    align-items: center;
+    background: var(--surface-2);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 11px 16px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .big-input-wrap:focus-within {
+    background: var(--surface-hover);
+    border-color: var(--card-border-strong);
+  }
+
+  .big-currency {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-3);
+    margin-right: 6px;
+    user-select: none;
+    flex-shrink: 0;
+  }
+
+  .big-input-wrap input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    min-width: 0;
+  }
+
+  .quick-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .quick-row-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .quick-row-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .quick-chip {
+    border: 1px solid var(--card-border);
+    background: transparent;
+    color: var(--text-2);
+    border-radius: 4px;
+    padding: 6px 4px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+
+  .quick-chip:hover {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--card-border-strong);
+  }
+
+  .period-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .to-header-row {
+    position: relative;
+    width: 100%;
+    height: 48px;
+    display: flex;
+    align-items: center;
+  }
+
+  .to-header-row label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+    line-height: 1;
+  }
+
+  .swap-btn {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: var(--surface-2);
+    color: var(--text-2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, transform 0.15s;
+  }
+
+  .swap-btn:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
+  .swap-btn:active {
+    transform: translate(-50%, -50%) scale(0.93);
+  }
+
+  .swap-icon {
+    display: block;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .swap-btn.is-flipped .swap-icon {
+    transform: rotate(180deg);
+  }
+
+  .period-select-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .preset-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--divider);
+  }
+
+  .preset-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+
+  .divider-line {
+    height: 1px;
+    background: var(--divider);
+  }
+
+  .output-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .output-stack > .card:last-child {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .hero-card {
+    padding: 26px 28px;
+  }
+
+  .hero-kicker {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .hero-figure {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: clamp(42px, 6vw, 60px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.06;
+    color: var(--accent);
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hero-figure.is-behind {
+    color: var(--danger);
+  }
+
+  .hero-figure.is-ahead {
+    color: var(--accent);
+  }
+
+  .mini-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .mini-box {
+    background: var(--surface-2);
+    border-radius: 6px;
+    padding: 15px 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .mini-box span {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+
+  .mini-box strong {
+    display: block;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: clamp(18px, 2.2vw, 21px);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mini-box strong.is-warn {
+    color: var(--warn);
+  }
+
+  .mini-box strong.is-positive {
+    color: var(--accent);
+  }
+
+  .table-card {
+    padding: 14px 24px;
+  }
+
+  .cpi-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  .cpi-table td {
+    padding: 12px 4px;
+    color: var(--text-2);
+    font-weight: 500;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .cpi-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .cpi-table td.t-num {
+    text-align: right;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-weight: 600;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cpi-table tr.t-strong td {
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  /* Break-Even Card (3-line hierarchy matching AU .breakeven-card) */
+  .breakeven-card {
+    display: flex;
+    flex-direction: column;
+    padding: 26px 28px;
+  }
+
+  .breakeven-amount {
+    display: block;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: clamp(42px, 6vw, 60px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.06;
+    color: var(--warn);
+    margin: 6px 0 8px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .breakeven-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .breakeven-suffix {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .breakeven-note {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chart-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+
+  .chart-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+
+  .hover-pill {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-2);
+    background: var(--surface-2);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chart-legend {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .legend-dash {
+    width: 14px;
+    height: 2px;
+    border-top: 2px dashed var(--warn);
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .svg-wrap {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .inf-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: pan-y;
+  }
+
+  .inf-svg :global(.inf-grid) {
+    stroke: var(--divider);
+    stroke-width: 1;
+  }
+
+  .inf-svg :global(.inf-baseline) {
+    stroke: var(--text-3);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+    stroke-opacity: 0.45;
+  }
+
+  .inf-svg :global(.inf-axis-label) {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 10.5px;
+    font-weight: 500;
+    fill: var(--text-3);
+  }
+
+  .inf-svg :global(.inf-line) {
+    fill: none;
+    stroke: var(--warn);
+    stroke-width: 2.2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .inf-svg :global(.inf-start-dot) {
+    fill: var(--text-2);
+    stroke: var(--surface);
+    stroke-width: 1.5;
+  }
+
+  .inf-svg :global(.inf-dot-halo) {
+    fill: var(--warn);
+    fill-opacity: 0.22;
+  }
+
+  .inf-svg :global(.inf-dot) {
+    fill: var(--warn);
+    stroke: var(--surface);
+    stroke-width: 1.6;
+  }
+
+  .inf-svg :global(.inf-point-label) {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .inf-svg :global(.inf-point-label.is-start) {
+    fill: var(--text-2);
+  }
+
+  .inf-svg :global(.inf-point-label.is-end) {
+    fill: var(--warn);
+  }
+
+  .inf-svg :global(.inf-hover-line) {
+    stroke: var(--text-3);
+    stroke-width: 1;
+    stroke-dasharray: 2 2;
+  }
+
+  .inf-svg :global(.inf-hover-dot) {
+    fill: var(--warn);
+    stroke: var(--surface);
+    stroke-width: 1.8;
+  }
+
+  .inf-svg :global(.rw-line-breakeven) {
+    fill: none;
+    stroke: var(--warn);
+    stroke-width: 1.8;
+    stroke-dasharray: 4 3;
+  }
+
+  .inf-svg :global(.rw-line-actual) {
+    fill: none;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+
+  .inf-svg :global(.rw-dot-breakeven) {
+    fill: var(--warn);
+    stroke: var(--surface);
+    stroke-width: 1.5;
+  }
+
+  .source-caption {
+    font-size: 12px;
+    color: var(--text-3);
+    line-height: 1.55;
+    margin: 2px 2px 0;
+  }
+
+  @media (max-width: 860px) {
+    .inf-bento {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .mini-metrics {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .card,
+    .hero-card {
+      padding: 20px 18px;
+    }
+    .inf-tabs {
+      width: 100%;
+    }
+  }
+</style>

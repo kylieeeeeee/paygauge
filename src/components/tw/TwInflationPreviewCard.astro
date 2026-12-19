@@ -1,0 +1,246 @@
+---
+import { buildTwFiveYearPreviewChartGeometry } from '../../lib/tw-ui/tw-inflation-charts.js';
+import { formatTwInflationPreviewCopy } from '../../lib/tw-ui/tw-inflation-i18n.js';
+import { localizePath } from '../../i18n/index.js';
+
+interface Props {
+  lang: string;
+  annualSalary: number;
+  labels: Record<string, string>;
+}
+
+const { lang, annualSalary, labels } = Astro.props;
+
+const chart = buildTwFiveYearPreviewChartGeometry(annualSalary);
+const copy = formatTwInflationPreviewCopy(lang, chart.trend);
+const roundedSalary = Math.round(Math.max(0, annualSalary || 0));
+const ctaHref = localizePath(
+  '/tw/inflation',
+  lang,
+  roundedSalary > 0 ? { salary: roundedSalary } : null
+);
+const gradId = `tw-inf-preview-grad-${lang}`;
+---
+
+<article class="card inf-card" data-tw-inflation-card>
+  <div class="ic-header">
+    <h3 class="ic-title" data-tw-i18n="inflationCardTitle">{labels.inflationCardTitle ?? copy.title}</h3>
+    <span class="ic-badge" data-tw-ic="badge">{copy.badge}</span>
+  </div>
+
+  <div class="ic-chart-wrap">
+    <svg
+      class="ic-svg"
+      data-tw-ic="svg"
+      viewBox={`0 0 ${chart.vbW} ${chart.vbH}`}
+      role="img"
+      aria-label={copy.title}
+    >
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--warn)" stop-opacity="0.24" />
+          <stop offset="100%" stop-color="var(--warn)" stop-opacity="0.01" />
+        </linearGradient>
+      </defs>
+
+      {chart.yTicks.map((t) => (
+        <g>
+          <line class="ic-grid" x1={chart.padL} y1={t.y} x2={chart.vbW - chart.padR} y2={t.y} />
+          <text class="ic-axis-label" x={chart.padL - 7} y={t.y + 3.5} text-anchor="end">{t.label}</text>
+        </g>
+      ))}
+
+      <line class="ic-baseline" x1={chart.padL} y1={chart.baselineY} x2={chart.vbW - chart.padR} y2={chart.baselineY} />
+      <path class="ic-area" d={chart.areaPath} fill={`url(#${gradId})`} />
+      <path class="ic-line" d={chart.linePath} />
+
+      {chart.points.slice(1, -1).map((p) => (
+        <circle class="ic-mid-dot" cx={p.x} cy={p.y} r="2.2" />
+      ))}
+
+      <circle class="ic-start-dot" cx={chart.first.x} cy={chart.first.y} r="2.8" />
+      <text class="ic-point-label is-start" x={chart.first.x} y={Math.max(13, chart.first.y - 12)} text-anchor="start">
+        {chart.first.formatted}
+      </text>
+
+      <circle class="ic-dot-halo" cx={chart.last.x} cy={chart.last.y} r="6" />
+      <circle class="ic-dot" cx={chart.last.x} cy={chart.last.y} r="3.2" />
+      <text class="ic-point-label is-end" x={chart.last.x} y={Math.max(14, chart.last.y - 10)} text-anchor="end">
+        {chart.last.formatted}
+      </text>
+
+      {chart.points.map((p, idx) => (
+        <text
+          class="ic-axis-label"
+          x={p.x}
+          y={chart.vbH - 6}
+          text-anchor={idx === 0 ? 'start' : idx === chart.points.length - 1 ? 'end' : 'middle'}
+        >
+          {p.yearLabel}
+        </text>
+      ))}
+    </svg>
+  </div>
+
+  <div class="ic-footer">
+    <a class="ic-cta" href={ctaHref} data-tw-ic="cta">
+      <span data-tw-i18n="inflationCardCta">{labels.inflationCardCta ?? copy.cta}</span>
+      <svg class="ic-cta-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </a>
+  </div>
+</article>
+
+<style>
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .ic-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .ic-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text);
+    min-width: 0;
+  }
+
+  .ic-badge {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--warn);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ic-chart-wrap {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .ic-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .ic-svg :global(.ic-grid) {
+    stroke: var(--divider);
+    stroke-width: 1;
+  }
+
+  .ic-svg :global(.ic-baseline) {
+    stroke: var(--text-3);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+    stroke-opacity: 0.45;
+  }
+
+  .ic-svg :global(.ic-axis-label) {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    fill: var(--text-3);
+  }
+
+  .ic-svg :global(.ic-line) {
+    fill: none;
+    stroke: var(--warn);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .ic-svg :global(.ic-mid-dot) {
+    fill: var(--surface);
+    stroke: var(--warn);
+    stroke-width: 1.4;
+  }
+
+  .ic-svg :global(.ic-start-dot) {
+    fill: var(--text-2);
+    stroke: var(--surface);
+    stroke-width: 1.4;
+  }
+
+  .ic-svg :global(.ic-dot-halo) {
+    fill: var(--warn);
+    fill-opacity: 0.22;
+  }
+
+  .ic-svg :global(.ic-dot) {
+    fill: var(--warn);
+    stroke: var(--surface);
+    stroke-width: 1.6;
+  }
+
+  .ic-svg :global(.ic-point-label) {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ic-svg :global(.ic-point-label.is-start) {
+    fill: var(--text-2);
+  }
+
+  .ic-svg :global(.ic-point-label.is-end) {
+    fill: var(--warn);
+  }
+
+  .ic-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 2px;
+  }
+
+  .ic-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-2);
+    padding: 2px 0;
+    transition: color 0.15s ease;
+  }
+
+  .ic-cta:hover {
+    color: var(--text);
+  }
+
+  .ic-cta:hover .ic-cta-arrow {
+    transform: translateX(2px);
+  }
+
+  .ic-cta-arrow {
+    display: block;
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+  }
+
+  @media (max-width: 560px) {
+    .card {
+      padding: 18px 18px;
+    }
+  }
+</style>

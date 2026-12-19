@@ -8,22 +8,22 @@ export const es = Object.freeze({
   brand: 'PayGauge',
 
   meta: Object.freeze({
-    homeTitle: 'Calculadora de Salario en Australia ({fyDisplay}) | Neto, Horas y Working Holiday | PayGauge',
+    homeTitle: 'Australia Calculadora de Salario Neto | PayGauge',
     homeDescription:
       'Calcula tu sueldo neto en Australia con las tasas ATO 2026–27 (tramo del 15%, pensión 12% Super), pago por hora, recargo casual del 25% y visa Working Holiday (417/462).',
-    salaryLongTailTitle: 'Salario de ${amount} después de impuestos en Australia ({fyDisplay}) | PayGauge',
+    salaryLongTailTitle: 'Australia Salario Neto de ${amount} | PayGauge',
     salaryLongTailDescription:
       'Con un salario anual de ${amount} AUD en Australia, tu sueldo neto estimado es de {netAnnual} al año ({netFortnightly} quincenales).',
-    inflationTitle: 'Calculadora de Inflación en Australia (IPC oficial ABS) | PayGauge',
+    inflationTitle: 'Australia Calculadora de Inflación y Salario Real | PayGauge',
     inflationDescription:
       'Convierte el poder adquisitivo en Australia con el IPC oficial del ABS (1948–2026) y comprueba si tu salario superó la inflación.',
-    taxRatesTitle: 'Tasas de Impuestos y Fórmulas en Australia (2020–21 a 2026–27) | PayGauge',
+    taxRatesTitle: 'Australia Tasas y Tramos Impositivos | PayGauge',
     taxRatesDescription:
       'Tramos oficiales del impuesto sobre la renta de la ATO (2020–21 a 2026–27) para residentes, Working Holiday (417/462) y no residentes, comparativa de reforma (Stage 3), impuesto de salud (Medicare Levy), MLS, LITO, pensión (Super) y umbrales HECS-HELP.',
-    taxAllocationTitle: 'A Dónde Van Tus Impuestos en Australia (Presupuesto Federal) | PayGauge',
+    taxAllocationTitle: 'Australia Destino de tus Impuestos | PayGauge',
     taxAllocationDescription:
       'Descubre cómo se distribuye tu impuesto sobre la renta en Australia entre las 14 partidas del Presupuesto Federal FY 2026–27 (Budget Paper No. 1, Statement 6, Table 6.3).',
-    incomePercentileTitle: 'Percentil de Ingresos en Australia (Distribución Salarial ABS) | PayGauge',
+    incomePercentileTitle: 'Australia Calculadora de Percentil de Ingresos | PayGauge',
     incomePercentileDescription:
       'Consulta tu percentil salarial entre los empleados en Australia (todos o tiempo completo) según los datos oficiales ABS 6337.0 de agosto 2025, mediana, promedio y umbrales P10–P99.',
     privacyTitle: 'Política de Privacidad | PayGauge',
@@ -38,12 +38,21 @@ export const es = Object.freeze({
     mcpTitle: 'Servidor MCP | PayGauge',
     mcpDescription:
       'Conecta Claude, ChatGPT o Cursor a las calculadoras de PayGauge de impuestos, inflación, presupuesto y percentil de ingresos de Australia vía MCP.',
-    twSalaryTitle: 'Calculadora de Salario e Impuestos en Taiwán ({year}) | PayGauge',
+    twSalaryTitle: 'Taiwán Calculadora de Salario Neto | PayGauge',
     twSalaryDescription:
       'Calcula tu salario neto en Taiwán con tablas oficiales de Seguro laboral, Seguro Nacional de Salud (NHI, cuota complementaria 2.11%), Pensión laboral (6%) e Impuesto a la renta o retención en la fuente de 183 días.',
-    twTaxRatesTitle: 'Tasas de Impuestos, Seguro Laboral y NHI en Taiwán (2026–2027) | PayGauge',
+    twTaxRatesTitle: 'Taiwán Tasas y Tramos Impositivos | PayGauge',
     twTaxRatesDescription:
       'Tramos oficiales del Impuesto a la renta en Taiwán (5%–40%), exención personal y deducción estándar, retención del 6%/18% para no residentes (<183 días), Seguro laboral, Seguro Nacional de Salud (NHI) y Pensión laboral (6%).',
+    twInflationTitle: 'Taiwán Calculadora de Inflación y Salario Real | PayGauge',
+    twInflationDescription:
+      'Convierte el poder adquisitivo entre 1981 y 2026 con datos oficiales del IPC / CPI de la DGBAS y comprueba si tu salario nominal superó la inflación en Taiwán.',
+    twTaxAllocationTitle: 'Taiwán Destino de tus Impuestos | PayGauge',
+    twTaxAllocationDescription:
+      'Descubre cómo se distribuye tu Impuesto a la renta en Taiwán entre las 9 funciones del Presupuesto General del Gobierno Central (datos oficiales DGBAS 2001–2027).',
+    twIncomePercentileTitle: 'Taiwán Calculadora de Percentil de Ingresos | PayGauge',
+    twIncomePercentileDescription:
+      'Consulta tu percentil salarial entre los empleados industriales y de servicios en Taiwán (todos o tiempo completo local) según deciles oficiales DGBAS 2025 y umbrales P10–P99.',
   }),
 
   nav: Object.freeze({
@@ -78,6 +87,12 @@ export const es = Object.freeze({
       'Basado en tablas oficiales de BLI, NHIA y MOF de Taiwán (2026–2027), incl. cuota complementaria NHI 2.11% y regla de 183 días. Excluye seguro de accidentes laborales del empleador. Solo referencia.',
     twTaxRates:
       'Fuente: tablas oficiales de MOF, BLI y NHIA de Taiwán (2026–2027). Solo referencia.',
+    twInflation:
+      'Fuente: Dirección General de Presupuesto, Contabilidad y Estadísticas (DGBAS) Índice de Precios al Consumidor (IPC / CPI), ene 1981 – nov 2026 (base: 2021 = 100). Solo referencia.',
+    twTaxAllocation:
+      'Fuente: DGBAS Presupuesto General del Gobierno Central — Gastos anuales por función (2001–2027; excluye presupuestos suplementarios y especiales) y tablas MOF. Solo referencia.',
+    twIncomePercentile:
+      'Fuente: DGBAS 2025 (ROC 114) Mediana y distribución salarial anual de empleados. Interpolación lineal por tramos en deciles D1–D9 con cola derecha Pareto (máx. 99.9%).',
     legal: Object.freeze({
       about: 'Acerca de',
       privacy: 'Privacidad',
@@ -121,14 +136,14 @@ export const es = Object.freeze({
     effective: 'Tasa efectiva',
     barNet: 'Neto',
     barTax: 'Impuesto',
-    barMed: 'Medicare',
+    barMed: 'Gravamen Asistencia Sanitaria',
     colItem: 'Concepto',
     colYear: 'Año',
     colMonth: 'Mes',
     colFortnight: 'Quincena',
     colWeek: 'Semana',
     rowGross: 'Salario bruto',
-    rowSacrifice: 'Aporte voluntario (Salary Sacrifice)',
+    rowSacrifice: 'Sacrificio de Salario',
     rowTax: 'Impuesto sobre la renta',
     rowMedicare: 'Gravamen Asistencia Sanitaria (Medicare)',
     rowMls: 'Recargo del gravamen (MLS)',
@@ -147,6 +162,7 @@ export const es = Object.freeze({
     advSacrifice: 'Sacrificio de Salario a Super',
     advMaxConcessional: 'Completar el tope anual concesional de Super',
     advUnitYear: 'AUD / año',
+    advUnitHour: 'AUD / h',
     advNoSuper: 'Sin aporte obligatorio de Super',
     advNoSuperHint: 'Trabajador independiente (ABN) ($0 Super del empleador)',
     advCustomSuper: 'Tasa personalizada de Super',
@@ -195,7 +211,7 @@ export const es = Object.freeze({
     donutCenterLabel: 'Paquete total',
     donutNet: 'Salario neto',
     donutTax: 'Impuestos',
-    donutSuper: 'Total Super',
+    donutSuper: 'Fondos de pensiones (Super)',
     donutCapRemLabel: 'Cupo restante de Super',
     donutCapExcessLabel: 'Exceso sobre el tope',
     superEmpLabel: 'Aporte empleador (SG)',

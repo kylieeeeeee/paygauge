@@ -13,6 +13,16 @@ import {
   resolveIncomeTaxSchedule,
   resolveNhiSchedule,
 } from './tw-tax.js';
+import {
+  TW_HISTORICAL_TAX_SCHEDULES,
+  calculateHistoricalTwIncomeTax,
+  getHistoricalTwTaxSchedule,
+  normalizeHistoricalTwTaxYear,
+} from './tw-historical-tax-data.js';
+import {
+  buildRoundedStepPath,
+  resolveNonOverlappingXTicks,
+} from '../charts/tax-step-chart-animator.js';
 
 export const DEFAULT_TW_MONTHLY_SALARY = 60000;
 export const DEFAULT_TW_TAX_RATES_SALARY = 1200000;
@@ -35,13 +45,13 @@ export function formatCompactTwd(n) {
   const num = Number(n) || 0;
   const abs = Math.abs(num);
   if (abs >= 1000000) {
-    return 'NT$' + Number((num / 1000000).toFixed(2)) + 'M';
+    return '$' + Number((num / 1000000).toFixed(2)) + 'M';
   }
   if (abs >= 1000) {
     const k = num / 1000;
-    return 'NT$' + (Number.isInteger(k) ? k : Number(k.toFixed(1))) + 'k';
+    return '$' + (Number.isInteger(k) ? k : Number(k.toFixed(1))) + 'k';
   }
-  return 'NT$' + Math.round(num).toLocaleString('zh-TW');
+  return '$' + Math.round(num).toLocaleString('zh-TW');
 }
 
 export function normalizeTwResidency(residency) {
@@ -54,10 +64,32 @@ export function normalizeTwSalary(salary) {
   return Math.round(n);
 }
 
-export function getTwDefaultChartDomain(residency = 'resident') {
-  return normalizeTwResidency(residency) === 'nonResident'
-    ? TW_NON_RESIDENT_DEFAULT_DOMAIN
-    : TW_RESIDENT_DEFAULT_DOMAIN;
+export function isTwFullSocialInsuranceYear(year) {
+  return SUPPORTED_TW_TAX_YEARS.includes(String(year));
+}
+
+export function normalizeTwTaxRatesYear(year = DEFAULT_TW_TAX_YEAR) {
+  try {
+    return normalizeHistoricalTwTaxYear(year);
+  } catch {
+    return DEFAULT_TW_TAX_YEAR;
+  }
+}
+
+export function getTwDefaultChartDomain(residency = 'resident', brackets = null) {
+  if (normalizeTwResidency(residency) === 'nonResident') {
+    return TW_NON_RESIDENT_DEFAULT_DOMAIN;
+  }
+  if (Array.isArray(brackets) && brackets.length > 0) {
+    const topThreshold = brackets[brackets.length - 1]?.threshold ?? 0;
+    if (topThreshold >= 9000000) {
+      return Math.ceil((topThreshold * 1.25) / 500000) * 500000;
+    }
+    if (topThreshold > 0 && topThreshold < 4800000) {
+      return Math.max(4000000, Math.ceil((topThreshold * 1.32) / 500000) * 500000);
+    }
+  }
+  return TW_RESIDENT_DEFAULT_DOMAIN;
 }
 
 export function getTwSliderMaxForSalary(salary, defaultMax = TW_CALC_SLIDER_DEFAULT_MAX) {
@@ -144,10 +176,12 @@ export function getTwTotalPackageBreakdown(res) {
  * - Non-Resident: 6% up to 12 * 1.5x minimum wage, then 18%.
  */
 export function buildGrossBracketsSchedule(year = DEFAULT_TW_TAX_YEAR, residency = 'resident', extraDeductions = 0) {
-  const table = getTwTaxTable(year);
-  const resType = normalizeTwResidency(residency);
+  const cleanYear = normalizeTwTaxRatesYear(year);
+  const fullSocialYear = isTwFullSocialInsuranceYear(cleanYear);
+  const resType = fullSocialYear ? normalizeTwResidency(residency) : 'resident';
 
   if (resType === 'nonResident') {
+    const table = getTwTaxTable(cleanYear);
     const annualThreshold = table.nonResidentWithholding.threshold * 12;
     return [
       {
@@ -171,7 +205,9 @@ export function buildGrossBracketsSchedule(year = DEFAULT_TW_TAX_YEAR, residency
     ];
   }
 
-  const { schedule } = resolveIncomeTaxSchedule(table);
+  const schedule = fullSocialYear
+    ? resolveIncomeTaxSchedule(getTwTaxTable(cleanYear)).schedule
+    : getHistoricalTwTaxSchedule(cleanYear);
   const baseAllowance =
     schedule.exemption.general +
     schedule.standardDeduction.single +
@@ -242,16 +278,102 @@ export function getTwMarginalBracketInfo(annualGross, year = DEFAULT_TW_TAX_YEAR
 }
 
 /**
- * Compute full tax rate snapshot for /tw/tax-rates (mirrors AU's getTaxRatesSnapshot).
+ * Compute full tax rate snapshot for /tw/tax-rates across all 38 years (1990–2027).
+ * - 2026 & 2027: Full Individual Income Tax + Labor Insurance / NHI / Labor Pension tables.
+ * - 1990–2025: Historical Individual Income Tax schedules (exemptions, deductions, 5- or 6-tier brackets),
+ *   strictly marking social insurance tables as 2026–2027 only.
  */
 export function getTwTaxRatesSnapshot({
   salary = DEFAULT_TW_TAX_RATES_SALARY,
   year = DEFAULT_TW_TAX_YEAR,
   residency = 'resident',
 } = {}) {
-  const cleanYear = normalizeTwTaxYear(year);
-  const resType = normalizeTwResidency(residency);
+  const cleanYear = normalizeTwTaxRatesYear(year);
+  const fullSocialYear = isTwFullSocialInsuranceYear(cleanYear);
+  const resType = fullSocialYear ? normalizeTwResidency(residency) : 'resident';
   const cleanSalary = normalizeTwSalary(salary);
+
+  if (!fullSocialYear) {
+    const taxSchedule = getHistoricalTwTaxSchedule(cleanYear);
+    const histCalc = calculateHistoricalTwIncomeTax(cleanSalary, cleanYear);
+    const bracketInfo = getTwMarginalBracketInfo(cleanSalary, cleanYear, 'resident');
+    const netTaxable = histCalc.netTaxableIncome;
+
+    const bracketRows = taxSchedule.brackets.map((b, index) => {
+      const isCurrent =
+        cleanSalary > 0 &&
+        netTaxable > 0 &&
+        netTaxable >= b.min &&
+        (b.max === null || netTaxable <= b.max);
+      return {
+        index,
+        level: b.level,
+        min: b.min,
+        max: b.max,
+        rate: b.rate,
+        ratePct: formatTwRatePct(b.rate),
+        progressiveDifference: b.progressiveDifference,
+        isCurrent,
+        isNonResident: false,
+      };
+    });
+
+    const applicable = Object.freeze({
+      progressiveTaxBrackets: true,
+      exemptionsAndDeductions: true,
+      nonResidentWithholding: false,
+      laborInsurance: false,
+      employmentInsuranceToggle: false,
+      nhiStandard: false,
+      nhiSupplementary: false,
+      laborPension: false,
+      voluntaryPensionTaxSaving: false,
+      taxRatesCardLayout: 'historical-2col',
+    });
+
+    return {
+      salary: cleanSalary,
+      year: cleanYear,
+      rocYear: taxSchedule.rocYear,
+      residency: 'resident',
+      isHistoricalOnly: true,
+      regime: taxSchedule.regime,
+      table: null,
+      taxSchedule,
+      nhiSchedule: null,
+      calc: {
+        year: cleanYear,
+        rocYear: taxSchedule.rocYear,
+        residency: 'resident',
+        applicable,
+        effectiveTaxRate: histCalc.effectiveTaxRatePct,
+        marginalTaxRate: histCalc.marginalTaxRate,
+        annual: {
+          gross: cleanSalary,
+          incomeTax: histCalc.incomeTax,
+          netPay: histCalc.afterTaxSalaryBeforeSocialInsurance,
+        },
+        tax: {
+          netTaxableIncome: histCalc.netTaxableIncome,
+          bracketLevel: histCalc.bracketLevel,
+          marginalTaxRatePercent: histCalc.marginalTaxRatePct,
+        },
+      },
+      applicable,
+      bracketInfo,
+      bracketRows,
+      marginalRate: histCalc.marginalTaxRate,
+      marginalPct: formatTwRatePct(histCalc.marginalTaxRate),
+      effectiveIncomeTaxRate: histCalc.effectiveTaxRatePct,
+      provisionalNoteActive: false,
+      taxProvisional: false,
+      taxSourceYear: cleanYear,
+      nhiProvisional: false,
+      nhiSourceYear: null,
+      sources: TW_SOURCES,
+    };
+  }
+
   const table = getTwTaxTable(cleanYear);
   const { schedule: taxSchedule, isProvisionalFallback: taxProvisional, sourceYear: taxSourceYear } =
     resolveIncomeTaxSchedule(table);
@@ -327,10 +449,13 @@ export function getTwTaxRatesSnapshot({
     year: cleanYear,
     rocYear: table.rocYear,
     residency: resType,
+    isHistoricalOnly: false,
+    regime: TW_HISTORICAL_TAX_SCHEDULES[cleanYear]?.regime ?? '5-tier-5to40',
     table,
     taxSchedule,
     nhiSchedule,
     calc,
+    applicable: calc.applicable,
     bracketInfo,
     bracketRows,
     marginalRate: calc.marginalTaxRate,
@@ -343,44 +468,6 @@ export function getTwTaxRatesSnapshot({
     nhiSourceYear,
     sources: TW_SOURCES,
   };
-}
-
-function buildRoundedStepPath(rawPts, radius = 4) {
-  const pts = [];
-  for (const p of rawPts) {
-    const prev = pts[pts.length - 1];
-    if (!prev || Math.abs(prev[0] - p[0]) > 0.01 || Math.abs(prev[1] - p[1]) > 0.01) {
-      pts.push(p);
-    }
-  }
-  if (pts.length === 0) return '';
-  if (pts.length === 1) return `M ${pts[0][0]} ${pts[0][1]}`;
-
-  const cmds = [`M ${pts[0][0]} ${pts[0][1]}`];
-  for (let i = 1; i < pts.length - 1; i++) {
-    const prev = pts[i - 1];
-    const curr = pts[i];
-    const next = pts[i + 1];
-    const dx1 = curr[0] - prev[0];
-    const dy1 = curr[1] - prev[1];
-    const len1 = Math.hypot(dx1, dy1);
-    const dx2 = next[0] - curr[0];
-    const dy2 = next[1] - curr[1];
-    const len2 = Math.hypot(dx2, dy2);
-    const r = Math.min(radius, len1 / 2, len2 / 2);
-    if (r < 0.25) {
-      cmds.push(`L ${curr[0]} ${curr[1]}`);
-      continue;
-    }
-    const sx = round2(curr[0] - (dx1 / len1) * r);
-    const sy = round2(curr[1] - (dy1 / len1) * r);
-    const ex = round2(curr[0] + (dx2 / len2) * r);
-    const ey = round2(curr[1] + (dy2 / len2) * r);
-    cmds.push(`L ${sx} ${sy} Q ${curr[0]} ${curr[1]} ${ex} ${ey}`);
-  }
-  const last = pts[pts.length - 1];
-  cmds.push(`L ${last[0]} ${last[1]}`);
-  return cmds.join(' ');
 }
 
 /**
@@ -407,8 +494,9 @@ export function buildTwPreviewTaxStepChartGeometry(
   const plotW = vbW - padL - padR;
   const plotH = vbH - padT - padB;
 
-  const xMax = resType === 'nonResident' ? 1200000 : 6500000;
-  const yMax = resType === 'nonResident' ? 0.25 : 0.45;
+  const xMax = resType === 'nonResident' ? TW_NON_RESIDENT_DEFAULT_DOMAIN : TW_RESIDENT_DEFAULT_DOMAIN;
+  const topRate = brackets[brackets.length - 1]?.rate ?? 0.4;
+  const yMax = resType === 'nonResident' ? 0.25 : topRate >= 0.45 ? 0.50 : 0.45;
 
   const xOf = (val) => round2(padL + (Math.min(Math.max(val, 0), xMax) / xMax) * plotW);
   const yOf = (rate) => round2(padT + plotH - (Math.min(Math.max(rate, 0), yMax) / yMax) * plotH);
@@ -449,17 +537,21 @@ export function buildTwPreviewTaxStepChartGeometry(
   const userX = fillToEnd ? xOf(xMax) : xOf(income);
   const userY = yOf(current.rate);
 
-  const yTicks = (resType === 'nonResident' ? [0, 0.06, 0.12, 0.18] : [0, 0.15, 0.30, 0.40]).map(
-    (rate) => ({
-      rate,
-      label: `${Math.round(rate * 100)}%`,
-      y: yOf(rate),
-    })
-  );
+  const yTicks = (
+    resType === 'nonResident'
+      ? [0, 0.06, 0.12, 0.18]
+      : topRate >= 0.45
+        ? [0, 0.15, 0.30, 0.45]
+        : [0, 0.15, 0.30, 0.40]
+  ).map((rate) => ({
+    rate,
+    label: `${Math.round(rate * 100)}%`,
+    y: yOf(rate),
+  }));
 
 function formatShortAxisTwd(n) {
   const num = Number(n) || 0;
-  if (num === 0) return 'NT$0';
+  if (num === 0) return '$0';
   const abs = Math.abs(num);
   if (abs >= 1000000) {
     return '$' + Number((num / 1000000).toFixed(1)) + 'M';
@@ -471,21 +563,21 @@ function formatShortAxisTwd(n) {
 }
 
   const rawXValues = [0, ...brackets.map((b) => b.threshold).filter((t) => t > 0 && t < xMax)];
-  const xTicks = [];
-  for (const val of rawXValues) {
+  const rawXTicks = rawXValues.map((val) => {
     const x = xOf(val);
-    const minGap = xTicks.length === 1 ? 64 : 62;
-    if (xTicks.length === 0 || x - xTicks[xTicks.length - 1].x >= minGap) {
-      const anchor =
-        val === 0 ? 'start' : x > vbW - padR - 26 ? 'end' : 'middle';
-      xTicks.push({
-        value: val,
-        label: formatShortAxisTwd(val),
-        x,
-        anchor,
-      });
-    }
-  }
+    const anchor = val === 0 ? 'start' : x > vbW - padR - 26 ? 'end' : 'middle';
+    return {
+      value: val,
+      label: formatShortAxisTwd(val),
+      x,
+      anchor,
+    };
+  });
+  const xTicks = resolveNonOverlappingXTicks(rawXTicks, {
+    minMidGap: 62,
+    minRightGap: 72,
+    preserveRightmost: rawXTicks.length > 1,
+  });
 
   return {
     vbW,
@@ -535,13 +627,14 @@ export function buildTwTaxRatesStepChartGeometry({
   const plotW = vbW - padL - padR;
   const plotH = vbH - padT - padB;
 
-  const defaultDomain = getTwDefaultChartDomain(resType);
+  const defaultDomain = getTwDefaultChartDomain(resType, brackets);
   const autoXMax = getTwSliderMaxForSalary(income, defaultDomain);
   const xMax =
     Number.isFinite(xMaxOverride) && xMaxOverride >= defaultDomain
       ? xMaxOverride
       : autoXMax;
-  const yMax = resType === 'nonResident' ? 0.25 : 0.45;
+  const topRate = brackets[brackets.length - 1]?.rate ?? 0.4;
+  const yMax = resType === 'nonResident' ? 0.25 : topRate >= 0.45 ? 0.50 : 0.45;
 
   const xOf = (val) => round2(padL + (Math.min(Math.max(val, 0), xMax) / xMax) * plotW);
   const yOf = (rate) => round2(padT + plotH - (Math.min(Math.max(rate, 0), yMax) / yMax) * plotH);
@@ -613,14 +706,8 @@ export function buildTwTaxRatesStepChartGeometry({
     for (const amt of sortedSamples) {
       let effRate = 0;
       if (amt > 0) {
-        const sampleRes = calculateTwSalary({
-          year: snapshot.year,
-          inputMode: 'annual',
-          annualSalary: amt,
-          guaranteedMonths: 12,
-          residency: 'resident',
-        });
-        effRate = sampleRes.annual.incomeTax / amt;
+        const sampleRes = calculateHistoricalTwIncomeTax(amt, snapshot.year);
+        effRate = sampleRes.effectiveTaxRate;
       }
       effPts.push([xOf(amt), yOf(effRate)]);
     }
@@ -641,46 +728,39 @@ export function buildTwTaxRatesStepChartGeometry({
   const showDropLine = hasUserMarker && !fillToEnd;
   const clipWidth = !hasUserMarker ? 0 : fillToEnd ? vbW : userX;
 
-  const yTicks = (resType === 'nonResident' ? [0, 0.06, 0.12, 0.18] : [0, 0.15, 0.30, 0.40]).map(
-    (rate) => ({
-      rate,
-      label: `${Math.round(rate * 100)}%`,
-      y: yOf(rate),
-    })
-  );
+  const yTicks = (
+    resType === 'nonResident'
+      ? [0, 0.06, 0.12, 0.18]
+      : topRate >= 0.45
+        ? [0, 0.15, 0.30, 0.45]
+        : [0, 0.15, 0.30, 0.40]
+  ).map((rate) => ({
+    rate,
+    label: `${Math.round(rate * 100)}%`,
+    y: yOf(rate),
+  }));
 
   const rawXValues = [
     0,
     ...brackets.map((b) => b.threshold).filter((t) => t > 0 && t < xMax),
     xMax,
   ];
-  const xTicks = [];
-  for (let i = 0; i < rawXValues.length; i++) {
-    const val = rawXValues[i];
+  const rawXTicks = rawXValues.map((val, idx) => {
     const x = xOf(val);
-    const isLast = i === rawXValues.length - 1;
-    if (xTicks.length === 0) {
-      xTicks.push({ value: val, label: 'NT$0', x, anchor: 'start' });
-      continue;
-    }
-    const prev = xTicks[xTicks.length - 1];
-    const minGap = isLast ? 56 : 52;
-    if (x - prev.x >= minGap) {
-      xTicks.push({
-        value: val,
-        label: isLast ? `${formatCompactTwd(val)}+` : formatCompactTwd(val),
-        x,
-        anchor: isLast ? 'end' : 'middle',
-      });
-    } else if (isLast && xTicks.length > 1) {
-      xTicks[xTicks.length - 1] = {
-        value: val,
-        label: `${formatCompactTwd(val)}+`,
-        x,
-        anchor: 'end',
-      };
-    }
-  }
+    const isFirst = idx === 0;
+    const isLast = idx === rawXValues.length - 1;
+    return {
+      value: val,
+      label: isFirst ? '$0' : isLast ? `${formatCompactTwd(val)}+` : formatCompactTwd(val),
+      x,
+      anchor: isFirst ? 'start' : isLast ? 'end' : 'middle',
+    };
+  });
+  const xTicks = resolveNonOverlappingXTicks(rawXTicks, {
+    minMidGap: 62,
+    minRightGap: 86,
+    preserveRightmost: true,
+  });
 
   const userLabelAnchor =
     userX > vbW - 145 ? 'end' : userX < padL + 110 ? 'start' : 'middle';
