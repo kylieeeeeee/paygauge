@@ -127,11 +127,19 @@ function initTwIncomePercentileTool(root) {
     sliderEl.style.setProperty('--range-pct', `${pct.toFixed(2)}%`);
     if (sliderValEl) sliderValEl.textContent = formatTwdWhole(val);
     if (sliderTicksEl) {
+      const fmtTick = (v) => {
+        if (v <= 0) return '$0';
+        if (v >= 1_000_000) {
+          const rounded = Math.round((v / 1_000_000) * 10) / 10;
+          return `$${Number.isInteger(rounded) ? rounded : rounded.toFixed(1)}M`;
+        }
+        return `$${Math.round(v / 1000)}k`;
+      };
       sliderTicksEl.innerHTML =
         `<span>$0</span>` +
-        `<span>$${(sliderMax / 3 / 1000000).toFixed(1)}M</span>` +
-        `<span>$${((sliderMax * 2) / 3 / 1000000).toFixed(1)}M</span>` +
-        `<span>$${(sliderMax / 1000000).toFixed(1)}M</span>`;
+        `<span>${fmtTick(sliderMax / 3)}</span>` +
+        `<span>${fmtTick((sliderMax * 2) / 3)}</span>` +
+        `<span>${fmtTick(sliderMax)}</span>`;
     }
   }
 

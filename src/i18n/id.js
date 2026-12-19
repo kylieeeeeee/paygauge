@@ -84,15 +84,15 @@ export const id = Object.freeze({
       'Sumber: ABS 6337.0 Employee Earnings (Agustus 2025, pekerja di Australia). Interpolasi linear bertahap per rentang mingguan $100 (ekor kanan Pareto), disetahunkan mingguan × 52 (selisih ~1% dari median survei).',
     legalPage: 'PayGauge — Kalkulator gaji dan pajak gratis yang mengutamakan privasi, berbasis data publik resmi.',
     twSalary:
-      'Berdasarkan tabel resmi BLI, NHIA & MOF Taiwan (2026–2027), termasuk premi tambahan NHI 2,11% & aturan pajak 183 hari. Tidak termasuk asuransi kecelakaan kerja pemberi kerja. Hanya estimasi.',
+      'Sumber: tabel resmi Biro Asuransi Tenaga Kerja (Kementerian Tenaga Kerja), Badan Asuransi Kesehatan Nasional (Kementerian Kesehatan & Kesejahteraan), dan Administrasi Perpajakan (Kementerian Keuangan) Taiwan (2026–2027 / ROC 115–116; termasuk premi tambahan NHI 2,11% & aturan pajak 183 hari; tidak termasuk asuransi kecelakaan kerja). Hanya referensi.',
     twTaxRates:
-      'Sumber: tabel resmi MOF, BLI & NHIA Taiwan (2026–2027). Hanya sebagai referensi.',
+      'Sumber: Administrasi Perpajakan (Kementerian Keuangan) Taiwan — lapisan tarif dan potongan pajak historis (1990–2027 / ROC 79–116), serta tabel resmi BLI dan NHIA (2026–2027 / ROC 115–116). Hanya referensi.',
     twInflation:
-      'Sumber: Direktorat Jenderal Anggaran, Akuntansi, dan Statistik (DGBAS) Indeks Harga Konsumen (IHK / CPI), Jan 1981 – Nov 2026 (dasar: 2021 = 100). Hanya referensi.',
+      'Sumber: Direktorat Jenderal Anggaran, Akuntansi, dan Statistik (DGBAS), Yuan Eksekutif Taiwan — Indeks Harga Konsumen (IHK / CPI), Jan 1981 – Nov 2026 (dasar: 2021 / ROC 110 = 100). Hanya referensi.',
     twTaxAllocation:
-      'Sumber: DGBAS Anggaran Umum Pemerintah Pusat — Belanja Tahunan Berdasarkan Fungsi (2001–2027; tidak termasuk anggaran tambahan & khusus) dan tarif MOF. Hanya referensi.',
+      'Sumber: DGBAS, Yuan Eksekutif Taiwan — Anggaran Umum Pemerintah Pusat, Belanja Tahunan Berdasarkan Fungsi (2001–2027 / ROC 90–116; tidak termasuk anggaran tambahan, khusus & transisi ROC 88 H2/89; 2027 adalah rancangan anggaran) dan rumus pajak MOF. Hanya referensi.',
     twIncomePercentile:
-      'Sumber: DGBAS 2025 (ROC 114) Statistik Median & Distribusi Gaji Tahunan Karyawan. Interpolasi linear bertahap pada desil D1–D9 dengan ekor kanan Pareto. Hanya referensi.',
+      'Sumber: DGBAS, Yuan Eksekutif Taiwan — Statistik Median & Distribusi Gaji Tahunan Karyawan 2025 (ROC 114). Interpolasi linear bertahap pada desil D1–D9 dan kuartil (Q1, Q3) dengan ekor kanan Pareto. Hanya referensi.',
     legal: Object.freeze({
       about: 'Tentang',
       privacy: 'Privasi',
@@ -506,6 +506,7 @@ export const id = Object.freeze({
 
   legal: Object.freeze({
     lastUpdatedLabel: 'Terakhir diperbarui: {lastUpdated}',
+    backLabel: 'Kembali',
     contactLabel: 'Email kontak',
     backToCalculator: 'Kembali ke Kalkulator Gaji',
     privacy: Object.freeze({

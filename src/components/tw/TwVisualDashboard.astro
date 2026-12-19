@@ -183,7 +183,7 @@ const dashPen = pkg.totalPension > 0 ? Math.max(1, lenPen - gap) : 0;
         <div class="band-header">
           <h2 class="dash-card-title" data-tw-i18n="pensionBandTitle">{labels.pensionBandTitle}</h2>
           <strong class="band-stat" data-dash="super-band-total">
-            {`${pkg.usedPct.toFixed(1)}%`}
+            {`${formatTwd(pkg.totalPension)} / ${formatTwd(pkg.combinedCap)} (${pkg.usedPct.toFixed(1)}%)`}
           </strong>
         </div>
 
@@ -204,10 +204,27 @@ const dashPen = pkg.totalPension > 0 ? Math.max(1, lenPen - gap) : 0;
         </div>
       </div>
 
-      <div class="super-mini-grid">
+      <div
+        class={`super-mini-grid${pkg.voluntaryPension > 0 ? ' is-three-col' : ''}`}
+        data-dash="super-mini-grid"
+      >
         <div class="super-mini-box">
-          <span data-tw-i18n="pensionEmpLabel">{labels.pensionEmpLabel}</span>
+          <span class="super-mini-head">
+            <i class="sb-dot sg" data-dash="super-sg-dot" style={pkg.voluntaryPension > 0 ? '' : 'display:none;'}></i>
+            <span data-tw-i18n="pensionEmpLabel">{labels.pensionEmpLabel}</span>
+          </span>
           <strong data-dash="super-emp-val">{formatTwd(pkg.employerPension)}</strong>
+        </div>
+        <div
+          class="super-mini-box"
+          data-dash="super-sac-box"
+          style={pkg.voluntaryPension > 0 ? '' : 'display:none;'}
+        >
+          <span class="super-mini-head">
+            <i class="sb-dot sac"></i>
+            <span data-tw-i18n="pensionVolLabel">{labels.pensionVolLabel}</span>
+          </span>
+          <strong data-dash="super-sac-val">{formatTwd(pkg.voluntaryPension)}</strong>
         </div>
         <div class="super-mini-box">
           <span data-tw-i18n="pensionRemLabel">{labels.pensionRemLabel}</span>
@@ -373,8 +390,8 @@ const dashPen = pkg.totalPension > 0 ? Math.max(1, lenPen - gap) : 0;
 
   .donut-svg-wrap {
     position: relative;
-    width: 156px;
-    height: 156px;
+    width: 148px;
+    height: 148px;
     flex-shrink: 0;
   }
 
@@ -410,26 +427,29 @@ const dashPen = pkg.totalPension > 0 ? Math.max(1, lenPen - gap) : 0;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 20px;
+    padding: 18px;
     pointer-events: none;
   }
 
   .donut-center-kicker {
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 500;
     color: var(--text-2);
-    line-height: 1.2;
+    line-height: 1.25;
   }
 
   .donut-center-val {
     font-family: 'Inter', -apple-system, sans-serif;
-    font-size: 14.5px;
+    font-size: 20px;
     font-weight: 800;
     letter-spacing: -0.03em;
     color: var(--text);
     font-variant-numeric: tabular-nums;
-    margin-top: 3px;
+    margin-top: 2px;
     white-space: nowrap;
+    display: inline-block;
+    transform-origin: center;
+    transition: transform 180ms ease-out;
   }
 
   .donut-side {
@@ -500,7 +520,7 @@ const dashPen = pkg.totalPension > 0 ? Math.max(1, lenPen - gap) : 0;
   }
 
   .dl-right strong {
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 700;
     color: var(--text);
   }
@@ -513,7 +533,7 @@ const dashPen = pkg.totalPension > 0 ? Math.max(1, lenPen - gap) : 0;
     text-align: right;
   }
 
-  @container (max-width: 365px) {
+  @container (max-width: 340px) {
     .donut-layout {
       flex-direction: column;
       align-items: center;
@@ -549,12 +569,13 @@ const dashPen = pkg.totalPension > 0 ? Math.max(1, lenPen - gap) : 0;
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 6px 10px;
   }
 
   .band-stat {
     font-family: 'Inter', -apple-system, sans-serif;
-    font-size: 16px;
+    font-size: 13.5px;
     font-weight: 700;
     color: var(--chart-super);
     font-variant-numeric: tabular-nums;
@@ -563,18 +584,19 @@ const dashPen = pkg.totalPension > 0 ? Math.max(1, lenPen - gap) : 0;
 
   .super-bar-track {
     height: 9px;
-    border-radius: 999px;
+    border-radius: 9999px;
     background: var(--surface-2);
     overflow: hidden;
     display: flex;
+    gap: 0;
   }
 
   .super-bar-sg {
     height: 100%;
     flex: 0 0 auto;
     min-width: 0;
-    border-radius: 3px;
-    background: var(--chart-super);
+    border-radius: 0;
+    background: #2563eb;
     transition: width 0.22s ease, background 0.2s ease;
   }
 
@@ -582,13 +604,9 @@ const dashPen = pkg.totalPension > 0 ? Math.max(1, lenPen - gap) : 0;
     height: 100%;
     flex: 0 0 auto;
     min-width: 0;
-    border-radius: 3px;
-    background: var(--chart-super-sac);
+    border-radius: 0;
+    background: #7dd3fc;
     transition: width 0.22s ease, background 0.2s ease;
-  }
-
-  .super-bar-track.has-both .super-bar-sac {
-    border-left: 1.5px solid var(--surface);
   }
 
   .super-mini-grid {
@@ -598,10 +616,14 @@ const dashPen = pkg.totalPension > 0 ? Math.max(1, lenPen - gap) : 0;
     gap: 10px;
   }
 
+  .super-mini-grid.is-three-col {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .super-mini-box {
     background: var(--surface-2);
     border-radius: 6px;
-    padding: 16px 18px;
+    padding: 15px 15px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -613,11 +635,43 @@ const dashPen = pkg.totalPension > 0 ? Math.max(1, lenPen - gap) : 0;
     font-size: 12px;
     font-weight: 500;
     color: var(--text-2);
+    white-space: nowrap;
+  }
+
+  .super-mini-grid.is-three-col .super-mini-box {
+    padding: 14px 12px;
+  }
+
+  .super-mini-grid.is-three-col .super-mini-box > span {
+    font-size: 11.5px;
+    letter-spacing: -0.01em;
+  }
+
+  .super-mini-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .sb-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .sb-dot.sg {
+    background: #2563eb;
+  }
+
+  .sb-dot.sac {
+    background: #7dd3fc;
   }
 
   .super-mini-box > strong {
     font-family: 'Inter', -apple-system, sans-serif;
-    font-size: clamp(16px, 2vw, 19px);
+    font-size: clamp(16px, 1.8vw, 19px);
     font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--text);
@@ -625,8 +679,9 @@ const dashPen = pkg.totalPension > 0 ? Math.max(1, lenPen - gap) : 0;
     white-space: nowrap;
   }
 
-  @media (max-width: 460px) {
-    .super-mini-grid {
+  @media (max-width: 520px) {
+    .super-mini-grid,
+    .super-mini-grid.is-three-col {
       grid-template-columns: 1fr;
     }
   }

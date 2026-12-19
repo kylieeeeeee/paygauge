@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import InfoBackLink from '../InfoBackLink.astro';
 import {
   LEGAL_LAST_UPDATED,
   SITE_URL,
@@ -41,6 +42,7 @@ const pageSchema = buildWebPageSchema({
   jsonLd={pageSchema}
 >
   <div class="hero-block">
+    <InfoBackLink lang={activeLang} />
     <h1>{t('mcp.heading')}</h1>
   </div>
 

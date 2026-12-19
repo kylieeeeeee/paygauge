@@ -429,6 +429,9 @@ function initTwInflationTool(root) {
     if (nextTab !== 'power' && nextTab !== 'wage') return;
     closeOtherDropdowns(null);
     activeTab = nextTab;
+    if (typeof document !== 'undefined') {
+      document.documentElement.removeAttribute('data-inflation-mode');
+    }
     if (tabList) {
       tabList.setAttribute('data-active-index', activeTab === 'wage' ? '1' : '0');
     }
@@ -746,10 +749,15 @@ function initTwInflationTool(root) {
   applyUrlParams();
   updatePurchasingPower();
   updateRealWage();
-  if (root.getAttribute('data-inflation-hydrating') === '1') {
+  if (
+    root.getAttribute('data-inflation-hydrating') === '1' ||
+    document.documentElement.getAttribute('data-inflation-hydrating') === '1'
+  ) {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         root.removeAttribute('data-inflation-hydrating');
+        document.documentElement.removeAttribute('data-inflation-hydrating');
+        document.documentElement.removeAttribute('data-inflation-mode');
       });
     });
   }

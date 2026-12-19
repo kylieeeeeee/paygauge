@@ -82,15 +82,15 @@ export const en = Object.freeze({
       'Source: ABS 6337.0 Employee Earnings (Aug 2025, Australian employees). Piecewise-linear interpolation across $100 weekly brackets (Pareto right tail), annualised at weekly × 52 (~1% variance vs survey median).',
     legalPage: 'PayGauge — Free, privacy-first pay & tax calculators built on official public data.',
     twSalary:
-      'Based on official ROC (Taiwan) BLI, NHIA & MOF published tables (2026–2027), incl. 2.11% 2nd-gen NHI bonus rule & 183-day withholding. Excludes employer occupational accident insurance. Estimate only.',
+      'Source: Official schedules from the Bureau of Labor Insurance (Ministry of Labor), National Health Insurance Administration (Ministry of Health and Welfare), and Taxation Administration (Ministry of Finance) of the ROC (Taiwan) (2026–2027; incl. 2.11% 2nd-gen NHI supplementary premium & 183-day withholding rules; excludes employer occupational accident insurance). Actual amounts follow latest official announcements. Reference only.',
     twTaxRates:
-      'Source: ROC (Taiwan) Ministry of Finance (MOF), Bureau of Labor Insurance (BLI), and National Health Insurance Administration (NHIA) official schedules (2026–2027). Reference only.',
+      'Source: ROC (Taiwan) Taxation Administration (Ministry of Finance) historical Individual Income Tax brackets and deductions (1990–2027 / ROC 79–116), plus BLI and NHIA official schedules and rates (2026–2027 / ROC 115–116). Reference only.',
     twInflation:
-      'Source: Directorate-General of Budget, Accounting and Statistics (DGBAS) Consumer Price Index (CPI), Jan 1981 – Nov 2026 (base: 2021 = 100). Reference only.',
+      'Source: Directorate-General of Budget, Accounting and Statistics (DGBAS), Executive Yuan, ROC (Taiwan) — Consumer Price Index (Jan 1981 – Nov 2026 / ROC 70–115, base: 2021 / ROC 110 = 100). Reference only.',
     twTaxAllocation:
-      'Source: DGBAS Central Government General Budget — Annual Expenditures by Function (2001–2027 / ROC 90–116; excludes Supplementary & Special Budgets) and MOF Individual Income Tax schedules. Reference only.',
+      'Source: DGBAS, Executive Yuan, ROC (Taiwan) — Central Government General Budget Annual Expenditures by Function (2001–2027 / ROC 90–116 calendar-year series; excludes Supplementary & Special Budgets and ROC 88 H2 / 89 transition; 2027 is Budget Bill subject to statutory approval) and MOF Individual Income Tax formula. Reference only.',
     twIncomePercentile:
-      'Source: DGBAS 2025 (ROC 114) Median and Distribution of Annual Total Earnings of Industrial and Services Employees. Piecewise-linear interpolation across official D1–D9 deciles with Pareto right tail (capped at 99.9%).',
+      'Source: DGBAS, Executive Yuan, ROC (Taiwan) — 2025 (ROC 114) Median and Distribution of Annual Total Earnings of Industrial and Services Employees. Piecewise-linear interpolation across official D1–D9 deciles and quartiles (Q1, Q3) with Pareto right tail. Reference only.',
     legal: Object.freeze({
       about: 'About',
       mcp: 'MCP Server',
@@ -504,6 +504,7 @@ export const en = Object.freeze({
 
   legal: Object.freeze({
     lastUpdatedLabel: 'Last updated: {lastUpdated}',
+    backLabel: 'Back',
     contactLabel: 'Contact email',
     backToCalculator: 'Back to Pay Calculator',
     privacy: Object.freeze({

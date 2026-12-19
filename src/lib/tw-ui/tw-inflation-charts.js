@@ -53,7 +53,7 @@ function niceStep(range, targetSteps = 3) {
   return niceFrac * pow10;
 }
 
-function computeNiceAxis(minVal, maxVal, tickCount = 3) {
+function computeNiceAxis(minVal, maxVal, tickCount = 3, maxTicks = 5) {
   let lo = Number.isFinite(minVal) ? minVal : 0;
   let hi = Number.isFinite(maxVal) ? maxVal : 100;
   if (hi - lo < 1e-6) {
@@ -62,16 +62,34 @@ function computeNiceAxis(minVal, maxVal, tickCount = 3) {
     hi = hi + pad;
   }
   const span = hi - lo;
-  const step = niceStep(span, tickCount);
-  let axisMin = Math.floor(lo / step) * step;
-  if (minVal >= 0 && axisMin < 0) axisMin = 0;
-  let axisMax = Math.ceil((hi + span * 0.14) / step) * step;
-  if (axisMax <= axisMin) axisMax = axisMin + step * tickCount;
+  const paddedHi = hi + span * 0.14;
+  let step = niceStep(span, tickCount);
+  let axisMin = 0;
+  let axisMax = 0;
+  let ticks = [];
 
-  const ticks = [];
-  for (let v = axisMin; v <= axisMax + step * 0.001; v += step) {
-    ticks.push(Number(v.toFixed(6)));
-    if (ticks.length > 8) break;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    axisMin = Math.floor(lo / step) * step;
+    if (minVal >= 0 && axisMin < 0) axisMin = 0;
+    axisMax = Math.ceil(paddedHi / step) * step;
+    if (axisMax <= axisMin) axisMax = axisMin + step * tickCount;
+
+    ticks = [];
+    for (let v = axisMin; v <= axisMax + step * 0.001; v += step) {
+      ticks.push(Number(v.toFixed(6)));
+      if (ticks.length > 20) break;
+    }
+    if (ticks.length <= maxTicks) break;
+    step = niceStep(span + step * 0.5, Math.max(1, tickCount - 1));
+    if (attempt >= 1) {
+      const nextPow = Math.floor(Math.log10(step));
+      const base = 10 ** nextPow;
+      const frac = step / base;
+      if (frac < 2) step = 2 * base;
+      else if (frac < 2.5) step = 2.5 * base;
+      else if (frac < 5) step = 5 * base;
+      else step = 10 * base;
+    }
   }
   return { axisMin, axisMax: ticks[ticks.length - 1], ticks };
 }
@@ -273,9 +291,7 @@ export function buildTwPurchasingPowerChartGeometry({ amount, fromPeriod, toPeri
       ? `${linePath} L ${points[points.length - 1].x} ${baseY} L ${points[0].x} ${baseY} Z`
       : '';
 
-  const yTickValues =
-    ticks.length <= 5 ? ticks : selectSpacedIndices(ticks.length, 5).map((idx) => ticks[idx]);
-  const yTicks = yTickValues.map((v) => ({
+  const yTicks = ticks.map((v) => ({
     value: v,
     y: yOf(v),
     label: hasAmount ? formatTwChartCurrency(v) : String(Math.round(v)),
@@ -396,9 +412,7 @@ export function buildTwRealWageChartGeometry({
     .join(' ');
   const diffAreaPath = points.length > 1 ? `${forwardActual} ${backwardBreakEven} Z` : '';
 
-  const yTickValues =
-    ticks.length <= 5 ? ticks : selectSpacedIndices(ticks.length, 5).map((idx) => ticks[idx]);
-  const yTicks = yTickValues.map((v) => ({
+  const yTicks = ticks.map((v) => ({
     value: v,
     y: yOf(v),
     label: formatTwChartCurrency(v),

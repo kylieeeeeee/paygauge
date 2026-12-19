@@ -84,15 +84,15 @@ export const es = Object.freeze({
       'Fuente: ABS 6337.0 Employee Earnings (agosto 2025, empleados en Australia). Interpolación lineal por tramos semanales de $100 (cola derecha Pareto), anualizada a semanal × 52 (~1% de variación frente a la mediana de la encuesta).',
     legalPage: 'PayGauge — Calculadoras gratuitas y privadas de salario e impuestos con datos públicos oficiales.',
     twSalary:
-      'Basado en tablas oficiales de BLI, NHIA y MOF de Taiwán (2026–2027), incl. cuota complementaria NHI 2.11% y regla de 183 días. Excluye seguro de accidentes laborales del empleador. Solo referencia.',
+      'Fuente: tablas oficiales del Buró del Seguro Laboral (Ministerio de Trabajo), Administración del Seguro Nacional de Salud (Ministerio de Salud y Bienestar) y Administración Fiscal (Ministerio de Finanzas) de Taiwán (2026–2027 / ROC 115–116; incl. cuota complementaria NHI 2.11% y regla de 183 días; excluye seguro de accidentes laborales del empleador). Solo referencia.',
     twTaxRates:
-      'Fuente: tablas oficiales de MOF, BLI y NHIA de Taiwán (2026–2027). Solo referencia.',
+      'Fuente: Administración Fiscal (Ministerio de Finanzas) de Taiwán — tramos y deducciones históricas del impuesto a la renta (1990–2027 / ROC 79–116), y tablas oficiales de BLI y NHIA (2026–2027 / ROC 115–116). Solo referencia.',
     twInflation:
-      'Fuente: Dirección General de Presupuesto, Contabilidad y Estadísticas (DGBAS) Índice de Precios al Consumidor (IPC / CPI), ene 1981 – nov 2026 (base: 2021 = 100). Solo referencia.',
+      'Fuente: Dirección General de Presupuesto, Contabilidad y Estadísticas (DGBAS), Yuan Ejecutivo de Taiwán — Índice de Precios al Consumidor (IPC / CPI), ene 1981 – nov 2026 (base: 2021 / ROC 110 = 100). Solo referencia.',
     twTaxAllocation:
-      'Fuente: DGBAS Presupuesto General del Gobierno Central — Gastos anuales por función (2001–2027; excluye presupuestos suplementarios y especiales) y tablas MOF. Solo referencia.',
+      'Fuente: DGBAS, Yuan Ejecutivo de Taiwán — Presupuesto General del Gobierno Central, gastos anuales por función (2001–2027 / ROC 90–116; excluye presupuestos suplementarios, especiales y transición ROC 88 H2/89; 2027 es proyecto sujeto a aprobación legal) y fórmula MOF. Solo referencia.',
     twIncomePercentile:
-      'Fuente: DGBAS 2025 (ROC 114) Mediana y distribución salarial anual de empleados. Interpolación lineal por tramos en deciles D1–D9 con cola derecha Pareto (máx. 99.9%).',
+      'Fuente: DGBAS, Yuan Ejecutivo de Taiwán — Mediana y distribución salarial anual de empleados industriales y de servicios 2025 (ROC 114). Interpolación lineal por tramos en deciles D1–D9 y cuartiles (Q1, Q3) con cola derecha Pareto. Solo referencia.',
     legal: Object.freeze({
       about: 'Acerca de',
       privacy: 'Privacidad',
@@ -506,6 +506,7 @@ export const es = Object.freeze({
 
   legal: Object.freeze({
     lastUpdatedLabel: 'Última actualización: {lastUpdated}',
+    backLabel: 'Volver',
     contactLabel: 'Correo de contacto',
     backToCalculator: 'Volver a la Calculadora Salarial',
     privacy: Object.freeze({

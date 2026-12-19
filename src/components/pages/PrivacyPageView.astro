@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import InfoBackLink from '../InfoBackLink.astro';
 import {
   GOOGLE_ADS_SETTINGS_URL,
   LEGAL_LAST_UPDATED,
@@ -41,6 +42,7 @@ const contactParts = t('legal.privacy.contactBody', { contactEmail: SITE_CONTACT
   jsonLd={[pageSchema]}
 >
   <div class="hero-block">
+    <InfoBackLink lang={activeLang} />
     <h1>{t('legal.privacy.heading')}</h1>
   </div>
 

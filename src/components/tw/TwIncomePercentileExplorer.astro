@@ -40,6 +40,16 @@ const quickSalaryPresets = [
   { value: 1200000, label: '$1.2M' },
   { value: 2500000, label: '$2.5M' },
 ];
+
+function formatTwSliderTick(v: number) {
+  if (v <= 0) return '$0';
+  if (v >= 1_000_000) {
+    const m = v / 1_000_000;
+    const rounded = Math.round(m * 10) / 10;
+    return `$${Number.isInteger(rounded) ? rounded : rounded.toFixed(1)}M`;
+  }
+  return `$${Math.round(v / 1000)}k`;
+}
 ---
 
 <div
@@ -303,9 +313,9 @@ const quickSalaryPresets = [
         />
         <div class="pg-slider-ticks" data-ip="slider-ticks">
           <span>$0</span>
-          <span>${(sliderMax / 3 / 1000000).toFixed(1)}M</span>
-          <span>${((sliderMax * 2) / 3 / 1000000).toFixed(1)}M</span>
-          <span>${(sliderMax / 1000000).toFixed(1)}M</span>
+          <span>{formatTwSliderTick(sliderMax / 3)}</span>
+          <span>{formatTwSliderTick((sliderMax * 2) / 3)}</span>
+          <span>{formatTwSliderTick(sliderMax)}</span>
         </div>
       </div>
     </div>
@@ -554,8 +564,8 @@ const quickSalaryPresets = [
     padding: 26px 28px;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: 16px;
+    justify-content: space-between;
+    gap: 18px;
   }
 
   .hero-kicker {
@@ -583,17 +593,18 @@ const quickSalaryPresets = [
   .mini-box {
     background: var(--surface-2);
     border-radius: 6px;
-    padding: 13px 15px;
+    padding: 15px 15px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    justify-content: center;
+    gap: 5px;
     min-width: 0;
   }
 
   .mini-box span {
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 500;
-    color: var(--text-3);
+    color: var(--text-2);
   }
 
   .mini-box strong {
@@ -628,12 +639,19 @@ const quickSalaryPresets = [
     gap: 8px 16px;
   }
 
-  .ip-chart-title,
+  .ip-chart-title {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
   .ip-section-title {
     font-size: 15px;
     font-weight: 700;
     letter-spacing: -0.015em;
     color: var(--text);
+    margin: 0;
   }
 
   .chart-legend {
@@ -758,38 +776,40 @@ const quickSalaryPresets = [
   }
 
   .pg-slider-bar {
-    padding-top: 12px;
+    padding-top: 14px;
     border-top: 1px solid var(--divider);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
   }
 
   .pg-slider-top {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
+    gap: 12px;
+    margin-bottom: 12px;
   }
 
   .pg-slider-title {
-    font-size: 12.5px;
+    font-size: 13.5px;
     font-weight: 600;
-    color: var(--text-2);
+    color: var(--text);
   }
 
   .pg-slider-readout {
     font-family: 'Inter', -apple-system, sans-serif;
-    font-size: 14px;
+    font-size: 20px;
     font-weight: 700;
+    letter-spacing: -0.025em;
     color: var(--text);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   .pg-range {
+    -webkit-appearance: none;
+    appearance: none;
     width: 100%;
     height: 6px;
     border-radius: 999px;
-    appearance: none;
     background: linear-gradient(
       to right,
       var(--accent) 0%,
@@ -802,22 +822,47 @@ const quickSalaryPresets = [
   }
 
   .pg-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
     appearance: none;
-    width: 16px;
-    height: 16px;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
-    background: var(--accent);
+    background: var(--pill-active-bg);
     border: 2px solid var(--surface);
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+    cursor: grab;
+    transition: transform 0.14s ease;
+  }
+
+  .pg-range::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+  }
+
+  .pg-range::-webkit-slider-thumb:active {
+    cursor: grabbing;
+    transform: scale(1.15);
+  }
+
+  .pg-range::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--pill-active-bg);
+    border: 2px solid var(--surface);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+    cursor: grab;
+    transition: transform 0.14s ease;
   }
 
   .pg-slider-ticks {
     display: flex;
     justify-content: space-between;
+    margin-top: 8px;
     font-family: 'Inter', -apple-system, sans-serif;
-    font-size: 10.5px;
+    font-size: 11px;
+    font-weight: 500;
     color: var(--text-3);
-    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
   }
 
   /* Milestones Table Card (1:1 AU IncomePercentileExplorer styles) */
@@ -877,7 +922,16 @@ const quickSalaryPresets = [
   }
 
   .ip-table :global(tbody tr.is-median-row td) {
-    background: rgba(255, 159, 10, 0.1);
+    background: var(--accent-soft);
+    border-bottom-color: transparent;
+  }
+
+  .ip-table :global(tbody tr.is-median-row td:first-child) {
+    border-radius: 6px 0 0 6px;
+  }
+
+  .ip-table :global(tbody tr.is-median-row td:last-child) {
+    border-radius: 0 6px 6px 0;
   }
 
   .ip-table :global(tbody tr:last-child td) {

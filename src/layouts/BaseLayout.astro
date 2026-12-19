@@ -78,14 +78,15 @@ const resolvedCountryCode =
       ? 'tw'
       : 'au');
 const isGlobalLanding = resolvedCountryCode === 'global';
-
-const resolvedNav =
-  activeNav ??
-  (isGlobalLanding ||
+const isInfoPage =
   strippedPath === '/privacy' ||
   strippedPath === '/terms' ||
   strippedPath === '/about' ||
-  strippedPath === '/mcp'
+  strippedPath === '/mcp';
+
+const resolvedNav =
+  activeNav ??
+  (isGlobalLanding || isInfoPage
     ? 'none'
     : strippedPath.startsWith('/au/tax-allocation') || strippedPath.startsWith('/tw/tax-allocation')
       ? 'tax-allocation'
@@ -244,7 +245,13 @@ const headLocales = LOCALES.map((l) => ({
 }));
 ---
 <!doctype html>
-<html lang={activeLangObj.htmlLang} data-theme="dark" class="dark" data-global-landing={isGlobalLanding ? 'true' : undefined}>
+<html
+  lang={activeLangObj.htmlLang}
+  data-theme="dark"
+  class="dark"
+  data-global-landing={isGlobalLanding ? 'true' : undefined}
+  data-info-page={isInfoPage ? 'true' : undefined}
+>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -305,6 +312,46 @@ const headLocales = LOCALES.map((l) => ({
           }
         } catch (e) {}
         root.classList.add('sidebar-no-anim');
+
+        // 1b. Early /inflation?mode=wage hydration lock (prevents ~60ms pill flash)
+        try {
+          if (/\/(au|tw)\/inflation\/?$/.test(window.location.pathname)) {
+            var infMode = new URLSearchParams(window.location.search).get('mode');
+            if (infMode === 'wage') {
+              root.setAttribute('data-inflation-mode', 'wage');
+              root.setAttribute('data-inflation-hydrating', '1');
+            }
+          }
+        } catch (e) {}
+
+        // 1c. Same-module country switch scroll restoration (instant, single-use)
+        try {
+          var scrollRaw = sessionStorage.getItem('paygauge-country-switch-scroll');
+          if (scrollRaw) {
+            sessionStorage.removeItem('paygauge-country-switch-scroll');
+            var saved = JSON.parse(scrollRaw);
+            var curPath = window.location.pathname.replace(/\/+$/, '') || '/';
+            var curModMatch = curPath.match(/\/(?:au|tw)(\/.*)?$/);
+            var curMod = curModMatch ? (curModMatch[1] || '/salary') : '';
+            if (
+              saved &&
+              typeof saved.y === 'number' &&
+              saved.y >= 0 &&
+              saved.moduleKey &&
+              saved.moduleKey === curMod
+            ) {
+              var targetY = saved.y;
+              var restoreScroll = function () {
+                window.scrollTo({ top: targetY, left: 0, behavior: 'instant' });
+              };
+              if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', restoreScroll, { once: true });
+              } else {
+                restoreScroll();
+              }
+            }
+          }
+        } catch (e) {}
 
         // 2. Silent Root-Page ('/') Language Detection (never redirects inner pages or bots)
         try {
@@ -442,7 +489,8 @@ const headLocales = LOCALES.map((l) => ({
       }
 
       html[data-sidebar="collapsed"],
-      html[data-global-landing="true"] {
+      html[data-global-landing="true"],
+      html[data-info-page="true"] {
         --sidebar-offset: 0px;
       }
 
@@ -906,6 +954,16 @@ const headLocales = LOCALES.map((l) => ({
         padding: 12px 24px 22px;
       }
 
+      html[data-info-page="true"] main {
+        max-width: 780px;
+        padding-top: 44px;
+        padding-bottom: 80px;
+      }
+
+      html[data-info-page="true"] footer {
+        max-width: 780px;
+      }
+
       /* Cross-document View Transitions */
       ::view-transition-group(site-header) {
         z-index: 98;
@@ -1214,19 +1272,21 @@ const headLocales = LOCALES.map((l) => ({
         <div class="topbar-left">
           {!isGlobalLanding && (
             <>
-              <button
-                type="button"
-                class="sidebar-toggle-btn"
-                data-sidebar-toggle
-                aria-label={dict.nav.toggleSidebar}
-                title={dict.nav.toggleSidebar}
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                  <path d="M4 7h16" />
-                  <path d="M4 12h16" />
-                  <path d="M4 17h16" />
-                </svg>
-              </button>
+              {!isInfoPage && (
+                <button
+                  type="button"
+                  class="sidebar-toggle-btn"
+                  data-sidebar-toggle
+                  aria-label={dict.nav.toggleSidebar}
+                  title={dict.nav.toggleSidebar}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M4 7h16" />
+                    <path d="M4 12h16" />
+                    <path d="M4 17h16" />
+                  </svg>
+                </button>
+              )}
               <a class="brand" href={brandHomeHref} data-brand-link aria-label={brandName}>
                 <BrandLogo brandName={brandName} height={22} />
               </a>
@@ -1235,13 +1295,13 @@ const headLocales = LOCALES.map((l) => ({
         </div>
 
         <div class="nav-right">
-          {!isGlobalLanding && activeCountry && resolvedNav !== 'none' && (
+          {!isGlobalLanding && !isInfoPage && activeCountry && resolvedNav !== 'none' && (
             <span class="topbar-currency" data-topbar-currency aria-label={activeCountry.currencyCode}>
               {activeCountry.currencyCode}
             </span>
           )}
 
-          {!isGlobalLanding && (
+          {!isGlobalLanding && !isInfoPage && (
             <div class="top-dd" data-top-dd="country">
               <button
                 type="button"
@@ -1361,7 +1421,7 @@ const headLocales = LOCALES.map((l) => ({
       </div>
     </header>
 
-    {!isGlobalLanding && (
+    {!isGlobalLanding && !isInfoPage && (
       <>
         <div class="sidebar-backdrop" data-sidebar-backdrop aria-hidden="true"></div>
 
@@ -1641,6 +1701,21 @@ const headLocales = LOCALES.map((l) => ({
                 targetUrl.searchParams.delete('mode');
               }
               opt.setAttribute('href', targetUrl.pathname + targetUrl.search + targetUrl.hash);
+            }
+            // Save scroll position only when switching between the same module across countries
+            const curPath = window.location.pathname.replace(/\/+$/, '') || '/';
+            const tgtPath = targetUrl.pathname.replace(/\/+$/, '') || '/';
+            const curMatch = curPath.match(/\/(?:au|tw)(\/.*)?$/);
+            const tgtMatch = tgtPath.match(/\/(?:au|tw)(\/.*)?$/);
+            const curMod = curMatch ? (curMatch[1] || '/salary') : '';
+            const tgtMod = tgtMatch ? (tgtMatch[1] || '/salary') : '';
+            if (curMod && tgtMod && curMod === tgtMod) {
+              sessionStorage.setItem(
+                'paygauge-country-switch-scroll',
+                JSON.stringify({ y: Math.max(0, window.scrollY || 0), moduleKey: tgtMod })
+              );
+            } else {
+              sessionStorage.removeItem('paygauge-country-switch-scroll');
             }
           } catch {}
         });

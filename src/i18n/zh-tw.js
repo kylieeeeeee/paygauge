@@ -18,7 +18,7 @@ export const zhTw = Object.freeze({
       '以澳洲統計局（ABS）官方歷年季度 All Groups CPI（1948–2026）換算跨期購買力，並檢驗你的澳洲薪資漲幅是否跑贏通膨。',
     taxRatesTitle: '澳洲歷年稅率與級距 | PayGauge',
     taxRatesDescription:
-      '完整收錄 ATO 2020–21 至 2026–27 澳洲個人所得稅級距、居民／打工度假／非居民邊際稅率階梯圖、Stage 3 稅改對照、健保稅（Medicare Levy）、MLS、LITO、退休金（Super）與 HECS-HELP 門檻。',
+      '完整收錄 ATO 2020–21 至 2026–27 澳洲個人所得稅級距、居民／打工度假／非居民邊際稅率階梯圖、Stage 3 稅改對照、國民保健徵收費（Medicare Levy）、MLS、LITO、退休金（Super）與 HECS-HELP 門檻。',
     taxAllocationTitle: '澳洲政府稅金去向 | PayGauge',
     taxAllocationDescription:
       '輸入年薪與稅務身分，依澳洲聯邦預算 FY 2026–27（Budget Paper No. 1, Statement 6, Table 6.3）精確拆分個人所得稅在 14 項政府支出的年、月、週、日去向。',
@@ -78,20 +78,20 @@ export const zhTw = Object.freeze({
     taxRates:
       '資料來源：澳洲稅務局（Australian Taxation Office, ATO）公開稅率與門檻（適用 2020–21 至 2026–27 財年，目前檢視 {fyDisplay}），僅供參考。',
     taxAllocation:
-      '資料來源：澳洲聯邦預算 FY 2026–27（Budget Paper No. 1, Statement 6, Table 6.3）與 ATO 公開稅率。僅分攤個人所得稅（可選納入 2% 健保稅），不含 HECS-HELP 學貸還款。',
+      '資料來源：澳洲聯邦預算 FY 2026–27（Budget Paper No. 1, Statement 6, Table 6.3）與 ATO 公開稅率。僅分攤個人所得稅（可選納入 2% 國民保健徵收費），不含 HECS-HELP 學貸還款。',
     incomePercentile:
       '資料來源：澳洲統計局 ABS 6337.0 Employee Earnings（2025 年 8 月，對象為全澳受僱者）。依官方每週 $100 薪資級距採分段線性插值（高薪右尾採 Pareto 推估），以週薪 × 52 換算年薪，與原始樣本中位數可能存在約 1% 統計落差。',
     legalPage: 'PayGauge — 免費、重視隱私的薪資與稅務公開數據試算工具。',
     twSalary:
-      '依中華民國勞動部勞保局、衛福部健保署與財政部官方公開分級表試算（2026–2027，含二代健保 2.11% 與 183 天扣繳規則），不含行業別職災保險費，僅供參考。',
+      '資料來源：中華民國勞動部勞工保險局、衛生福利部中央健康保險署之公開分級表，以及財政部賦稅署稅率與扣繳標準（民國 115–116 年 / 2026–2027；含二代健保補充保費 2.11% 與 183 天扣繳規則，不含行業別職災保險費），實際金額以官方最新公告為準，僅供參考。',
     twTaxRates:
-      '資料來源：中華民國財政部賦稅署、勞動部勞工保險局與衛福部中央健康保險署官方公開級距與費率表（民國 115–116 年 / 2026–2027），僅供參考。',
+      '資料來源：中華民國財政部賦稅署歷年綜所稅級距與免稅扣除額（民國 79–116 年 / 1990–2027），以及勞動部勞工保險局、衛生福利部中央健康保險署公開級距與費率表（民國 115–116 年 / 2026–2027），僅供參考。',
     twInflation:
-      '資料來源：行政院主計總處（DGBAS）消費者物價總指數（民國 70 年 1 月至 115 年 11 月，基期：民國 110 年 = 100），僅供參考。',
+      '資料來源：中華民國行政院主計總處（DGBAS）消費者物價總指數（民國 70 年 1 月至 115 年 11 月，基期：民國 110 年 = 100），僅供參考。',
     twTaxAllocation:
-      '資料來源：行政院主計總處「中央政府總預算歲出政事別預算比較總表（民國 90–116 年度曆年制主序列；排除追加減與特別預算）」與財政部綜所稅公式，僅供參考。',
+      '資料來源：中華民國行政院主計總處「歲出政事別預算比較總表」（民國 90–116 年度曆年制主序列；排除追加減預算、特別預算及民國 88 下半與 89 年度過渡期，其中 116 年度為預算案，最終以法定預算為準）與財政部綜所稅公式，僅供參考。',
     twIncomePercentile:
-      '資料來源：行政院主計總處「114 年（2025）工業及服務業受僱員工全年總薪資中位數及分布統計結果」，依官方十分位數（D1–D9）採分段線性插值與 Pareto 右尾推估，僅供參考。',
+      '資料來源：中華民國行政院主計總處「114 年（2025）工業及服務業受僱員工全年總薪資中位數及分布統計結果」，依官方十分位數（D1–D9）與四分位數（Q1、Q3）採分段線性插值與 Pareto 右尾推估，僅供參考。',
     legal: Object.freeze({
       about: '關於我們',
       mcp: 'MCP 串接',
@@ -108,7 +108,7 @@ export const zhTw = Object.freeze({
     whmNoThreshold:
       '打工度假簽證（417/462）無 $18,200 免稅額，自第 $1 起至 $45,000 一律課徵 15% 所得稅。',
     medicareExemption:
-      '留學生（500）、畢業簽（485）與雇主擔保（482）等不具 Medicare 資格之簽證持有人，申請豁免證明（MES）後可免繳 2% 健保稅（Medicare Levy）與醫保附加費（MLS）。',
+      '留學生（500）、畢業簽（485）與雇主擔保（482）等不具 Medicare 資格之簽證持有人，申請豁免證明（MES）後可免繳 2% 國民保健徵收費（Medicare Levy）與醫保附加費（MLS）。',
   }),
 
   calculator: Object.freeze({
@@ -129,11 +129,11 @@ export const zhTw = Object.freeze({
     optWhm: '打工度假 417/462',
     optNonRes: '非居民',
     medicareExempt: '國民保健徵收費豁免（MES）',
-    medicareExemptHint: '免 2% 健保稅與 MLS（留學生/485/482）',
+    medicareExemptHint: '免 2% 國民保健徵收費與 MLS（留學生/485/482）',
     takeHome: '預估年實領',
     perFn: '每兩週',
     perWk: '每週',
-    effective: '實際稅率',
+    effective: '有效稅率',
     barNet: '實領',
     barTax: '所得稅',
     barMed: '國民保健徵收費',
@@ -158,7 +158,7 @@ export const zhTw = Object.freeze({
     advFamily: '家庭',
     advDependents: '受扶養子女數',
     advMlsExemptVisa: '非居民與打工度假簽證免徵 MLS',
-    advMlsExemptMed: '免繳健保稅身分同時免徵 MLS',
+    advMlsExemptMed: '免繳國民保健徵收費身分同時免徵 MLS',
     advSacrifice: '薪酬犧牲（撥入退休公積金 Super）',
     advMaxConcessional: '一鍵填滿年度優惠提撥上限',
     advUnitYear: 'AUD / 年',
@@ -186,7 +186,7 @@ export const zhTw = Object.freeze({
     radarMlsSafe: '距離 {threshold} 的 MLS 門檻（{rate}%）尚有 {distance}。',
     radarBracketTitle: '下個邊際稅階距離',
     radarBracketApproaching: '距離 {nextRate}% 稅階（{nextThreshold}+）僅差 {distance}，合計邊際稅率將由 {currentEff}% 升至 {nextEff}%。',
-    radarBracketWithin: '距離 {nextRate}% 稅階（{nextThreshold}+）尚有 {distance}；目前邊際稅率 {currentRate}%（含健保稅 {currentEff}%）。',
+    radarBracketWithin: '距離 {nextRate}% 稅階（{nextThreshold}+）尚有 {distance}；目前邊際稅率 {currentRate}%（含國民保健徵收費 {currentEff}%）。',
     radarBracketTop: '已位於最高 {currentRate}% 邊際稅階（{threshold}+），合計邊際稅率 {currentEff}%。',
     radarSuperTitle: 'Super 節稅甜蜜點',
     radarSuperOpportunity: '距離年度 {cap} 上限尚餘 {remaining}，提撥 {optimal} 扣 15% 入帳稅後預估可淨省稅約 {netSaved}/年。',
@@ -315,10 +315,10 @@ export const zhTw = Object.freeze({
     statIncomeTax: '年度所得稅',
     statTakeHome: '預估年實領',
     perYear: '/ 年',
-    inclMedicarePrefix: '含健保稅',
+    inclMedicarePrefix: '含國民保健徵收費',
     litoAppliedPrefix: '已折抵 LITO',
-    medicareExemptShort: '免徵健保稅',
-    medicareIncludedShort: '含 2% 健保稅',
+    medicareExemptShort: '免徵國民保健徵收費',
+    medicareIncludedShort: '含 2% 國民保健徵收費',
     chartTitle: '邊際稅率階梯圖與有效稅率曲線',
     chartLegendMarginal: '邊際稅率',
     chartLegendEffective: '有效所得稅率',
@@ -361,10 +361,10 @@ export const zhTw = Object.freeze({
     colRegime: '稅制階段',
     colMarginal: '邊際稅率',
     colIncomeTax: '所得稅',
-    colMedicare: '健保稅',
+    colMedicare: '國民保健徵收費',
     colTakeHome: '稅後實領',
     colDiff2324: '較 2023–24 實領',
-    colSuper: '雇主 Super',
+    colSuper: '退休公積金 (SG)',
     regimeFy2627Cut: '15% 新稅階',
     regimeStage3: 'Stage 3',
     regimePreStage3: 'Stage 2',
@@ -386,13 +386,13 @@ export const zhTw = Object.freeze({
     fyLabel: '財年',
     salaryLabel: '稅前年薪',
     unitYear: 'AUD / 年',
-    medicareToggleLabel: '納入 2% 健保稅',
+    medicareToggleLabel: '納入 2% 國民保健徵收費',
     sliderLabel: '微調年薪',
-    heroKickerIncomeOnly: '個人年度所得稅（不含健保稅）',
-    heroKickerWithMedicare: '個人所得稅 + 健保稅',
+    heroKickerIncomeOnly: '個人年度所得稅（不含國民保健徵收費）',
+    heroKickerWithMedicare: '個人所得稅 + 國民保健徵收費',
     statMonthly: '每月分攤稅額',
     statDaily: '每日分攤稅額',
-    statEffectiveRate: '實際稅率',
+    statEffectiveRate: '有效稅率',
     statTopCategory: '最大支出項目',
     perWeekSuffix: '/ 週',
     perYearSuffix: '/ 年',
@@ -411,7 +411,7 @@ export const zhTw = Object.freeze({
     expandTableBtn: '展開其餘 8 項明細（共 14 項）',
     collapseTableBtn: '收合其餘 8 項明細',
     sourceText:
-      '資料來源：Australian Federal Budget FY 2026–27（Budget Paper No. 1, Statement 6, Table 6.3）。僅分攤個人所得稅（可選納入 2% 健保稅），不含 HECS-HELP 學貸還款。',
+      '資料來源：Australian Federal Budget FY 2026–27（Budget Paper No. 1, Statement 6, Table 6.3）。僅分攤個人所得稅（可選納入 2% 國民保健徵收費），不含 HECS-HELP 學貸還款。',
     zeroTaxNotice:
       '目前輸入年薪之應納稅額為 $0，下方仍保留官方 FY 2026–27 各功能支出佔比供參考。',
     ctaBackTitle: '想進一步試算實領薪資、Super 與進階扣除項目？',
@@ -505,6 +505,7 @@ export const zhTw = Object.freeze({
 
   legal: Object.freeze({
     lastUpdatedLabel: '最後更新日期：{lastUpdated}',
+    backLabel: '返回',
     contactLabel: '聯絡信箱',
     backToCalculator: '返回薪資計算機',
     privacy: Object.freeze({
@@ -571,7 +572,7 @@ export const zhTw = Object.freeze({
     }),
     salaryFaq: Object.freeze({
       q1: '澳洲 {fyDisplay} 財年年薪 ${amount} 稅後實領是多少？',
-      a1: '以澳洲 {fyDisplay} 財年稅務居民標準試算（不含 HECS-HELP 與 MLS），年薪 ${amount} 預估每年稅後實領約 {netAnnual}（每兩週約 {netFortnightly}），包含所得稅 {incomeTax} 與健保稅（Medicare Levy）{medicareLevy}。',
+      a1: '以澳洲 {fyDisplay} 財年稅務居民標準試算（不含 HECS-HELP 與 MLS），年薪 ${amount} 預估每年稅後實領約 {netAnnual}（每兩週約 {netFortnightly}），包含所得稅 {incomeTax} 與國民保健徵收費（Medicare Levy）{medicareLevy}。',
       q2: '澳洲 {fyDisplay} 財年年薪 ${amount} 的雇主法定退休金（Super）有多少？',
       a2: '依 {fyDisplay} 財年法定退休金提撥率（Superannuation Guarantee）{superPct}% 計算，年薪 ${amount} 外加的雇主法定退休金為每年 {superAnnual}。',
     }),

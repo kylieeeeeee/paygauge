@@ -1,0 +1,61 @@
+---
+import { localizePath, useTranslations } from '../i18n/index.js';
+
+interface Props {
+  lang?: string;
+}
+
+const { lang = 'en' } = Astro.props;
+const { lang: activeLang, t } = useTranslations(lang);
+const fallbackHref = localizePath('/', activeLang);
+---
+
+<a
+  href={fallbackHref}
+  class="info-back-link"
+  data-info-back
+  data-fallback-href={fallbackHref}
+>
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M19 12H5" />
+    <path d="M12 19l-7-7 7-7" />
+  </svg>
+  <span>{t('legal.backLabel')}</span>
+</a>
+
+<script is:inline>
+  (function () {
+    var link = document.currentScript && document.currentScript.previousElementSibling;
+    if (!link || !link.hasAttribute('data-info-back')) return;
+    link.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      try {
+        if (document.referrer) {
+          var refUrl = new URL(document.referrer);
+          if (refUrl.origin === window.location.origin && window.history.length > 1) {
+            e.preventDefault();
+            window.history.back();
+          }
+        }
+      } catch (err) {}
+    });
+  })();
+</script>
+
+<style>
+  .info-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-3);
+    text-decoration: none;
+    margin-bottom: 14px;
+    transition: color 0.15s ease;
+  }
+
+  .info-back-link:hover {
+    color: var(--text);
+  }
+</style>

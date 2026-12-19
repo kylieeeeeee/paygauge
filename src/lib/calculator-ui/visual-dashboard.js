@@ -10,6 +10,7 @@ import {
 } from '../au-insights.js';
 import { formatSuperBandCopy, formatTaxBandCopy } from '../i18n.js';
 import { useTranslations } from '../../i18n/index.js';
+import { updateDonutCenterScale } from './donut-scale.js';
 
 const DONUT_R = 72;
 const DONUT_C = 2 * Math.PI * DONUT_R;
@@ -223,7 +224,10 @@ export function createVisualDashboardController(root, { onSliderInput, onSliderC
       elDonutSuper.setAttribute('stroke-dashoffset', (-(lenNet + lenTax)).toFixed(2));
     }
 
-    if (elTotalPackage) elTotalPackage.textContent = formatAud(pkg.totalPackage);
+    if (elTotalPackage) {
+      elTotalPackage.textContent = formatAud(pkg.totalPackage);
+      updateDonutCenterScale(elTotalPackage);
+    }
     if (elValNet) elValNet.textContent = formatAud(pkg.netPay);
     if (elPctNet) elPctNet.textContent = `${pkg.netPct.toFixed(1)}%`;
     if (elValTax) elValTax.textContent = formatAud(pkg.totalTax);

@@ -95,14 +95,6 @@ function deltaClass(val: number) {
     color: var(--text);
   }
 
-  .tr-reform-table :global(td.is-positive) {
-    color: var(--accent);
-  }
-
-  .tr-reform-table :global(td.is-negative) {
-    color: var(--danger);
-  }
-
   .table-scroll {
     width: 100%;
     overflow-x: auto;
@@ -188,6 +180,14 @@ function deltaClass(val: number) {
     font-family: 'Inter', -apple-system, sans-serif;
     font-weight: 600;
     color: var(--text);
+  }
+
+  .tr-reform-table :global(td.is-positive) {
+    color: var(--accent);
+  }
+
+  .tr-reform-table :global(td.is-negative) {
+    color: var(--danger);
   }
 
   .tr-reform-table :global(td.t-strong) {

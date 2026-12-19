@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import InfoBackLink from '../InfoBackLink.astro';
 import {
   LEGAL_LAST_UPDATED,
   SITE_CONTACT_EMAIL,
@@ -49,6 +50,7 @@ const contactParts = t('legal.about.contactBody', { contactEmail: SITE_CONTACT_E
   jsonLd={[aboutSchema, ...(faqSchema ? [faqSchema] : [])]}
 >
   <div class="hero-block">
+    <InfoBackLink lang={activeLang} />
     <h1>{t('legal.about.heading')}</h1>
   </div>
 

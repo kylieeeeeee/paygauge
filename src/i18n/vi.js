@@ -84,15 +84,15 @@ export const vi = Object.freeze({
       'Nguồn: ABS 6337.0 Employee Earnings (tháng 8/2025, người lao động Úc). Nội suy tuyến tính từng đoạn theo khung lương tuần $100 (đuôi phải Pareto), quy đổi năm = tuần × 52 (chênh lệch ~1% so với trung vị gốc).',
     legalPage: 'PayGauge — Công cụ tính lương và thuế miễn phí, ưu tiên quyền riêng tư, dựa trên dữ liệu công khai chính thức.',
     twSalary:
-      'Dựa trên bảng chính thức của BLI, NHIA & MOF Đài Loan (2026–2027), gồm phụ phí BHYT 2,11% và quy tắc khấu trừ 183 ngày. Không gồm bảo hiểm tai nạn nghề nghiệp của chủ sử dụng. Chỉ mang tính tham khảo.',
+      'Nguồn: bảng công khai chính thức của Cục bảo hiểm lao động (Bộ Lao Động), Sở Bảo hiểm Y tế (Bộ Y tế & Phúc lợi) và Tổng cục Thuế (Bộ Tài chính) Đài Loan (2026–2027 / ROC 115–116; gồm phụ phí BHYT 2,11% và quy tắc khấu trừ 183 ngày; không gồm bảo hiểm tai nạn nghề nghiệp). Chỉ mang tính tham khảo.',
     twTaxRates:
-      'Nguồn: biểu thuế và mức đóng chính thức của MOF, BLI & NHIA Đài Loan (2026–2027). Chỉ mang tính tham khảo.',
+      'Nguồn: Tổng cục Thuế (Bộ Tài chính) Đài Loan — bậc thuế và khấu trừ lịch sử (1990–2027 / ROC 79–116), cùng biểu mức đóng của BLI và NHIA (2026–2027 / ROC 115–116). Chỉ mang tính tham khảo.',
     twInflation:
-      'Nguồn: Tổng cục Thống kê Đài Loan (DGBAS) Chỉ số giá tiêu dùng (CPI), tháng 1/1981 – tháng 11/2026 (gốc: 2021 = 100). Chỉ mang tính tham khảo.',
+      'Nguồn: Tổng cục Thống kê Đài Loan (DGBAS), Hành chính viện — Chỉ số giá tiêu dùng (CPI), tháng 1/1981 – tháng 11/2026 (gốc: 2021 / ROC 110 = 100). Chỉ mang tính tham khảo.',
     twTaxAllocation:
-      'Nguồn: DGBAS Tổng ngân sách chính quyền trung ương — Chi ngân sách theo chức năng (2001–2027; không gồm ngân sách bổ sung & đặc biệt) và biểu thuế Bộ Tài chính. Chỉ mang tính tham khảo.',
+      'Nguồn: DGBAS, Hành chính viện Đài Loan — Bảng so sánh chi ngân sách theo chức năng (2001–2027 / ROC 90–116; không gồm ngân sách bổ sung, đặc biệt và giai đoạn chuyển tiếp ROC 88 H2/89; năm 2027 là dự toán) và công thức thuế Bộ Tài chính. Chỉ mang tính tham khảo.',
     twIncomePercentile:
-      'Nguồn: DGBAS 2025 (ROC 114) Thống kê trung vị và phân bố tổng lương năm của người lao động. Nội suy tuyến tính từng đoạn theo thập phân vị D1–D9 kết hợp đuôi Pareto.',
+      'Nguồn: DGBAS, Hành chính viện Đài Loan — Thống kê trung vị và phân bố tổng lương năm của người lao động năm 2025 (ROC 114). Nội suy tuyến tính từng đoạn theo thập phân vị D1–D9 & tứ phân vị (Q1, Q3) kết hợp đuôi Pareto. Chỉ mang tính tham khảo.',
     legal: Object.freeze({
       about: 'Giới thiệu',
       privacy: 'Quyền riêng tư',
@@ -506,6 +506,7 @@ export const vi = Object.freeze({
 
   legal: Object.freeze({
     lastUpdatedLabel: 'Cập nhật lần cuối: {lastUpdated}',
+    backLabel: 'Quay lại',
     contactLabel: 'Email liên hệ',
     backToCalculator: 'Quay lại Công Cụ Tính Lương',
     privacy: Object.freeze({

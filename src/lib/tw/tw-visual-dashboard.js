@@ -10,6 +10,7 @@ import {
   getTwSliderMaxForSalary,
   getTwTotalPackageBreakdown,
 } from './tw-insights.js';
+import { updateDonutCenterScale } from '../calculator-ui/donut-scale.js';
 
 const DONUT_R = 72;
 const DONUT_C = 2 * Math.PI * DONUT_R;
@@ -42,7 +43,11 @@ export function createTwVisualDashboardController(root, { onSliderInput, onSlide
   const elSuperTrack = q('super-bar-track');
   const elSuperSg = q('super-bar-sg');
   const elSuperSac = q('super-bar-sac');
+  const elSuperMiniGrid = q('super-mini-grid');
+  const elSuperSgDot = q('super-sg-dot');
   const elSuperEmpVal = q('super-emp-val');
+  const elSuperSacBox = q('super-sac-box');
+  const elSuperSacVal = q('super-sac-val');
   const elSuperRemVal = q('super-rem-val');
 
   let currentSliderMax = Number(elSlider?.max) || TW_CALC_SLIDER_DEFAULT_MAX;
@@ -204,9 +209,8 @@ export function createTwVisualDashboardController(root, { onSliderInput, onSlide
     }
 
     if (elTotalPackage) {
-      const formattedPkg = formatTwd(pkg.totalPackage);
-      elTotalPackage.textContent = formattedPkg;
-      elTotalPackage.style.fontSize = formattedPkg.length >= 13 ? '12.5px' : '';
+      elTotalPackage.textContent = formatTwd(pkg.totalPackage);
+      updateDonutCenterScale(elTotalPackage);
     }
     if (elValNet) elValNet.textContent = formatTwd(pkg.netPay);
     if (elPctNet) elPctNet.textContent = `${pkg.netPct.toFixed(1)}%`;
@@ -217,11 +221,21 @@ export function createTwVisualDashboardController(root, { onSliderInput, onSlide
 
     // 3. Sync Labor Pension Cap Band
     if (elSuperTotal) {
-      elSuperTotal.textContent = `${pkg.usedPct.toFixed(1)}%`;
+      elSuperTotal.textContent = `${formatTwd(pkg.totalPension)} / ${formatTwd(pkg.combinedCap)} (${pkg.usedPct.toFixed(1)}%)`;
     }
+    const hasVol = pkg.voluntaryPension > 0;
     const hasBoth = pkg.employerPctOfCap > 0 && pkg.voluntaryPctOfCap > 0;
     if (elSuperTrack) {
       elSuperTrack.classList.toggle('has-both', hasBoth);
+    }
+    if (elSuperMiniGrid) {
+      elSuperMiniGrid.classList.toggle('is-three-col', hasVol);
+    }
+    if (elSuperSgDot) {
+      elSuperSgDot.style.display = hasVol ? '' : 'none';
+    }
+    if (elSuperSacBox) {
+      elSuperSacBox.style.display = hasVol ? '' : 'none';
     }
     if (elSuperSg) {
       elSuperSg.style.display = pkg.employerPctOfCap > 0 ? '' : 'none';
@@ -232,6 +246,7 @@ export function createTwVisualDashboardController(root, { onSliderInput, onSlide
       elSuperSac.style.width = `${pkg.voluntaryPctOfCap.toFixed(2)}%`;
     }
     if (elSuperEmpVal) elSuperEmpVal.textContent = formatTwd(pkg.employerPension);
+    if (elSuperSacVal) elSuperSacVal.textContent = formatTwd(pkg.voluntaryPension);
     if (elSuperRemVal) elSuperRemVal.textContent = formatTwd(pkg.remainingVoluntaryCap);
   }
 

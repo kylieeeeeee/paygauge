@@ -93,6 +93,28 @@ const rwGradId = `tw-inf-rw-ssr-${lang}`;
       {labels.tabWage}
     </button>
   </div>
+  <script is:inline>
+    (function () {
+      try {
+        var mode = new URLSearchParams(window.location.search).get('mode');
+        if (mode !== 'wage') return;
+        var docRoot = document.documentElement;
+        docRoot.setAttribute('data-inflation-mode', 'wage');
+        docRoot.setAttribute('data-inflation-hydrating', '1');
+        var tabs = document.currentScript && document.currentScript.previousElementSibling;
+        if (tabs && tabs.hasAttribute('data-inf-tablist')) {
+          tabs.setAttribute('data-active-index', '1');
+          tabs.querySelectorAll('[data-inf-tab]').forEach(function (btn) {
+            var isWage = btn.getAttribute('data-inf-tab') === 'wage';
+            btn.classList.toggle('active', isWage);
+            btn.setAttribute('aria-selected', isWage ? 'true' : 'false');
+          });
+        }
+        var ws = tabs && tabs.parentElement;
+        if (ws) ws.setAttribute('data-inflation-hydrating', '1');
+      } catch (e) {}
+    })();
+  </script>
 
   <!-- TAB A: Cross-Period Purchasing Power -->
   <section class="inf-panel" data-inf-panel="power" role="tabpanel">
@@ -482,28 +504,6 @@ const rwGradId = `tw-inf-rw-ssr-${lang}`;
       </div>
     </div>
   </section>
-
-  <script is:inline>
-    (function () {
-      try {
-        var mode = new URLSearchParams(window.location.search).get('mode');
-        if (mode !== 'wage') return;
-        var root = document.currentScript && document.currentScript.parentElement;
-        if (!root) return;
-        root.setAttribute('data-inflation-hydrating', '1');
-        var tabs = root.querySelector('[data-inf-tablist]');
-        if (tabs) tabs.setAttribute('data-active-index', '1');
-        root.querySelectorAll('[data-inf-tab]').forEach(function (btn) {
-          var isWage = btn.getAttribute('data-inf-tab') === 'wage';
-          btn.classList.toggle('active', isWage);
-          btn.setAttribute('aria-selected', isWage ? 'true' : 'false');
-        });
-        root.querySelectorAll('[data-inf-panel]').forEach(function (panel) {
-          panel.hidden = panel.getAttribute('data-inf-panel') !== 'wage';
-        });
-      } catch (e) {}
-    })();
-  </script>
 </div>
 
 <script>
@@ -541,13 +541,33 @@ const rwGradId = `tw-inf-rw-ssr-${lang}`;
     transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .inf-tabs[data-active-index='1'] .inf-tab-thumb {
+  .inf-tabs[data-active-index='1'] .inf-tab-thumb,
+  :global(html[data-inflation-mode='wage']) .inf-tab-thumb {
     transform: translateX(100%);
+  }
+
+  :global(html[data-inflation-mode='wage']) .inf-tab-btn[data-inf-tab='power'] {
+    color: var(--text-2);
+  }
+
+  :global(html[data-inflation-mode='wage']) .inf-tab-btn[data-inf-tab='wage'] {
+    color: var(--pill-active-text);
+  }
+
+  :global(html[data-inflation-mode='wage']) .inf-panel[data-inf-panel='power'] {
+    display: none;
+  }
+
+  :global(html[data-inflation-mode='wage']) .inf-panel[data-inf-panel='wage'] {
+    display: flex;
   }
 
   [data-inflation-hydrating='1'] .inf-tab-thumb,
   [data-inflation-hydrating='1'] .inf-tab-btn,
-  [data-inflation-hydrating='1'] .inf-panel {
+  [data-inflation-hydrating='1'] .inf-panel,
+  :global(html[data-inflation-hydrating='1']) .inf-tab-thumb,
+  :global(html[data-inflation-hydrating='1']) .inf-tab-btn,
+  :global(html[data-inflation-hydrating='1']) .inf-panel {
     transition: none !important;
     animation: none !important;
   }
@@ -1000,12 +1020,11 @@ const rwGradId = `tw-inf-rw-ssr-${lang}`;
   }
 
   .hover-pill {
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--text-2);
-    background: var(--surface-2);
-    padding: 4px 10px;
-    border-radius: 999px;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--warn);
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
 
