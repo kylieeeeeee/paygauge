@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import InfoBackLink from '../InfoBackLink.astro';
 import {
   LEGAL_LAST_UPDATED,
   SITE_CONTACT_EMAIL,
@@ -17,11 +16,16 @@ interface Props {
 const { lang = 'en' } = Astro.props;
 const { lang: activeLang, locale, t } = useTranslations(lang);
 const canonicalPath = localizePath('/about', activeLang);
+const privacyPath = localizePath('/privacy', activeLang);
 const pageUrl = `${SITE_URL}${canonicalPath}`;
+
+const privacyLinkText = t('legal.about.privacyLinkText');
+const faqA2Full = t('legal.about.faqA2', { privacyPolicy: privacyLinkText });
+const faqA2Parts = faqA2Full.split(privacyLinkText);
 
 const faqItems = [
   { question: t('legal.about.faqQ1'), answer: t('legal.about.faqA1') },
-  { question: t('legal.about.faqQ2'), answer: t('legal.about.faqA2') },
+  { question: t('legal.about.faqQ2'), answer: faqA2Full, hasPrivacyLink: true },
   { question: t('legal.about.faqQ3'), answer: t('legal.about.faqA3') },
   { question: t('legal.about.faqQ4'), answer: t('legal.about.faqA4') },
 ];
@@ -50,7 +54,6 @@ const contactParts = t('legal.about.contactBody', { contactEmail: SITE_CONTACT_E
   jsonLd={[aboutSchema, ...(faqSchema ? [faqSchema] : [])]}
 >
   <div class="hero-block">
-    <InfoBackLink lang={activeLang} />
     <h1>{t('legal.about.heading')}</h1>
   </div>
 
@@ -76,7 +79,13 @@ const contactParts = t('legal.about.contactBody', { contactEmail: SITE_CONTACT_E
         {faqItems.map((item) => (
           <div class="faq-row">
             <h3>{item.question}</h3>
-            <p>{item.answer}</p>
+            {item.hasPrivacyLink ? (
+              <p>
+                {faqA2Parts[0]}<a class="legal-link" href={privacyPath}>{privacyLinkText}</a>{faqA2Parts.slice(1).join(privacyLinkText)}
+              </p>
+            ) : (
+              <p>{item.answer}</p>
+            )}
           </div>
         ))}
       </div>

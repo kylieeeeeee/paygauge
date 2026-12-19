@@ -27,7 +27,7 @@ export const zhCn = Object.freeze({
       '输入年薪查询你在澳大利亚雇员中的全国收入百分位（Top %）、ABS 周薪区间、与官方中位数及平均数对比，以及 P10–P99 薪资门槛曲线。',
     privacyTitle: '隐私政策 | PayGauge',
     privacyDescription:
-      'PayGauge 隐私政策：所有薪资与税务测算均在浏览器本地运行、服务器零个人数据上传；说明 localStorage 偏好设置及 Google AdSense / Analytics 第三方 Cookie 披露。',
+      'PayGauge 隐私政策：网页版测算于浏览器本地运行且不设数据库收集薪资，说明 URL 查询参数与无状态 /api/mcp 例外、localStorage／sessionStorage 用途及广告退订选项。',
     termsTitle: '使用条款与免责声明 | PayGauge',
     termsDescription:
       'PayGauge 使用条款与免责声明：列明各国官方公开数据来源、非专业税务或理财建议声明、统计插值误差说明与知识产权声明。',
@@ -506,43 +506,45 @@ export const zhCn = Object.freeze({
 
   legal: Object.freeze({
     lastUpdatedLabel: '最后更新日期：{lastUpdated}',
-    backLabel: '返回',
     contactLabel: '联系邮箱',
     backToCalculator: '返回薪资计算器',
     privacy: Object.freeze({
       heading: '隐私政策',
       intro:
-        'PayGauge 致力于在保护个人财务隐私的前提下，帮助你快速测算各国的税后工资、个人所得税、养老金缴存、通胀购买力及全国收入百分位。',
-      localCalcTitle: '100% 浏览器本地运算 — 服务器零个人数据上传',
+        'PayGauge 致力于在不收集个人财务隐私的前提下，帮助你快速测算各国的税后工资、个人所得税、养老金缴存、通胀购买力及全国收入百分位。',
+      localCalcTitle: '网页端浏览器本地运算（与两项技术例外）',
       localCalcBody:
-        '本站所有年薪、时薪、养老金、历年税率、通胀与收入百分位测算均完全在你的浏览器本地通过 JavaScript 执行。你输入的薪资金额、税务身份、助学贷款、抵扣额与税前缴存等财务数据绝不会传输至或存储于 PayGauge 服务器。',
-      storageTitle: '浏览器本地存储（localStorage）',
+        '网页版所有年薪、时薪、养老金、历年税率、通胀与收入百分位测算均在你的浏览器端通过 JavaScript 执行；本站不设会员账号，也不设数据库收集或存储你输入的薪资与财务数字。但有两项技术例外需如实说明：（1）带参数的分享或跳转链接（如 ?salary=...、?year=...、?residency=...）会随标准 HTTP 请求发出，可能出现于托管平台基础连接日志，或未来若启用分析工具时被记录；（2）通过外部 AI 助手调用 Remote MCP Server（/api/mcp）时，请求参数会经 HTTPS 传输至无状态端点进行实时内存运算，本端点不写入数据库亦不记录输入内容（仍可能在托管平台基础设施留下一般请求元数据）。',
+      storageTitle: '浏览器存储空间（localStorage 与 sessionStorage）',
       storageBody:
-        'PayGauge 仅使用浏览器的 localStorage 保存你的显示偏好，包括深色／浅色主题、界面语言、侧边栏折叠状态以及仅存于你设备本地的近期测算快捷记录。你可以随时通过浏览器设置清除这些数据。',
-      adsAnalyticsTitle: '第三方 Cookie、Google AdSense 与 Google Analytics 披露',
+        '本站不使用跟踪 Cookie 或 IndexedDB，仅使用浏览器存储空间保存界面状态与快捷功能：（1）localStorage：仅用于记忆深／浅色主题偏好、显示语言、侧边栏收合状态与本地设备上的近期测算快捷记录；（2）sessionStorage：仅用于同模块跨国切换时暂存滚动位置，读取后立即清除。你可以随时通过浏览器设置清除这些数据。',
+      adsAnalyticsTitle: '第三方 Cookie、分析与广告服务披露',
       adsAnalyticsBody:
-        '为保持 PayGauge 免费运营并了解整体匿名访问趋势，本站可能使用 Google Analytics 与 Google AdSense 等第三方服务。包括 Google 在内的第三方供应商可能会使用 Cookie 或类似标识符来统计汇总访问量，并根据用户此前访问本网站或互联网上其他网站的记录展示相关广告。Google 使用广告 Cookie 使其及其合作伙伴能够基于你访问 PayGauge 及／或其他网站的记录为你提供广告。',
-      adsOptOutLead: '你可以随时访问 Google 广告设置页面管理或停用个性化广告：',
-      adsOptOutLinkText: '前往 Google 广告设置（adssettings.google.com）',
+        'PayGauge 目前未安装亦未启用 Google Analytics、Google AdSense、Vercel Analytics 或其他第三方跟踪与广告代码。若未来为维持免费运营及了解整体匿名访问趋势而启用 Google Analytics 或 Google AdSense 等服务，包括 Google 在内的第三方供应商可能会使用 Cookie 或类似标识符，依据你此前访问本站或其他网站的记录进行汇总流量分析并展示相关广告。',
+      adsOptOutLead: '你可以随时前往 Google“我的广告中心”（My Ad Center）管理或停用个性化广告：',
+      adsOptOutLinkText: '前往 Google 我的广告中心（myadcenter.google.com）',
+      thirdPartyOptOutLead: '如需退订其他第三方广告网络的个性化广告，可前往通用退订入口：',
+      thirdPartyOptOutLinkText: '前往 AboutAds 退订选择（aboutads.info）',
       contactTitle: '隐私相关咨询',
       contactBody:
-        '如对本隐私政策或第三方 Cookie 使用方式有任何疑问，请发送邮件至 {contactEmail} 联系我们。',
+        '如对本隐私政策或数据处理方式有任何疑问，请发送邮件至 {contactEmail} 联系我们。',
     }),
     terms: Object.freeze({
       heading: '使用条款与免责声明',
-      intro: '访问或使用 PayGauge 即表示你同意以下使用条款与一般信息免责声明。',
-      notAdviceTitle: '仅供一般信息参考 — 不构成正式专业建议',
+      intro:
+        '访问或使用 PayGauge 网站或 Remote MCP Server（/api/mcp），即表示你同意以下使用条款与一般信息免责声明。',
+      notAdviceTitle: '独立网站声明、仅供参考与 MCP 适用范围',
       notAdviceBody:
-        'PayGauge 提供的所有测算结果、税率表、图表与分析均仅供一般信息参考与教育用途，不构成正式税务、会计、法律、养老金或理财建议。在做出实际报税或财务决策前，请咨询当地合格税务代理、专业会计师或所属国家税务机关。',
+        'PayGauge 为独立网站，与任何政府机关、税务机构或官方组织无任何隶属、合作、授权或背书关系。本网站以及通过 Remote MCP Server（/api/mcp）返回的所有测算数据、税率表、图表与分析均同样适用本使用条款与免责声明，仅供一般信息参考与教育用途，不构成正式税务、会计、法律、养老金或理财建议。在做出实际报税或财务决策前，请咨询当地合格税务代理、专业会计师或所属国家主管机关。',
       sourcesTitle: '官方公开数据来源与统计估算误差免责',
       sourcesBody:
-        '本站所有计算均基于各国官方公开数据构建，包括当地税务机关发布的所得税税阶与法定标准、官方统计机构发布的消费者物价指数（CPI）与雇员薪资统计，以及国家财政预算报告（例如澳大利亚的 ATO、ABS 与联邦预算书）。跨期通胀购买力换算、周期薪资换算年薪，以及分段线性插值与高薪 Pareto 右尾推估，与个人实际税单或未分组原始样本之间可能存在合理的舍入与统计误差。',
+        '本站所有计算均基于各国官方公开数据构建，包括澳大利亚的 ATO、ABS 与联邦预算书，以及中华民国的财政部赋税署、劳动部劳工保险局、卫生福利部中央健康保险署与行政院主计总处公开资料。跨期通胀购买力换算、周期薪资换算年薪，以及分段线性插值与高薪 Pareto 右尾推估，与个人实际税单或未分组原始样本之间可能存在合理的舍入与统计误差。',
       ipTitle: '知识产权声明',
       ipBody:
         '政府公开数据版权归属各所属国家政府机构并按其公开许可使用。PayGauge 的原创界面设计、可视化图表、计算代码与多语言文案均受知识产权法律保护，未经许可不得用于商业转载或复制。',
       liabilityTitle: '责任限制',
       liabilityBody:
-        '我们力求保持法定税率与公开数据准确及时，但本站按“现状”提供，不作任何明示或默示担保。PayGauge 及其运营方不对因依赖本站估算数据所产生的任何直接或间接损失承担责任。如有疑问请联系 {contactEmail}。',
+        '我们力求保持法定税率与公开数据准确及时，但本站按“现状”提供，不作任何明示或默示担保。PayGauge 及其运营方不对因依赖本网站或 /api/mcp 估算数据所产生的任何直接或间接损失承担责任。如有疑问请联系 {contactEmail}。',
     }),
     about: Object.freeze({
       heading: '关于 PayGauge',
@@ -554,10 +556,10 @@ export const zhCn = Object.freeze({
         '所有计算器与官方数据查询工具均即开即用，无需注册账号、订阅或付费即可完整使用。',
       principlePrivacyTitle: '隐私优先设计',
       principlePrivacyBody:
-        '所有薪资与税务计算均在浏览器本地完成，从不索取姓名、税号或雇主信息，也绝不上传你的薪资数据。',
+        '网页版薪资与税务测算在浏览器端执行，免注册、无数据库收集薪资，不询问姓名、税号或雇主资料。',
       principleDataTitle: '立足官方公开数据',
       principleDataBody:
-        '各国的税率、门槛、通胀数列、财政预算支出占比与薪资分布数据均直接整理自当地税务局、统计局与财政部公开发布文件。',
+        '各国的税率、门槛、通胀数列、财政预算支出占比与薪资分布数据均直接整理自各国税务、统计、财政、劳动与卫福等主管机关公开发布文件。',
       contactTitle: '联系方式与反馈',
       contactBody:
         '如发现税率更新、翻译优化建议或希望支持更多国家／功能，欢迎随时发邮件至 {contactEmail}。',
@@ -565,11 +567,12 @@ export const zhCn = Object.freeze({
       faqQ1: 'PayGauge 需要付费或注册账号吗？',
       faqA1: '不需要。PayGauge 所有计算器和数据查询工具均完全免费，无需注册或登录即可使用。',
       faqQ2: 'PayGauge 会保存或上传我的薪资信息吗？',
-      faqA2: '不会。所有薪资、税务、养老金和通胀计算均在浏览器本地执行，服务器不会接收或存储任何个人薪资数据。',
+      faqA2: '网页版计算器在浏览器端运算，无账号亦无数据库收集薪资。带参数分享链接与 /api/mcp 查询的数据处理方式详见{privacyPolicy}。',
+      privacyLinkText: '隐私政策',
       faqQ3: 'PayGauge 的各国税务与经济数据来自哪里？',
-      faqA3: '所有税阶、抵免额、通胀指数、收入分布与政府预算占比均来自各国的官方税务机关、统计局与财政部公开文件。',
+      faqA3: '所有税阶、抵免额、通胀指数、收入分布与政府预算占比均来自各国税务、统计、财政、劳动与卫福等主管机关公开文件。',
       faqQ4: 'PayGauge 的测算结果可以作为正式报税或理财建议吗？',
-      faqA4: '不可以。所有结果仅供一般参考与个人规划，不能替代当地合格税务代理、会计师或官方税务机关的正式评税。',
+      faqA4: '不可以。所有结果仅供一般参考与个人规划，不能替代当地合格税务代理、会计师或官方主管机关的正式评税。',
     }),
     salaryFaq: Object.freeze({
       q1: '澳大利亚 {fyDisplay} 财年年薪 ${amount} 税后实发是多少？',

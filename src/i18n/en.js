@@ -26,7 +26,7 @@ export const en = Object.freeze({
       'Find your income percentile among Australian employees (all or full-time) using official ABS 6337.0 August 2025 earnings brackets, median/mean benchmarks, and P10–P99 thresholds.',
     privacyTitle: 'Privacy Policy | PayGauge',
     privacyDescription:
-      'PayGauge Privacy Policy: 100% browser-side salary and tax calculations with zero server uploads, minimal localStorage preferences, and Google AdSense & Analytics cookie disclosures.',
+      'PayGauge Privacy Policy: client-side web calculations with no salary database, URL query and stateless /api/mcp disclosures, localStorage & sessionStorage details, and ad opt-out links.',
     termsTitle: 'Terms of Use & Disclaimer | PayGauge',
     termsDescription:
       'PayGauge Terms of Use and Disclaimer: official public government data sources, informational-use disclaimer, estimation tolerances, and intellectual property terms.',
@@ -504,45 +504,47 @@ export const en = Object.freeze({
 
   legal: Object.freeze({
     lastUpdatedLabel: 'Last updated: {lastUpdated}',
-    backLabel: 'Back',
     contactLabel: 'Contact email',
     backToCalculator: 'Back to Pay Calculator',
     privacy: Object.freeze({
       heading: 'Privacy Policy',
       intro:
         'PayGauge is designed to help you estimate take-home pay, taxes, retirement contributions, inflation, and income percentiles without compromising your personal financial privacy.',
-      localCalcTitle: '100% Local Browser Calculations — Zero Personal Data Uploads',
+      localCalcTitle: 'Client-Side Web Calculations (and Two Technical Exceptions)',
       localCalcBody:
-        'Every salary, hourly wage, retirement contribution, tax rate, inflation, and income percentile calculation runs entirely inside your web browser using client-side JavaScript. Your entered income figures, tax status, loan repayments, deductions, and pre-tax contributions are never transmitted to or stored on PayGauge servers.',
-      storageTitle: 'Browser Local Storage',
+        'All salary, hourly wage, retirement contribution, tax rate, inflation, and income percentile calculators on the website run inside your browser using client-side JavaScript. PayGauge has no user accounts and no database collecting or storing your entered salary figures. Two technical exceptions apply: (1) shared or deep-link URLs containing query parameters (such as ?salary=..., ?year=..., or ?residency=...) are sent in standard HTTP requests and may appear in hosting platform access logs or analytics tools if enabled in the future; and (2) when an external AI assistant calls the Remote MCP Server (/api/mcp), request parameters are transmitted over HTTPS to a stateless endpoint for real-time in-memory computation — our endpoint code writes nothing to a database and logs no input values, though hosting infrastructure may still process standard request metadata.',
+      storageTitle: 'Browser Storage (localStorage & sessionStorage)',
       storageBody:
-        'PayGauge uses your browser localStorage solely to remember your display preferences — specifically your selected light/dark theme, interface language, sidebar state, and optional recent calculator shortcuts stored locally on your own device. You can clear this data at any time through your browser settings.',
-      adsAnalyticsTitle: 'Third-Party Cookies, Google AdSense & Google Analytics',
+        'PayGauge uses no first-party tracking cookies or IndexedDB. We use browser storage solely for interface state and local convenience: (1) localStorage is used only to remember your light/dark theme preference, display language, sidebar collapse state, and recent calculation shortcuts on your device; and (2) sessionStorage is used only to temporarily store your scroll position when switching countries within the same module, and is cleared immediately after reading. You can clear this data at any time in your browser settings.',
+      adsAnalyticsTitle: 'Third-Party Cookies, Analytics & Advertising',
       adsAnalyticsBody:
-        'To keep PayGauge free to use and understand aggregate site usage, we may use third-party services such as Google Analytics and Google AdSense. Third-party vendors, including Google, use cookies or similar identifiers to measure aggregated traffic and serve ads based on a user’s prior visits to this website or other websites on the internet. Google’s use of advertising cookies enables it and its partners to serve ads to you based on your visits to PayGauge and/or other sites.',
+        'PayGauge does not currently install or enable Google Analytics, Google AdSense, Vercel Analytics, or other third-party tracking or advertising scripts. If we introduce services such as Google Analytics or Google AdSense in the future to support free operations and understand aggregate traffic trends, third-party vendors including Google may use cookies or similar identifiers to measure aggregate traffic and serve ads based on prior visits to this website or other websites.',
       adsOptOutLead:
-        'You may opt out of personalised advertising at any time by visiting Google Ads Settings:',
-      adsOptOutLinkText: 'Google Ads Settings (adssettings.google.com)',
+        'You can manage or turn off personalised advertising at any time through Google My Ad Center:',
+      adsOptOutLinkText: 'Google My Ad Center (myadcenter.google.com)',
+      thirdPartyOptOutLead:
+        'To opt out of personalised advertising from participating third-party ad networks, visit:',
+      thirdPartyOptOutLinkText: 'AboutAds Opt-Out Choices (aboutads.info)',
       contactTitle: 'Privacy Enquiries',
       contactBody:
-        'If you have questions about this Privacy Policy or how third-party cookies are handled on PayGauge, please email us at {contactEmail}.',
+        'If you have questions about this Privacy Policy or how data is handled on PayGauge, please email us at {contactEmail}.',
     }),
     terms: Object.freeze({
       heading: 'Terms of Use & Disclaimer',
       intro:
-        'By accessing or using PayGauge, you agree to the following terms and informational-use disclaimers.',
-      notAdviceTitle: 'General Information Only — Not Professional Advice',
+        'By accessing or using the PayGauge website or Remote MCP Server (/api/mcp), you agree to the following terms and informational-use disclaimers.',
+      notAdviceTitle: 'Independent Website, Informational Use & MCP Scope',
       notAdviceBody:
-        'All calculators, tables, charts, and estimates on PayGauge are provided strictly for general informational and educational purposes. Nothing on this site constitutes formal taxation, accounting, financial, retirement, or legal advice. Before making financial or tax decisions, consult a qualified tax professional, accountant, or the relevant national tax authority.',
+        'PayGauge is an independent website with no affiliation with, sponsorship by, or endorsement from any government agency, tax authority, or official body. All calculators, tables, charts, and estimates — whether viewed on this website or returned through the Remote MCP Server (/api/mcp) — are equally governed by these Terms of Use and Disclaimer and are provided strictly for general informational and educational purposes. Nothing constitutes formal taxation, accounting, financial, retirement, or legal advice. Before making financial or tax decisions, consult a qualified tax professional, accountant, or the relevant official authority.',
       sourcesTitle: 'Official Public Data Sources & Estimation Tolerances',
       sourcesBody:
-        'Calculations are derived from publicly available official government datasets in each country — for example, national tax authority schedules (such as the ATO in Australia), official statistical agencies (such as ABS CPI and Employee Earnings releases), and national government budget papers. Cross-period inflation projections, periodic-to-annual earnings conversions, and statistical interpolation (including piecewise-linear bracket interpolation and Pareto high-income tail estimates) inherently involve reasonable rounding and estimation tolerances compared with individual tax assessments or raw microdata.',
+        'Calculations are derived from publicly available official government datasets in each country — including Australia’s ATO, ABS, and Federal Budget papers, as well as ROC (Taiwan)’s Taxation Administration (Ministry of Finance), Bureau of Labor Insurance (Ministry of Labor), National Health Insurance Administration (Ministry of Health and Welfare), and Directorate-General of Budget, Accounting and Statistics (Executive Yuan). Cross-period inflation projections, periodic-to-annual earnings conversions, and statistical interpolation (including piecewise-linear bracket interpolation and Pareto high-income tail estimates) inherently involve reasonable rounding and estimation tolerances compared with individual tax assessments or raw microdata.',
       ipTitle: 'Intellectual Property',
       ipBody:
         'Official government data remains the copyright of the respective national governments and agencies under their public licences. PayGauge’s original interface design, visualizations, calculation software, and localized copy are protected by applicable copyright laws and may not be republished commercially without permission.',
       liabilityTitle: 'Limitation of Liability',
       liabilityBody:
-        'While we strive to keep statutory rates and datasets accurate and current, PayGauge is provided "as is" without warranties of any kind. PayGauge and its operators accept no liability for any loss or damage arising from reliance on estimates generated by this website. For enquiries, contact {contactEmail}.',
+        'While we strive to keep statutory rates and datasets accurate and current, PayGauge is provided "as is" without warranties of any kind. PayGauge and its operators accept no liability for any loss or damage arising from reliance on estimates generated by this website or /api/mcp. For enquiries, contact {contactEmail}.',
     }),
     about: Object.freeze({
       heading: 'About PayGauge',
@@ -554,10 +556,10 @@ export const en = Object.freeze({
         'Every calculator and dataset explorer is immediately accessible without creating an account, subscribing, or hitting a paywall.',
       principlePrivacyTitle: 'Privacy First',
       principlePrivacyBody:
-        'All salary and tax calculations execute locally in your browser. We never ask for your name, tax ID, or employer details, and we never upload your salary inputs to a server.',
+        'Web salary and tax calculators run in your browser with no registration, no database collecting salary inputs, and we never ask for your name, tax ID, or employer.',
       principleDataTitle: 'Grounded in Official Public Data',
       principleDataBody:
-        'Tax brackets, thresholds, inflation indices, government spending shares, and earnings distributions are compiled directly from official public agencies in each country.',
+        'Tax brackets, thresholds, inflation indices, government spending shares, and earnings distributions are compiled directly from official tax, statistics, finance, labour, and health/welfare authorities in each country.',
       contactTitle: 'Contact & Feedback',
       contactBody:
         'Spot an updated tax threshold, translation improvement, or country/feature suggestion? Reach out anytime at {contactEmail}.',
@@ -567,13 +569,14 @@ export const en = Object.freeze({
         'Yes. All PayGauge calculators and reference explorers are completely free to use with no account registration or login required.',
       faqQ2: 'Does PayGauge store or upload my salary information?',
       faqA2:
-        'No. All salary, tax, retirement, and inflation calculations run 100% locally in your web browser. Your entered numbers are never uploaded to PayGauge servers.',
+        'Web calculators run locally in your browser with no accounts or database collecting your salary inputs. For how parameterised share links and /api/mcp queries are handled, see our {privacyPolicy}.',
+      privacyLinkText: 'Privacy Policy',
       faqQ3: 'Where do PayGauge’s tax and economic datasets come from?',
       faqA3:
-        'All rates, brackets, inflation series, earnings distributions, and public spending breakdowns are sourced directly from official tax authorities, national statistical bureaus, and treasury budget documents.',
+        'All rates, brackets, inflation series, earnings distributions, and public spending breakdowns are sourced directly from official tax, statistics, finance, labour, and health/welfare authorities.',
       faqQ4: 'Does PayGauge provide official tax or financial advice?',
       faqA4:
-        'No. PayGauge provides general estimates for informational and planning purposes only and does not replace a qualified tax agent, accountant, or official tax authority assessment.',
+        'No. PayGauge provides general estimates for informational and planning purposes only and does not replace a qualified tax agent, accountant, or official authority assessment.',
     }),
     salaryFaq: Object.freeze({
       q1: 'How much is ${amount} after tax in Australia in FY {fyDisplay}?',

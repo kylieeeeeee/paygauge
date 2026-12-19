@@ -28,7 +28,7 @@ export const es = Object.freeze({
       'Consulta tu percentil salarial entre los empleados en Australia (todos o tiempo completo) según los datos oficiales ABS 6337.0 de agosto 2025, mediana, promedio y umbrales P10–P99.',
     privacyTitle: 'Política de Privacidad | PayGauge',
     privacyDescription:
-      'Política de privacidad de PayGauge: cálculos salariales y fiscales 100% locales en el navegador sin envío de datos personales al servidor, uso mínimo de localStorage y divulgación de cookies de Google AdSense y Analytics.',
+      'Política de privacidad de PayGauge: cálculos web en el navegador sin base de datos de salarios, detalles de parámetros URL y /api/mcp sin estado, localStorage/sessionStorage y exclusión de anuncios.',
     termsTitle: 'Términos de Uso y Aviso Legal | PayGauge',
     termsDescription:
       'Términos de uso y exención de responsabilidad de PayGauge: fuentes públicas oficiales en cada país, uso meramente informativo, márgenes de estimación y propiedad intelectual.',
@@ -506,45 +506,47 @@ export const es = Object.freeze({
 
   legal: Object.freeze({
     lastUpdatedLabel: 'Última actualización: {lastUpdated}',
-    backLabel: 'Volver',
     contactLabel: 'Correo de contacto',
     backToCalculator: 'Volver a la Calculadora Salarial',
     privacy: Object.freeze({
       heading: 'Política de Privacidad',
       intro:
         'PayGauge está diseñado para ayudarte a estimar tu salario neto, impuestos, aportes de pensión, inflación y percentil de ingresos en los distintos países sin comprometer tu privacidad financiera.',
-      localCalcTitle: 'Cálculos 100% locales en tu navegador — Cero envío de datos personales',
+      localCalcTitle: 'Cálculos web en tu navegador (y dos excepciones técnicas)',
       localCalcBody:
-        'Todos los cálculos de salario anual, pago por hora, aportes de pensión, tasas impositivas, inflación y percentil de ingresos se ejecutan íntegramente en tu navegador mediante JavaScript del lado del cliente. Tus montos salariales, estatus fiscal, préstamos estudiantiles, deducciones y aportes antes de impuestos nunca se envían ni almacenan en servidores de PayGauge.',
-      storageTitle: 'Almacenamiento local del navegador (localStorage)',
+        'Todos los cálculos de salario anual, pago por hora, aportes de pensión, tasas impositivas, inflación y percentil de ingresos de la web se ejecutan en tu navegador mediante JavaScript del lado del cliente. PayGauge no tiene cuentas de usuario ni base de datos que recopile o almacene tus cifras salariales. Existen dos excepciones técnicas: (1) los enlaces compartidos o directos con parámetros de consulta (como ?salary=..., ?year=... o ?residency=...) se envían en solicitudes HTTP estándar y pueden aparecer en los registros básicos de la plataforma de alojamiento o en herramientas de analítica si se activan en el futuro; y (2) cuando un asistente de IA externo llama al Remote MCP Server (/api/mcp), los parámetros se transmiten por HTTPS a un endpoint sin estado para su cálculo en memoria en tiempo real, sin escritura en base de datos ni registro de entradas (la infraestructura de alojamiento puede procesar metadatos estándar de solicitud).',
+      storageTitle: 'Almacenamiento del navegador (localStorage y sessionStorage)',
       storageBody:
-        'PayGauge utiliza localStorage únicamente para recordar tus preferencias de visualización: tema claro/oscuro, idioma de la interfaz, estado de la barra lateral y accesos rápidos locales de cálculos recientes. Puedes borrar estos datos en cualquier momento desde la configuración de tu navegador.',
-      adsAnalyticsTitle: 'Cookies de terceros, Google AdSense y Google Analytics',
+        'PayGauge no utiliza cookies propias de seguimiento ni IndexedDB. Usamos almacenamiento del navegador únicamente para estado de interfaz y comodidad local: (1) localStorage se utiliza solo para recordar tu preferencia de tema claro/oscuro, idioma de visualización, estado de la barra lateral y accesos rápidos de cálculos recientes en tu dispositivo; y (2) sessionStorage se utiliza solo para guardar temporalmente tu posición de desplazamiento al cambiar de país dentro del mismo módulo, y se elimina inmediatamente tras leerla. Puedes borrar estos datos en cualquier momento desde la configuración de tu navegador.',
+      adsAnalyticsTitle: 'Cookies de terceros, analítica y publicidad',
       adsAnalyticsBody:
-        'Para mantener PayGauge gratuito y comprender el tráfico agregado del sitio, podemos utilizar servicios de terceros como Google Analytics y Google AdSense. Los proveedores externos, incluido Google, utilizan cookies o identificadores similares para medir el tráfico agregado y mostrar anuncios basados en visitas anteriores del usuario a este sitio web u otros sitios de Internet. El uso de cookies publicitarias por parte de Google permite a Google y sus socios mostrarte anuncios según tus visitas a PayGauge y/u otros sitios.',
+        'Actualmente PayGauge no instala ni activa Google Analytics, Google AdSense, Vercel Analytics ni otros scripts de seguimiento o publicidad de terceros. Si en el futuro incorporamos servicios como Google Analytics o Google AdSense para mantener el sitio gratuito y comprender el tráfico agregado, proveedores externos incluido Google podrían usar cookies o identificadores similares para medir el tráfico agregado y mostrar anuncios basados en visitas anteriores a este u otros sitios.',
       adsOptOutLead:
-        'Puedes gestionar o desactivar la publicidad personalizada en cualquier momento en la Configuración de anuncios de Google:',
-      adsOptOutLinkText: 'Configuración de anuncios de Google (adssettings.google.com)',
+        'Puedes gestionar o desactivar la publicidad personalizada en cualquier momento desde Mi centro de anuncios de Google:',
+      adsOptOutLinkText: 'Mi centro de anuncios de Google (myadcenter.google.com)',
+      thirdPartyOptOutLead:
+        'Para excluirte de la publicidad personalizada de redes publicitarias de terceros participantes, visita:',
+      thirdPartyOptOutLinkText: 'Opciones de exclusión de AboutAds (aboutads.info)',
       contactTitle: 'Consultas de privacidad',
       contactBody:
-        'Si tienes preguntas sobre esta Política de Privacidad o el uso de cookies de terceros en PayGauge, escríbenos a {contactEmail}.',
+        'Si tienes preguntas sobre esta Política de Privacidad o el tratamiento de datos en PayGauge, escríbenos a {contactEmail}.',
     }),
     terms: Object.freeze({
       heading: 'Términos de Uso y Aviso Legal',
       intro:
-        'Al acceder o utilizar PayGauge, aceptas los siguientes términos y avisos de carácter informativo.',
-      notAdviceTitle: 'Solo información general — No constituye asesoramiento profesional',
+        'Al acceder o utilizar el sitio web de PayGauge o el Remote MCP Server (/api/mcp), aceptas los siguientes términos y avisos de carácter informativo.',
+      notAdviceTitle: 'Sitio independiente, uso informativo y alcance MCP',
       notAdviceBody:
-        'Todas las calculadoras, tablas, gráficos y estimaciones de PayGauge se ofrecen exclusivamente con fines informativos y educativos. Nada en este sitio constituye asesoramiento fiscal, contable, financiero, de pensiones ni legal. Antes de tomar decisiones fiscales o financieras, consulta a un profesional tributario cualificado, contador o a la autoridad fiscal de tu país.',
+        'PayGauge es un sitio web independiente sin afiliación, patrocinio ni respaldo de ninguna agencia gubernamental, autoridad fiscal u organismo oficial. Todas las calculadoras, tablas, gráficos y estimaciones —ya sean en el sitio web o devueltas mediante el Remote MCP Server (/api/mcp)— están igualmente sujetas a estos Términos de Uso y Aviso Legal y se ofrecen exclusivamente con fines informativos y educativos. Nada constituye asesoramiento fiscal, contable, financiero, de pensiones ni legal. Antes de tomar decisiones fiscales o financieras, consulta a un profesional cualificado, contador o autoridad oficial.',
       sourcesTitle: 'Fuentes públicas oficiales y márgenes razonables de estimación',
       sourcesBody:
-        'Los cálculos se basan en publicaciones oficiales de organismos gubernamentales de cada país, incluyendo tablas tributarias de la autoridad fiscal, índices de precios al consumidor (IPC/CPI) y estadísticas salariales de oficinas nacionales de estadística, y presupuestos públicos (por ejemplo, ATO, ABS y Tesoro en Australia). Las proyecciones de inflación entre períodos, la anualización de ingresos periódicos y la interpolación estadística (tramos lineales y cola derecha Pareto) conllevan tolerancias razonables de redondeo y estimación frente a liquidaciones individuales o microdatos sin agrupar.',
+        'Los cálculos se basan en publicaciones oficiales de organismos gubernamentales de cada país, incluyendo ATO, ABS y el Presupuesto Federal de Australia, así como de ROC (Taiwan): Taxation Administration (Ministry of Finance), Bureau of Labor Insurance (Ministry of Labor), National Health Insurance Administration (Ministry of Health and Welfare) y Directorate-General of Budget, Accounting and Statistics (Executive Yuan). Las proyecciones de inflación entre períodos, la anualización de ingresos periódicos y la interpolación estadística (tramos lineales y cola derecha Pareto) conllevan tolerancias razonables de redondeo y estimación frente a liquidaciones individuales o microdatos sin agrupar.',
       ipTitle: 'Propiedad intelectual',
       ipBody:
         'Los datos públicos oficiales pertenecen a los respectivos gobiernos y agencias públicas bajo sus licencias abiertas. El diseño de interfaz, visualizaciones, código de cálculo y textos multilingües originales de PayGauge están protegidos por derechos de autor y no pueden republicarse comercialmente sin autorización.',
       liabilityTitle: 'Limitación de responsabilidad',
       liabilityBody:
-        'Aunque nos esforzamos por mantener actualizados los datos y tasas oficiales, PayGauge se proporciona "tal cual" sin garantías de ningún tipo. PayGauge y sus operadores no asumen responsabilidad por pérdidas o daños derivados del uso de estas estimaciones. Contacto: {contactEmail}.',
+        'Aunque nos esforzamos por mantener actualizados los datos y tasas oficiales, PayGauge se proporciona "tal cual" sin garantías de ningún tipo. PayGauge y sus operadores no asumen responsabilidad por pérdidas o daños derivados del uso de estimaciones del sitio web o de /api/mcp. Contacto: {contactEmail}.',
     }),
     about: Object.freeze({
       heading: 'Acerca de PayGauge',
@@ -556,10 +558,10 @@ export const es = Object.freeze({
         'Todas las calculadoras y exploradores de datos están disponibles de inmediato sin crear cuenta, suscribirse ni pagar.',
       principlePrivacyTitle: 'Privacidad por diseño',
       principlePrivacyBody:
-        'Todos los cálculos salariales y fiscales se ejecutan localmente en tu navegador. Nunca pedimos tu nombre, identificación fiscal ni datos de empleador, ni subimos tus cifras a un servidor.',
+        'Los cálculos web de salario e impuestos se ejecutan en tu navegador, sin registro ni base de datos que recopile salarios, y nunca pedimos tu nombre, identificación fiscal ni empleador.',
       principleDataTitle: 'Basado en datos públicos oficiales',
       principleDataBody:
-        'Las tasas, umbrales, series de inflación, partidas presupuestarias y distribuciones salariales provienen directamente de documentos oficiales de organismos públicos de cada país.',
+        'Las tasas, umbrales, series de inflación, partidas presupuestarias y distribuciones salariales provienen directamente de documentos oficiales de autoridades fiscales, estadísticas, financieras, laborales y de salud/bienestar de cada país.',
       contactTitle: 'Contacto y sugerencias',
       contactBody:
         '¿Detectaste una actualización fiscal, una mejora de traducción o una sugerencia de país o función? Escríbenos a {contactEmail}.',
@@ -567,11 +569,12 @@ export const es = Object.freeze({
       faqQ1: '¿PayGauge es gratuito y requiere registro?',
       faqA1: 'Sí, es completamente gratuito y no requiere crear cuenta ni iniciar sesión.',
       faqQ2: '¿PayGauge guarda o sube mi información salarial?',
-      faqA2: 'No. Todos los cálculos de salario, impuestos, pensiones e inflación se ejecutan 100% en tu navegador y nunca se envían a servidores de PayGauge.',
+      faqA2: 'Las calculadoras web se ejecutan en tu navegador sin cuentas ni base de datos que recopile tus salarios. Para conocer cómo se procesan los enlaces compartidos con parámetros y las consultas a /api/mcp, consulta nuestra {privacyPolicy}.',
+      privacyLinkText: 'Política de Privacidad',
       faqQ3: '¿De dónde provienen los datos fiscales y económicos de cada país?',
-      faqA3: 'De publicaciones oficiales de las autoridades fiscales, oficinas nacionales de estadística y ministerios de hacienda de cada país.',
+      faqA3: 'De publicaciones oficiales de autoridades fiscales, estadísticas, financieras, laborales y de salud/bienestar de cada país.',
       faqQ4: '¿PayGauge ofrece asesoramiento fiscal o financiero oficial?',
-      faqA4: 'No. Las estimaciones son solo de referencia general y no sustituyen a un asesor fiscal cualificado, contador ni a la evaluación oficial de la autoridad tributaria.',
+      faqA4: 'No. Las estimaciones son solo de referencia general y no sustituyen a un asesor fiscal cualificado, contador ni a la evaluación oficial de la autoridad competente.',
     }),
     salaryFaq: Object.freeze({
       q1: '¿Cuánto es ${amount} después de impuestos en Australia en el año fiscal {fyDisplay}?',

@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import InfoBackLink from '../InfoBackLink.astro';
 import {
+  ABOUT_ADS_OPT_OUT_URL,
   GOOGLE_ADS_SETTINGS_URL,
   LEGAL_LAST_UPDATED,
   SITE_CONTACT_EMAIL,
@@ -42,7 +42,6 @@ const contactParts = t('legal.privacy.contactBody', { contactEmail: SITE_CONTACT
   jsonLd={[pageSchema]}
 >
   <div class="hero-block">
-    <InfoBackLink lang={activeLang} />
     <h1>{t('legal.privacy.heading')}</h1>
   </div>
 
@@ -69,6 +68,15 @@ const contactParts = t('legal.privacy.contactBody', { contactEmail: SITE_CONTACT
           rel="noopener noreferrer"
         >
           {t('legal.privacy.adsOptOutLinkText')} ↗
+        </a>
+        <p class="legal-optout-spacer">{t('legal.privacy.thirdPartyOptOutLead')}</p>
+        <a
+          class="legal-link"
+          href={ABOUT_ADS_OPT_OUT_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t('legal.privacy.thirdPartyOptOutLinkText')} ↗
         </a>
       </div>
     </section>
@@ -146,6 +154,10 @@ const contactParts = t('legal.privacy.contactBody', { contactEmail: SITE_CONTACT
     display: flex;
     flex-direction: column;
     gap: 6px;
+  }
+
+  .legal-optout-spacer {
+    margin-top: 8px;
   }
 
   @media (max-width: 560px) {

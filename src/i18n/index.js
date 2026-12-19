@@ -18,6 +18,7 @@ import {
   stripLocalePrefix,
 } from './locales.js';
 import {
+  ABOUT_ADS_OPT_OUT_URL,
   GOOGLE_ADS_SETTINGS_URL,
   LEGAL_LAST_UPDATED,
   SITE_BRAND,
@@ -118,6 +119,7 @@ export function useTranslations(lang = DEFAULT_LOCALE) {
 }
 
 export {
+  ABOUT_ADS_OPT_OUT_URL,
   CURRENCY_LOCALE,
   DEFAULT_LOCALE,
   GOOGLE_ADS_SETTINGS_URL,

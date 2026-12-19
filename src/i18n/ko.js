@@ -27,7 +27,7 @@ export const ko = Object.freeze({
       'ABS 6337.0(2025년 8월) 공식 급여 분포를 기반으로 호주 전체·풀타임 근로자 중 내 연봉 백분위, 주급 구간, 중위·평균 대비 차이 및 P10–P99 기준을 확인하세요.',
     privacyTitle: '개인정보처리방침 | PayGauge',
     privacyDescription:
-      'PayGauge 개인정보처리방침: 모든 급여·세금 계산은 브라우저 로컬에서 실행되어 서버에 개인정보를 전송하지 않습니다. localStorage 및 Google AdSense/Analytics 쿠키 안내.',
+      'PayGauge 개인정보처리방침: 웹 계산은 브라우저에서 실행되며 급여 DB를 두지 않습니다. URL 쿼리 파라미터, 무상태 /api/mcp, localStorage/sessionStorage 및 광고 수신 거부 안내.',
     termsTitle: '이용약관 및 면책조항 | PayGauge',
     termsDescription:
       'PayGauge 이용약관 및 면책조항: 각국별 공식 공공 데이터 출처, 일반 정보 제공 목적의 면책, 통계 보간 오차 및 지식재산권 안내.',
@@ -506,43 +506,45 @@ export const ko = Object.freeze({
 
   legal: Object.freeze({
     lastUpdatedLabel: '최종 업데이트: {lastUpdated}',
-    backLabel: '뒤로',
     contactLabel: '문의 이메일',
     backToCalculator: '급여 계산기로 돌아가기',
     privacy: Object.freeze({
       heading: '개인정보처리방침',
       intro:
         'PayGauge는 개인의 민감한 금융 정보를 수집하지 않으면서도 각국의 세후 급여, 소득세, 퇴직연금, 인플레이션 및 소득 백분위를 빠르고 정확하게 추정할 수 있도록 설계되었습니다.',
-      localCalcTitle: '100% 브라우저 로컬 계산 — 서버 개인정보 전송 없음',
+      localCalcTitle: '웹 브라우저 로컬 계산 및 두 가지 기술적 예외',
       localCalcBody:
-        '모든 연봉, 시급, 연금, 세율, 인플레이션 및 소득 백분위 계산은 사용자의 웹 브라우저 내에서 클라이언트 측 JavaScript로만 실행됩니다. 입력하신 급여 금액, 세무 신분, 학자금 대출, 공제액, 세전 납입액은 PayGauge 서버로 전송되거나 저장되지 않습니다.',
-      storageTitle: '브라우저 로컬 저장소(localStorage)',
+        '웹사이트의 모든 연봉, 시급, 연금, 세율, 인플레이션 및 소득 백분위 계산은 사용자의 브라우저에서 클라이언트 측 JavaScript로 실행됩니다. PayGauge는 회원 계정이나 급여 입력값을 수집·저장하는 데이터베이스를 운영하지 않습니다. 다만 다음 두 가지 기술적 예외가 있습니다: (1) ?salary=..., ?year=..., ?residency=... 등 쿼리 파라미터가 포함된 공유·이동 링크는 표준 HTTP 요청으로 전송되며 호스팅 플랫폼 기본 접속 기록(또는 향후 분석 도구 도입 시 해당 도구)에 남을 수 있습니다. (2) 외부 AI 어시스턴트가 Remote MCP Server(/api/mcp)를 호출할 경우 파라미터는 HTTPS로 무상태 엔드포인트에 전송되어 메모리에서 즉시 계산됩니다. 본 엔드포인트는 데이터베이스 저장이나 입력값 로그 기록을 하지 않습니다(호스팅 인프라의 일반 요청 메타데이터는 남을 수 있음).',
+      storageTitle: '브라우저 저장소(localStorage 및 sessionStorage)',
       storageBody:
-        'PayGauge는 다크/라이트 테마, 표시 언어, 사이드바 상태 및 기기 내 최근 계산 단축키 등 화면 표시 환경설정만 저장하기 위해 브라우저 localStorage를 사용합니다. 브라우저 설정에서 언제든지 해당 데이터를 삭제할 수 있습니다.',
-      adsAnalyticsTitle: '제3자 쿠키, Google AdSense 및 Google Analytics 안내',
+        'PayGauge는 자사 추적 쿠키나 IndexedDB를 사용하지 않으며 화면 상태와 편의 기능을 위해서만 브라우저 저장소를 사용합니다: (1) localStorage는 다크/라이트 테마 설정, 표시 언어, 사이드바 접힘 상태 및 기기 내 최근 계산 단축 기록을 기억하는 용도로만 사용됩니다; (2) sessionStorage는 동일 모듈 내 국가 전환 시 스크롤 위치를 임시 저장하는 용도로만 사용되며 읽은 즉시 삭제됩니다. 브라우저 설정에서 언제든지 해당 데이터를 삭제할 수 있습니다.',
+      adsAnalyticsTitle: '제3자 쿠키, 분석 및 광고 서비스 안내',
       adsAnalyticsBody:
-        'PayGauge를 무료로 운영하고 익명 집계 트래픽을 파악하기 위해 Google Analytics 및 Google AdSense와 같은 제3자 서비스를 사용할 수 있습니다. Google을 포함한 제3자 공급업체는 쿠키 또는 유사 식별자를 사용하여 사이트 이용 통계를 측정하고, 사용자가 본 사이트 또는 다른 웹사이트를 이전 방문한 기록을 바탕으로 광고를 게재할 수 있습니다. Google의 광고 쿠키 사용을 통해 Google 및 파트너는 PayGauge 및/또는 기타 사이트 방문 기록을 기반으로 사용자에게 광고를 제공할 수 있습니다.',
-      adsOptOutLead: 'Google 광고 설정에서 언제든지 맞춤 광고를 관리하거나 해제할 수 있습니다:',
-      adsOptOutLinkText: 'Google 광고 설정 (adssettings.google.com)',
+        'PayGauge는 현재 Google Analytics, Google AdSense, Vercel Analytics 또는 기타 제3자 추적·광고 스크립트를 설치하거나 활성화하지 않았습니다. 향후 무료 운영 유지와 익명 집계 트래픽 파악을 위해 Google Analytics 또는 Google AdSense 등을 도입할 경우, Google을 포함한 제3자 공급업체는 쿠키 또는 유사 식별자를 사용하여 집계 트래픽을 측정하고 이전 방문 기록을 바탕으로 광고를 게재할 수 있습니다.',
+      adsOptOutLead: 'Google 내 광고 센터(My Ad Center)에서 언제든지 맞춤 광고를 관리하거나 해제할 수 있습니다:',
+      adsOptOutLinkText: 'Google 내 광고 센터 (myadcenter.google.com)',
+      thirdPartyOptOutLead: '참여 제3자 광고 네트워크의 맞춤 광고를 거부하려면 아래 통합 선택 페이지를 방문하세요:',
+      thirdPartyOptOutLinkText: 'AboutAds 광고 수신 거부 (aboutads.info)',
       contactTitle: '개인정보 관련 문의',
       contactBody:
-        '본 개인정보처리방침이나 제3자 쿠키 처리에 대해 궁금한 점이 있으시면 {contactEmail}으로 문의해 주세요.',
+        '본 개인정보처리방침이나 데이터 처리에 대해 궁금한 점이 있으시면 {contactEmail}으로 문의해 주세요.',
     }),
     terms: Object.freeze({
       heading: '이용약관 및 면책조항',
-      intro: 'PayGauge에 접속하거나 이용함으로써 아래의 이용약관 및 면책조항에 동의하게 됩니다.',
-      notAdviceTitle: '일반 정보 제공 목적 — 공식 세무·재무·법률 자문 아님',
+      intro:
+        'PayGauge 웹사이트 또는 Remote MCP Server(/api/mcp)에 접속하거나 이용함으로써 아래의 이용약관 및 면책조항에 동의하게 됩니다.',
+      notAdviceTitle: '독립 웹사이트 고지, 일반 정보 제공 목적 및 MCP 적용 범위',
       notAdviceBody:
-        'PayGauge의 모든 계산기, 세율표, 차트 및 추정치는 일반적인 정보 제공 및 참고 목적만을 위해 제공됩니다. 본 사이트의 어떠한 내용도 공식 세무, 회계, 법률, 연금 또는 재무 자문을 구성하지 않습니다. 실제 세금 신고나 재무 결정 전에는 해당 국가의 등록 세무사, 공인회계사 또는 세무 당국에 확인하시기 바랍니다.',
+        'PayGauge는 독립 웹사이트이며 어떠한 정부 기관, 세무 당국 또는 공식 기구와도 제휴·후원·보증 관계가 없습니다. 본 웹사이트와 Remote MCP Server(/api/mcp)를 통해 반환되는 모든 계산 결과, 세율표, 차트 및 추정치는 동일하게 본 이용약관 및 면책조항의 적용을 받으며 일반적인 정보 제공 및 참고 목적만을 위해 제공됩니다. 공식 세무, 회계, 법률, 연금 또는 재무 자문을 구성하지 않으므로 실제 신고나 재무 결정 전에는 해당 국가의 등록 세무사, 공인회계사 또는 관계 당국에 확인하시기 바랍니다.',
       sourcesTitle: '공식 공공 데이터 출처 및 추정 오차 면책',
       sourcesBody:
-        '모든 계산은 각국별 정부 기관의 공식 공개 자료를 기반으로 합니다. 예를 들어 각국 국세청의 소득세율·공제 기준, 공식 통계청의 소비자물가지수(CPI) 및 근로자 급여 분포, 정부 예산서(호주의 경우 ATO, ABS 및 연방 예산서) 등을 활용합니다. 기간별 인플레이션 환산, 주급·월급 연환산, 구간별 선형 보간 및 고소득 Pareto 꼬리 추정은 개인별 실제 세무 정산이나 원표본 마이크로데이터와 합리적 반올림·통계 오차가 발생할 수 있습니다.',
+        '모든 계산은 각국 정부 기관의 공식 공개 자료를 기반으로 합니다(호주의 ATO, ABS 및 연방 예산서, 그리고 ROC (Taiwan)의 재정부 부세서(財政部賦稅署), 노동부 노공보험국(勞動部勞工保險局), 위생복리부 중앙건강보험서(衛生福利部中央健康保險署), 행정원 주계총처(行政院主計總處) 공개 자료 등). 기간별 인플레이션 환산, 주급·월급 연환산, 구간별 선형 보간 및 고소득 Pareto 꼬리 추정은 개인별 실제 세무 정산이나 원표본 마이크로데이터와 합리적 반올림·통계 오차가 발생할 수 있습니다.',
       ipTitle: '지식재산권',
       ipBody:
         '정부 공공 데이터의 저작권은 각 해당 국가 정부 기관에 있으며 각 공공 라이선스에 따라 활용됩니다. PayGauge의 독창적인 UI 디자인, 시각화 차트, 계산 소프트웨어 및 다국어 문구는 관련 저작권법의 보호를 받으며 허가 없는 상업적 복제를 금합니다.',
       liabilityTitle: '책임의 제한',
       liabilityBody:
-        '법정 세율과 공공 데이터를 최신 상태로 유지하기 위해 노력하지만, PayGauge는 어떠한 명시적·묵시적 보증 없이 "있는 그대로" 제공됩니다. PayGauge 및 운영자는 본 사이트의 추정치에 의존하여 발생한 손실이나 손해에 대해 책임을 지지 않습니다. 문의: {contactEmail}.',
+        '법정 세율과 공공 데이터를 최신 상태로 유지하기 위해 노력하지만, PayGauge는 어떠한 명시적·묵시적 보증 없이 "있는 그대로" 제공됩니다. PayGauge 및 운영자는 본 사이트 또는 /api/mcp의 추정치에 의존하여 발생한 손실이나 손해에 대해 책임을 지지 않습니다. 문의: {contactEmail}.',
     }),
     about: Object.freeze({
       heading: 'PayGauge 소개',
@@ -554,10 +556,10 @@ export const ko = Object.freeze({
         '계정 생성, 로그인 또는 유료 결제 없이 모든 계산기와 공식 데이터 탐색기를 즉시 이용할 수 있습니다.',
       principlePrivacyTitle: '개인정보 보호 최우선',
       principlePrivacyBody:
-        '모든 급여 및 세금 계산은 브라우저 로컬에서 처리됩니다. 이름, 납세자 번호 또는 고용주 정보를 요구하지 않으며 급여 데이터를 서버에 업로드하지 않습니다.',
+        '웹 급여·세금 계산은 브라우저에서 실행되며 회원가입이나 급여 수집 데이터베이스가 없고, 이름·납세자 번호·고용주 정보를 묻지 않습니다.',
       principleDataTitle: '공식 공공 데이터 기반',
       principleDataBody:
-        '각국별 세율, 기준액, CPI 지수, 정부 예산 지출 비중 및 급여 분포는 각국 국세청·통계청·재무부의 공식 공개 문서를 바탕으로 구성됩니다.',
+        '각국별 세율, 기준액, CPI 지수, 정부 예산 지출 비중 및 급여 분포는 각국 세무·통계·재정·노동·보건복지 등 주관 기관의 공식 공개 문서를 바탕으로 구성됩니다.',
       contactTitle: '문의 및 피드백',
       contactBody:
         '최신 세율 변경, 번역 개선 또는 지원 국가·기능 제안이 있으시면 언제든 {contactEmail}으로 연락해 주세요.',
@@ -565,11 +567,12 @@ export const ko = Object.freeze({
       faqQ1: 'PayGauge는 무료이며 회원가입이 필요 없나요?',
       faqA1: '네. PayGauge의 모든 계산기와 참고 도구는 계정 생성이나 로그인 없이 완전히 무료로 이용할 수 있습니다.',
       faqQ2: 'PayGauge가 내 급여 정보를 저장하거나 서버로 전송하나요?',
-      faqA2: '아니요. 모든 급여, 세금, 연금 및 인플레이션 계산은 사용자 브라우저에서 100% 로컬로 실행되며 입력값은 서버로 전송되지 않습니다.',
+      faqA2: '웹 계산기는 브라우저에서 실행되며 계정이나 급여 수집 데이터베이스가 없습니다. 파라미터 공유 링크와 /api/mcp 쿼리의 데이터 처리 방식은 {privacyPolicy}에서 확인하세요.',
+      privacyLinkText: '개인정보처리방침',
       faqQ3: 'PayGauge의 각국 세무 및 경제 데이터 출처는 어디인가요?',
-      faqA3: '각국별 국세청, 통계청 및 재무부의 공식 공개 자료를 출처로 합니다.',
+      faqA3: '각국 세무·통계·재정·노동·보건복지 등 주관 기관의 공식 공개 자료를 출처로 합니다.',
       faqQ4: 'PayGauge 결과를 공식 세무 또는 재무 자문으로 사용할 수 있나요?',
-      faqA4: '아니요. PayGauge는 일반 정보 및 계획 수립용 추정치만 제공하며 해당 국가의 공인 세무사, 회계사 또는 국세청의 공식 산정을 대체하지 않습니다.',
+      faqA4: '아니요. PayGauge는 일반 정보 및 계획 수립용 추정치만 제공하며 해당 국가의 공인 세무사, 회계사 또는 관계 당국의 공식 산정을 대체하지 않습니다.',
     }),
     salaryFaq: Object.freeze({
       q1: '호주 FY {fyDisplay} 연봉 ${amount}의 세후 실수령액은 얼마인가요?',
