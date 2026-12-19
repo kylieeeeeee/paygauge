@@ -1,0 +1,471 @@
+---
+interface Props {
+  labels: Record<string, string>;
+}
+
+const { labels } = Astro.props;
+---
+
+<div class="adv-details" data-el="adv-details">
+  <button
+    type="button"
+    class="adv-summary"
+    data-el="adv-toggle"
+    aria-expanded="false"
+  >
+    <span class="adv-summary-left">
+      <span data-tw-i18n="advTitle">{labels.advTitle}</span>
+      <span class="adv-active-badge" data-el="adv-active-badge" style="display:none;"></span>
+    </span>
+    <svg class="adv-chevron" width="14" height="14" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+      <path
+        d="M3 4.5L6 7.5L9 4.5"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </button>
+
+  <div class="adv-collapse" data-el="adv-panel" aria-hidden="true">
+    <div class="adv-collapse-inner">
+      <div class="adv-body">
+        <!-- Voluntary Labor Pension 0% - 6% -->
+        <div class="adv-field" data-el="vol-pension-wrap">
+          <div class="label-row">
+            <label data-tw-i18n="advVolPension">{labels.advVolPension}</label>
+            <span class="unit-tag" data-tw-out="vol-rate-label">0%</span>
+          </div>
+          <div class="vol-pill-row" data-el="vol-group" role="group" aria-label={labels.advVolPension}>
+            {[0, 1, 2, 3, 4, 5, 6].map((pct) => (
+              <button
+                type="button"
+                class={pct === 0 ? 'vol-pill active' : 'vol-pill'}
+                data-vol-rate={String(pct)}
+              >
+                {`${pct}%`}
+              </button>
+            ))}
+          </div>
+          <p class="adv-hint" data-el="vol-tax-hint" style="display:none;"></p>
+        </div>
+
+        <!-- NHI Dependents 0 / 1 / 2 / 3+ -->
+        <div class="adv-field">
+          <div class="label-row">
+            <label data-tw-i18n="advNhiDependents">{labels.advNhiDependents}</label>
+          </div>
+          <div class="dep-seg" data-el="dep-group" data-active-index="0">
+            <span class="dep-seg-thumb" aria-hidden="true"></span>
+            <button type="button" class="dep-seg-btn active" data-dep="0" data-tw-i18n="advDep0">
+              {labels.advDep0}
+            </button>
+            <button type="button" class="dep-seg-btn" data-dep="1" data-tw-i18n="advDep1">
+              {labels.advDep1}
+            </button>
+            <button type="button" class="dep-seg-btn" data-dep="2" data-tw-i18n="advDep2">
+              {labels.advDep2}
+            </button>
+            <button type="button" class="dep-seg-btn" data-dep="3" data-tw-i18n="advDep3">
+              {labels.advDep3}
+            </button>
+          </div>
+        </div>
+
+        <!-- Statutory toggles: Employment Insurance + Labor Pension New System -->
+        <div class="adv-switches">
+          <label class="switch-row">
+            <span class="switch-label-group">
+              <span data-tw-i18n="advIncludeEi">{labels.advIncludeEi}</span>
+              <small class="switch-sub" data-tw-i18n="advIncludeEiHint">{labels.advIncludeEiHint}</small>
+            </span>
+            <span class="ios-switch">
+              <input type="checkbox" data-el="includeEi" checked />
+              <span class="slider"></span>
+            </span>
+          </label>
+
+          <label class="switch-row">
+            <span class="switch-label-group">
+              <span data-tw-i18n="advLpEligible">{labels.advLpEligible}</span>
+              <small class="switch-sub" data-tw-i18n="advLpEligibleHint">{labels.advLpEligibleHint}</small>
+            </span>
+            <span class="ios-switch">
+              <input type="checkbox" data-el="lpEligible" checked />
+              <span class="slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <!-- Extra Deductions (residents) -->
+        <div class="adv-field" data-el="extra-deductions-wrap">
+          <div class="label-row">
+            <label data-tw-i18n="advExtraDeductions">{labels.advExtraDeductions}</label>
+            <span class="unit-tag" data-tw-i18n="unitYear">{labels.unitYear}</span>
+          </div>
+          <div class="affix-input-wrap">
+            <span class="affix-prefix">NT$</span>
+            <input
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="0"
+              data-el="extraDeductions"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .adv-details {
+    margin-top: 18px;
+    border-top: 1px solid var(--divider);
+    padding-top: 14px;
+  }
+
+  .adv-summary {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    letter-spacing: inherit;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+    cursor: pointer;
+    user-select: none;
+    padding: 2px 0;
+    transition: color 0.15s;
+  }
+  .adv-summary:hover {
+    color: var(--text);
+  }
+  .adv-summary:focus-visible {
+    outline: 2px solid var(--card-border-strong);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  .adv-summary-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .adv-active-badge {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .adv-chevron {
+    color: var(--text-3);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.15s;
+  }
+  .adv-details.is-open .adv-chevron {
+    transform: rotate(180deg);
+    color: var(--text-2);
+  }
+
+  .adv-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.22s ease,
+      visibility 0s linear 0.32s;
+  }
+
+  .adv-details.is-open .adv-collapse {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.24s ease 0.04s,
+      visibility 0s linear 0s;
+  }
+
+  .adv-collapse-inner {
+    overflow: hidden;
+  }
+
+  .adv-body {
+    padding-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    transform: translateY(-4px);
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .adv-details.is-open .adv-body {
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .adv-chevron,
+    .adv-collapse,
+    .adv-details.is-open .adv-collapse,
+    .adv-body,
+    .dep-seg-thumb {
+      transition: none;
+    }
+  }
+
+  .adv-field {
+    display: flex;
+    flex-direction: column;
+    transition: opacity 0.18s ease;
+  }
+
+  .adv-field.is-disabled {
+    opacity: 0.42;
+    pointer-events: none;
+  }
+
+  .label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+
+  .label-row label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .unit-tag {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-3);
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .vol-pill-row {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .vol-pill {
+    border: 1px solid var(--card-border);
+    background: transparent;
+    color: var(--text-2);
+    border-radius: 6px;
+    padding: 7px 2px;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+
+  .vol-pill:hover:not(.active) {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .vol-pill.active {
+    background: var(--pill-active-bg);
+    color: var(--pill-active-text);
+    border-color: transparent;
+  }
+
+  .dep-seg {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: var(--surface-2);
+    padding: 3px;
+    border-radius: 999px;
+  }
+
+  .dep-seg-thumb {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc((100% - 6px) / 4);
+    border-radius: 999px;
+    background: var(--pill-active-bg);
+    pointer-events: none;
+    z-index: 0;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .dep-seg[data-active-index='1'] .dep-seg-thumb {
+    transform: translateX(100%);
+  }
+  .dep-seg[data-active-index='2'] .dep-seg-thumb {
+    transform: translateX(200%);
+  }
+  .dep-seg[data-active-index='3'] .dep-seg-thumb {
+    transform: translateX(300%);
+  }
+
+  .dep-seg-btn {
+    position: relative;
+    z-index: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    padding: 7px 4px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 0.18s ease;
+  }
+
+  .dep-seg-btn:hover:not(.active) {
+    color: var(--text);
+  }
+
+  .dep-seg-btn.active {
+    color: var(--pill-active-text);
+  }
+
+  .adv-switches {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .switch-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .switch-label-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .switch-sub {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--text-3);
+    line-height: 1.35;
+  }
+
+  .ios-switch {
+    position: relative;
+    width: 44px;
+    height: 25px;
+    flex-shrink: 0;
+  }
+
+  .ios-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: var(--switch-off);
+    border-radius: 999px;
+    transition: background 0.2s ease;
+  }
+
+  .slider::before {
+    content: '';
+    position: absolute;
+    width: 21px;
+    height: 21px;
+    left: 2px;
+    top: 2px;
+    background: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.24);
+    transition: transform 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+
+  .ios-switch input:checked + .slider {
+    background: var(--accent);
+  }
+  .ios-switch input:checked + .slider::before {
+    transform: translateX(19px);
+  }
+
+  .affix-input-wrap {
+    display: flex;
+    align-items: center;
+    background: var(--surface-2);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 9px 14px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .affix-input-wrap:focus-within {
+    background: var(--surface-hover);
+    border-color: var(--card-border-strong);
+  }
+
+  .affix-prefix {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-3);
+    margin-right: 6px;
+    user-select: none;
+  }
+
+  .affix-input-wrap input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+  }
+  .affix-input-wrap input::placeholder {
+    color: var(--text-3);
+    font-weight: 500;
+  }
+
+  .adv-hint {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--accent);
+    line-height: 1.45;
+    margin-top: 6px;
+  }
+</style>

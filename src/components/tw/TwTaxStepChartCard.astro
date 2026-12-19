@@ -1,0 +1,483 @@
+---
+import { formatTwd } from '../../lib/tw/tw-tax.js';
+import {
+  formatCompactTwd,
+  getTwSliderMaxForSalary,
+  type buildTwTaxRatesStepChartGeometry,
+} from '../../lib/tw/tw-insights.js';
+
+interface Props {
+  lang: string;
+  chart: ReturnType<typeof buildTwTaxRatesStepChartGeometry>;
+  labels: Record<string, string>;
+}
+
+const { lang, chart, labels } = Astro.props;
+const gradId = `tw-tr-step-grad-ssr-${lang}`;
+const clipId = `tw-tr-step-clip-ssr-${lang}`;
+const snap = chart.snapshot;
+const sliderMax = getTwSliderMaxForSalary(snap.salary, chart.defaultDomain);
+const sliderVal = Math.min(sliderMax, Math.max(0, Math.round(snap.salary)));
+const sliderPct = sliderMax > 0 ? Math.min(100, (sliderVal / sliderMax) * 100) : 0;
+---
+
+<section class="card tr-chart-card" data-tr="chart-card">
+  <div class="tr-chart-header">
+    <h2 class="tr-chart-title" data-tr-i18n="chartTitle">{labels.chartTitle}</h2>
+    <div class="tr-chart-legend">
+      <span class="tr-legend-item">
+        <span class="tr-legend-swatch is-marginal"></span>
+        <span data-tr-i18n="chartLegendMarginal">{labels.chartLegendMarginal}</span>
+      </span>
+      <span class="tr-legend-item">
+        <span class="tr-legend-swatch is-effective"></span>
+        <span data-tr-i18n="chartLegendEffective">{labels.chartLegendEffective}</span>
+      </span>
+    </div>
+  </div>
+
+  <div class="tr-svg-wrap">
+    <svg
+      class="tr-svg"
+      data-tr="svg"
+      viewBox={`0 0 ${chart.vbW} ${chart.vbH}`}
+      role="img"
+      aria-label={labels.chartTitle}
+    >
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--danger)" stop-opacity="0.22" />
+          <stop offset="100%" stop-color="var(--danger)" stop-opacity="0.01" />
+        </linearGradient>
+        <clipPath id={clipId}>
+          <rect data-tr="clip-rect" x="0" y="0" width={chart.clipWidth} height={chart.vbH} />
+        </clipPath>
+      </defs>
+
+      {chart.yTicks.map((t) => (
+        <g>
+          <line
+            class="tr-grid"
+            x1={chart.padL}
+            y1={t.y}
+            x2={chart.vbW - chart.padR}
+            y2={t.y}
+          />
+          <text class="tr-axis-label" x={chart.padL - 8} y={t.y + 3.5} text-anchor="end">
+            {t.label}
+          </text>
+        </g>
+      ))}
+
+      <path class="tr-area-bg" d={chart.fullAreaPath} />
+      <path class="tr-line-bg" d={chart.fullLinePath} />
+
+      <g clip-path={`url(#${clipId})`}>
+        <path class="tr-area-active" d={chart.fullAreaPath} fill={`url(#${gradId})`} />
+        <path class="tr-line-active" d={chart.fullLinePath} />
+      </g>
+
+      <path class="tr-line-effective" d={chart.effectiveLinePath} />
+
+      {chart.stepSegments.map((seg) =>
+        seg.width >= 34 ? (
+          <text
+            class={seg.isCurrent ? 'tr-step-label is-current' : 'tr-step-label'}
+            data-tr-step={seg.index}
+            x={seg.midX}
+            y={Math.max(14, seg.y - 7)}
+            text-anchor="middle"
+          >
+            {seg.rateLabel}
+          </text>
+        ) : null
+      )}
+
+      {chart.hasUserMarker && (
+        <g class="tr-marker" data-tr="marker">
+          {chart.showDropLine && (
+            <line
+              class="tr-drop-line"
+              data-tr="drop-line"
+              x1={chart.userX}
+              y1={chart.padT - 2}
+              x2={chart.userX}
+              y2={chart.baseY}
+            />
+          )}
+          <circle
+            class="tr-dot-eff-halo"
+            data-tr="dot-eff-halo"
+            cx={chart.userEffectiveX}
+            cy={chart.userEffectiveY}
+            r="5.5"
+          />
+          <circle
+            class="tr-dot-eff"
+            data-tr="dot-eff"
+            cx={chart.userEffectiveX}
+            cy={chart.userEffectiveY}
+            r="3.2"
+          />
+          <circle
+            class="tr-dot-halo"
+            data-tr="dot-halo"
+            cx={chart.userX}
+            cy={chart.userMarginalY}
+            r="6.5"
+          />
+          <circle
+            class="tr-dot"
+            data-tr="dot"
+            cx={chart.userX}
+            cy={chart.userMarginalY}
+            r="3.6"
+          />
+          <text
+            class="tr-marker-tag"
+            data-tr="marker-tag"
+            x={chart.userLabelX}
+            y={14}
+            text-anchor={chart.userLabelAnchor}
+          >
+            {`${chart.userSalaryCompact} (${snap.marginalPct}% / ${snap.effectiveIncomeTaxRate.toFixed(1)}%)`}
+          </text>
+        </g>
+      )}
+
+      {chart.xTicks.map((t) => (
+        <text
+          class="tr-axis-label"
+          x={t.x}
+          y={chart.vbH - 8}
+          text-anchor={t.anchor}
+        >
+          {t.label}
+        </text>
+      ))}
+    </svg>
+  </div>
+
+  <!-- Integrated salary slider matching VisualDashboard & AU TaxStepChartCard 1:1 -->
+  <div class="tr-slider-bar">
+    <div class="tr-slider-top">
+      <div class="tr-slider-heading">
+        <label class="tr-slider-title" for="tw-tr-chart-slider" data-tr-i18n="sliderLabel">
+          {labels.sliderLabel}
+        </label>
+      </div>
+      <div class="tr-slider-readout" data-tr="slider-value">{formatTwd(sliderVal)}</div>
+    </div>
+    <div class="tr-slider-track-wrap">
+      <input
+        id="tw-tr-chart-slider"
+        class="tr-range"
+        type="range"
+        min="0"
+        max={sliderMax}
+        step="10000"
+        value={sliderVal}
+        style={`--range-pct: ${sliderPct.toFixed(2)}%;`}
+        data-tr="slider"
+      />
+      <div class="tr-slider-ticks" data-tr="slider-ticks">
+        <span>NT$0</span>
+        <span>{formatCompactTwd(Math.round(sliderMax / 3))}</span>
+        <span>{formatCompactTwd(Math.round((sliderMax * 2) / 3))}</span>
+        <span>{formatCompactTwd(sliderMax)}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 22px 24px;
+    min-width: 0;
+  }
+
+  .tr-chart-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .tr-chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+
+  .tr-chart-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+
+  .tr-chart-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .tr-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .tr-legend-swatch {
+    display: inline-block;
+    width: 14px;
+    height: 2px;
+    border-radius: 2px;
+  }
+
+  .tr-legend-swatch.is-marginal {
+    background: var(--danger);
+  }
+
+  .tr-legend-swatch.is-effective {
+    border-top: 2px dashed var(--accent);
+    height: 0;
+  }
+
+  .tr-svg-wrap {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .tr-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .tr-svg.is-schedule-swap {
+    animation: trScheduleSwap 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes trScheduleSwap {
+    0% {
+      opacity: 0.45;
+      transform: translateY(3px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tr-svg.is-schedule-swap {
+      animation: none;
+    }
+  }
+
+  .tr-svg :global(.tr-grid) {
+    stroke: var(--divider);
+    stroke-width: 1;
+  }
+
+  .tr-svg :global(.tr-axis-label) {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 10.5px;
+    font-weight: 500;
+    fill: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tr-svg :global(.tr-area-bg) {
+    fill: var(--text);
+    fill-opacity: 0.03;
+  }
+
+  .tr-svg :global(.tr-line-bg) {
+    fill: none;
+    stroke: var(--text-3);
+    stroke-opacity: 0.38;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .tr-svg :global(.tr-line-active) {
+    fill: none;
+    stroke: var(--danger);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .tr-svg :global(.tr-line-effective) {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.75;
+    stroke-dasharray: 4 3.5;
+    stroke-linecap: round;
+    stroke-opacity: 0.92;
+  }
+
+  .tr-svg :global(.tr-step-label) {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 10.5px;
+    font-weight: 600;
+    fill: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tr-svg :global(.tr-step-label.is-current) {
+    fill: var(--danger);
+    font-weight: 700;
+  }
+
+  .tr-svg :global(.tr-drop-line) {
+    stroke: var(--text-2);
+    stroke-width: 1.1;
+    stroke-dasharray: 3 3;
+    stroke-opacity: 0.55;
+  }
+
+  .tr-svg :global(.tr-dot-halo) {
+    fill: var(--danger);
+    fill-opacity: 0.24;
+  }
+
+  .tr-svg :global(.tr-dot) {
+    fill: var(--danger);
+    stroke: var(--surface);
+    stroke-width: 1.6;
+  }
+
+  .tr-svg :global(.tr-dot-eff-halo) {
+    fill: var(--accent);
+    fill-opacity: 0.24;
+  }
+
+  .tr-svg :global(.tr-dot-eff) {
+    fill: var(--accent);
+    stroke: var(--surface);
+    stroke-width: 1.5;
+  }
+
+  .tr-svg :global(.tr-marker-tag) {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    fill: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tr-slider-bar {
+    padding-top: 14px;
+    border-top: 1px solid var(--divider);
+  }
+
+  .tr-slider-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .tr-slider-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .tr-slider-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .tr-slider-readout {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .tr-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      var(--accent) 0%,
+      var(--accent) var(--range-pct, 18.46%),
+      var(--surface-2) var(--range-pct, 18.46%),
+      var(--surface-2) 100%
+    );
+    outline: none;
+    cursor: pointer;
+  }
+
+  .tr-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--pill-active-bg);
+    border: 2px solid var(--surface);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+    cursor: grab;
+    transition: transform 0.14s ease;
+  }
+
+  .tr-range::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+  }
+
+  .tr-range::-webkit-slider-thumb:active {
+    cursor: grabbing;
+    transform: scale(1.15);
+  }
+
+  .tr-range::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--pill-active-bg);
+    border: 2px solid var(--surface);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+    cursor: grab;
+    transition: transform 0.14s ease;
+  }
+
+  .tr-slider-ticks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 560px) {
+    .card {
+      padding: 18px 16px;
+    }
+  }
+</style>

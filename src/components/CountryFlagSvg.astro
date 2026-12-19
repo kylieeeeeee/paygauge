@@ -35,6 +35,27 @@ const normalized = code.toLowerCase();
   </svg>
 )}
 
+{normalized === 'tw' && (
+  <svg
+    class="flag-svg"
+    width="20"
+    height="14"
+    viewBox="0 0 28 20"
+    fill="none"
+    aria-hidden="true"
+  >
+    <rect width="28" height="20" fill="#FE0000" />
+    <rect width="14" height="10" fill="#000095" />
+    <!-- 12-ray White Sun -->
+    <polygon
+      points="7,1.4 7.47,3.26 8.8,1.88 8.27,3.73 10.12,3.2 8.74,4.53 10.6,5 8.74,5.47 10.12,6.8 8.27,6.27 8.8,8.12 7.47,6.74 7,8.6 6.53,6.74 5.2,8.12 5.73,6.27 3.88,6.8 5.26,5.47 3.4,5 5.26,4.53 3.88,3.2 5.73,3.73 5.2,1.88 6.53,3.26"
+      fill="#FFFFFF"
+    />
+    <circle cx="7" cy="5" r="2.05" fill="#000095" />
+    <circle cx="7" cy="5" r="1.7" fill="#FFFFFF" />
+  </svg>
+)}
+
 <style>
   .flag-svg {
     display: block;

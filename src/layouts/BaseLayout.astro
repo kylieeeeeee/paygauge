@@ -31,7 +31,7 @@ interface Props {
   country?: string;
   countryCode?: string;
   activeNav?: 'salary' | 'inflation' | 'tax-rates' | 'tax-allocation' | 'income-percentile' | 'none';
-  footerMode?: 'tax' | 'inflation' | 'tax-rates' | 'tax-allocation' | 'income-percentile' | 'legal';
+  footerMode?: 'tax' | 'tw-salary' | 'tw-tax-rates' | 'inflation' | 'tax-rates' | 'tax-allocation' | 'income-percentile' | 'legal';
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   includeWebAppSchema?: boolean;
 }
@@ -67,7 +67,7 @@ const resolvedNav =
       ? 'tax-allocation'
       : strippedPath.startsWith('/au/income-percentile')
         ? 'income-percentile'
-        : strippedPath.startsWith('/au/tax-rates')
+        : strippedPath.startsWith('/au/tax-rates') || strippedPath.startsWith('/tw/tax-rates')
           ? 'tax-rates'
           : strippedPath.startsWith('/au/inflation')
             ? 'inflation'
@@ -105,15 +105,19 @@ const fullTitle = title.includes(brandName)
 const footerKey =
   resolvedFooterMode === 'legal'
     ? 'legalPage'
-    : resolvedFooterMode === 'inflation'
-      ? 'inflation'
-      : resolvedFooterMode === 'tax-allocation'
-        ? 'taxAllocation'
-        : resolvedFooterMode === 'income-percentile'
-          ? 'incomePercentile'
-          : resolvedFooterMode === 'tax-rates'
-            ? 'taxRates'
-            : 'tax';
+    : resolvedFooterMode === 'tw-salary'
+      ? 'twSalary'
+      : resolvedFooterMode === 'tw-tax-rates'
+        ? 'twTaxRates'
+        : resolvedFooterMode === 'inflation'
+        ? 'inflation'
+        : resolvedFooterMode === 'tax-allocation'
+          ? 'taxAllocation'
+          : resolvedFooterMode === 'income-percentile'
+            ? 'incomePercentile'
+            : resolvedFooterMode === 'tax-rates'
+              ? 'taxRates'
+              : 'tax';
 
 const legalPages = [
   { id: 'about', basePath: '/about' },
@@ -155,6 +159,15 @@ const clientLocaleMeta = Object.fromEntries(
         htmlLang: loc.htmlLang,
         homeHref: localizePath(activeCountry.basePath, loc.code),
         countryName: getCountryNameForLocale(activeCountry, loc.code),
+        countries: Object.fromEntries(
+          SITE_COUNTRIES.map((c) => [
+            c.code,
+            {
+              href: localizePath(c.basePath, loc.code),
+              name: getCountryNameForLocale(c, loc.code),
+            },
+          ])
+        ),
         toggleSidebar: d.nav.toggleSidebar,
         selectCountry: d.nav.selectCountry,
         selectLanguage: d.nav.selectLanguage,
@@ -397,6 +410,10 @@ const headLocales = LOCALES.map((l) => ({
         :root, [data-theme="dark"], [data-theme="light"] {
           --sidebar-offset: 0px;
         }
+      }
+
+      html {
+        scrollbar-gutter: stable;
       }
 
       body {
@@ -1349,6 +1366,23 @@ const headLocales = LOCALES.map((l) => ({
                 </a>
               </div>
             </>
+          ) : resolvedFooterMode === 'tw-salary' || resolvedFooterMode === 'tw-tax-rates' ? (
+            <>
+              <span data-static-footer>
+                {footerByLocale[activeLang]}
+              </span>
+              <div class="footer-links">
+                <a href="https://www.bli.gov.tw/" target="_blank" rel="noopener">
+                  bli.gov.tw ↗
+                </a>
+                <a href="https://www.nhi.gov.tw/" target="_blank" rel="noopener">
+                  nhi.gov.tw ↗
+                </a>
+                <a href="https://www.mof.gov.tw/" target="_blank" rel="noopener">
+                  mof.gov.tw ↗
+                </a>
+              </div>
+            </>
           ) : resolvedFooterMode === 'legal' ? (
             <span data-static-footer>
               {footerByLocale[activeLang]}
@@ -1550,9 +1584,12 @@ const headLocales = LOCALES.map((l) => ({
             }
 
             document.querySelectorAll('[data-country-option]').forEach((el) => {
-              if (meta.homeHref) el.setAttribute('href', meta.homeHref);
+              const code = el.getAttribute('data-country-option');
+              const info = code ? meta.countries?.[code] : null;
+              if (info?.href) el.setAttribute('href', info.href);
+              else if (meta.homeHref) el.setAttribute('href', meta.homeHref);
               const lblEl = el.querySelector('[data-country-opt-label]');
-              if (meta.countryName && lblEl) lblEl.textContent = meta.countryName;
+              if (lblEl) lblEl.textContent = info?.name || meta.countryName || '';
             });
 
             document.querySelectorAll('[data-brand-link]').forEach((el) => {

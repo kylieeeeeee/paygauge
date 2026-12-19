@@ -1,0 +1,612 @@
+---
+import {
+  DEFAULT_TW_TAX_YEAR,
+  SUPPORTED_TW_TAX_YEARS,
+  calculateTwSalary,
+} from '../../lib/tw/tw-tax.js';
+import { DEFAULT_TW_MONTHLY_SALARY } from '../../lib/tw/tw-insights.js';
+import { formatTwYearLabel, getTwCalcLabels } from '../../lib/tw/tw-i18n.js';
+import { formatNumberWithCommas } from '../../lib/format-number-input.js';
+
+import AnimatedSelect from '../inflation/AnimatedSelect.astro';
+import TwAdvancedSettingsDrawer from './TwAdvancedSettingsDrawer.astro';
+import TwBreakdownPanel from './TwBreakdownPanel.astro';
+import TwVisualDashboard from './TwVisualDashboard.astro';
+import TwTaxBracketCard from './TwTaxBracketCard.astro';
+import TwInsuredTiersCard from './TwInsuredTiersCard.astro';
+
+interface Props {
+  lang?: string;
+  initialYear?: string;
+  initialMode?: 'monthly' | 'annual';
+  initialAmount?: number;
+  initialResidency?: 'resident' | 'nonResident';
+}
+
+const {
+  lang = 'en',
+  initialYear = DEFAULT_TW_TAX_YEAR,
+  initialMode = 'monthly',
+  initialAmount = DEFAULT_TW_MONTHLY_SALARY,
+  initialResidency = 'resident',
+} = Astro.props;
+
+const activeYear = SUPPORTED_TW_TAX_YEARS.includes(initialYear) ? initialYear : DEFAULT_TW_TAX_YEAR;
+const yearOptions = SUPPORTED_TW_TAX_YEARS.map((yr) => ({
+  value: yr,
+  label: formatTwYearLabel(yr, lang),
+}));
+
+const labels = getTwCalcLabels(lang);
+
+const initRes = calculateTwSalary({
+  year: activeYear,
+  inputMode: initialMode,
+  monthlySalary: initialMode === 'monthly' ? initialAmount : undefined,
+  annualSalary: initialMode === 'annual' ? initialAmount : undefined,
+  guaranteedMonths: 12,
+  extraBonus: 0,
+  residency: initialResidency,
+  includeEmploymentInsurance: true,
+  laborPensionEligible: true,
+  voluntaryPensionRate: 0,
+  nhiDependents: 0,
+  extraDeductions: 0,
+});
+---
+
+<div
+  class="calc-workspace"
+  data-tw-calc-root
+  data-lang={lang}
+  data-year={activeYear}
+  data-residency={initialResidency}
+  data-mode={initialMode}
+>
+  <!-- Top Residency Capsule Segmented Tabs (exact AU SalaryCalculator layout) -->
+  <div
+    class="calc-res-tabs"
+    role="tablist"
+    aria-label={labels.residency}
+    data-el="residency-group"
+    data-active-index={initialResidency === 'nonResident' ? '1' : '0'}
+  >
+    <span class="calc-res-thumb" aria-hidden="true"></span>
+    <button
+      type="button"
+      role="tab"
+      class={initialResidency === 'resident' ? 'calc-res-btn active' : 'calc-res-btn'}
+      data-res="resident"
+      aria-selected={initialResidency === 'resident' ? 'true' : 'false'}
+      data-tw-i18n="optResident"
+    >
+      {labels.optResident}
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class={initialResidency === 'nonResident' ? 'calc-res-btn active' : 'calc-res-btn'}
+      data-res="nonResident"
+      aria-selected={initialResidency === 'nonResident' ? 'true' : 'false'}
+      data-tw-i18n="optNonResident"
+    >
+      {labels.optNonResident}
+    </button>
+  </div>
+
+  <!-- Layer 1: Primary Input Controls + Take-Home Breakdown (exact AU 356px + 1fr Bento) -->
+  <section class="calc-bento">
+    <div class="card controls-card" data-el="controls-card">
+      <div class="input-group fy-input-group">
+        <div class="label-row">
+          <label for="tw-tax-year-select" data-tw-i18n="taxYear">{labels.taxYear}</label>
+        </div>
+        <AnimatedSelect
+          id="tw-tax-year-select"
+          dataAttr="data-el"
+          dataName="taxYear"
+          ariaLabel={labels.taxYear}
+          value={activeYear}
+          options={yearOptions}
+          align="left"
+        />
+      </div>
+
+      <div
+        class="seg-control"
+        data-el="mode-seg"
+        data-active-index={initialMode === 'annual' ? '1' : '0'}
+      >
+        <span class="seg-thumb" aria-hidden="true"></span>
+        <button
+          type="button"
+          class={initialMode === 'monthly' ? 'seg-btn active' : 'seg-btn'}
+          data-mode="monthly"
+          data-tw-i18n="monthlyBtn"
+        >
+          {labels.monthlyBtn}
+        </button>
+        <button
+          type="button"
+          class={initialMode === 'annual' ? 'seg-btn active' : 'seg-btn'}
+          data-mode="annual"
+          data-tw-i18n="annualBtn"
+        >
+          {labels.annualBtn}
+        </button>
+      </div>
+
+      <div class="input-group">
+        <div class="label-row">
+          <label for="tw-salary-input" data-el="amount-label">
+            {initialMode === 'annual' ? labels.amountAnnual : labels.amountMonthly}
+          </label>
+          <span class="unit-tag" data-el="amount-unit">
+            {initialMode === 'annual' ? labels.unitYear : labels.unitMonth}
+          </span>
+        </div>
+        <div class="big-input-wrap">
+          <span class="big-currency">NT$</span>
+          <input
+            id="tw-salary-input"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            spellcheck="false"
+            value={formatNumberWithCommas(initialAmount)}
+            data-el="amount"
+          />
+        </div>
+
+        <!-- Recent salary history quick chips (user-entered, up to 4, newest first) -->
+        <div class="quick-row" data-el="recent-row" style="display:none;"></div>
+      </div>
+
+      <!-- Guaranteed Months + Extra Bonus -->
+      <div class="tw-sub-grid">
+        <div class="input-group sub-group">
+          <div class="label-row">
+            <label for="tw-guaranteed-months" data-tw-i18n="guaranteedMonths">
+              {labels.guaranteedMonths}
+            </label>
+            <span class="unit-tag" data-tw-i18n="unitMonths">{labels.unitMonths}</span>
+          </div>
+          <input
+            id="tw-guaranteed-months"
+            class="sub-input"
+            type="number"
+            min="1"
+            max="36"
+            step="0.5"
+            value="12"
+            data-el="guaranteedMonths"
+          />
+        </div>
+
+        <div class="input-group sub-group">
+          <div class="label-row">
+            <label for="tw-extra-bonus" data-tw-i18n="extraBonus">{labels.extraBonus}</label>
+          </div>
+          <div class="sub-affix-wrap">
+            <span class="sub-prefix">NT$</span>
+            <input
+              id="tw-extra-bonus"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="0"
+              data-el="extraBonus"
+            />
+          </div>
+        </div>
+      </div>
+
+      <TwAdvancedSettingsDrawer labels={labels} />
+    </div>
+
+    <TwBreakdownPanel initRes={initRes} labels={labels} />
+  </section>
+
+  <!-- Layer 2: Personalized Visual Dashboard (Slider + Donut + Labor Pension Cap Band) -->
+  <TwVisualDashboard initRes={initRes} labels={labels} />
+
+  <!-- Layer 3: Two-Column Bento Insights Grid (Tax Brackets Chart + Insured Tiers) -->
+  <section class="insights-section" aria-label={labels.insightsEyebrow}>
+    <div
+      class={initRes.applicable.progressiveTaxBrackets ? 'insights-bento-grid' : 'insights-bento-grid is-single-col'}
+      data-tw-insights-grid
+    >
+      <TwTaxBracketCard
+        lang={lang}
+        year={activeYear}
+        residency={initialResidency}
+        annualGross={initRes.annual.gross}
+        labels={labels}
+      />
+      <TwInsuredTiersCard
+        lang={lang}
+        year={activeYear}
+        residency={initialResidency}
+        initRes={initRes}
+        labels={labels}
+      />
+    </div>
+  </section>
+</div>
+
+<style>
+  .calc-workspace {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top 2-way Residency Capsule Tabs (exact AU SalaryCalculator style) */
+  .calc-res-tabs {
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 999px;
+    align-self: flex-start;
+    max-width: 100%;
+    margin-bottom: 14px;
+  }
+
+  .calc-res-thumb {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / 2);
+    border-radius: 999px;
+    background: var(--pill-active-bg);
+    pointer-events: none;
+    z-index: 0;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .calc-res-tabs[data-active-index='1'] .calc-res-thumb {
+    transform: translateX(100%);
+  }
+
+  .calc-res-btn {
+    position: relative;
+    z-index: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    transition: color 0.16s ease;
+  }
+
+  .calc-res-btn:hover {
+    color: var(--text);
+  }
+
+  .calc-res-btn.active {
+    color: var(--pill-active-text);
+  }
+
+  @media (max-width: 560px) {
+    .calc-res-tabs {
+      width: 100%;
+    }
+    .calc-res-btn {
+      font-size: 12px;
+      padding: 8px 8px;
+    }
+  }
+
+  .calc-bento {
+    display: grid;
+    grid-template-columns: 356px minmax(0, 1fr);
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  .calc-bento.is-adv-open,
+  .calc-bento:has(.adv-details.is-open) {
+    align-items: start;
+  }
+
+  @media (max-width: 860px) {
+    .calc-bento {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 24px;
+    min-width: 0;
+  }
+
+  .controls-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fy-input-group {
+    margin-bottom: 18px;
+  }
+
+  .seg-control {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 999px;
+    margin-bottom: 22px;
+  }
+
+  .seg-thumb {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+    border-radius: 999px;
+    background: var(--pill-active-bg);
+    pointer-events: none;
+    z-index: 0;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .seg-control[data-active-index='1'] .seg-thumb {
+    transform: translateX(100%);
+  }
+
+  .seg-btn {
+    position: relative;
+    z-index: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    padding: 9px 14px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    letter-spacing: inherit;
+    transition: color 0.18s ease;
+  }
+
+  .seg-btn:hover:not(.active) {
+    color: var(--text);
+  }
+
+  .seg-btn.active {
+    color: var(--pill-active-text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .calc-res-thumb,
+    .seg-thumb {
+      transition: none;
+    }
+  }
+
+  .input-group {
+    margin-bottom: 18px;
+  }
+
+  .label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+
+  .label-row label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .unit-tag {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-3);
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .big-input-wrap {
+    display: flex;
+    align-items: center;
+    background: var(--surface-2);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 11px 16px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .big-input-wrap:focus-within {
+    background: var(--surface-hover);
+    border-color: var(--card-border-strong);
+  }
+
+  .big-currency {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-3);
+    margin-right: 6px;
+    user-select: none;
+  }
+
+  .big-input-wrap input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    min-width: 0;
+  }
+
+  .quick-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .quick-row :global(.quick-chip) {
+    border: 1px solid var(--card-border);
+    background: transparent;
+    color: var(--text-2);
+    border-radius: 4px;
+    padding: 6px 4px;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+
+  .quick-row :global(.quick-chip:hover) {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--card-border-strong);
+  }
+
+  .tw-sub-grid {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .sub-group {
+    margin-bottom: 0;
+    min-width: 0;
+  }
+
+  .sub-input {
+    width: 100%;
+    border: 1px solid transparent;
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .sub-input:focus {
+    background: var(--surface-hover);
+    border-color: var(--card-border-strong);
+  }
+
+  .sub-affix-wrap {
+    display: flex;
+    align-items: center;
+    background: var(--surface-2);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 10px 12px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .sub-affix-wrap:focus-within {
+    background: var(--surface-hover);
+    border-color: var(--card-border-strong);
+  }
+
+  .sub-prefix {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-3);
+    margin-right: 5px;
+    user-select: none;
+  }
+
+  .sub-affix-wrap input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    min-width: 0;
+  }
+
+  .sub-affix-wrap input::placeholder {
+    color: var(--text-3);
+    font-weight: 500;
+  }
+
+  /* Layer 3 Bento Insights Grid (exact AU BentoInsightsSection) */
+  .insights-section {
+    margin-top: 14px;
+  }
+
+  .insights-bento-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  .insights-bento-grid.is-single-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (max-width: 780px) {
+    .insights-bento-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type='number'] {
+    -moz-appearance: textfield;
+  }
+
+  @media (max-width: 520px) {
+    .card {
+      padding: 20px 18px;
+    }
+  }
+</style>
+
+<script>
+  import { initTwSalaryCalculators } from '../../lib/tw/tw-calculator-ui.js';
+  initTwSalaryCalculators();
+</script>

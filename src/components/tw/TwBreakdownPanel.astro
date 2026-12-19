@@ -1,0 +1,417 @@
+---
+import { formatTwd } from '../../lib/tw/tw-tax.js';
+
+interface Props {
+  initRes: any;
+  labels: Record<string, string>;
+}
+
+const { initRes, labels } = Astro.props;
+const gross = initRes.annual.gross;
+const pNet = gross > 0 ? (initRes.annual.netPay / gross) * 100 : 0;
+const pTax = gross > 0 ? (initRes.annual.incomeTax / gross) * 100 : 0;
+const pIns =
+  gross > 0
+    ? ((initRes.annual.laborInsurance + initRes.annual.totalNhi) / gross) * 100
+    : 0;
+const pPen = gross > 0 ? (initRes.annual.voluntaryPension / gross) * 100 : 0;
+const marginalPct = `${Number((initRes.marginalTaxRate * 100).toFixed(2))}%`;
+---
+
+<div class="output-stack">
+  <div class="card hero-card">
+    <div class="hero-kicker" data-tw-i18n="takeHome">{labels.takeHome}</div>
+    <div class="hero-figure" data-tw-out="hero-net">{formatTwd(initRes.annual.netPay)}</div>
+
+    <div class="split-bar">
+      <div class="bar-net" data-tw-out="bar-net" style={`width:${pNet.toFixed(2)}%;`}></div>
+      <div class="bar-tax" data-tw-out="bar-tax" style={`width:${pTax.toFixed(2)}%;`}></div>
+      <div class="bar-med" data-tw-out="bar-ins" style={`width:${pIns.toFixed(2)}%;`}></div>
+      <div
+        class="bar-super"
+        data-tw-out="bar-pen"
+        style={`width:${pPen.toFixed(2)}%;${pPen <= 0 ? 'display:none;' : ''}`}
+      ></div>
+    </div>
+
+    <div class="bar-legend">
+      <span>
+        <i class="dot net"></i>
+        <span data-tw-i18n="barNet">{labels.barNet}</span>
+        <b data-tw-out="pct-net">{pNet.toFixed(1)}%</b>
+      </span>
+      <span>
+        <i class="dot tax"></i>
+        <span data-tw-i18n="barTax">{labels.barTax}</span>
+        <b data-tw-out="pct-tax">{pTax.toFixed(1)}%</b>
+      </span>
+      <span>
+        <i class="dot med"></i>
+        <span data-tw-i18n="barInsurance">{labels.barInsurance}</span>
+        <b data-tw-out="pct-ins">{pIns.toFixed(1)}%</b>
+      </span>
+      <span data-tw-legend="pen" style={pPen > 0 ? '' : 'display:none;'}>
+        <i class="dot super"></i>
+        <span data-tw-i18n="barPension">{labels.barPension}</span>
+        <b data-tw-out="pct-pen">{pPen.toFixed(1)}%</b>
+      </span>
+    </div>
+
+    <div class="mini-metrics">
+      <div class="mini-box">
+        <span data-tw-i18n="perMonth">{labels.perMonth}</span>
+        <strong data-tw-out="hero-monthly">{formatTwd(initRes.monthly.netPay)}</strong>
+      </div>
+      <div class="mini-box">
+        <span data-tw-i18n="effective">{labels.effective}</span>
+        <strong data-tw-out="eff-rate">{initRes.effectiveTaxRate}%</strong>
+      </div>
+      <div class="mini-box">
+        <span data-tw-i18n="marginalRate">{labels.marginalRate}</span>
+        <strong data-tw-out="marginal-rate">{marginalPct}</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="card table-card">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th data-tw-i18n="colItem">{labels.colItem}</th>
+            <th data-tw-i18n="colYear">{labels.colYear}</th>
+            <th data-tw-i18n="colMonth">{labels.colMonth}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-tw-i18n="rowGross">{labels.rowGross}</td>
+            <td data-tw-out="gross-y">{formatTwd(initRes.annual.gross)}</td>
+            <td data-tw-out="gross-m">{formatTwd(initRes.monthly.gross)}</td>
+          </tr>
+          <tr
+            class="t-deduct"
+            data-tw-row="vol"
+            style={initRes.annual.voluntaryPension > 0 ? '' : 'display:none;'}
+          >
+            <td data-tw-i18n="rowVolPension">{labels.rowVolPension}</td>
+            <td data-tw-out="vol-y">-{formatTwd(initRes.annual.voluntaryPension)}</td>
+            <td data-tw-out="vol-m">-{formatTwd(initRes.monthly.voluntaryPension)}</td>
+          </tr>
+          <tr class="t-deduct">
+            <td data-tw-i18n="rowLaborInsurance">{labels.rowLaborInsurance}</td>
+            <td data-tw-out="li-y">-{formatTwd(initRes.annual.laborInsurance)}</td>
+            <td data-tw-out="li-m">-{formatTwd(initRes.monthly.laborInsurance)}</td>
+          </tr>
+          <tr class="t-deduct">
+            <td data-tw-i18n="rowNhi">{labels.rowNhi}</td>
+            <td data-tw-out="nhi-y">-{formatTwd(initRes.annual.nhi)}</td>
+            <td data-tw-out="nhi-m">-{formatTwd(initRes.monthly.nhi)}</td>
+          </tr>
+          <tr
+            class="t-deduct"
+            data-tw-row="supp-nhi"
+            style={initRes.annual.supplementaryNhi > 0 ? '' : 'display:none;'}
+          >
+            <td data-tw-i18n="rowSuppNhi">{labels.rowSuppNhi}</td>
+            <td data-tw-out="supp-y">-{formatTwd(initRes.annual.supplementaryNhi)}</td>
+            <td data-tw-out="supp-m">—</td>
+          </tr>
+          <tr class="t-deduct">
+            <td data-tw-i18n="rowTax">{labels.rowTax}</td>
+            <td data-tw-out="tax-y">-{formatTwd(initRes.annual.incomeTax)}</td>
+            <td data-tw-out="tax-m">-{formatTwd(initRes.monthly.incomeTax)}</td>
+          </tr>
+          <tr class="t-net">
+            <td data-tw-i18n="rowNet">{labels.rowNet}</td>
+            <td data-tw-out="net-y">{formatTwd(initRes.annual.netPay)}</td>
+            <td data-tw-out="net-m">{formatTwd(initRes.monthly.netPay)}</td>
+          </tr>
+          <tr class="t-super">
+            <td data-tw-i18n="rowEmployerPension">{labels.rowEmployerPension}</td>
+            <td data-tw-out="emp-lp-y">{formatTwd(initRes.annual.employerPension)}</td>
+            <td data-tw-out="emp-lp-m">{formatTwd(initRes.monthly.employerPension)}</td>
+          </tr>
+          <tr class="t-super">
+            <td data-tw-i18n="rowEmployerIns">{labels.rowEmployerIns}</td>
+            <td data-tw-out="emp-ins-y">
+              {formatTwd(initRes.annual.employerLaborInsurance + initRes.annual.employerNhi)}
+            </td>
+            <td data-tw-out="emp-ins-m">
+              {formatTwd(initRes.monthly.employerLaborInsurance + initRes.monthly.employerNhi)}
+            </td>
+          </tr>
+          <tr class="t-super">
+            <td data-tw-i18n="rowEmployerTotal">{labels.rowEmployerTotal}</td>
+            <td data-tw-out="emp-tot-y">{formatTwd(initRes.annual.employerTotalCost)}</td>
+            <td data-tw-out="emp-tot-m">{formatTwd(initRes.monthly.employerTotalCost)}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<style>
+  .output-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  @media (min-width: 861px) {
+    .output-stack {
+      position: sticky;
+      top: calc(var(--topbar-h, 57px) + 14px);
+    }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 24px;
+    min-width: 0;
+  }
+
+  .hero-card {
+    padding: 26px 28px;
+  }
+
+  .hero-kicker {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .hero-figure {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: clamp(38px, 5.4vw, 56px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.06;
+    color: var(--accent);
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+    transform-origin: left center;
+  }
+
+  .hero-figure.is-fy-flash {
+    animation: heroFyFlash 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes heroFyFlash {
+    0% {
+      opacity: 0.55;
+      transform: translateY(2px) scale(0.99);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-figure.is-fy-flash {
+      animation: none;
+    }
+  }
+
+  .split-bar {
+    height: 7px;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    gap: 2px;
+    background: var(--surface-2);
+    margin-top: 20px;
+  }
+
+  .bar-net {
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.2s ease;
+  }
+  .bar-tax {
+    background: var(--danger);
+    border-radius: 2px;
+    transition: width 0.2s ease;
+  }
+  .bar-med {
+    background: var(--warn);
+    border-radius: 2px;
+    transition: width 0.2s ease;
+  }
+  .bar-super {
+    background: var(--chart-super);
+    border-radius: 2px;
+    transition: width 0.2s ease;
+  }
+
+  .bar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 10px 0 20px;
+    font-size: 12px;
+    color: var(--text-2);
+  }
+
+  .bar-legend b {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-weight: 600;
+    color: var(--text);
+    margin-left: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .dot.net {
+    background: var(--accent);
+  }
+  .dot.tax {
+    background: var(--danger);
+  }
+  .dot.med {
+    background: var(--warn);
+  }
+  .dot.super {
+    background: var(--chart-super);
+  }
+
+  .mini-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .mini-box {
+    background: var(--surface-2);
+    border-radius: 6px;
+    padding: 15px 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .mini-box span {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+
+  .mini-box strong {
+    display: block;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: clamp(16px, 2vw, 20px);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 520px) {
+    .mini-metrics {
+      grid-template-columns: 1fr;
+    }
+    .hero-card {
+      padding: 22px 20px;
+    }
+  }
+
+  .table-card {
+    padding: 16px 24px;
+  }
+
+  @media (max-width: 520px) {
+    .table-card {
+      padding: 14px 16px;
+    }
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13.5px;
+  }
+
+  th,
+  td {
+    padding: 12px 8px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th:not(:first-child),
+  td:not(:first-child) {
+    white-space: nowrap;
+  }
+
+  td:not(:first-child) {
+    font-family: 'Inter', -apple-system, sans-serif;
+    letter-spacing: -0.01em;
+  }
+
+  th:first-child,
+  td:first-child {
+    text-align: left;
+  }
+
+  th {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-3);
+    border-bottom: 1px solid var(--divider);
+  }
+
+  td {
+    font-weight: 500;
+    color: var(--text);
+    border-bottom: 1px solid var(--divider);
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  .t-deduct td:not(:first-child) {
+    color: var(--text-2);
+  }
+
+  .t-net td {
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-bottom: none;
+  }
+  .t-net td:first-child {
+    border-radius: 6px 0 0 6px;
+    padding-left: 12px;
+  }
+  .t-net td:last-child {
+    border-radius: 0 6px 6px 0;
+    padding-right: 12px;
+  }
+
+  .t-super td {
+    color: var(--text-3);
+    font-weight: 400;
+  }
+</style>

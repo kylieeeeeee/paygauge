@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TwTaxRatesExplorer from '../tw/TwTaxRatesExplorer.astro';
+import { getTwTaxRatesLabels } from '../../lib/tw/tw-i18n.js';
+import { localizePath, useTranslations } from '../../i18n/index.js';
+
+interface Props {
+  lang?: string;
+}
+
+const { lang = 'en' } = Astro.props;
+const { lang: activeLang, t } = useTranslations(lang);
+const tr = getTwTaxRatesLabels(activeLang);
+---
+
+<BaseLayout
+  title={t('meta.twTaxRatesTitle')}
+  description={t('meta.twTaxRatesDescription')}
+  lang={activeLang}
+  canonicalPath={localizePath('/tw/tax-rates', activeLang)}
+  countryCode="tw"
+  activeNav="tax-rates"
+  footerMode="tw-tax-rates"
+>
+  <div class="hero-block">
+    <h1 data-twtr-page-heading>{tr.heading}</h1>
+  </div>
+
+  <TwTaxRatesExplorer lang={activeLang} />
+</BaseLayout>

@@ -10,12 +10,22 @@ export const SITE_COUNTRIES = Object.freeze([
   Object.freeze({
     code: 'au',
     shortCode: 'AU',
-    nameKey: 'nav.countryAu',
+    nameKey: 'countryAu',
     nameEn: getDictionary('en').nav.countryAu,
     nameZh: getDictionary('zh-TW').nav.countryAu,
     basePath: '/',
     hrefEn: localizePath('/', 'en'),
     hrefZh: localizePath('/', 'zh-TW'),
+  }),
+  Object.freeze({
+    code: 'tw',
+    shortCode: 'TW',
+    nameKey: 'countryTw',
+    nameEn: getDictionary('en').nav.countryTw,
+    nameZh: getDictionary('zh-TW').nav.countryTw,
+    basePath: '/tw',
+    hrefEn: localizePath('/tw', 'en'),
+    hrefZh: localizePath('/tw', 'zh-TW'),
   }),
 ]);
 
@@ -26,6 +36,10 @@ const TOOL_DEFINITIONS = Object.freeze({
     Object.freeze({ id: 'tax-rates', basePath: '/au/tax-rates', icon: 'tax-rates' }),
     Object.freeze({ id: 'tax-allocation', basePath: '/au/tax-allocation', icon: 'tax-allocation' }),
     Object.freeze({ id: 'income-percentile', basePath: '/au/income-percentile', icon: 'income-percentile' }),
+  ]),
+  tw: Object.freeze([
+    Object.freeze({ id: 'salary', basePath: '/tw', icon: 'salary' }),
+    Object.freeze({ id: 'tax-rates', basePath: '/tw/tax-rates', icon: 'tax-rates' }),
   ]),
 });
 
@@ -53,6 +67,7 @@ function buildToolEntry(def) {
 
 export const COUNTRY_TOOLS = Object.freeze({
   au: Object.freeze(TOOL_DEFINITIONS.au.map(buildToolEntry)),
+  tw: Object.freeze(TOOL_DEFINITIONS.tw.map(buildToolEntry)),
 });
 
 export function getCountryByCode(code = 'au') {
@@ -67,5 +82,6 @@ export function getToolsForCountry(code = 'au') {
 
 export function getCountryNameForLocale(country, lang = 'en') {
   const dict = getDictionary(lang);
-  return dict.nav.countryAu ?? country.nameEn;
+  const key = country?.nameKey || (country?.code === 'tw' ? 'countryTw' : 'countryAu');
+  return dict.nav?.[key] ?? country?.nameEn ?? dict.nav.countryAu;
 }
