@@ -2,7 +2,7 @@
 // Multi-locale UI copy and plain-language formatters for the
 // standalone Australian Tax Rates & Formulas page (/au/tax-rates).
 
-import { formatAud } from '../au-tax.js';
+import { formatAud, getAuCapabilities } from '../au-tax.js';
 import { normalizeLocale, useTranslations } from '../../i18n/index.js';
 
 export function formatFyDisplay(fy) {
@@ -70,6 +70,142 @@ export function formatRuleCardsCopy(lang, rules) {
   const fyDisp = formatFyDisplay(rules.financialYear);
   const l = getTaxRatesLabels(code);
 
+  const app =
+    rules.applicable ||
+    getAuCapabilities({ residency: rules.residency, fy: rules.financialYear });
+
+  // WHM / Non-Resident: 2 symmetric cards only (Super SG + Medicare Levy & MLS Exempt)
+  if (app.taxRatesCardLayout === '2col') {
+    const sup = rules.superannuation;
+    const superHeadline = `${sup.ratePct}% SG`;
+    const capText = formatAud(sup.concessionalCap);
+    let mcbNote = '';
+    if (sup.mcbPeriod === 'annual') {
+      const map = {
+        'zh-TW': `，最高供款基數（MCB）${formatAud(sup.mcbAmount)} / 年`,
+        'zh-CN': `，最高供款基数（MCB）${formatAud(sup.mcbAmount)} / 年`,
+        ko: `, 연금 의무 납입 상한 기준액(MCB) ${formatAud(sup.mcbAmount)}/년`,
+        ja: `、強制年金拠出上限基準額（MCB）${formatAud(sup.mcbAmount)} / 年`,
+        es: `, con base máxima de contribución (MCB) de ${formatAud(sup.mcbAmount)}/año`,
+        vi: `, mức trần đóng góp hưu bổng (MCB) ${formatAud(sup.mcbAmount)}/năm`,
+        th: ` โดยมีฐานรายได้สูงสุดในการสมทบซูเปอร์ (MCB) ${formatAud(sup.mcbAmount)}/ปี`,
+        id: `, batas dasar kontribusi maksimum (MCB) ${formatAud(sup.mcbAmount)}/thn`,
+        en: `, with a ${formatAud(sup.mcbAmount)}/yr Maximum Contribution Base (MCB)`,
+      };
+      mcbNote = map[code] ?? map.en;
+    } else if (sup.mcbPeriod === 'quarterly') {
+      const map = {
+        'zh-TW': `，最高供款基數（MCB）${formatAud(sup.mcbAmount)} / 季（年等值 ${formatAud(sup.mcbAnnualEquivalent)}）`,
+        'zh-CN': `，最高供款基数（MCB）${formatAud(sup.mcbAmount)} / 季（年等值 ${formatAud(sup.mcbAnnualEquivalent)}）`,
+        ko: `, 분기별 연금 의무 납입 상한 기준액(MCB) ${formatAud(sup.mcbAmount)} (연 환산 ${formatAud(sup.mcbAnnualEquivalent)})`,
+        ja: `、四半期 MCB ${formatAud(sup.mcbAmount)}（年換算 ${formatAud(sup.mcbAnnualEquivalent)}）`,
+        es: `, con MCB trimestral de ${formatAud(sup.mcbAmount)} (${formatAud(sup.mcbAnnualEquivalent)}/año)`,
+        vi: `, với MCB theo quý ${formatAud(sup.mcbAmount)} (${formatAud(sup.mcbAnnualEquivalent)}/năm)`,
+        th: ` โดยมี MCB รายไตรมาส ${formatAud(sup.mcbAmount)} (${formatAud(sup.mcbAnnualEquivalent)}/ปี)`,
+        id: `, dengan MCB triwulanan ${formatAud(sup.mcbAmount)} (${formatAud(sup.mcbAnnualEquivalent)}/thn)`,
+        en: `, with a ${formatAud(sup.mcbAmount)}/qtr MCB (${formatAud(sup.mcbAnnualEquivalent)}/yr)`,
+      };
+      mcbNote = map[code] ?? map.en;
+    }
+
+    const whmSuperNote = {
+      'zh-TW': '打工度假簽證（WHM 417/462）離境申請離境澳洲退休公積金款項（DASP）時課徵 65% 稅率。',
+      'zh-CN': '打工度假签证（WHM 417/462）离境申请离境澳大利亚退休公积金款项（DASP）时征收 65% 税率。',
+      ko: '워킹홀리데이 (WHM 417/462) 출국 시 연금 환급 (DASP) 신청 시 65% 세율이 적용됩니다.',
+      ja: 'ワーキングホリデー (WHM 417/462) が帰国時スーパー払い戻し (DASP) を申請する際は 65% の税率が適用されます。',
+      es: 'Para Working Holiday (WHM 417/462), el retiro de pensión al salir de Australia (DASP) tributa al 65%.',
+      vi: 'Visa Lao động Kết hợp Kỳ nghỉ (WHM 417/462) chịu thuế 65% khi rút tiền hưu bổng khi rời Úc (DASP).',
+      th: 'วีซ่าทำงานและท่องเที่ยว (WHM 417/462) เสียภาษี 65% เมื่อขอรับเงินซูเปอร์คืนเมื่อออกจากออสเตรเลีย (DASP)',
+      id: 'Working Holiday (WHM 417/462) dikenakan pajak 65% saat pencairan dana pensiun saat meninggalkan Australia (DASP).',
+      en: 'Working Holiday Makers (WHM 417/462) are taxed at 65% when claiming a Departing Australia Superannuation Payment (DASP).',
+    };
+    const nonResSuperNote = {
+      'zh-TW': '僅適用於澳洲境內受僱所得。',
+      'zh-CN': '仅适用于澳大利亚境内受雇所得。',
+      ko: '호주 내 고용 소득에 한해 적용됩니다.',
+      ja: 'オーストラリア国内での雇用所得にのみ適用されます。',
+      es: 'Aplica únicamente a empleos realizados dentro de Australia.',
+      vi: 'Chỉ áp dụng cho thu nhập làm việc tại Úc.',
+      th: 'ใช้บังคับเฉพาะการจ้างงานภายในประเทศออสเตรเลียเท่านั้น',
+      id: 'Hanya berlaku untuk pekerjaan yang dilakukan di Australia.',
+      en: 'Applies to eligible Australian-based employment only.',
+    };
+    const superBaseMap = {
+      'zh-TW': `${fyDisp} 雇主法定退休公積金保障（Super SG）為 ${sup.ratePct}%；年度優惠供款上限為 ${capText}${mcbNote}。`,
+      'zh-CN': `${fyDisp} 雇主法定退休公积金保障（Super SG）为 ${sup.ratePct}%；年度优惠供款上限为 ${capText}${mcbNote}。`,
+      ko: `${fyDisp} 회계연도 고용주 의무 연금 (Super SG) ${sup.ratePct}%, 세제 혜택 연금 납입 한도 ${capText}${mcbNote}.`,
+      ja: `${fyDisp} 年度の雇用主強制拠出年金 (Super SG) は ${sup.ratePct}%、優遇税率年金拠出上限は ${capText}${mcbNote}。`,
+      es: `Garantía de pensión (Super SG) obligatoria del empleador: ${sup.ratePct}% en FY ${fyDisp}; tope de contribuciones concesionales: ${capText}${mcbNote}.`,
+      vi: `Đóng góp hưu bổng bắt buộc (Super SG) là ${sup.ratePct}% trong FY ${fyDisp}; hạn mức đóng góp hưu bổng ưu đãi ${capText}${mcbNote}.`,
+      th: `เงินสมทบซูเปอร์ภาคบังคับ (Super SG) ${sup.ratePct}% ในปี ${fyDisp}; เพดานเงินสมทบกองทุนลดหย่อนภาษี ${capText}${mcbNote}`,
+      id: `Jaminan dana pensiun wajib (Super SG) adalah ${sup.ratePct}% pada FY ${fyDisp}; batas kontribusi dana pensiun konsesional ${capText}${mcbNote}.`,
+      en: `Statutory Superannuation Guarantee (SG) is ${sup.ratePct}% in FY ${fyDisp}; annual concessional contributions cap is ${capText}${mcbNote}.`,
+    };
+    const extraSuper =
+      rules.residency === 'whm'
+        ? (whmSuperNote[code] ?? whmSuperNote.en)
+        : (nonResSuperNote[code] ?? nonResSuperNote.en);
+
+    const exemptTitleMap = {
+      'zh-TW': '國民保健徵收費與附加費免徵',
+      'zh-CN': '国民保健征收费与附加费免征',
+      ko: '메디케어 세 및 추가 요금 면제',
+      ja: 'メディケア税・課徴金 免除',
+      es: 'Exención de Gravamen Medicare y Recargo (MLS)',
+      vi: 'Miễn Lệ phí & Phụ thu Bảo hiểm Y tế (Medicare / MLS)',
+      th: 'ยกเว้นค่าเมดิแคร์และค่าเมดิแคร์ที่เก็บเพิ่ม (MLS)',
+      id: 'Bebas Pungutan Medicare & Pungutan Tambahan (MLS)',
+      en: 'Medicare Levy & Surcharge Exempt',
+    };
+    const exemptBodyMap = {
+      'zh-TW':
+        '非居民與打工度假簽證（WHM 417/462）免徵 2% 國民保健徵收費、國民保健徵收附加費（MLS），且不適用低收入稅務抵銷（LITO）與 $1,000 標準工作扣減額。',
+      'zh-CN':
+        '非居民与打工度假签证（WHM 417/462）免征 2% 国民保健征收费、国民保健征收附加费（MLS），且不适用低收入税务抵销（LITO）与 $1,000 标准工作扣减额。',
+      ko: '비 거주자 및 워킹홀리데이 (WHM 417/462)는 2% 메디케어 세와 메디케어 추가 요금(MLS)이 면제되며, 저소득 세액 차감 (LITO) 및 $1,000 표준 근로 공제가 적용되지 않습니다.',
+      ja: '非居住者およびワーキングホリデー (WHM 417/462) は 2% メディケア税・メディケア税課徴金 (MLS) が免除され、低所得者税控除 (LITO) および $1,000 標準職務控除の対象外です。',
+      es: 'No Residentes y titulares de Working Holiday (WHM 417/462) están exentos del 2% de Gravamen Asistencia Sanitaria y del Recargo (MLS), y no califican para LITO ni la deducción estándar laboral ($1,000).',
+      vi: 'Người không phải là cư dân và Visa Lao động Kết hợp Kỳ nghỉ (WHM 417/462) được miễn 2% Lệ Phí Bảo hiểm Y tế và Phụ thu (MLS), đồng thời không áp dụng LITO và Khấu trừ tiêu chuẩn công việc ($1,000).',
+      th: 'ผู้ที่ไม่ได้อยู่อาศัยในออสเตรเลียและวีซ่าทำงานและท่องเที่ยว (WHM 417/462) ได้รับการยกเว้นการหักค่าเมดิแคร์ 2% และค่าเมดิแคร์ที่เก็บเพิ่ม (MLS) รวมถึงไม่ได้รับสิทธิ์ LITO และค่าลดหย่อนการทำงานมาตรฐาน ($1,000)',
+      id: 'Bukan Penduduk Tetap dan Working Holiday (WHM 417/462) bebas dari Pungutan Medicare 2% dan Pungutan Tambahan (MLS), serta tidak berhak atas LITO maupun potongan kerja standar ($1,000).',
+      en: 'Non-residents and Working Holiday Makers (WHM 417/462) are exempt from the 2% Medicare levy and Medicare levy surcharge (MLS), and are ineligible for LITO and the $1,000 standard deduction.',
+    };
+    const overseasHelpNoteMap = {
+      'zh-TW': '備註：若持有既有高等教育供款計劃（HECS）學貸，移居海外之非居民仍須依 ATO 全球所得申報規定辦理還款。',
+      'zh-CN': '备注：若持有既有高等教育供款计划（HECS）学贷，移居海外之非居民仍须按 ATO 全球所得申报规定办理还款。',
+      ko: '참고: 기존 고등교육 분담금 제도 (HECS) 대출이 있는 해외 거주 비 거주자는 ATO 전 세계 소득 신고 규정에 따라 상환 의무가 적용될 수 있습니다.',
+      ja: '備考：既存の高等教育拠出金制度 (HECS) ローンがある海外居住の非居住者は、ATO の全世界所得申告に基づく返済義務が生じる場合があります。',
+      es: 'Nota: Los No Residentes en el extranjero con deuda previa de HECS mantienen la obligación de declarar ingresos mundiales ante el ATO.',
+      vi: 'Lưu ý: Người không phải là cư dân ở nước ngoài có khoản nợ HECS trước đó vẫn phải kê khai thu nhập toàn cầu với ATO để hoàn trả.',
+      th: 'หมายเหตุ: ผู้ที่ไม่ได้อยู่อาศัยในออสเตรเลียซึ่งมีหนี้ HECS เดิมยังคงต้องแจ้งรายได้ทั่วโลกกับ ATO เพื่อชำระคืนตามเกณฑ์',
+      id: 'Catatan: Bukan Penduduk Tetap di luar negeri yang memiliki pinjaman HECS tetap wajib melaporkan penghasilan global ke ATO untuk pelunasan.',
+      en: 'Note: Non-residents living overseas with an existing HECS-HELP debt must still report worldwide income to the ATO for overseas repayments.',
+    };
+
+    const exemptDetail =
+      rules.residency === 'non_resident'
+        ? `${exemptBodyMap[code] ?? exemptBodyMap.en} ${overseasHelpNoteMap[code] ?? overseasHelpNoteMap.en}`
+        : (exemptBodyMap[code] ?? exemptBodyMap.en);
+
+    return [
+      {
+        id: 'super',
+        title: l.ruleSuperTitle,
+        headline: superHeadline,
+        detail: `${superBaseMap[code] ?? superBaseMap.en} ${extraSuper}`,
+        accent: 'super',
+      },
+      {
+        id: 'medicare-exempt',
+        title: exemptTitleMap[code] ?? exemptTitleMap.en,
+        headline: t('taxRates.ruleExempt'),
+        detail: exemptDetail,
+        accent: 'muted',
+      },
+    ];
+  }
+
+  // Resident: full card set (6 cards for 2026-27+, 5 cards for <= 2025-26 when $1,000 standard deduction is hidden)
   // 1. Medicare Levy
   const m = rules.medicare;
   const medicareHeadline = m.appliesToResidency ? `${m.ratePct}%` : t('taxRates.ruleExempt');
@@ -299,7 +435,7 @@ export function formatRuleCardsCopy(lang, rules) {
   };
   const stdDetail = stdMap[code] ?? stdMap.en;
 
-  return [
+  const residentCards = [
     {
       id: 'medicare',
       title: l.ruleMedicareTitle,
@@ -335,14 +471,19 @@ export function formatRuleCardsCopy(lang, rules) {
       detail: helpDetail,
       accent: 'default',
     },
-    {
+  ];
+
+  if (app.standardDeduction1000) {
+    residentCards.push({
       id: 'std-deduction',
       title: l.ruleStdDedTitle,
       headline: stdHeadline,
       detail: stdDetail,
       accent: sd.isActiveForSelection ? 'accent' : 'muted',
-    },
-  ];
+    });
+  }
+
+  return residentCards;
 }
 
 export function getRegimeLabel(lang, regimeKey) {

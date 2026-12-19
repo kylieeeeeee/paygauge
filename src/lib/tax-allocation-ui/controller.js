@@ -419,7 +419,13 @@ function initSingleExplorer(root) {
     const rawSalary = elSalary ? parseFormattedNumber(elSalary.value) : DEFAULT_TAX_ALLOCATION_SALARY;
     const salary = Number.isFinite(rawSalary) ? Math.max(0, rawSalary) : 0;
 
-    const canApplyMedicare = residency === 'resident';
+    const salaryRes = calculateAuSalary({
+      mode: 'annual',
+      amount: salary,
+      financialYear,
+      residency,
+    });
+    const canApplyMedicare = Boolean(salaryRes.applicable?.medicareLevy);
     if (elMedicareToggle) {
       elMedicareToggle.disabled = !canApplyMedicare;
       elMedicareToggle.checked = canApplyMedicare && includeMedicareLevy;
@@ -427,12 +433,6 @@ function initSingleExplorer(root) {
     elMedicareWrap?.classList.toggle('is-disabled', !canApplyMedicare);
 
     const effectiveIncludeMedicare = canApplyMedicare && includeMedicareLevy;
-    const salaryRes = calculateAuSalary({
-      mode: 'annual',
-      amount: salary,
-      financialYear,
-      residency,
-    });
     const allocation = calculateTaxAllocation(salaryRes, {
       includeMedicareLevy: effectiveIncludeMedicare,
     });

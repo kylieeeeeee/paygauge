@@ -159,12 +159,12 @@ describe('Dictionary key parity, interpolation & budget category mapping', () =>
     const idT = useTranslations('id');
 
     assert.equal(enT.t('calculator.incSuper', { superPct: '12' }), 'Includes 12% super');
-    assert.equal(zhTwT.t('calculator.incSuper', { superPct: '12' }), '金額已含 12% Super');
-    assert.equal(zhCnT.t('calculator.incSuper', { superPct: '12' }), '金额已含 12% 养老金（Super）');
+    assert.equal(zhTwT.t('calculator.incSuper', { superPct: '12' }), '金額已含 12% 退休公積金（Super）');
+    assert.equal(zhCnT.t('calculator.incSuper', { superPct: '12' }), '金额已含 12% 退休公积金（Super）');
     assert.equal(koT.t('calculator.incSuper', { superPct: '12' }), '12% 연금(Super) 포함 금액');
-    assert.equal(jaT.t('calculator.incSuper', { superPct: '12' }), '12% 年金（Super）込みの金額');
+    assert.equal(jaT.t('calculator.incSuper', { superPct: '12' }), '12% 退職年金（Super）込みの金額');
     assert.equal(esT.t('calculator.incSuper', { superPct: '12' }), 'Incluye 12% de pensión (Super)');
-    assert.equal(viT.t('calculator.incSuper', { superPct: '12' }), 'Đã bao gồm 12% hưu trí (Super)');
+    assert.equal(viT.t('calculator.incSuper', { superPct: '12' }), 'Đã bao gồm 12% hưu bổng (Super)');
     assert.equal(thT.t('calculator.incSuper', { superPct: '12' }), 'รวมกองทุนเกษียณ 12% (Super) แล้ว');
     assert.equal(idT.t('calculator.incSuper', { superPct: '12' }), 'Sudah termasuk 12% dana pensiun (Super)');
 

@@ -101,7 +101,8 @@ export function getTaxRatesSnapshot({
     marginalPct: bracketInfo.marginalPct,
     effectiveIncomeTaxRate,
     effectiveTotalTaxRate: calc.effectiveTaxRate,
-    hasMedicareLevy: resType === 'resident',
+    applicable: calc.applicable,
+    hasMedicareLevy: calc.applicable.medicareLevy,
     whmProvisionalFrom: resType === 'whm' ? (table.notes?.whmProvisionalFrom ?? null) : null,
   };
 }
@@ -370,6 +371,8 @@ export function getTaxRulesSummary(
     residency: resType,
   });
 
+  const applicable = calc.applicable;
+
   // 1. Medicare Levy & low-income reduction
   const directReduction = table.medicareLevy?.reduction ?? null;
   const provisionalReduction =
@@ -381,7 +384,7 @@ export function getTaxRulesSummary(
   const medicare = {
     rate: table.medicareLevy?.rate ?? 0.02,
     ratePct: formatRatePct(table.medicareLevy?.rate ?? 0.02),
-    appliesToResidency: resType === 'resident',
+    appliesToResidency: applicable.medicareLevy,
     reduction: activeReduction
       ? {
           singleLower: activeReduction.single.lowerThreshold,
@@ -398,7 +401,7 @@ export function getTaxRulesSummary(
   // 2. Medicare Levy Surcharge (MLS)
   const mlsTable = table.medicareLevySurcharge;
   const mls = {
-    appliesToResidency: resType === 'resident',
+    appliesToResidency: applicable.mls,
     singleBaseMax: mlsTable.single.baseMax,
     singleTier1Max: mlsTable.single.tier1Max,
     singleTier2Max: mlsTable.single.tier2Max,
@@ -415,7 +418,7 @@ export function getTaxRulesSummary(
   const litoTable = table.lito;
   const lito = {
     available: Boolean(litoTable),
-    appliesToResidency: resType === 'resident',
+    appliesToResidency: applicable.lito,
     maxOffset: litoTable?.maxOffset ?? 0,
     fullThreshold: litoTable?.tiers?.[0]?.limit ?? 37500,
     midThreshold: litoTable?.tiers?.[1]?.limit ?? 45000,
@@ -447,6 +450,7 @@ export function getTaxRulesSummary(
   const firstPaidTier = helpTable.tiers.find((t) => t.rate > 0) ?? helpTable.tiers[1];
   const topTier = helpTable.tiers[helpTable.tiers.length - 1];
   const help = {
+    appliesToResidency: applicable.hecsHelp,
     system: helpTable.system, // 'marginal' | 'total_income'
     nilMax: nilTier.max,
     minRepaymentStart: firstPaidTier.min,
@@ -457,14 +461,14 @@ export function getTaxRulesSummary(
   };
 
   // 6. 2026–27 Standard Work Deduction ($1,000)
-  const isStdDeductionActive = fy === '2026-27' && resType === 'resident';
+  const isStdDeductionActive = applicable.standardDeduction1000;
   let stdDeductionTaxSaved = 0;
   if (isStdDeductionActive && cleanSalary > 0) {
     const withDeduction = calculateAuSalary({
       amount: cleanSalary,
       financialYear: fy,
       residency: resType,
-      deductions: STANDARD_WORK_DEDUCTION_2026_27,
+      applyStandardDeduction: true,
     });
     stdDeductionTaxSaved = Math.max(0, round2(calc.annual.totalTax - withDeduction.annual.totalTax));
   }
@@ -477,6 +481,7 @@ export function getTaxRulesSummary(
   return {
     financialYear: fy,
     residency: resType,
+    applicable,
     medicare,
     mls,
     lito,

@@ -194,7 +194,7 @@ const initialAnnualForSlider =
           </span>
         </label>
 
-        <label class="switch-row">
+        <label class="switch-row" data-el="inc-super-wrap">
           <span data-el="inc-super-label">{labels.incSuper}</span>
           <span class="ios-switch">
             <input type="checkbox" data-el="includesSuper" />
@@ -202,7 +202,7 @@ const initialAnnualForSlider =
           </span>
         </label>
 
-        <label class="switch-row" data-el="medicare-wrap" style={initialResidency === 'resident' ? '' : 'display:none;'}>
+        <label class="switch-row" data-el="medicare-wrap" style={initRes.applicable.medicareExemptionToggle ? '' : 'display:none;'}>
           <span class="switch-label-group">
             <span data-i18n="medicareExempt">{labels.medicareExempt}</span>
             <small class="switch-sub" data-i18n="medicareExemptHint">{labels.medicareExemptHint}</small>
@@ -217,6 +217,7 @@ const initialAnnualForSlider =
       <AdvancedSettingsDrawer
         activeFinancialYear={activeFinancialYear}
         initialResidency={initialResidency}
+        applicable={initRes.applicable}
         superPct={superPct}
         labels={labels}
       />
@@ -577,6 +578,12 @@ const initialAnnualForSlider =
     color: var(--text);
     cursor: pointer;
     user-select: none;
+    transition: opacity 0.18s ease;
+  }
+
+  .switch-row.is-disabled {
+    opacity: 0.42;
+    pointer-events: none;
   }
 
   .switch-label-group {

@@ -15,6 +15,7 @@ import {
   formatFyDisplay,
   getTaxRatesLabels,
 } from '../../lib/au/tax-rates-i18n.js';
+import { localizePath } from '../../i18n/index.js';
 
 import AnimatedSelect from '../inflation/AnimatedSelect.astro';
 import TaxStepChartCard from './TaxStepChartCard.astro';
@@ -55,8 +56,11 @@ const initComparison = getHistoricalTaxComparison({
   selectedYear: initialYear,
 });
 
-const baseCalcHref = lang === 'zh-TW' ? '/zh-tw' : '/';
-const initBackHref = `${baseCalcHref}?salary=${Math.round(initSnapshot.salary)}&year=${initSnapshot.financialYear}&residency=${initSnapshot.residency}`;
+const initBackHref = localizePath('/', lang, {
+  salary: Math.round(initSnapshot.salary),
+  year: initSnapshot.financialYear,
+  residency: initSnapshot.residency,
+});
 ---
 
 <div

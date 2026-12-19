@@ -17,6 +17,7 @@ import {
   getTaxAllocationLabels,
 } from '../../lib/au/tax-allocation-i18n.js';
 import { buildTaxAllocationBarChartGeometry } from '../../lib/au/tax-allocation-charts.js';
+import { localizePath } from '../../i18n/index.js';
 
 import AnimatedSelect from '../inflation/AnimatedSelect.astro';
 
@@ -54,7 +55,7 @@ const initSalaryRes = calculateAuSalary({
 });
 
 const effectiveIncludeMedicare =
-  initialResidency === 'resident' && Boolean(initialIncludeMedicare);
+  initSalaryRes.applicable.medicareLevy && Boolean(initialIncludeMedicare);
 
 const initAllocation = calculateTaxAllocation(initSalaryRes, {
   includeMedicareLevy: effectiveIncludeMedicare,
@@ -71,8 +72,11 @@ const sliderMax = Math.max(300000, Math.ceil((initialSalary * 1.1) / 50000) * 50
 const sliderVal = Math.min(sliderMax, Math.max(0, Math.round(initialSalary)));
 const sliderPct = sliderMax > 0 ? Math.min(100, (sliderVal / sliderMax) * 100) : 0;
 
-const baseCalcHref = lang === 'zh-TW' ? '/zh-tw' : '/';
-const initBackHref = `${baseCalcHref}?salary=${Math.round(initialSalary)}&year=${activeYear}&residency=${initialResidency}`;
+const initBackHref = localizePath('/', lang, {
+  salary: Math.round(initialSalary),
+  year: activeYear,
+  residency: initialResidency,
+});
 ---
 
 <div

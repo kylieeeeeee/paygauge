@@ -9,6 +9,7 @@ import {
   SUPER_CONTRIBUTIONS_TAX_RATE,
   calculateAuSalary,
   getTaxTable,
+  normalizeAuResidency,
 } from '../au-tax.js';
 
 export const DEFAULT_MLS_PROXIMITY_WINDOW = 5000;
@@ -30,7 +31,7 @@ function normalizeInput(taxInput = {}) {
     hoursPerWeek: taxInput.hoursPerWeek,
     casualLoading: Boolean(taxInput.casualLoading),
     includesSuper: Boolean(taxInput.includesSuper),
-    residency: taxInput.residency || 'resident',
+    residency: normalizeAuResidency(taxInput.residency || 'resident'),
     medicareExempt: Boolean(taxInput.medicareExempt || taxInput.medicareExemption),
     sapto: Boolean(taxInput.sapto),
     hasHelpDebt: Boolean(taxInput.hasHelpDebt),
@@ -45,6 +46,7 @@ function normalizeInput(taxInput = {}) {
     noSuperGuarantee: Boolean(taxInput.noSuperGuarantee),
     customSuperRate: taxInput.customSuperRate,
     deductions: Math.max(0, Number(taxInput.deductions) || 0),
+    applyStandardDeduction: Boolean(taxInput.applyStandardDeduction),
   };
 }
 
@@ -173,11 +175,10 @@ export function analyzeMlsCliff(taxInput, taxResult, options = {}) {
     Number(options.mlsProximityWindow ?? DEFAULT_MLS_PROXIMITY_WINDOW)
   );
 
-  const isResident = normalized.residency === 'resident';
-  const isMedicareExempt = Boolean(res.flags?.medicareExemption || normalized.medicareExempt);
+  const applicable = res.applicable;
   const hasPrivateCover = normalized.hasPrivateHospitalCover;
 
-  if (!mlsSchedule || !isResident || isMedicareExempt) {
+  if (!mlsSchedule || !applicable?.mls) {
     return {
       id: 'mls-cliff',
       type: 'mls_cliff',
@@ -185,7 +186,7 @@ export function analyzeMlsCliff(taxInput, taxResult, options = {}) {
       severity: 'none',
       applicable: false,
       metrics: {
-        reason: !isResident ? 'non_resident_or_whm' : 'medicare_exempt',
+        reason: !applicable?.medicareExemptionToggle ? 'non_resident_or_whm' : 'medicare_exempt',
         mlsIncome: res.annual.mlsIncome,
         currentTier: 'exempt',
         currentRate: 0,
@@ -419,9 +420,7 @@ export function analyzeMarginalBracketJump(taxInput, taxResult, options = {}) {
   const distanceToNextBracket = next ? round2(Math.max(0, current.limit - taxableIncome)) : null;
   const marginalRateJump = next ? round4(next.rate - current.rate) : 0;
 
-  const appliesMedicare =
-    normalized.residency === 'resident' &&
-    !Boolean(res.flags?.medicareExemption || normalized.medicareExempt);
+  const appliesMedicare = Boolean(res.applicable?.medicareLevy);
   const medicareMarginalAddon = appliesMedicare ? (table.medicareLevy?.rate ?? 0.02) : 0;
 
   const amountIntoCurrentBracket = round2(Math.max(0, taxableIncome - current.threshold));
@@ -510,7 +509,7 @@ export function analyzeSuperSweetSpot(taxInput, taxResult, options = {}) {
       candidateSet.add(s);
     }
   }
-  if (normalized.residency === 'resident' && table.lito) {
+  if (res.applicable?.lito && table.lito) {
     for (const tier of table.lito.tiers) {
       if (tier.limit < taxable) {
         candidateSet.add(round2(Math.min(maxAdditionalSacrifice, Math.max(0, taxable - tier.limit))));
@@ -518,7 +517,7 @@ export function analyzeSuperSweetSpot(taxInput, taxResult, options = {}) {
     }
   }
   const medReduction = table.medicareLevy?.reduction?.single;
-  if (normalized.residency === 'resident' && medReduction) {
+  if (res.applicable?.medicareLevy && medReduction) {
     for (const k of [medReduction.lowerThreshold, medReduction.upperThreshold]) {
       if (k < taxable) {
         candidateSet.add(round2(Math.min(maxAdditionalSacrifice, Math.max(0, taxable - k))));
@@ -604,6 +603,7 @@ export function analyzeTaxInsights(taxInput, taxResult = null, options = {}) {
   return {
     financialYear: res.financialYear,
     residency: normalized.residency,
+    applicable: res.applicable,
     grossAnnual: res.annual.gross,
     taxableIncome: res.annual.taxableIncome,
     mlsIncome: res.annual.mlsIncome,

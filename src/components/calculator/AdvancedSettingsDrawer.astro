@@ -2,11 +2,12 @@
 interface Props {
   activeFinancialYear: string;
   initialResidency: 'resident' | 'whm' | 'non_resident';
+  applicable: Record<string, any>;
   superPct: string;
   labels: Record<string, string>;
 }
 
-const { activeFinancialYear, initialResidency, superPct, labels } = Astro.props;
+const { activeFinancialYear, initialResidency, applicable, superPct, labels } = Astro.props;
 ---
 
 <div class="adv-details" data-el="adv-details">
@@ -34,8 +35,8 @@ const { activeFinancialYear, initialResidency, superPct, labels } = Astro.props;
   <div class="adv-collapse" data-el="adv-panel" aria-hidden="true">
     <div class="adv-collapse-inner">
       <div class="adv-body">
-    <div class="adv-switches">
-      <label class="switch-row">
+    <div class="adv-switches" data-el="adv-switches">
+      <label class="switch-row" data-el="help-wrap" style={applicable?.hecsHelp ? '' : 'display:none;'}>
         <span data-i18n="advHelp">{labels.advHelp}</span>
         <span class="ios-switch">
           <input type="checkbox" data-el="hasHelpDebt" />
@@ -43,7 +44,7 @@ const { activeFinancialYear, initialResidency, superPct, labels } = Astro.props;
         </span>
       </label>
 
-      <label class="switch-row">
+      <label class="switch-row" data-el="private-cover-wrap" style={applicable?.mls ? '' : 'display:none;'}>
         <span data-i18n="advPrivateCover">{labels.advPrivateCover}</span>
         <span class="ios-switch">
           <input type="checkbox" data-el="hasPrivateHospitalCover" checked />
@@ -155,7 +156,7 @@ const { activeFinancialYear, initialResidency, superPct, labels } = Astro.props;
         class="std-deduct-btn"
         data-el="std-deduction-btn"
         data-i18n="advStdDeduction"
-        style={activeFinancialYear === '2026-27' && initialResidency === 'resident' ? '' : 'display:none;'}
+        style={applicable?.standardDeduction1000 ? '' : 'display:none;'}
       >
         {labels.advStdDeduction}
       </button>

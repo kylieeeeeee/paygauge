@@ -36,10 +36,17 @@ export const en = Object.freeze({
     mcpTitle: 'MCP Server | PayGauge',
     mcpDescription:
       'Connect Claude, ChatGPT or Cursor to PayGauge\'s Australian tax, inflation, budget and income percentile calculators via MCP.',
+    twSalaryTitle: 'ROC (Taiwan) Salary & Tax Calculator ({year}) | PayGauge',
+    twSalaryDescription:
+      'Calculate ROC (Taiwan) take-home pay with official Labor Insurance, National Health Insurance (NHI, 0–3 dependents & 2.11% Supplementary Premium), Labor Pension (6%), and Individual Income Tax or 183-day non-resident withholding.',
+    twTaxRatesTitle: 'ROC (Taiwan) Tax Rates, Labor Insurance & NHI Schedules (2026–2027) | PayGauge',
+    twTaxRatesDescription:
+      'Official ROC (Taiwan) Individual Income Tax brackets (5%–40%), exemptions & deductions, 183-day non-resident 6%/18% withholding thresholds, Labor Insurance, National Health Insurance (NHI) & Supplementary Premium, and Labor Pension (6%).',
   }),
 
   nav: Object.freeze({
     countryAu: 'Australia',
+    countryTw: 'ROC (Taiwan)',
     toggleSidebar: 'Toggle sidebar',
     selectCountry: 'Select country or region',
     selectLanguage: 'Select language',
@@ -65,6 +72,10 @@ export const en = Object.freeze({
     incomePercentile:
       'Source: ABS 6337.0 Employee Earnings (Aug 2025, Australian employees). Piecewise-linear interpolation across $100 weekly brackets (Pareto right tail), annualised at weekly × 52 (~1% variance vs survey median).',
     legalPage: 'PayGauge — Free, privacy-first pay & tax calculators built on official public data.',
+    twSalary:
+      'Based on official ROC (Taiwan) BLI, NHIA & MOF published tables (2026–2027), incl. 2.11% 2nd-gen NHI bonus rule & 183-day withholding. Excludes employer occupational accident insurance. Estimate only.',
+    twTaxRates:
+      'Source: ROC (Taiwan) Ministry of Finance (MOF), Bureau of Labor Insurance (BLI), and National Health Insurance Administration (NHIA) official schedules (2026–2027). Reference only.',
     legal: Object.freeze({
       about: 'About',
       mcp: 'MCP Server',
@@ -337,7 +348,7 @@ export const en = Object.freeze({
     colTakeHome: 'Take-home',
     colDiff2324: 'vs. 2023–24 net',
     colSuper: 'Super (SG)',
-    regimeFy2627Cut: '2026–27 Tax Cuts',
+    regimeFy2627Cut: '15% New Bracket',
     regimeStage3: 'Stage 3',
     regimePreStage3: 'Stage 2',
     baselineTag: 'Baseline',

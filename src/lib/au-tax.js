@@ -12,12 +12,22 @@ import {
   getTaxTable,
 } from './au-tax-tables.js';
 
+import {
+  AU_RESIDENCY_CAPABILITIES,
+  STANDARD_WORK_DEDUCTION_AMOUNT,
+  getAuCapabilities,
+  normalizeAuResidency,
+} from './au/capabilities.js';
+
 export {
   DEFAULT_FINANCIAL_YEAR,
   AU_TAX_TABLES,
   HELP_REPAYMENT_SCHEDULES,
   MLS_SCHEDULES,
   CONCESSIONAL_CONTRIBUTIONS_CAPS,
+  AU_RESIDENCY_CAPABILITIES,
+  getAuCapabilities,
+  normalizeAuResidency,
   getTaxTable,
 };
 
@@ -348,11 +358,20 @@ export function calculateAuSalary(input, config) {
   const mode = input.mode || 'annual';
   const amount = Math.max(0, Number(input.amount) || 0);
   const hours = Math.max(0, Number(input.hoursPerWeek) || 38);
-  const casual = input.casualLoading ? 0.25 : 0;
-  const residency = input.residency || 'resident';
-
-  const rawAnnual = mode === 'hourly' ? amount * (1 + casual) * hours * 52 : amount;
+  const residency = normalizeAuResidency(input.residency || 'resident');
+  const rawMedicareExemption = Boolean(input.medicareExempt || input.medicareExemption);
   const noSuperGuarantee = Boolean(input.noSuperGuarantee);
+
+  const applicable = getAuCapabilities({
+    residency,
+    fy: table.financialYear,
+    medicareExemption: rawMedicareExemption,
+    noSuperGuarantee,
+    inputMode: mode,
+  });
+
+  const casual = applicable.casualLoading && input.casualLoading ? 0.25 : 0;
+  const rawAnnual = mode === 'hourly' ? amount * (1 + casual) * hours * 52 : amount;
   const {
     grossAnnual,
     superAnnual,
@@ -363,9 +382,9 @@ export function calculateAuSalary(input, config) {
   } = calculateSuperannuation(
     rawAnnual,
     table,
-    Boolean(input.includesSuper),
+    applicable.superSG && Boolean(input.includesSuper),
     input.customSuperRate,
-    noSuperGuarantee
+    !applicable.superSG
   );
 
   // Advanced optional inputs (defaults preserve baseline calculations)
@@ -376,8 +395,19 @@ export function calculateAuSalary(input, config) {
       ? Math.max(0, round2(concessionalCap - superAnnual))
       : 0
     : Math.max(0, Number(input.salarySacrifice) || 0);
-  const salarySacrifice = round2(Math.min(grossAnnual, rawSalarySacrifice));
-  const deductions = round2(Math.max(0, Number(input.deductions) || 0));
+  const salarySacrifice = applicable.salarySacrifice
+    ? round2(Math.min(grossAnnual, rawSalarySacrifice))
+    : 0;
+
+  // Deductions: mutually exclusive best-of between $1,000 standard deduction (2026-27+ resident) and manual deductions
+  const manualDeductions = applicable.manualDeductions
+    ? round2(Math.max(0, Number(input.deductions) || 0))
+    : 0;
+  const applyStandardDeduction =
+    Boolean(input.applyStandardDeduction) && applicable.standardDeduction1000;
+  const standardDeductionAmount = applyStandardDeduction ? STANDARD_WORK_DEDUCTION_AMOUNT : 0;
+  const deductions = round2(Math.max(standardDeductionAmount, manualDeductions));
+
   const hasHelpDebt = Boolean(input.hasHelpDebt);
   const hasPrivateHospitalCover =
     input.hasPrivateHospitalCover === undefined ? true : Boolean(input.hasPrivateHospitalCover);
@@ -395,14 +425,13 @@ export function calculateAuSalary(input, config) {
   const grossIncomeTax = calculateBracketTax(taxableIncome, brackets);
 
   // LITO: resident only, non-refundable, offsets income tax only (never Medicare Levy)
-  const litoEntitlement =
-    residency === 'resident' ? calculateLito(taxableIncome, table.lito) : 0;
+  const litoEntitlement = applicable.lito ? calculateLito(taxableIncome, table.lito) : 0;
   const litoOffset = round2(Math.min(grossIncomeTax, litoEntitlement));
   const incomeTax = round2(Math.max(0, grossIncomeTax - litoOffset));
 
-  // Medicare Levy: resident only (unless exempt via medicareExempt / medicareExemption), with low-income reduction
-  const medicareExemption = Boolean(input.medicareExempt || input.medicareExemption);
-  const appliesMedicare = residency === 'resident' && !medicareExemption;
+  // Medicare Levy: governed strictly by applicable.medicareLevy
+  const medicareExemption = applicable.medicareExemptionToggle && rawMedicareExemption;
+  const appliesMedicare = applicable.medicareLevy;
   const medicareResult = appliesMedicare
     ? calculateMedicareLevy(taxableIncome, table, { sapto: Boolean(input.sapto) })
     : {
@@ -414,9 +443,9 @@ export function calculateAuSalary(input, config) {
       };
   const medicareLevy = medicareResult.amount;
 
-  // Medicare Levy Surcharge (MLS): resident only, non-exempt, without private hospital cover
+  // Medicare Levy Surcharge (MLS): governed strictly by applicable.mls
   const mlsResult =
-    appliesMedicare && !hasPrivateHospitalCover
+    applicable.mls && !hasPrivateHospitalCover
       ? calculateMedicareLevySurcharge(mlsIncome, taxableIncome, table.medicareLevySurcharge, {
           hasPrivateHospitalCover,
           isFamily,
@@ -431,10 +460,11 @@ export function calculateAuSalary(input, config) {
         };
   const medicareLevySurcharge = mlsResult.amount;
 
-  // HECS-HELP compulsory repayment
-  const helpResult = hasHelpDebt
-    ? calculateHelpRepayment(repaymentIncome, table.helpRepayment)
-    : { amount: 0, rate: 0, system: null };
+  // HECS-HELP compulsory repayment: governed strictly by applicable.hecsHelp
+  const helpResult =
+    applicable.hecsHelp && hasHelpDebt
+      ? calculateHelpRepayment(repaymentIncome, table.helpRepayment)
+      : { amount: 0, rate: 0, system: null };
   const helpRepayment = helpResult.amount;
 
   // Concessional super cap tracking (employer SG + pre-tax salary sacrifice)
@@ -454,15 +484,14 @@ export function calculateAuSalary(input, config) {
   if (salarySacrifice > 0) {
     const baseTaxableIncome = round2(Math.max(0, grossAnnual - deductions));
     const baseGrossIncomeTax = calculateBracketTax(baseTaxableIncome, brackets);
-    const baseLitoEntitlement =
-      residency === 'resident' ? calculateLito(baseTaxableIncome, table.lito) : 0;
+    const baseLitoEntitlement = applicable.lito ? calculateLito(baseTaxableIncome, table.lito) : 0;
     const baseLitoOffset = round2(Math.min(baseGrossIncomeTax, baseLitoEntitlement));
     const baseIncomeTax = round2(Math.max(0, baseGrossIncomeTax - baseLitoOffset));
     const baseMedicareLevy = appliesMedicare
       ? calculateMedicareLevy(baseTaxableIncome, table, { sapto: Boolean(input.sapto) }).amount
       : 0;
     const baseMls =
-      appliesMedicare && !hasPrivateHospitalCover
+      applicable.mls && !hasPrivateHospitalCover
         ? calculateMedicareLevySurcharge(
             baseTaxableIncome,
             baseTaxableIncome,
@@ -528,6 +557,8 @@ export function calculateAuSalary(input, config) {
 
   return {
     financialYear: table.financialYear,
+    residency,
+    applicable,
     effectiveTaxRate: grossAnnual > 0 ? round2((totalTax / grossAnnual) * 100) : 0,
     annual: period(1),
     monthly: period(12),
@@ -551,10 +582,13 @@ export function calculateAuSalary(input, config) {
       remainingConcessionalCap,
       concessionalCapExceeded,
       concessionalCapExcess,
-      helpApplied: hasHelpDebt && helpRepayment > 0,
+      applyStandardDeduction,
+      standardDeductionApplied: applyStandardDeduction && deductions === STANDARD_WORK_DEDUCTION_AMOUNT,
+      manualDeductions,
+      helpApplied: applicable.hecsHelp && hasHelpDebt && helpRepayment > 0,
       helpSystem: helpResult.system,
       helpRate: helpResult.rate,
-      mlsApplied: medicareLevySurcharge > 0,
+      mlsApplied: applicable.mls && medicareLevySurcharge > 0,
       mlsTier: mlsResult.tier,
       mlsRate: mlsResult.rate,
       mlsThresholdUsed: mlsResult.thresholdUsed,

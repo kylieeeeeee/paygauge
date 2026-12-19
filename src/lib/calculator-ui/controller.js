@@ -8,6 +8,7 @@ import {
   calculateAuSalary,
   formatAud,
   DEFAULT_FINANCIAL_YEAR,
+  getAuCapabilities,
   getTaxTable,
 } from '../au-tax.js';
 import { formatRatePct, getSalarySacrificeSavings } from '../au-insights.js';
@@ -58,6 +59,7 @@ function initSingleCalculator(root) {
   const elCasualWrap = root.querySelector('[data-el="casual-wrap"]');
   const elHours = root.querySelector('[data-el="hours"]');
   const elCasual = root.querySelector('[data-el="casual"]');
+  const elIncSuperWrap = root.querySelector('[data-el="inc-super-wrap"]');
   const elIncSuper = root.querySelector('[data-el="includesSuper"]');
   const elIncSuperLabel = root.querySelector('[data-el="inc-super-label"]');
   const elMedWrap = root.querySelector('[data-el="medicare-wrap"]');
@@ -68,7 +70,10 @@ function initSingleCalculator(root) {
   const elAdvToggle = root.querySelector('[data-el="adv-toggle"]');
   const elAdvPanel = root.querySelector('[data-el="adv-panel"]');
   const elAdvActiveBadge = root.querySelector('[data-el="adv-active-badge"]');
+  const elAdvSwitches = root.querySelector('[data-el="adv-switches"]');
+  const elHelpWrap = root.querySelector('[data-el="help-wrap"]');
   const elHasHelp = root.querySelector('[data-el="hasHelpDebt"]');
+  const elPrivateCoverWrap = root.querySelector('[data-el="private-cover-wrap"]');
   const elPrivateCover = root.querySelector('[data-el="hasPrivateHospitalCover"]');
   const elMlsPanel = root.querySelector('[data-el="mls-panel"]');
   const elMlsExemptNote = root.querySelector('[data-el="mls-exempt-note"]');
@@ -252,54 +257,63 @@ function initSingleCalculator(root) {
   }
 
   function update({ isSliderDragging = false } = {}) {
-    const isHourly = mode === 'hourly';
-    if (elHourlyFields) elHourlyFields.style.display = isHourly ? '' : 'none';
-    if (elCasualWrap) elCasualWrap.style.display = isHourly ? '' : 'none';
-    if (elMedWrap) elMedWrap.style.display = residency === 'resident' ? '' : 'none';
-
     const table = getTaxTable(financialYear);
     const hasPrivateCover = elPrivateCover ? elPrivateCover.checked : true;
-    const isResident = residency === 'resident';
-    const isMedExempt = isResident && Boolean(elMedExempt?.checked);
+    const noSuperGuarantee = Boolean(elNoSuper?.checked);
+    const maximiseConcessionalSuper = Boolean(elMaxConcessional?.checked);
+
+    const applicable = getAuCapabilities({
+      residency,
+      fy: financialYear,
+      medicareExemption: Boolean(elMedExempt?.checked),
+      noSuperGuarantee,
+      inputMode: mode,
+    });
+
+    // All UI controls governed strictly by `applicable` capability flags
+    if (elHourlyFields) elHourlyFields.style.display = applicable.casualLoading ? '' : 'none';
+    if (elCasualWrap) elCasualWrap.style.display = applicable.casualLoading ? '' : 'none';
+    if (elMedWrap) elMedWrap.style.display = applicable.medicareExemptionToggle ? '' : 'none';
+    if (elHelpWrap) elHelpWrap.style.display = applicable.hecsHelp ? '' : 'none';
+    if (elPrivateCoverWrap) elPrivateCoverWrap.style.display = applicable.mls ? '' : 'none';
+    if (elAdvSwitches) {
+      elAdvSwitches.style.display = applicable.hecsHelp || applicable.mls ? '' : 'none';
+    }
 
     // MLS sub-panel & exempt note visibility
     if (elMlsPanel && elMlsExemptNote) {
-      if (!hasPrivateCover && isResident && !isMedExempt) {
+      if (applicable.mls && !hasPrivateCover) {
         elMlsPanel.style.display = '';
         elMlsExemptNote.style.display = 'none';
-      } else if (!hasPrivateCover && (!isResident || isMedExempt)) {
-        const labels = getCalculatorLabels(currentLang);
-        elMlsPanel.style.display = 'none';
-        elMlsExemptNote.textContent = !isResident
-          ? labels.advMlsExemptVisa
-          : labels.advMlsExemptMed;
-        elMlsExemptNote.style.display = '';
       } else {
         elMlsPanel.style.display = 'none';
         elMlsExemptNote.style.display = 'none';
       }
     }
 
-    // Standard $1,000 deduction shortcut: 2026-27 residents only
+    // Standard $1,000 deduction shortcut: governed strictly by applicable.standardDeduction1000
     if (elStdDeductionBtn) {
-      elStdDeductionBtn.style.display =
-        financialYear === '2026-27' && isResident ? '' : 'none';
+      elStdDeductionBtn.style.display = applicable.standardDeduction1000 ? '' : 'none';
     }
 
-    const noSuperGuarantee = Boolean(elNoSuper?.checked);
-    const maximiseConcessionalSuper = Boolean(elMaxConcessional?.checked);
-
-    // Disable custom super rate input while No Super Guarantee (ABN) is active
+    // Lock Incl. Super toggle and Custom Super Rate input when ABN / No SG is active
+    const disableSgControls = !applicable.superSG;
+    if (elIncSuperWrap) {
+      elIncSuperWrap.classList.toggle('is-disabled', disableSgControls);
+    }
+    if (elIncSuper) {
+      elIncSuper.disabled = disableSgControls;
+    }
     if (elCustomSuperWrap) {
-      elCustomSuperWrap.classList.toggle('is-disabled', noSuperGuarantee);
+      elCustomSuperWrap.classList.toggle('is-disabled', disableSgControls);
     }
     if (elCustomSuper) {
-      elCustomSuper.disabled = noSuperGuarantee;
+      elCustomSuper.disabled = disableSgControls;
     }
 
     // Parse optional custom super rate (%)
     let customSuperRate;
-    if (!noSuperGuarantee && elCustomSuper && elCustomSuper.value.trim() !== '') {
+    if (applicable.superSG && elCustomSuper && elCustomSuper.value.trim() !== '') {
       const parsedPct = Number(elCustomSuper.value);
       if (Number.isFinite(parsedPct) && parsedPct >= 0) {
         const parsedDecimal = parsedPct / 100;
@@ -342,8 +356,8 @@ function initSingleCalculator(root) {
     // Count active non-default advanced settings for subtle badge on collapsed summary
     if (elAdvActiveBadge) {
       let activeCount = 0;
-      if (calcInput.hasHelpDebt) activeCount++;
-      if (!calcInput.hasPrivateHospitalCover) activeCount++;
+      if (res.applicable.hecsHelp && calcInput.hasHelpDebt) activeCount++;
+      if (res.applicable.mls && !calcInput.hasPrivateHospitalCover) activeCount++;
       if (res.annual.salarySacrifice > 0 || maximiseConcessionalSuper) activeCount++;
       if (res.flags.noSuperGuarantee || res.flags.customSuperRateApplied) activeCount++;
       if (res.annual.deductions > 0) activeCount++;
@@ -697,7 +711,8 @@ function initSingleCalculator(root) {
 
   if (elStdDeductionBtn && elDeductions) {
     elStdDeductionBtn.addEventListener('click', () => {
-      setFormattedInputValue(elDeductions, 1000);
+      const currentVal = parseFormattedNumber(elDeductions.value);
+      setFormattedInputValue(elDeductions, Math.max(1000, currentVal));
       update();
     });
   }

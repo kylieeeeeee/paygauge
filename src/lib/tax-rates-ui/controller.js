@@ -818,21 +818,24 @@ function initSingleExplorer(root) {
 
     if (elWhmNote) elWhmNote.style.display = snap.whmProvisionalFrom ? '' : 'none';
 
-    // 6 Rule Cards
+    // Rule Cards (6/5 cards in 3-col grid for residents; 2 symmetric cards in 2-col grid for WHM / non-residents)
+    const rulesGridEl = root.querySelector('[data-tr="rules-grid"]');
     const ruleCards = formatRuleCardsCopy(lang, rules);
-    ruleCards.forEach((c) => {
-      const cardEl = root.querySelector(`[data-rule-card="${c.id}"]`);
-      if (!cardEl) return;
-      const titleEl = cardEl.querySelector('[data-rule-field="title"]');
-      const headEl = cardEl.querySelector('[data-rule-field="headline"]');
-      const detailEl = cardEl.querySelector('[data-rule-field="detail"]');
-      if (titleEl) titleEl.textContent = c.title;
-      if (headEl) {
-        headEl.textContent = c.headline;
-        headEl.className = `rule-headline is-${c.accent}`;
-      }
-      if (detailEl) detailEl.textContent = c.detail;
-    });
+    if (rulesGridEl) {
+      rulesGridEl.classList.toggle('is-two-col', rules.applicable?.taxRatesCardLayout === '2col');
+      rulesGridEl.innerHTML = ruleCards
+        .map(
+          (c) =>
+            `<article class="rule-card" data-rule-card="${escapeHtml(c.id)}">` +
+            `<div class="rule-top">` +
+            `<h3 class="rule-title" data-rule-field="title">${escapeHtml(c.title)}</h3>` +
+            `<div class="rule-headline is-${escapeHtml(c.accent)}" data-rule-field="headline">${escapeHtml(c.headline)}</div>` +
+            `</div>` +
+            `<p class="rule-detail" data-rule-field="detail">${escapeHtml(c.detail)}</p>` +
+            `</article>`
+        )
+        .join('');
+    }
 
     // Historical Tax Reform Comparison
     if (elReformTbody) {
@@ -858,12 +861,14 @@ function initSingleExplorer(root) {
 
     // Bottom Full Salary Calculator CTA
     if (elBackCta) {
-      const baseCalcHref = lang === 'zh-TW' ? '/zh-tw' : '/';
-      const params = new URLSearchParams();
-      if (salary > 0) params.set('salary', String(Math.round(salary)));
-      params.set('year', snap.financialYear);
-      params.set('residency', snap.residency);
-      elBackCta.setAttribute('href', `${baseCalcHref}?${params.toString()}`);
+      elBackCta.setAttribute(
+        'href',
+        localizePath('/', lang, {
+          ...(salary > 0 ? { salary: Math.round(salary) } : {}),
+          year: snap.financialYear,
+          residency: snap.residency,
+        })
+      );
     }
 
     // Sync BaseLayout ATO footer (official data source & applicable financial years)
