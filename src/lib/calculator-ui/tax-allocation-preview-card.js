@@ -22,22 +22,43 @@ export function createTaxAllocationPreviewCardController(root) {
 
   const elBadge = card.querySelector('[data-tap="badge"]');
   const elSvg = card.querySelector('[data-tap="svg"]');
+  const elMobileBars = card.querySelector('[data-tap="mobile-bars"]');
   const elCta = card.querySelector('[data-tap="cta"]');
 
   function renderSvg(chart) {
-    if (!elSvg) return;
-    elSvg.setAttribute('viewBox', `0 0 ${chart.vbW} ${chart.vbH}`);
-    elSvg.innerHTML = chart.rows
-      .map(
-        (row) =>
-          `<g>` +
-          `<text class="tap-label" x="0" y="${row.yCenter + 3.5}" text-anchor="start">${escapeHtml(row.label)}</text>` +
-          `<rect class="tap-track" x="${row.barX}" y="${row.barY}" width="${row.barMaxW}" height="${row.barH}" rx="2.5" />` +
-          `<rect class="tap-fill" x="${row.barX}" y="${row.barY}" width="${row.barW}" height="${row.barH}" rx="2.5" style="fill:${row.color}" />` +
-          `<text class="tap-val" x="${row.valueX}" y="${row.yCenter + 3.5}" text-anchor="end">${escapeHtml(row.annualLabel)}</text>` +
-          `</g>`
-      )
-      .join('');
+    if (elSvg) {
+      elSvg.setAttribute('viewBox', `0 0 ${chart.vbW} ${chart.vbH}`);
+      elSvg.innerHTML = chart.rows
+        .map(
+          (row) =>
+            `<g>` +
+            `<text class="tap-label" x="0" y="${row.yCenter + 3.5}" text-anchor="start">${escapeHtml(row.label)}</text>` +
+            `<rect class="tap-track" x="${row.barX}" y="${row.barY}" width="${row.barMaxW}" height="${row.barH}" rx="2.5" />` +
+            `<rect class="tap-fill" x="${row.barX}" y="${row.barY}" width="${row.barW}" height="${row.barH}" rx="2.5" style="fill:${row.color}" />` +
+            `<text class="tap-val" x="${row.valueX}" y="${row.yCenter + 3.5}" text-anchor="end">${escapeHtml(row.annualLabel)}</text>` +
+            `</g>`
+        )
+        .join('');
+    }
+    if (elMobileBars) {
+      elMobileBars.innerHTML = chart.rows
+        .map((row) => {
+          const pct =
+            row.barMaxW > 0 ? Math.min(100, Math.max(0, (row.barW / row.barMaxW) * 100)) : 0;
+          return (
+            `<div class="tap-mbar-item">` +
+            `<div class="tap-mbar-head">` +
+            `<span class="tap-mbar-name">${escapeHtml(row.label)}</span>` +
+            `<strong class="tap-mbar-val">${escapeHtml(row.annualLabel)}</strong>` +
+            `</div>` +
+            `<div class="tap-mbar-track">` +
+            `<div class="tap-mbar-fill" style="width:${pct.toFixed(2)}%;background:${row.color};"></div>` +
+            `</div>` +
+            `</div>`
+          );
+        })
+        .join('');
+    }
   }
 
   return {

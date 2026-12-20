@@ -69,13 +69,13 @@ const rwGradId = `tw-inf-rw-ssr-${lang}`;
 ---
 
 <div class="inf-workspace" data-tw-inflation-root data-lang={lang}>
-  <!-- Clean 2-tab switcher with sliding capsule thumb -->
-  <div class="inf-tabs" role="tablist" aria-label={labels.heading} data-inf-tablist data-active-index="0">
-    <span class="inf-tab-thumb" aria-hidden="true"></span>
+  <!-- Clean 2-tab switcher with sliding capsule thumb (unified .pg-seg-tabs) -->
+  <div class="pg-seg-tabs inf-tabs" style="--seg-cols: 2;" role="tablist" aria-label={labels.heading} data-inf-tablist data-active-index="0">
+    <span class="pg-seg-thumb inf-tab-thumb" aria-hidden="true"></span>
     <button
       type="button"
       role="tab"
-      class="inf-tab-btn active"
+      class="pg-seg-btn inf-tab-btn active"
       data-inf-tab="power"
       aria-selected="true"
       data-inf-i18n="tabPower"
@@ -85,7 +85,7 @@ const rwGradId = `tw-inf-rw-ssr-${lang}`;
     <button
       type="button"
       role="tab"
-      class="inf-tab-btn"
+      class="pg-seg-btn inf-tab-btn"
       data-inf-tab="wage"
       aria-selected="false"
       data-inf-i18n="tabWage"
@@ -518,30 +518,7 @@ const rwGradId = `tw-inf-rw-ssr-${lang}`;
     gap: 14px;
   }
 
-  .inf-tabs {
-    position: relative;
-    display: inline-grid;
-    grid-template-columns: 1fr 1fr;
-    background: var(--surface-2);
-    padding: 4px;
-    border-radius: 999px;
-    align-self: flex-start;
-  }
-
-  .inf-tab-thumb {
-    position: absolute;
-    top: 4px;
-    bottom: 4px;
-    left: 4px;
-    width: calc(50% - 4px);
-    border-radius: 999px;
-    background: var(--pill-active-bg);
-    pointer-events: none;
-    z-index: 0;
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .inf-tabs[data-active-index='1'] .inf-tab-thumb,
+  /* Early ?mode=wage hydration lock (shared sizing in BaseLayout .pg-seg-tabs) */
   :global(html[data-inflation-mode='wage']) .inf-tab-thumb {
     transform: translateX(100%);
   }
@@ -570,34 +547,6 @@ const rwGradId = `tw-inf-rw-ssr-${lang}`;
   :global(html[data-inflation-hydrating='1']) .inf-panel {
     transition: none !important;
     animation: none !important;
-  }
-
-  .inf-tab-btn {
-    position: relative;
-    z-index: 1;
-    border: none;
-    background: transparent;
-    color: var(--text-2);
-    font-family: inherit;
-    letter-spacing: inherit;
-    font-size: 13.5px;
-    font-weight: 600;
-    padding: 9px 18px;
-    border-radius: 999px;
-    cursor: pointer;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    min-width: 0;
-    transition: color 0.18s ease;
-  }
-
-  .inf-tab-btn:hover:not(.active) {
-    color: var(--text);
-  }
-
-  .inf-tab-btn.active {
-    color: var(--pill-active-text);
   }
 
   .inf-panel {
@@ -863,14 +812,16 @@ const rwGradId = `tw-inf-rw-ssr-${lang}`;
   }
 
   .hero-figure {
-    font-family: 'Inter', -apple-system, sans-serif;
-    font-size: clamp(42px, 6vw, 60px);
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    line-height: 1.06;
+    font-family: var(--hero-figure-font);
+    font-size: var(--hero-figure-size);
+    font-weight: var(--hero-figure-weight);
+    letter-spacing: var(--hero-figure-tracking);
+    line-height: var(--hero-figure-leading);
     color: var(--accent);
     margin-top: 6px;
     font-variant-numeric: tabular-nums;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 
   .hero-figure.is-behind {
@@ -1170,16 +1121,36 @@ const rwGradId = `tw-inf-rw-ssr-${lang}`;
     }
   }
 
-  @media (max-width: 600px) {
+  @media (max-width: 640px) {
     .mini-metrics {
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .mini-box {
+      padding: 10px 8px;
+      gap: 3px;
+    }
+    .mini-box span {
+      font-size: 11px;
+      line-height: 1.25;
+    }
+    .mini-box strong {
+      font-size: clamp(13px, 3.6vw, 16px);
+      white-space: nowrap;
     }
     .card,
-    .hero-card {
-      padding: 20px 18px;
+    .hero-card,
+    .breakeven-card {
+      padding: 16px;
     }
-    .inf-tabs {
-      width: 100%;
+    .big-input-wrap {
+      padding: 9px 12px;
+    }
+    .big-input-wrap input {
+      font-size: 24px;
+    }
+    .quick-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 </style>

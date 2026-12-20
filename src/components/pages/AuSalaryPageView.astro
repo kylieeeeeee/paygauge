@@ -1,8 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SalaryCalculator from '../SalaryCalculator.astro';
-import { DEFAULT_FINANCIAL_YEAR } from '../../lib/au-tax.js';
 import { localizePath, useTranslations } from '../../i18n/index.js';
+import { formatToolPageTitle } from '../../lib/site-nav.js';
 
 interface Props {
   lang?: string;
@@ -10,10 +10,10 @@ interface Props {
 
 const { lang = 'en' } = Astro.props;
 const { lang: activeLang, locale, t } = useTranslations(lang);
-const fyDisplay = DEFAULT_FINANCIAL_YEAR.replace('-', '–');
+const heading = t('calculator.heading');
 ---
 <BaseLayout
-  title={t('meta.homeTitle', { fyDisplay })}
+  title={formatToolPageTitle('au', heading, activeLang)}
   description={t('meta.homeDescription')}
   lang={activeLang}
   canonicalPath={localizePath('/au', activeLang)}
@@ -23,7 +23,7 @@ const fyDisplay = DEFAULT_FINANCIAL_YEAR.replace('-', '–');
   footerMode="tax"
 >
   <div class="hero-block">
-    <h1 data-fy-heading>{t('calculator.heading')}</h1>
+    <h1 data-fy-heading>{heading}</h1>
   </div>
 
   <SalaryCalculator

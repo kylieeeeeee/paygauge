@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import TwIncomePercentileExplorer from '../tw/TwIncomePercentileExplorer.astro';
 import { getTwIncomePercentileLabels } from '../../lib/tw-ui/tw-income-percentile-i18n.js';
 import { localizePath, useTranslations } from '../../i18n/index.js';
+import { formatToolPageTitle } from '../../lib/site-nav.js';
 
 interface Props {
   lang?: string;
@@ -14,7 +15,7 @@ const labels = getTwIncomePercentileLabels(activeLang);
 ---
 
 <BaseLayout
-  title={t('meta.twIncomePercentileTitle')}
+  title={formatToolPageTitle('tw', labels.heading, activeLang)}
   description={t('meta.twIncomePercentileDescription')}
   lang={activeLang}
   canonicalPath={localizePath('/tw/income-percentile', activeLang)}

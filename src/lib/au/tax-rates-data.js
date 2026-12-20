@@ -155,18 +155,19 @@ export function buildTaxRatesStepChartGeometry({
   financialYear = DEFAULT_FINANCIAL_YEAR,
   residency = 'resident',
   xMaxOverride = null,
+  compact = false,
 } = {}) {
   const snapshot = getTaxRatesSnapshot({ salary, financialYear, residency });
   const { bracketInfo, effectiveIncomeTaxRate } = snapshot;
   const { brackets, currentIndex, current } = bracketInfo;
   const income = snapshot.salary;
 
-  const vbW = 640;
-  const vbH = 228;
-  const padL = 42;
-  const padR = 18;
-  const padT = 26;
-  const padB = 30;
+  const vbW = compact ? 340 : 640;
+  const vbH = compact ? 196 : 228;
+  const padL = compact ? 36 : 42;
+  const padR = compact ? 12 : 18;
+  const padT = compact ? 24 : 26;
+  const padB = compact ? 28 : 30;
   const plotW = vbW - padL - padR;
   const plotH = vbH - padT - padB;
 
@@ -292,7 +293,7 @@ export function buildTaxRatesStepChartGeometry({
       continue;
     }
     const prev = xTicks[xTicks.length - 1];
-    const minGap = isLast ? 40 : 34;
+    const minGap = compact ? (isLast ? 54 : 46) : (isLast ? 40 : 34);
     if (x - prev.x >= minGap) {
       xTicks.push({
         value: val,
@@ -312,8 +313,10 @@ export function buildTaxRatesStepChartGeometry({
   }
 
   // Callout alignment so user badge never clips outside SVG bounds
+  const rightEdgeMargin = compact ? 105 : 135;
+  const leftEdgeMargin = compact ? 75 : 100;
   const userLabelAnchor =
-    userX > vbW - 135 ? 'end' : userX < padL + 100 ? 'start' : 'middle';
+    userX > vbW - rightEdgeMargin ? 'end' : userX < padL + leftEdgeMargin ? 'start' : 'middle';
   const userLabelX =
     userLabelAnchor === 'end'
       ? Math.min(vbW - padR, userX - 6)

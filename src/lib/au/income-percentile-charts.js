@@ -132,31 +132,41 @@ function buildDistributionGeometry({
 }
 
 /** Full-width SVG chart geometry for /au/income-percentile. */
-export function buildIncomeDistributionChartGeometry(annualIncome, cohort = 'all') {
+export function buildIncomeDistributionChartGeometry(
+  annualIncome,
+  cohort = 'all',
+  { compact = false } = {}
+) {
   return buildDistributionGeometry({
     annualIncome,
     cohort,
-    vbW: 680,
-    vbH: 224,
-    padL: 16,
-    padR: 18,
+    vbW: compact ? 340 : 680,
+    vbH: compact ? 196 : 224,
+    padL: compact ? 12 : 16,
+    padR: compact ? 14 : 18,
     padT: 26,
     padB: 28,
-    xTickValues: [0, 50000, 100000, 150000, 200000, 260000, 350000],
+    xTickValues: compact
+      ? [0, 100000, 200000, 350000]
+      : [0, 50000, 100000, 150000, 200000, 260000, 350000],
   });
 }
 
 /** Compact SVG preview chart geometry for homepage Bento IncomePercentilePreviewCard. */
-export function buildIncomePreviewChartGeometry(annualIncome, cohort = 'all') {
+export function buildIncomePreviewChartGeometry(
+  annualIncome,
+  cohort = 'all',
+  { compact = false } = {}
+) {
   return buildDistributionGeometry({
     annualIncome,
     cohort,
-    vbW: 360,
-    vbH: 136,
-    padL: 12,
-    padR: 12,
-    padT: 16,
-    padB: 22,
-    xTickValues: [0, 75000, 150000, 260000, 350000],
+    vbW: compact ? 320 : 360,
+    vbH: compact ? 164 : 136,
+    padL: compact ? 10 : 12,
+    padR: compact ? 10 : 12,
+    padT: compact ? 18 : 16,
+    padB: compact ? 24 : 22,
+    xTickValues: compact ? [0, 100000, 200000, 350000] : [0, 75000, 150000, 260000, 350000],
   });
 }

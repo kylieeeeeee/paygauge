@@ -9,6 +9,7 @@ import { buildTwTaxAllocationPreviewGeometry } from './tw-tax-allocation-charts.
 import { formatTwdWhole } from './tw-tax-allocation-i18n.js';
 import { buildTwIncomePreviewChartGeometry } from './tw-income-percentile-charts.js';
 import { formatTwPercentilePreviewBadge } from './tw-income-percentile-i18n.js';
+import { isCompactChartViewport } from '../charts/responsive-chart-observer.js';
 import { localizePath } from '../../i18n/index.js';
 
 let previewSeq = 0;
@@ -17,7 +18,8 @@ export function updateTwInflationPreviewCard(root, { annualSalary, lang }) {
   const card = root.querySelector('[data-tw-inflation-card]');
   if (!card) return;
 
-  const chart = buildTwFiveYearPreviewChartGeometry(annualSalary);
+  const compact = isCompactChartViewport();
+  const chart = buildTwFiveYearPreviewChartGeometry(annualSalary, { compact });
   const copy = formatTwInflationPreviewCopy(lang, chart.trend);
 
   const badgeEl = card.querySelector('[data-tw-ic="badge"]');
@@ -104,6 +106,27 @@ export function updateTwTaxAllocationPreviewCard(root, { annualSalary, incomeTax
       .join('');
   }
 
+  const mobileBarsEl = card.querySelector('[data-tw-tap="mobile-bars"]');
+  if (mobileBarsEl) {
+    mobileBarsEl.innerHTML = chart.rows
+      .map((row) => {
+        const pct =
+          row.barMaxW > 0 ? Math.min(100, Math.max(0, (row.barW / row.barMaxW) * 100)) : 0;
+        return (
+          `<div class="tap-mbar-item">` +
+          `<div class="tap-mbar-head">` +
+          `<span class="tap-mbar-name">${row.label}</span>` +
+          `<strong class="tap-mbar-val">${row.annualLabel}</strong>` +
+          `</div>` +
+          `<div class="tap-mbar-track">` +
+          `<div class="tap-mbar-fill" style="width:${pct.toFixed(2)}%;background:${row.color};"></div>` +
+          `</div>` +
+          `</div>`
+        );
+      })
+      .join('');
+  }
+
   const ctaEl = card.querySelector('[data-tw-tap="cta"]');
   if (ctaEl) {
     const rounded = Math.round(Math.max(0, annualSalary || 0));
@@ -122,7 +145,8 @@ export function updateTwIncomePercentilePreviewCard(root, { annualSalary, lang }
   const card = root.querySelector('[data-tw-income-pct-card]');
   if (!card) return;
 
-  const chart = buildTwIncomePreviewChartGeometry(annualSalary, 'all');
+  const compact = isCompactChartViewport();
+  const chart = buildTwIncomePreviewChartGeometry(annualSalary, 'all', { compact });
   const res = chart.result;
 
   const badgeEl = card.querySelector('[data-tw-ipp="badge"]');

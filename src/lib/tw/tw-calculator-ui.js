@@ -20,6 +20,7 @@ import {
 } from './tw-insights.js';
 import { formatTwYearLabel, getTwCalcLabels } from './tw-i18n.js';
 import { localizePath, normalizeLocale, useTranslations } from '../../i18n/index.js';
+import { formatToolPageTitle } from '../site-nav.js';
 import {
   attachCurrencyInputFormatting,
   parseFormattedNumber,
@@ -33,6 +34,7 @@ import {
   updateTwInflationPreviewCard,
   updateTwTaxAllocationPreviewCard,
 } from '../tw-ui/tw-bento-previews.js';
+import { bindResponsiveChartRedraw } from '../charts/responsive-chart-observer.js';
 
 function initSingleTwCalculator(root) {
   if (root.dataset.twCalcInitialized === 'true') return;
@@ -78,6 +80,9 @@ function initSingleTwCalculator(root) {
   const elExtraDeductions = root.querySelector('[data-el="extraDeductions"]');
 
   // Output dynamic elements
+  const elStickyBar = root.querySelector('[data-el="mobile-sticky-bar"]');
+  const elStickyJump = root.querySelector('[data-el="sticky-jump"]');
+  const elHeroCard = root.querySelector('.hero-card');
   const elHeroNet = root.querySelector('[data-tw-out="hero-net"]');
   const elBarNet = root.querySelector('[data-tw-out="bar-net"]');
   const elBarTax = root.querySelector('[data-tw-out="bar-tax"]');
@@ -237,9 +242,8 @@ function initSingleTwCalculator(root) {
     currentLang = normalizeLocale(nextLang);
     root.setAttribute('data-lang', currentLang);
     const labels = getTwCalcLabels(currentLang);
-    const { t } = useTranslations(currentLang);
 
-    document.title = t('meta.twSalaryTitle', { year });
+    document.title = formatToolPageTitle('tw', labels.heading, currentLang);
     const headingEl = document.querySelector('[data-tw-page-heading]');
     if (headingEl) headingEl.textContent = labels.heading;
 
@@ -247,6 +251,18 @@ function initSingleTwCalculator(root) {
       const key = el.getAttribute('data-tw-i18n');
       if (key && labels[key] !== undefined) {
         el.textContent = labels[key];
+      }
+    });
+
+    root.querySelectorAll('[data-tw-i18n-res]').forEach((el) => {
+      const key = el.getAttribute('data-tw-i18n-res');
+      const txt = key ? labels[key] : '';
+      if (!txt) return;
+      const m = String(txt).match(/^(.*?)\s*([（(][^）)]+[）)])\s*$/);
+      if (m) {
+        el.innerHTML = `<span class="res-main">${m[1]}</span><span class="res-sub"> ${m[2]}</span>`;
+      } else {
+        el.innerHTML = `<span class="res-main">${txt}</span>`;
       }
     });
 
@@ -330,6 +346,9 @@ function initSingleTwCalculator(root) {
 
     // Layer 1: Hero & Split bar
     setOut('hero-net', formatTwd(res.annual.netPay));
+    setOut('sticky-net-yr', formatTwd(res.annual.netPay));
+    const stickyPerMonth = useTranslations(currentLang).t('calculator.stickyPerMonth');
+    setOut('sticky-net-mo', `(${formatTwd(res.monthly.netPay)} ${stickyPerMonth})`);
     setOut('hero-monthly', formatTwd(res.monthly.netPay));
     setOut('eff-rate', `${res.effectiveTaxRate}%`);
     setOut('marginal-rate', `${formatTwRatePct(res.marginalTaxRate)}%`);
@@ -677,12 +696,126 @@ function initSingleTwCalculator(root) {
     }
   });
 
+  if (elStickyBar && elHeroCard) {
+    elStickyJump?.addEventListener('click', () => {
+      elHeroCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    const stickyMq = window.matchMedia('(max-width: 767px)');
+    const elHeading = document.querySelector('main h1');
+    const elControlsCard = root.querySelector('[data-el="controls-card"]');
+    let heroObserver = null;
+    let isEditingInput = false;
+    let rafId = 0;
+
+    const evaluateSticky = () => {
+      if (!stickyMq.matches) {
+        elStickyBar.classList.remove('is-visible');
+        return;
+      }
+      const topbarH =
+        parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topbar-h')) || 50;
+      const pastHeading = elHeading
+        ? elHeading.getBoundingClientRect().bottom <= topbarH + 4
+        : window.scrollY > 48;
+      const heroRect = elHeroCard.getBoundingClientRect();
+      const viewportH = window.innerHeight || document.documentElement.clientHeight;
+      const heroBelow = heroRect.top >= viewportH - 24;
+      const shouldShow = (pastHeading || isEditingInput) && heroBelow;
+      elStickyBar.classList.toggle('is-visible', shouldShow);
+    };
+
+    const scheduleEvaluate = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        evaluateSticky();
+      });
+    };
+
+    const onFocusIn = (e) => {
+      if (e.target && e.target.matches && e.target.matches('input, select, textarea')) {
+        isEditingInput = true;
+        evaluateSticky();
+      }
+    };
+
+    const onFocusOut = () => {
+      window.requestAnimationFrame(() => {
+        const active = document.activeElement;
+        isEditingInput = Boolean(
+          elControlsCard &&
+            active &&
+            elControlsCard.contains(active) &&
+            active.matches &&
+            active.matches('input, select, textarea')
+        );
+        evaluateSticky();
+      });
+    };
+
+    const setupStickyObserver = () => {
+      if (heroObserver) {
+        heroObserver.disconnect();
+        heroObserver = null;
+      }
+      if (!stickyMq.matches) {
+        elStickyBar.classList.remove('is-visible');
+        return;
+      }
+      heroObserver = new IntersectionObserver(
+        () => {
+          evaluateSticky();
+        },
+        { threshold: [0, 0.05] }
+      );
+      heroObserver.observe(elHeroCard);
+      evaluateSticky();
+    };
+
+    setupStickyObserver();
+    window.addEventListener('scroll', scheduleEvaluate, { passive: true });
+    window.addEventListener('resize', scheduleEvaluate, { passive: true });
+    elControlsCard?.addEventListener('focusin', onFocusIn);
+    elControlsCard?.addEventListener('focusout', onFocusOut);
+    stickyMq.addEventListener('change', setupStickyObserver);
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        if (heroObserver) {
+          heroObserver.disconnect();
+          heroObserver = null;
+        }
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        window.removeEventListener('scroll', scheduleEvaluate);
+        window.removeEventListener('resize', scheduleEvaluate);
+        elControlsCard?.removeEventListener('focusin', onFocusIn);
+        elControlsCard?.removeEventListener('focusout', onFocusOut);
+        stickyMq.removeEventListener('change', setupStickyObserver);
+      },
+      { once: true }
+    );
+  }
+
   applyUrlParams();
   if (elAmount && elAmount.value.trim() === '') {
     setFormattedInputValue(elAmount, DEFAULT_TW_MONTHLY_SALARY);
   }
   renderRecent();
   update();
+
+  bindResponsiveChartRedraw(
+    [
+      root.querySelector('[data-tw-tax-card]'),
+      root.querySelector('[data-tw-inflation-card]'),
+      root.querySelector('[data-tw-tax-alloc-card]'),
+      root.querySelector('[data-tw-income-pct-card]'),
+    ],
+    () => update()
+  );
 }
 
 export function initTwSalaryCalculators() {

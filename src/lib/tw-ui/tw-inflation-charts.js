@@ -112,17 +112,17 @@ function selectSpacedIndices(count, maxLabels) {
  * 1. Geometry for /tw Layer 3 Bento Card: 5-Year Inflation Impact Sparkline/Area Chart.
  * Dimensions (460 x 148) match TwTaxBracketCard so Bento cards align symmetrically.
  */
-export function buildTwFiveYearPreviewChartGeometry(annualSalary) {
+export function buildTwFiveYearPreviewChartGeometry(annualSalary, { compact = false } = {}) {
   const safeSalary = Math.max(0, Number(annualSalary) || 0);
   const trend = getTwSalaryPurchasingPowerTrend({ currentSalary: safeSalary, years: 5 });
   const hasSalary = safeSalary > 0;
 
-  const vbW = 460;
-  const vbH = 148;
-  const padL = 62;
-  const padR = 14;
-  const padT = 24;
-  const padB = 24;
+  const vbW = compact ? 330 : 460;
+  const vbH = compact ? 174 : 148;
+  const padL = compact ? 52 : 62;
+  const padR = compact ? 12 : 14;
+  const padT = compact ? 22 : 24;
+  const padB = compact ? 26 : 24;
   const plotW = vbW - padL - padR;
   const plotH = vbH - padT - padB;
   const baseY = padT + plotH;
@@ -134,7 +134,7 @@ export function buildTwFiveYearPreviewChartGeometry(annualSalary) {
       : pt.cpi;
     return {
       period: pt.period,
-      yearLabel: String(pt.year),
+      yearLabel: compact ? `'${String(pt.year).slice(-2)}` : String(pt.year),
       cpi: pt.cpi,
       value,
       formatted: hasSalary ? formatTwChartCurrency(value) : pt.cpi.toFixed(1),
@@ -240,18 +240,18 @@ function buildTwChronologicalSeries(from, to) {
 /**
  * 2. Geometry for /tw/inflation Tab 1: Cross-Period Purchasing Power Trajectory Chart.
  */
-export function buildTwPurchasingPowerChartGeometry({ amount, fromPeriod, toPeriod }) {
+export function buildTwPurchasingPowerChartGeometry({ amount, fromPeriod, toPeriod, compact = false }) {
   const result = calculateTwPurchasingPower({ amount, fromPeriod, toPeriod });
   const chronological = buildTwChronologicalSeries(result.from, result.to);
   const baseCpi = result.from.cpi;
   const safeAmount = result.amount;
 
-  const vbW = 760;
-  const vbH = 232;
-  const padL = 74;
-  const padR = 24;
-  const padT = 28;
-  const padB = 30;
+  const vbW = compact ? 340 : 760;
+  const vbH = compact ? 198 : 232;
+  const padL = compact ? 56 : 74;
+  const padR = compact ? 12 : 24;
+  const padT = compact ? 24 : 28;
+  const padB = compact ? 28 : 30;
   const plotW = vbW - padL - padR;
   const plotH = vbH - padT - padB;
   const baseY = padT + plotH;
@@ -297,18 +297,20 @@ export function buildTwPurchasingPowerChartGeometry({ amount, fromPeriod, toPeri
     label: hasAmount ? formatTwChartCurrency(v) : String(Math.round(v)),
   }));
 
-  const candidateIdx = selectSpacedIndices(points.length, 6);
+  const maxXLabels = compact ? 4 : 6;
+  const minXGap = compact ? 62 : 75;
+  const candidateIdx = selectSpacedIndices(points.length, maxXLabels);
   const xTicks = [];
   for (const idx of candidateIdx) {
     const pt = points[idx];
     const prev = xTicks[xTicks.length - 1];
-    if (prev && Math.abs(pt.x - prev.x) < 75 && idx !== points.length - 1) continue;
-    if (prev && idx === points.length - 1 && Math.abs(pt.x - prev.x) < 75) {
+    if (prev && Math.abs(pt.x - prev.x) < minXGap && idx !== points.length - 1) continue;
+    if (prev && idx === points.length - 1 && Math.abs(pt.x - prev.x) < minXGap) {
       xTicks.pop();
     }
     xTicks.push({
       x: pt.x,
-      label: points.length <= 8 ? pt.key : pt.shortLabel,
+      label: points.length <= 8 && !compact ? pt.key : pt.shortLabel,
       anchor: idx === 0 ? 'start' : idx === points.length - 1 ? 'end' : 'middle',
     });
   }
@@ -342,6 +344,7 @@ export function buildTwRealWageChartGeometry({
   currentSalary,
   pastPeriod,
   currentPeriod,
+  compact = false,
 }) {
   const result = compareTwNominalVsRealSalary({
     pastSalary,
@@ -354,12 +357,12 @@ export function buildTwRealWageChartGeometry({
   const isReverse = result.currentPeriod.midpoint < result.pastPeriod.midpoint;
   const ordered = isReverse ? [...chronological].reverse() : chronological;
 
-  const vbW = 760;
-  const vbH = 222;
-  const padL = 74;
-  const padR = 24;
-  const padT = 28;
-  const padB = 30;
+  const vbW = compact ? 340 : 760;
+  const vbH = compact ? 196 : 222;
+  const padL = compact ? 56 : 74;
+  const padR = compact ? 12 : 24;
+  const padT = compact ? 24 : 28;
+  const padB = compact ? 28 : 30;
   const plotW = vbW - padL - padR;
   const plotH = vbH - padT - padB;
   const baseY = padT + plotH;
@@ -418,18 +421,20 @@ export function buildTwRealWageChartGeometry({
     label: formatTwChartCurrency(v),
   }));
 
-  const candidateIdx = selectSpacedIndices(points.length, 6);
+  const maxXLabels = compact ? 4 : 6;
+  const minXGap = compact ? 62 : 75;
+  const candidateIdx = selectSpacedIndices(points.length, maxXLabels);
   const xTicks = [];
   for (const idx of candidateIdx) {
     const pt = points[idx];
     const prev = xTicks[xTicks.length - 1];
-    if (prev && Math.abs(pt.x - prev.x) < 75 && idx !== points.length - 1) continue;
-    if (prev && idx === points.length - 1 && Math.abs(pt.x - prev.x) < 75) {
+    if (prev && Math.abs(pt.x - prev.x) < minXGap && idx !== points.length - 1) continue;
+    if (prev && idx === points.length - 1 && Math.abs(pt.x - prev.x) < minXGap) {
       xTicks.pop();
     }
     xTicks.push({
       x: pt.x,
-      label: points.length <= 8 ? pt.key : pt.shortLabel,
+      label: points.length <= 8 && !compact ? pt.key : pt.shortLabel,
       anchor: idx === 0 ? 'start' : idx === points.length - 1 ? 'end' : 'middle',
     });
   }

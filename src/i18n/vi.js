@@ -8,49 +8,35 @@ export const vi = Object.freeze({
   brand: 'PayGauge',
 
   meta: Object.freeze({
-    homeTitle: 'Úc Tính Lương Thực Lĩnh | PayGauge',
     homeDescription:
       'Công cụ tính lương thực nhận tại Úc theo biểu thuế ATO 2026–27 (bậc thuế 15%, quỹ hưu trí 12% Super), lương giờ, phụ cấp Casual 25% và visa Working Holiday (417/462).',
     salaryLongTailTitle: 'Úc Lương Thực Lĩnh ${amount} | PayGauge',
     salaryLongTailDescription:
       'Với mức lương ${amount} AUD/năm tại Úc, thu nhập thực nhận ước tính là {netAnnual} mỗi năm ({netFortnightly} mỗi 2 tuần).',
-    inflationTitle: 'Úc Tính Lạm Phát & Tiền Lương Thực Tế | PayGauge',
     inflationDescription:
       'Quy đổi sức mua qua các năm theo chỉ số All Groups CPI chính thức của ABS (1948–2026) và kiểm tra lương tại Úc có theo kịp lạm phát hay không.',
-    taxRatesTitle: 'Úc Biểu Thuế & Bậc Thuế | PayGauge',
     taxRatesDescription:
       'Biểu thuế thu nhập cá nhân chính thức của ATO (2020–21 đến 2026–27) cho cư dân thuế, Working Holiday (417/462) và người không cư trú, kèm đối chiếu cải cách thuế (Stage 3), thuế y tế (Medicare Levy), MLS, LITO, hưu trí (Super) và ngưỡng HECS-HELP.',
-    taxAllocationTitle: 'Úc Tiền Thuế Đi Đâu | PayGauge',
     taxAllocationDescription:
       'Xem chi tiết thuế thu nhập cá nhân tại Úc được phân bổ vào 14 hạng mục chi tiêu của Chính phủ Liên bang theo Budget Paper No. 1 Statement 6 (FY 2026–27).',
-    incomePercentileTitle: 'Úc Phân Vị Thu Nhập | PayGauge',
     incomePercentileDescription:
       'Tra cứu thứ hạng phần trăm thu nhập của bạn trong lực lượng lao động Úc (tất cả hoặc toàn thời gian) theo số liệu chính thức ABS 6337.0 tháng 8/2025, trung vị, trung bình và các mốc P10–P99.',
-    privacyTitle: 'Chính Sách Quyền Riêng Tư | PayGauge',
     privacyDescription:
       'Chính sách quyền riêng tư PayGauge: tính toán web trên trình duyệt không lưu cơ sở dữ liệu lương, giải thích tham số URL và /api/mcp phi trạng thái, localStorage/sessionStorage và tùy chọn từ chối quảng cáo.',
-    termsTitle: 'Điều Khoản Sử Dụng & Miễn Trừ Trách Nhiệm | PayGauge',
     termsDescription:
       'Điều khoản sử dụng và miễn trừ trách nhiệm của PayGauge: nguồn dữ liệu công khai chính thức của các quốc gia, tuyên bố chỉ mang tính tham khảo, sai số ước tính thống kê và quyền sở hữu trí tuệ.',
-    aboutTitle: 'Giới Thiệu PayGauge & Liên Hệ | PayGauge',
     aboutDescription:
       'Tìm hiểu về PayGauge — bộ công cụ tính lương, thuế, lạm phát và xếp hạng thu nhập miễn phí, không cần đăng ký, tôn trọng quyền riêng tư và dựa trên dữ liệu công khai chính thức.',
-    mcpTitle: 'MCP Server | PayGauge',
     mcpDescription:
       'Kết nối Claude, ChatGPT hoặc Cursor với các công cụ tính thuế, lạm phát, ngân sách và xếp hạng thu nhập Úc của PayGauge qua MCP.',
-    twSalaryTitle: 'Đài Loan Tính Lương Thực Lĩnh | PayGauge',
     twSalaryDescription:
       'Tính số tiền thực lĩnh tại Đài Loan theo bảng phân cấp mức đóng chính thức của Bảo hiểm lao động, Bảo hiểm y tế toàn dân (NHI & phí bảo hiểm bổ sung 2,11%), Quỹ hưu trí lao động (6%), Thuế thu nhập tổng hợp và khấu trừ trực tiếp tại nguồn dưới 183 ngày.',
-    twTaxRatesTitle: 'Đài Loan Biểu Thuế & Bậc Thuế | PayGauge',
     twTaxRatesDescription:
       'Bậc thuế suất thuế thu nhập tổng hợp Đài Loan (5%–40%), mức miễn thuế và khoản khấu trừ tiêu chuẩn, quy tắc khấu trừ 6%/18% người không cư trú (<183 ngày), Bảo hiểm lao động, Bảo hiểm y tế toàn dân (NHI) và Quỹ hưu trí lao động (6%).',
-    twInflationTitle: 'Đài Loan Tính Lạm Phát & Tiền Lương Thực Tế | PayGauge',
     twInflationDescription:
       'Quy đổi sức mua giai đoạn 1981–2026 theo Chỉ số giá tiêu dùng (CPI) chính thức của Tổng cục Thống kê Đài Loan (DGBAS) và kiểm tra mức tăng lương thực tế.',
-    twTaxAllocationTitle: 'Đài Loan Tiền Thuế Đi Đâu | PayGauge',
     twTaxAllocationDescription:
       'Xem Thuế thu nhập tổng hợp của bạn tại Đài Loan được phân bổ vào 9 nhóm chi chính thức của Tổng ngân sách chính quyền trung ương (DGBAS 2001–2027).',
-    twIncomePercentileTitle: 'Đài Loan Phân Vị Thu Nhập | PayGauge',
     twIncomePercentileDescription:
       'Tra cứu phân vị tổng lương năm của bạn trong nhóm người lao động ngành công nghiệp & dịch vụ Đài Loan (toàn bộ hoặc toàn thời gian bản địa) theo dữ liệu DGBAS 2025 và mốc P10–P99.',
   }),
@@ -59,6 +45,7 @@ export const vi = Object.freeze({
     countryAu: 'Úc',
     countryTw: 'Đài Loan',
     toggleSidebar: 'Đóng/mở thanh bên',
+    goBack: 'Quay lại',
     selectCountry: 'Chọn quốc gia hoặc khu vực',
     selectLanguage: 'Chọn ngôn ngữ',
     toolsNav: 'Điều hướng công cụ',
@@ -115,6 +102,10 @@ export const vi = Object.freeze({
     eyebrow: 'Năm tài chính {fyDisplay} Úc',
     heading: 'Tổng Quan Lương',
     sub: 'Biểu thuế ATO {fyDisplay}, bậc {firstBracketPct}%, {statutorySuperPct}% Super',
+    stickyTakeHome: 'Thực nhận',
+    stickyPerYear: '/ năm',
+    stickyPerMonth: '/ tháng',
+    stickyViewBreakdown: 'Chi tiết ↓',
     taxYear: 'Năm tài chính',
     annualBtn: 'Theo năm',
     hourlyBtn: 'Theo giờ',

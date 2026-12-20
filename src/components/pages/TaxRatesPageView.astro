@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TaxRatesExplorer from '../tax-rates/TaxRatesExplorer.astro';
 import { localizePath, useTranslations } from '../../i18n/index.js';
+import { formatToolPageTitle } from '../../lib/site-nav.js';
 
 interface Props {
   lang?: string;
@@ -9,9 +10,10 @@ interface Props {
 
 const { lang = 'en' } = Astro.props;
 const { lang: activeLang, t } = useTranslations(lang);
+const heading = t('taxRates.heading');
 ---
 <BaseLayout
-  title={t('meta.taxRatesTitle')}
+  title={formatToolPageTitle('au', heading, activeLang)}
   description={t('meta.taxRatesDescription')}
   lang={activeLang}
   canonicalPath={localizePath('/au/tax-rates', activeLang)}
@@ -20,7 +22,7 @@ const { lang: activeLang, t } = useTranslations(lang);
   footerMode="tax-rates"
 >
   <div class="hero-block">
-    <h1 data-tr-page="heading">{t('taxRates.heading')}</h1>
+    <h1 data-tr-page="heading">{heading}</h1>
   </div>
 
   <TaxRatesExplorer lang={activeLang as any} />

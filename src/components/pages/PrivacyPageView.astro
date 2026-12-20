@@ -10,6 +10,7 @@ import {
   useTranslations,
 } from '../../i18n/index.js';
 import { buildWebPageSchema } from '../../lib/seo-schema.js';
+import { formatInfoPageTitle } from '../../lib/site-nav.js';
 
 interface Props {
   lang?: string;
@@ -19,9 +20,11 @@ const { lang = 'en' } = Astro.props;
 const { lang: activeLang, locale, t } = useTranslations(lang);
 const canonicalPath = localizePath('/privacy', activeLang);
 const pageUrl = `${SITE_URL}${canonicalPath}`;
+const heading = t('legal.privacy.heading');
+const pageTitle = formatInfoPageTitle(heading, activeLang);
 const pageSchema = buildWebPageSchema({
   type: 'WebPage',
-  name: t('meta.privacyTitle'),
+  name: pageTitle,
   description: t('meta.privacyDescription'),
   url: pageUrl,
   inLanguage: locale.htmlLang,
@@ -32,7 +35,7 @@ const contactParts = t('legal.privacy.contactBody', { contactEmail: SITE_CONTACT
 );
 ---
 <BaseLayout
-  title={t('meta.privacyTitle')}
+  title={pageTitle}
   description={t('meta.privacyDescription')}
   lang={activeLang}
   canonicalPath={canonicalPath}
@@ -42,7 +45,7 @@ const contactParts = t('legal.privacy.contactBody', { contactEmail: SITE_CONTACT
   jsonLd={[pageSchema]}
 >
   <div class="hero-block">
-    <h1>{t('legal.privacy.heading')}</h1>
+    <h1>{heading}</h1>
   </div>
 
   <div class="legal-workspace">

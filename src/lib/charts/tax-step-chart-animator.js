@@ -492,7 +492,7 @@ export function createDualCurveStepChartAnimator({
       currentVisualX = finalChart.hasUserMarker ? finalChart.userX : 0;
       currentVisualEffX = finalChart.hasUserMarker ? finalChart.userEffectiveX : 0;
       currentVisualEffY = finalChart.hasUserMarker ? finalChart.userEffectiveY : finalChart.baseY;
-      lastScheduleKey = `${finalMeta.fyResKey}:${finalChart.xMax}`;
+      lastScheduleKey = `${finalMeta.fyResKey}:${finalChart.xMax}:${finalChart.vbW}x${finalChart.vbH}`;
       latestChart = finalChart;
       latestEffX = currentVisualEffX;
       latestEffY = currentVisualEffY;
@@ -521,7 +521,7 @@ export function createDualCurveStepChartAnimator({
       currentVisualX = frameChart.hasUserMarker ? frameChart.userX : 0;
       currentVisualEffX = frameChart.hasUserMarker ? frameChart.userEffectiveX : 0;
       currentVisualEffY = frameChart.hasUserMarker ? frameChart.userEffectiveY : frameChart.baseY;
-      lastScheduleKey = `${frameMeta.fyResKey}:${frameChart.xMax}`;
+      lastScheduleKey = `${frameMeta.fyResKey}:${frameChart.xMax}:${frameChart.vbW}x${frameChart.vbH}`;
       latestChart = frameChart;
       latestEffX = currentVisualEffX;
       latestEffY = currentVisualEffY;
@@ -542,7 +542,7 @@ export function createDualCurveStepChartAnimator({
     if (!svgEl) return;
     const meta = getScheduleMeta(chart);
     const fyResKey = meta.fyResKey;
-    const scheduleKey = `${fyResKey}:${chart.xMax}`;
+    const scheduleKey = `${fyResKey}:${chart.xMax}:${chart.vbW}x${chart.vbH}`;
     const hadPrevious = lastScheduleKey !== '';
     const fyResChanged = fyResKey !== lastFyResKey;
     const domainChanged =

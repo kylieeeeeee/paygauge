@@ -16,6 +16,7 @@ import {
   normalizeTwBudgetYear,
 } from '../tw/tw-tax-allocation.js';
 import { normalizeLocale, useTranslations } from '../../i18n/index.js';
+import { formatToolPageTitle } from '../site-nav.js';
 
 export const DEFAULT_TW_TAX_ALLOCATION_SALARY = 1200000;
 
@@ -357,10 +358,11 @@ export function getTwTaxAllocationLabels(lang = 'en') {
   const code = normalizeLocale(lang);
   const { dict } = useTranslations(code);
   const ov = TW_TA_OVERRIDES[code] ?? TW_TA_OVERRIDES.en;
+  const heading = ov.heading ?? dict.taxAllocation.heading;
   return {
     ...dict.taxAllocation,
     ...ov,
-    pageTitle: dict.meta.twTaxAllocationTitle,
+    pageTitle: formatToolPageTitle('tw', heading, code),
   };
 }
 

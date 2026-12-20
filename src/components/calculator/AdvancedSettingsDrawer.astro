@@ -78,6 +78,7 @@ const { activeFinancialYear, initialResidency, applicable, superPct, labels } = 
         <input
           class="compact-input"
           type="number"
+          inputmode="numeric"
           min="0"
           max="20"
           step="1"
@@ -129,7 +130,7 @@ const { activeFinancialYear, initialResidency, applicable, superPct, labels } = 
           <span class="unit-tag">%</span>
         </div>
         <div class="affix-input-wrap">
-          <input type="number" min="0" max="100" step="0.1" value={superPct} data-el="customSuperRate" />
+          <input type="number" inputmode="decimal" min="0" max="100" step="0.1" value={superPct} data-el="customSuperRate" />
           <span class="affix-suffix">%</span>
         </div>
       </div>
@@ -590,5 +591,36 @@ const { activeFinancialYear, initialResidency, applicable, superPct, labels } = 
   }
   input[type='number'] {
     -moz-appearance: textfield;
+  }
+
+  @media (max-width: 767px) {
+    .adv-details {
+      margin-top: 0;
+      border-top: none;
+      padding-top: 0;
+    }
+    .adv-summary {
+      display: none;
+    }
+    .adv-details.is-open .adv-body {
+      padding-top: 14px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .switch-row {
+      font-size: 13.5px;
+    }
+    .ios-switch {
+      width: 40px;
+      height: 22px;
+    }
+    .slider::before {
+      width: 18px;
+      height: 18px;
+    }
+    .ios-switch input:checked + .slider::before {
+      transform: translateX(18px);
+    }
   }
 </style>

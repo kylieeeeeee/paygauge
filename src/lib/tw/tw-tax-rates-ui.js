@@ -6,6 +6,10 @@
 
 import { DEFAULT_TW_TAX_YEAR, formatTwd } from './tw-tax.js';
 import {
+  bindResponsiveChartRedraw,
+  isCompactChartViewport,
+} from '../charts/responsive-chart-observer.js';
+import {
   TW_HISTORICAL_TAX_SCHEDULES,
   getTwTaxReformTimelineComparison,
 } from './tw-historical-tax-data.js';
@@ -127,6 +131,7 @@ function initSingleTwTaxRates(root) {
         year: context.year,
         residency: context.residency,
         xMaxOverride,
+        compact: isCompactChartViewport(),
       }),
     formatMarkerTag: (chart) => {
       const snap = chart.snapshot;
@@ -334,10 +339,20 @@ function initSingleTwTaxRates(root) {
       const key = el.getAttribute('data-twtr-i18n');
       if (key && tr[key] !== undefined) el.textContent = tr[key];
     });
+    root.querySelectorAll('[data-twtr-i18n-res]').forEach((el) => {
+      const key = el.getAttribute('data-twtr-i18n-res');
+      if (!key || tr[key] === undefined) return;
+      const text = String(tr[key]);
+      const m = text.match(/^(.*?)\s*([（(][^）)]+[）)])\s*$/);
+      if (m) {
+        el.innerHTML = `<span class="res-main">${m[1]}</span><span class="res-sub"> ${m[2]}</span>`;
+      } else {
+        el.innerHTML = `<span class="res-main">${text}</span>`;
+      }
+    });
     const headingEl = document.querySelector('[data-twtr-page-heading]');
     if (headingEl) headingEl.textContent = tr.heading;
-    const meta = useTranslations(currentLang);
-    document.title = meta.t('meta.twTaxRatesTitle');
+    document.title = tr.pageTitle;
     syncYearDropdownUi();
   }
 
@@ -368,11 +383,13 @@ function initSingleTwTaxRates(root) {
         ? currentVisualXMax
         : null;
 
+    const isCompact = isCompactChartViewport();
     const chart = buildTwTaxRatesStepChartGeometry({
       salary,
       year,
       residency,
       xMaxOverride: dragXMaxOverride,
+      compact: isCompact,
     });
     const snap = chart.snapshot;
     const app = snap.applicable;
@@ -792,6 +809,8 @@ function initSingleTwTaxRates(root) {
   hydrateFromQuery();
   syncYearDropdownUi();
   render();
+
+  bindResponsiveChartRedraw(elSvg?.parentElement || elSvg, () => render({ isSliderDragging: true }));
 }
 
 export function initTwTaxRatesExplorers() {

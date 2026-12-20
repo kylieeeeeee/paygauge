@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import IncomePercentileExplorer from '../income-percentile/IncomePercentileExplorer.astro';
 import { localizePath, useTranslations } from '../../i18n/index.js';
+import { formatToolPageTitle } from '../../lib/site-nav.js';
 
 interface Props {
   lang?: string;
@@ -9,9 +10,10 @@ interface Props {
 
 const { lang = 'en' } = Astro.props;
 const { lang: activeLang, t } = useTranslations(lang);
+const heading = t('incomePercentile.heading');
 ---
 <BaseLayout
-  title={t('meta.incomePercentileTitle')}
+  title={formatToolPageTitle('au', heading, activeLang)}
   description={t('meta.incomePercentileDescription')}
   lang={activeLang}
   canonicalPath={localizePath('/au/income-percentile', activeLang)}
@@ -20,7 +22,7 @@ const { lang: activeLang, t } = useTranslations(lang);
   footerMode="income-percentile"
 >
   <div class="hero-block">
-    <h1 data-ip-page="heading">{t('incomePercentile.heading')}</h1>
+    <h1 data-ip-page="heading">{heading}</h1>
   </div>
 
   <IncomePercentileExplorer lang={activeLang as any} />

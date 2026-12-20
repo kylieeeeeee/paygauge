@@ -10,6 +10,7 @@ import {
   calculateAuSalary,
 } from '../au-tax.js';
 import { calculateTaxAllocation } from '../au/tax-allocation.js';
+import { bindResponsiveChartRedraw } from '../charts/responsive-chart-observer.js';
 import { localizePath, normalizeLocale } from '../../i18n/index.js';
 import {
   attachCurrencyInputFormatting,
@@ -147,6 +148,8 @@ function initSingleExplorer(root) {
   const elStatDaily = root.querySelector('[data-ta-out="statDaily"]');
   const elStatEffectiveRate = root.querySelector('[data-ta-out="statEffectiveRate"]');
   const elChartSvg = root.querySelector('[data-ta="chart-svg"]');
+  const elMobileBars = root.querySelector('[data-ta="mobile-bars"]');
+  const elTableStack = root.querySelector('[data-ta="table-stack"]');
   const elTableCard = root.querySelector('[data-ta="table-card"]');
   const elTableBodyTop = root.querySelector('[data-ta="table-body-top"]');
   const elTableBodySummary = root.querySelector('[data-ta="table-body-summary"]');
@@ -223,20 +226,40 @@ function initSingleExplorer(root) {
   }
 
   function renderChart(allocation) {
-    if (!elChartSvg) return;
     const chart = buildTaxAllocationBarChartGeometry(allocation, lang);
-    elChartSvg.setAttribute('viewBox', `0 0 ${chart.vbW} ${chart.vbH}`);
-    elChartSvg.innerHTML = chart.rows
-      .map(
-        (row) =>
-          `<g class="ta-bar-row">` +
-          `<text class="ta-bar-label" x="${row.labelX}" y="${row.yCenter + 3.5}" text-anchor="start">${escapeHtml(row.label)}</text>` +
-          `<rect class="ta-bar-track" x="${row.barX}" y="${row.barY}" width="${row.barMaxW}" height="${row.barH}" rx="3" />` +
-          `<rect class="ta-bar-fill" x="${row.barX}" y="${row.barY}" width="${row.barW}" height="${row.barH}" rx="3" style="fill:${row.color}" />` +
-          `<text class="ta-bar-val" x="${row.valueX}" y="${row.yCenter + 3.5}" text-anchor="end">${escapeHtml(row.annualLabel)} (${escapeHtml(row.pctLabel)})</text>` +
-          `</g>`
-      )
-      .join('');
+    if (elChartSvg) {
+      elChartSvg.setAttribute('viewBox', `0 0 ${chart.vbW} ${chart.vbH}`);
+      elChartSvg.innerHTML = chart.rows
+        .map(
+          (row) =>
+            `<g class="ta-bar-row">` +
+            `<text class="ta-bar-label" x="${row.labelX}" y="${row.yCenter + 3.5}" text-anchor="start">${escapeHtml(row.label)}</text>` +
+            `<rect class="ta-bar-track" x="${row.barX}" y="${row.barY}" width="${row.barMaxW}" height="${row.barH}" rx="3" />` +
+            `<rect class="ta-bar-fill" x="${row.barX}" y="${row.barY}" width="${row.barW}" height="${row.barH}" rx="3" style="fill:${row.color}" />` +
+            `<text class="ta-bar-val" x="${row.valueX}" y="${row.yCenter + 3.5}" text-anchor="end">${escapeHtml(row.annualLabel)} (${escapeHtml(row.pctLabel)})</text>` +
+            `</g>`
+        )
+        .join('');
+    }
+    if (elMobileBars) {
+      elMobileBars.innerHTML = chart.rows
+        .map((row) => {
+          const fillPct =
+            row.barMaxW > 0 ? Math.min(100, Math.max(1.5, (row.barW / row.barMaxW) * 100)) : 0;
+          return (
+            `<div class="ta-mbar-item">` +
+            `<div class="ta-mbar-head">` +
+            `<span class="ta-mbar-name">${escapeHtml(row.label)}</span>` +
+            `<span class="ta-mbar-val">${escapeHtml(row.annualLabel)} (${escapeHtml(row.pctLabel)})</span>` +
+            `</div>` +
+            `<div class="ta-mbar-track">` +
+            `<div class="ta-mbar-fill" style="width:${fillPct.toFixed(2)}%;background:${row.color};"></div>` +
+            `</div>` +
+            `</div>`
+          );
+        })
+        .join('');
+    }
   }
 
   const DOT_COLORS = [
@@ -262,17 +285,17 @@ function initSingleExplorer(root) {
     }
   }
 
-  function renderCategoryRow(cat, rankIndex) {
+  function renderCategoryRow(cat, rankIndex, labels) {
     const dotColor = rankIndex < DOT_COLORS.length ? DOT_COLORS[rankIndex] : 'var(--text-3)';
     return (
       `<tr>` +
       `<td class="t-rank t-num">${rankIndex + 1}</td>` +
       `<td class="t-cat"><span class="t-cat-wrap"><i class="t-cat-dot" style="background:${dotColor};"></i><span>${escapeHtml(getCategoryDisplayName(cat, lang))}</span></span></td>` +
       `<td class="t-right t-num t-pct">${cat.displayPercentage.toFixed(2)}%</td>` +
-      `<td class="t-right t-num t-strong">${formatAud2(cat.annual)}</td>` +
-      `<td class="t-right t-num">${formatAud2(cat.monthly)}</td>` +
-      `<td class="t-right t-num">${formatAud2(cat.weekly)}</td>` +
-      `<td class="t-right t-num t-muted">${formatAud2(cat.daily)}</td>` +
+      `<td class="t-right t-num t-strong" data-col-label="${escapeHtml(labels.colAnnual)}">${formatAud2(cat.annual)}</td>` +
+      `<td class="t-right t-num" data-col-label="${escapeHtml(labels.colMonthly)}">${formatAud2(cat.monthly)}</td>` +
+      `<td class="t-right t-num" data-col-label="${escapeHtml(labels.colWeekly)}">${formatAud2(cat.weekly)}</td>` +
+      `<td class="t-right t-num t-muted" data-col-label="${escapeHtml(labels.colDaily)}">${formatAud2(cat.daily)}</td>` +
       `</tr>`
     );
   }
@@ -281,8 +304,15 @@ function initSingleExplorer(root) {
     const topCats = allocation.categories.slice(0, 6);
     const restCats = allocation.categories.slice(6);
 
+    elTableStack?.classList.toggle(
+      'is-wide-nums',
+      formatAud2(allocation.totals.annual).length >= 9
+    );
+
     if (elTableBodyTop) {
-      elTableBodyTop.innerHTML = topCats.map((cat, idx) => renderCategoryRow(cat, idx)).join('');
+      elTableBodyTop.innerHTML = topCats
+        .map((cat, idx) => renderCategoryRow(cat, idx, labels))
+        .join('');
     }
 
     if (elTableBodySummary && restCats.length > 0) {
@@ -296,18 +326,23 @@ function initSingleExplorer(root) {
         `<td class="t-rank t-num">7–14</td>` +
         `<td class="t-cat t-muted"><span class="t-cat-wrap"><i class="t-cat-dot" style="background:var(--text-3);"></i><span>${escapeHtml(labels.remainingSummaryLabel)}</span></span></td>` +
         `<td class="t-right t-num t-muted">${restPct.toFixed(2)}%</td>` +
-        `<td class="t-right t-num t-muted">${formatAud2(restAnnual)}</td>` +
-        `<td class="t-right t-num t-muted">${formatAud2(restMonthly)}</td>` +
-        `<td class="t-right t-num t-muted">${formatAud2(restWeekly)}</td>` +
-        `<td class="t-right t-num t-muted">${formatAud2(restDaily)}</td>` +
+        `<td class="t-right t-num t-muted" data-col-label="${escapeHtml(labels.colAnnual)}">${formatAud2(restAnnual)}</td>` +
+        `<td class="t-right t-num t-muted" data-col-label="${escapeHtml(labels.colMonthly)}">${formatAud2(restMonthly)}</td>` +
+        `<td class="t-right t-num t-muted" data-col-label="${escapeHtml(labels.colWeekly)}">${formatAud2(restWeekly)}</td>` +
+        `<td class="t-right t-num t-muted" data-col-label="${escapeHtml(labels.colDaily)}">${formatAud2(restDaily)}</td>` +
         `</tr>`;
     }
 
     if (elTableBodyExtra) {
       elTableBodyExtra.innerHTML = restCats
-        .map((cat, idx) => renderCategoryRow(cat, idx + 6))
+        .map((cat, idx) => renderCategoryRow(cat, idx + 6, labels))
         .join('');
     }
+
+    if (elTotAnnual) elTotAnnual.setAttribute('data-col-label', labels.colAnnual);
+    if (elTotMonthly) elTotMonthly.setAttribute('data-col-label', labels.colMonthly);
+    if (elTotWeekly) elTotWeekly.setAttribute('data-col-label', labels.colWeekly);
+    if (elTotDaily) elTotDaily.setAttribute('data-col-label', labels.colDaily);
 
     syncExpandUi(labels);
   }
@@ -490,6 +525,18 @@ function initSingleExplorer(root) {
       }
     });
 
+    root.querySelectorAll('[data-ta-i18n-res]').forEach((el) => {
+      const key = el.getAttribute('data-ta-i18n-res');
+      if (!key || labels[key] === undefined) return;
+      const text = String(labels[key]);
+      const m = text.match(/^(.*?)\s*([（(][^）)]+[）)]|\b417\/462\b)\s*$/);
+      if (m) {
+        el.innerHTML = `<span class="res-main">${m[1]}</span><span class="res-sub"> ${m[2]}</span>`;
+      } else {
+        el.innerHTML = `<span class="res-main">${text}</span>`;
+      }
+    });
+
     update();
   }
 
@@ -563,6 +610,8 @@ function initSingleExplorer(root) {
     setFormattedInputValue(elSalary, DEFAULT_TAX_ALLOCATION_SALARY);
   }
   update({ instant: true });
+
+  bindResponsiveChartRedraw(elChartSvg?.parentElement || elChartSvg, () => update({ instant: true }));
 }
 
 export function initTaxAllocationExplorers() {

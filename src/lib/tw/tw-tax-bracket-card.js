@@ -4,6 +4,7 @@
 
 import { buildTwPreviewTaxStepChartGeometry } from './tw-insights.js';
 import { createPreviewStepChartAnimator } from '../charts/tax-step-chart-animator.js';
+import { isCompactChartViewport } from '../charts/responsive-chart-observer.js';
 import { localizePath } from '../../i18n/index.js';
 
 let idCounter = 0;
@@ -47,13 +48,15 @@ export function createTwTaxBracketCardController(root) {
             )
           : Math.max(0, Number(annualGross) || 0);
 
+      const compact = isCompactChartViewport();
       const chart = buildTwPreviewTaxStepChartGeometry(
         effectivePlotIncome,
         year,
         residency,
-        0
+        0,
+        { compact }
       );
-      const scheduleKey = `${year}:${residency}`;
+      const scheduleKey = `${year}:${residency}:${compact ? 'm' : 'd'}`;
 
       animator.render(chart, scheduleKey);
       if (elCta) {

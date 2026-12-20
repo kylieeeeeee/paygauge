@@ -1,9 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TwSalaryCalculator from '../tw/TwSalaryCalculator.astro';
-import { DEFAULT_TW_TAX_YEAR } from '../../lib/tw/tw-tax.js';
 import { getTwCalcLabels } from '../../lib/tw/tw-i18n.js';
 import { localizePath, useTranslations } from '../../i18n/index.js';
+import { formatToolPageTitle } from '../../lib/site-nav.js';
 
 interface Props {
   lang?: string;
@@ -15,7 +15,7 @@ const labels = getTwCalcLabels(activeLang);
 ---
 
 <BaseLayout
-  title={t('meta.twSalaryTitle', { year: DEFAULT_TW_TAX_YEAR })}
+  title={formatToolPageTitle('tw', labels.heading, activeLang)}
   description={t('meta.twSalaryDescription')}
   lang={activeLang}
   canonicalPath={localizePath('/tw', activeLang)}

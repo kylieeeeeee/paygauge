@@ -177,6 +177,7 @@ const marginalPct = `${Number((initRes.marginalTaxRate * 100).toFixed(2))}%`;
 
   .hero-card {
     padding: 26px 28px;
+    scroll-margin-top: calc(var(--topbar-h, 57px) + 12px);
   }
 
   .hero-kicker {
@@ -186,15 +187,17 @@ const marginalPct = `${Number((initRes.marginalTaxRate * 100).toFixed(2))}%`;
   }
 
   .hero-figure {
-    font-family: 'Inter', -apple-system, sans-serif;
-    font-size: clamp(38px, 5.4vw, 56px);
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    line-height: 1.06;
+    font-family: var(--hero-figure-font);
+    font-size: var(--hero-figure-size);
+    font-weight: var(--hero-figure-weight);
+    letter-spacing: var(--hero-figure-tracking);
+    line-height: var(--hero-figure-leading);
     color: var(--accent);
     margin-top: 6px;
     font-variant-numeric: tabular-nums;
     transform-origin: left center;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 
   .hero-figure.is-fy-flash {
@@ -322,12 +325,30 @@ const marginalPct = `${Number((initRes.marginalTaxRate * 100).toFixed(2))}%`;
     white-space: nowrap;
   }
 
-  @media (max-width: 520px) {
+  @media (max-width: 640px) {
     .mini-metrics {
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .mini-box {
+      padding: 10px 8px;
+      gap: 3px;
+    }
+    .mini-box span {
+      font-size: 11px;
+      line-height: 1.25;
+    }
+    .mini-box strong {
+      font-size: clamp(13px, 3.6vw, 16px);
+      white-space: nowrap;
     }
     .hero-card {
-      padding: 22px 20px;
+      padding: 18px 16px;
+    }
+    .bar-legend {
+      gap: 10px;
+      margin: 10px 0 14px;
+      font-size: 11.5px;
     }
   }
 
@@ -335,9 +356,9 @@ const marginalPct = `${Number((initRes.marginalTaxRate * 100).toFixed(2))}%`;
     padding: 16px 24px;
   }
 
-  @media (max-width: 520px) {
+  @media (max-width: 640px) {
     .table-card {
-      padding: 14px 16px;
+      padding: 12px 14px;
     }
   }
 

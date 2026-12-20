@@ -58,19 +58,20 @@ function formatTwSliderTick(v: number) {
   data-lang={lang}
   data-basis={activeBasis}
 >
-  <!-- Top Cohort Capsule Segmented Tabs (All Employees vs Domestic Full-Time Employees) -->
+  <!-- Top Cohort Capsule Segmented Tabs (unified .pg-seg-tabs) -->
   <div
-    class="ip-basis-tabs"
+    class="pg-seg-tabs ip-basis-tabs"
+    style="--seg-cols: 2;"
     role="tablist"
     aria-label={labels.basisLabel}
     data-ip-basis-tabs
     data-active-index={activeBasis === 'domesticFullTime' ? '1' : '0'}
   >
-    <span class="ip-basis-thumb" aria-hidden="true"></span>
+    <span class="pg-seg-thumb ip-basis-thumb" aria-hidden="true"></span>
     <button
       type="button"
       role="tab"
-      class={activeBasis === 'all' ? 'ip-basis-btn active' : 'ip-basis-btn'}
+      class={activeBasis === 'all' ? 'pg-seg-btn ip-basis-btn active' : 'pg-seg-btn ip-basis-btn'}
       data-ip-basis="all"
       aria-selected={activeBasis === 'all' ? 'true' : 'false'}
       data-ip-i18n="optAll"
@@ -80,7 +81,7 @@ function formatTwSliderTick(v: number) {
     <button
       type="button"
       role="tab"
-      class={activeBasis === 'domesticFullTime' ? 'ip-basis-btn active' : 'ip-basis-btn'}
+      class={activeBasis === 'domesticFullTime' ? 'pg-seg-btn ip-basis-btn active' : 'pg-seg-btn ip-basis-btn'}
       data-ip-basis="domesticFullTime"
       aria-selected={activeBasis === 'domesticFullTime' ? 'true' : 'false'}
       data-ip-i18n="optDomesticFullTime"
@@ -383,61 +384,6 @@ function formatTwSliderTick(v: number) {
     gap: 14px;
   }
 
-  .ip-basis-tabs {
-    position: relative;
-    display: inline-grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    background: var(--surface-2);
-    padding: 4px;
-    border-radius: 999px;
-    align-self: flex-start;
-    max-width: 100%;
-  }
-
-  .ip-basis-thumb {
-    position: absolute;
-    top: 4px;
-    bottom: 4px;
-    left: 4px;
-    width: calc((100% - 8px) / 2);
-    border-radius: 999px;
-    background: var(--pill-active-bg);
-    pointer-events: none;
-    z-index: 0;
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .ip-basis-tabs[data-active-index='1'] .ip-basis-thumb {
-    transform: translateX(100%);
-  }
-
-  .ip-basis-btn {
-    position: relative;
-    z-index: 1;
-    border: none;
-    background: transparent;
-    color: var(--text-2);
-    padding: 8px 18px;
-    border-radius: 999px;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    min-width: 0;
-    transition: color 0.16s ease;
-  }
-
-  .ip-basis-btn:hover {
-    color: var(--text);
-  }
-
-  .ip-basis-btn.active {
-    color: var(--pill-active-text);
-  }
-
   .ip-bento {
     display: grid;
     grid-template-columns: 356px minmax(0, 1fr);
@@ -575,13 +521,15 @@ function formatTwSliderTick(v: number) {
   }
 
   .hero-figure {
-    font-family: 'Inter', -apple-system, sans-serif;
-    font-size: clamp(42px, 6vw, 60px);
-    font-weight: 800;
-    letter-spacing: -0.035em;
-    line-height: 1.06;
+    font-family: var(--hero-figure-font);
+    font-size: var(--hero-figure-size);
+    font-weight: var(--hero-figure-weight);
+    letter-spacing: var(--hero-figure-tracking);
+    line-height: var(--hero-figure-leading);
     color: var(--accent);
     font-variant-numeric: tabular-nums;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 
   .mini-metrics {
@@ -996,16 +944,69 @@ function formatTwSliderTick(v: number) {
     }
   }
 
-  @media (max-width: 600px) {
+  @media (max-width: 640px) {
     .mini-metrics {
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .mini-box {
+      min-width: 0;
+      padding: 11px 12px;
+      gap: 4px;
+    }
+    .mini-box:first-child {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 13px;
+    }
+    .mini-box > span {
+      font-size: 11.5px;
+      line-height: 1.3;
+    }
+    .mini-box > strong,
+    .mini-box > strong.is-compact {
+      font-size: clamp(14px, 3.8vw, 16px);
+      white-space: nowrap;
+    }
+    .mini-sub {
+      font-size: 10.5px;
     }
     .card,
-    .hero-card {
-      padding: 20px 18px;
+    .hero-card,
+    .ip-chart-card {
+      padding: 16px;
     }
-    .ip-basis-tabs {
-      width: 100%;
+    .ip-chart-card {
+      gap: 8px;
+    }
+    .pg-slider-bar {
+      padding-top: 10px;
+    }
+    .big-input-wrap {
+      padding: 9px 12px;
+    }
+    .big-input-wrap input {
+      font-size: 24px;
+    }
+    .quick-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 0 -4px;
+      padding: 0 4px;
+    }
+    .ip-table {
+      font-size: 12.5px;
+    }
+    .ip-table :global(th),
+    .ip-table :global(td) {
+      padding: 10px 8px;
+      white-space: nowrap;
     }
   }
 </style>

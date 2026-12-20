@@ -4,6 +4,7 @@
 
 import { buildIncomePreviewChartGeometry } from '../au/income-percentile-charts.js';
 import { formatPercentilePreviewBadge } from '../au/income-percentile-i18n.js';
+import { isCompactChartViewport } from '../charts/responsive-chart-observer.js';
 import { localizePath } from '../../i18n/index.js';
 
 let previewSeq = 0;
@@ -65,7 +66,8 @@ export function createIncomePercentilePreviewCardController(root) {
   return {
     update({ lang, annualSalary }) {
       const safeSalary = Math.max(0, Number(annualSalary) || 0);
-      const chart = buildIncomePreviewChartGeometry(safeSalary, 'all');
+      const compact = isCompactChartViewport();
+      const chart = buildIncomePreviewChartGeometry(safeSalary, 'all', { compact });
 
       if (elBadge) elBadge.textContent = formatPercentilePreviewBadge(chart.result.percentile, lang);
       renderSvg(chart);

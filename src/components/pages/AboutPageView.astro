@@ -8,6 +8,7 @@ import {
   useTranslations,
 } from '../../i18n/index.js';
 import { buildFaqPageSchema, buildWebPageSchema } from '../../lib/seo-schema.js';
+import { formatInfoPageTitle } from '../../lib/site-nav.js';
 
 interface Props {
   lang?: string;
@@ -18,6 +19,8 @@ const { lang: activeLang, locale, t } = useTranslations(lang);
 const canonicalPath = localizePath('/about', activeLang);
 const privacyPath = localizePath('/privacy', activeLang);
 const pageUrl = `${SITE_URL}${canonicalPath}`;
+const heading = t('legal.about.heading');
+const pageTitle = formatInfoPageTitle(heading, activeLang);
 
 const privacyLinkText = t('legal.about.privacyLinkText');
 const faqA2Full = t('legal.about.faqA2', { privacyPolicy: privacyLinkText });
@@ -32,7 +35,7 @@ const faqItems = [
 
 const aboutSchema = buildWebPageSchema({
   type: 'AboutPage',
-  name: t('meta.aboutTitle'),
+  name: pageTitle,
   description: t('meta.aboutDescription'),
   url: pageUrl,
   inLanguage: locale.htmlLang,
@@ -44,7 +47,7 @@ const contactParts = t('legal.about.contactBody', { contactEmail: SITE_CONTACT_E
 );
 ---
 <BaseLayout
-  title={t('meta.aboutTitle')}
+  title={pageTitle}
   description={t('meta.aboutDescription')}
   lang={activeLang}
   canonicalPath={canonicalPath}
@@ -54,7 +57,7 @@ const contactParts = t('legal.about.contactBody', { contactEmail: SITE_CONTACT_E
   jsonLd={[aboutSchema, ...(faqSchema ? [faqSchema] : [])]}
 >
   <div class="hero-block">
-    <h1>{t('legal.about.heading')}</h1>
+    <h1>{heading}</h1>
   </div>
 
   <div class="legal-workspace">

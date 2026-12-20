@@ -5,6 +5,10 @@
 // historical Stage 3 reform comparisons, return CTA link, and live EN/zh-TW copy.
 
 import { formatAud } from '../au-tax.js';
+import {
+  bindResponsiveChartRedraw,
+  isCompactChartViewport,
+} from '../charts/responsive-chart-observer.js';
 import { localizePath, normalizeLocale, useTranslations } from '../../i18n/index.js';
 import {
   attachCurrencyInputFormatting,
@@ -244,6 +248,7 @@ function initSingleExplorer(root) {
         financialYear: context.financialYear,
         residency: context.residency,
         xMaxOverride,
+        compact: isCompactChartViewport(),
       }),
     formatMarkerTag: (chart) => {
       const snap = chart.snapshot;
@@ -423,11 +428,13 @@ function initSingleExplorer(root) {
       isSliderDragging && currentVisualXMax !== null && salary <= currentVisualXMax
         ? currentVisualXMax
         : null;
+    const isCompact = isCompactChartViewport();
     const chart = buildTaxRatesStepChartGeometry({
       salary,
       financialYear,
       residency,
       xMaxOverride: dragXMaxOverride,
+      compact: isCompact,
     });
     const snap = chart.snapshot;
     const rules = getTaxRulesSummary(financialYear, residency, salary);
@@ -576,6 +583,18 @@ function initSingleExplorer(root) {
       }
     });
 
+    root.querySelectorAll('[data-tr-i18n-res]').forEach((el) => {
+      const key = el.getAttribute('data-tr-i18n-res');
+      if (!key || labels[key] === undefined) return;
+      const text = String(labels[key]);
+      const m = text.match(/^(.*?)\s*([（(][^）)]+[）)]|\b417\/462\b)\s*$/);
+      if (m) {
+        el.innerHTML = `<span class="res-main">${m[1]}</span><span class="res-sub"> ${m[2]}</span>`;
+      } else {
+        el.innerHTML = `<span class="res-main">${text}</span>`;
+      }
+    });
+
     update();
   }
 
@@ -637,6 +656,8 @@ function initSingleExplorer(root) {
     setFormattedInputValue(elSalary, DEFAULT_TAX_RATES_SALARY);
   }
   update();
+
+  bindResponsiveChartRedraw(elSvg?.parentElement || elSvg, () => update({ isSliderDragging: true }));
 }
 
 export function initTaxRatesExplorers() {

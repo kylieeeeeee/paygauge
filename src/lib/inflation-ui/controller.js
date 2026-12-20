@@ -4,6 +4,10 @@
 // animated custom Popover dropdowns, pure SVG chart rendering, and live EN/zh-TW switching.
 
 import { AU_CPI_METADATA, AU_CPI_QUARTERLY } from '../au/cpi-data.js';
+import {
+  bindResponsiveChartRedraw,
+  isCompactChartViewport,
+} from '../charts/responsive-chart-observer.js';
 import { normalizeLocale } from '../../i18n/index.js';
 import {
   attachCurrencyInputFormatting,
@@ -508,10 +512,12 @@ function initInflationTool(root) {
     const fromSpec = buildPeriodSpec(ddFromYear.getValue() || '2021', ddFromQuarter.getValue() || '3');
     const toSpec = buildPeriodSpec(ddToYear.getValue() || '2026', ddToQuarter.getValue() || '3');
 
+    const compact = isCompactChartViewport();
     const chart = buildPurchasingPowerChartGeometry({
       amount,
       fromPeriod: fromSpec,
       toPeriod: toSpec,
+      compact,
     });
     lastPowerChart = chart;
     const r = chart.result;
@@ -547,11 +553,13 @@ function initInflationTool(root) {
     const pastSpec = buildPeriodSpec(ddPastYear.getValue() || '2021', ddPastQuarter.getValue() || '3');
     const currSpec = buildPeriodSpec(ddCurrYear.getValue() || '2026', ddCurrQuarter.getValue() || '3');
 
+    const compact = isCompactChartViewport();
     const chart = buildRealWageChartGeometry({
       pastSalary,
       currentSalary,
       pastPeriod: pastSpec,
       currentPeriod: currSpec,
+      compact,
     });
     const r = chart.result;
 
@@ -760,6 +768,11 @@ function initInflationTool(root) {
   applyUrlParams();
   updatePurchasingPower();
   updateRealWage();
+
+  bindResponsiveChartRedraw([ppSvg?.parentElement || ppSvg, rwSvg?.parentElement || rwSvg], () => {
+    updatePurchasingPower();
+    updateRealWage();
+  });
   if (
     root.getAttribute('data-inflation-hydrating') === '1' ||
     document.documentElement.getAttribute('data-inflation-hydrating') === '1'

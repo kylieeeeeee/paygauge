@@ -475,9 +475,18 @@ const sliderPct = sliderMax > 0 ? Math.min(100, (sliderVal / sliderMax) * 100) :
     font-variant-numeric: tabular-nums;
   }
 
-  @media (max-width: 560px) {
+  @media (max-width: 640px) {
     .card {
-      padding: 18px 16px;
+      padding: 16px;
+    }
+    .tr-chart-card {
+      gap: 8px;
+    }
+    .tr-slider-bar {
+      padding-top: 10px;
+    }
+    .tr-slider-top {
+      margin-bottom: 8px;
     }
   }
 </style>

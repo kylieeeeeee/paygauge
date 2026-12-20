@@ -7,49 +7,35 @@ export const ja = Object.freeze({
   brand: 'PayGauge',
 
   meta: Object.freeze({
-    homeTitle: 'オーストラリア手取り給与計算 | PayGauge',
     homeDescription:
       'ATO 2026–27 公式税率（15% 税率区分、12% スーパー Super）に対応。オーストラリアの年収・時給、25% カジュアル手当、ワーホリ（417/462）の手取り額を即座に計算。',
     salaryLongTailTitle: 'オーストラリア年収${amount}手取り給与 | PayGauge',
     salaryLongTailDescription:
       'オーストラリアで年収 ${amount} の場合、ATO 2026–27 税率による推定手取りは年間 {netAnnual}（隔週 {netFortnightly}）です。',
-    inflationTitle: 'オーストラリアインフレ・実質賃金計算 | PayGauge',
     inflationDescription:
       'オーストラリア統計局（ABS）公式の四半期 All Groups CPI（1948–2026）を使い、過去の貨幣価値換算と実質賃金の増減をチェックできます。',
-    taxRatesTitle: 'オーストラリア歴代税率・税率区分 | PayGauge',
     taxRatesDescription:
       'ATO 2020–21 ～ 2026–27 の所得税率区分、居住者・ワーホリ・非居住者の限界税率ステップ図、Stage 3 減税比較、メディケア税（Medicare Levy）、MLS、LITO、Super 上限・HECS-HELP 基準を網羅。',
-    taxAllocationTitle: 'オーストラリア税金の使途 | PayGauge',
     taxAllocationDescription:
       'オーストラリア連邦予算 FY 2026–27（Budget Paper No. 1, Statement 6, Table 6.3）に基づき、あなたが納める所得税が14の政府支出分野に年・月・週・日単位でどう配分されるか試算します。',
-    incomePercentileTitle: 'オーストラリア所得パーセンタイル | PayGauge',
     incomePercentileDescription:
       'ABS 6337.0（2025年8月）公式賃金分布に基づき、全雇用者・フルタイム雇用者における年収パーセンタイル、週給区分、中央値・平均値との差、P10–P99 基準を確認できます。',
-    privacyTitle: 'プライバシーポリシー | PayGauge',
     privacyDescription:
       'PayGauge プライバシーポリシー：Web計算はブラウザ内で実行され給与データベースは保有しません。URLクエリ引数・ステートレス /api/mcp・localStorage/sessionStorage および広告オプトアウトについて。',
-    termsTitle: '利用規約・免責事項 | PayGauge',
     termsDescription:
       'PayGauge 利用規約・免責事項：各国の公的データ出典、一般情報提供の免責、統計補間の誤差範囲および知的財産権について。',
-    aboutTitle: 'PayGauge について・お問い合わせ | PayGauge',
     aboutDescription:
       '無料・登録不要・プライバシー重視で各国の公的データに基づく給与・税金・インフレ・所得パーセンタイル計算ツール PayGauge のご案内。',
-    mcpTitle: 'MCPサーバー | PayGauge',
     mcpDescription:
       'Claude・ChatGPT・Cursor から MCP で PayGauge の豪州税金・インフレ・予算・所得パーセンタイル計算を直接使えます。',
-    twSalaryTitle: '台湾手取り給与計算 | PayGauge',
     twSalaryDescription:
       '台湾の公式テーブルに基づき、月給・年収の手取り額、労働保険、全民健康保険（全民健保・被扶養者0〜3人・補充保険料）、労働者退職年金 (6%) 任意拠出の節税、183日未満非居住者源泉徴収を試算。',
-    twTaxRatesTitle: '台湾歴代税率・税率区分 | PayGauge',
     twTaxRatesDescription:
       '台湾の総合所得税率（5%〜40%）、基礎控除（免税額）・標準控除・給与所得特別控除、183日未満非居住者6%/18%源泉徴収基準、労働保険、全民健康保険（全民健保）および労働者退職年金 (6%) ルールを総覧。',
-    twInflationTitle: '台湾インフレ・実質賃金計算 | PayGauge',
     twInflationDescription:
       '行政院主計総処 (DGBAS) 公式の消費者物価指数 (CPI)（1981年1月〜2026年11月）で購買力換算と名目賃金・実質賃金の比較を行えます。',
-    twTaxAllocationTitle: '台湾税金の使途 | PayGauge',
     twTaxAllocationDescription:
       '行政院主計総処 (DGBAS) の2001–2027年中央政府総予算・政事別歳出に基づき、総合所得税が9大分野へ年・月・週・日単位でいくら配分されるかを可視化します。',
-    twIncomePercentileTitle: '台湾所得パーセンタイル | PayGauge',
     twIncomePercentileDescription:
       '行政院主計総処 (DGBAS) の2025年工業・サービス業被雇用者年間総給与分布（全体／本国籍フルタイム）で年収順位・中央値比較・P10–P99基準を確認できます。',
   }),
@@ -58,6 +44,7 @@ export const ja = Object.freeze({
     countryAu: 'オーストラリア',
     countryTw: '台湾',
     toggleSidebar: 'サイドバーを切り替え',
+    goBack: '前のページに戻る',
     selectCountry: '国・地域を選択',
     selectLanguage: '表示言語を選択',
     toolsNav: 'ツールメニュー',
@@ -115,6 +102,10 @@ export const ja = Object.freeze({
     eyebrow: '豪州 {fyDisplay} 会計年度',
     heading: '給与サマリー',
     sub: 'ATO {fyDisplay} 税率 · {firstBracketPct}% 区分 · {statutorySuperPct}% Super',
+    stickyTakeHome: '手取り',
+    stickyPerYear: '/ 年',
+    stickyPerMonth: '/ 月',
+    stickyViewBreakdown: '内訳 ↓',
     taxYear: '会計年度',
     annualBtn: '年収',
     hourlyBtn: '時給',

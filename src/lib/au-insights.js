@@ -227,17 +227,22 @@ function buildRoundedStepPath(rawPts, radius = 4) {
  * Build deterministic SVG geometry for the minimalist stepped/area
  * Income Tax marginal rate chart (viewBox 420 x 176).
  */
-export function buildTaxStepChartGeometry(taxableIncome, financialYear, residency = 'resident') {
+export function buildTaxStepChartGeometry(
+  taxableIncome,
+  financialYear,
+  residency = 'resident',
+  { compact = false } = {}
+) {
   const info = getMarginalBracketInfo(taxableIncome, financialYear, residency);
   const { brackets, currentIndex, current } = info;
   const income = info.taxableIncome;
 
-  const vbW = 460;
-  const vbH = 148;
-  const padL = 34;
-  const padR = 14;
-  const padT = 18;
-  const padB = 24;
+  const vbW = compact ? 330 : 460;
+  const vbH = compact ? 174 : 148;
+  const padL = compact ? 34 : 34;
+  const padR = compact ? 12 : 14;
+  const padT = compact ? 20 : 18;
+  const padB = compact ? 26 : 24;
   const plotW = vbW - padL - padR;
   const plotH = vbH - padT - padB;
 
@@ -315,9 +320,10 @@ export function buildTaxStepChartGeometry(taxableIncome, financialYear, residenc
   // X ticks: $0 plus each non-zero bracket threshold, filtered for spacing
   const rawXValues = [0, ...brackets.map((b) => b.threshold).filter((t) => t > 0)];
   const xTicks = [];
+  const minXGap = compact ? 42 : 25;
   for (const val of rawXValues) {
     const x = xOf(val);
-    if (xTicks.length === 0 || x - xTicks[xTicks.length - 1].x >= 25) {
+    if (xTicks.length === 0 || x - xTicks[xTicks.length - 1].x >= minXGap) {
       xTicks.push({
         value: val,
         label: val === 0 ? '$0' : formatCompactAud(val),

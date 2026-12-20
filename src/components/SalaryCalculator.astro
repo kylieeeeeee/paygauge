@@ -3,6 +3,7 @@ import {
   calculateAuSalary,
   CALCULATOR_FINANCIAL_YEARS,
   DEFAULT_FINANCIAL_YEAR,
+  formatAud,
   getTaxTable,
 } from '../lib/au-tax.js';
 import { formatRatePct } from '../lib/au-insights.js';
@@ -53,6 +54,15 @@ const initRes = calculateAuSalary({
 const labels = getCalculatorLabels(lang, superPct);
 const initialAnnualForSlider =
   initialMode === 'annual' ? initialAmount : Math.round(initRes.annual.gross);
+
+function splitResLabel(text: string) {
+  const m = String(text || '').match(/^(.*?)\s*([（(][^）)]+[）)]|\b417\/462\b)\s*$/);
+  if (!m) return { main: text, sub: '' };
+  return { main: m[1], sub: m[2] };
+}
+const resResidentParts = splitResLabel(labels.optResident);
+const resWhmParts = splitResLabel(labels.optWhm);
+const resNonResParts = splitResLabel(labels.optNonRes);
 ---
 
 <div
@@ -64,44 +74,59 @@ const initialAnnualForSlider =
   data-label-annual={labels.amountAnnual}
   data-label-hourly={labels.amountHourly}
 >
-  <!-- Top Residency Capsule Segmented Tabs (aligned with /au/tax-rates & /au/tax-allocation) -->
+  <!-- Mobile-Only Sticky Live Result Bar (< 768px) -->
+  <div class="mobile-sticky-bar" data-el="mobile-sticky-bar" aria-live="polite">
+    <div class="mobile-sticky-inner">
+      <div class="mobile-sticky-left">
+        <span class="mobile-sticky-kicker" data-i18n="stickyTakeHome">{labels.stickyTakeHome}</span>
+        <strong class="mobile-sticky-yr" data-out="sticky-net-yr">{formatAud(initRes.annual.netPay)}</strong>
+        <span class="mobile-sticky-unit" data-i18n="stickyPerYear">{labels.stickyPerYear}</span>
+        <span class="mobile-sticky-mo" data-out="sticky-net-mo">({formatAud(initRes.monthly.netPay)} {labels.stickyPerMonth})</span>
+      </div>
+      <button type="button" class="mobile-sticky-jump" data-el="sticky-jump" data-i18n="stickyViewBreakdown">
+        {labels.stickyViewBreakdown}
+      </button>
+    </div>
+  </div>
+  <!-- Top Residency Capsule Segmented Tabs (unified .pg-seg-tabs) -->
   <div
-    class="calc-res-tabs"
+    class="pg-seg-tabs calc-res-tabs"
+    style="--seg-cols: 3;"
     role="tablist"
     aria-label={labels.residency}
     data-el="residency-group"
     data-active-index={initialResidency === 'whm' ? '1' : initialResidency === 'non_resident' ? '2' : '0'}
   >
-    <span class="calc-res-thumb" aria-hidden="true"></span>
+    <span class="pg-seg-thumb calc-res-thumb" aria-hidden="true"></span>
     <button
       type="button"
       role="tab"
-      class={initialResidency === 'resident' ? 'calc-res-btn active' : 'calc-res-btn'}
+      class={initialResidency === 'resident' ? 'pg-seg-btn calc-res-btn active' : 'pg-seg-btn calc-res-btn'}
       data-res="resident"
       aria-selected={initialResidency === 'resident' ? 'true' : 'false'}
-      data-i18n="optResident"
+      data-i18n-res="optResident"
     >
-      {labels.optResident}
+      <span class="res-main">{resResidentParts.main}</span>{resResidentParts.sub && <span class="res-sub"> {resResidentParts.sub}</span>}
     </button>
     <button
       type="button"
       role="tab"
-      class={initialResidency === 'whm' ? 'calc-res-btn active' : 'calc-res-btn'}
+      class={initialResidency === 'whm' ? 'pg-seg-btn calc-res-btn active' : 'pg-seg-btn calc-res-btn'}
       data-res="whm"
       aria-selected={initialResidency === 'whm' ? 'true' : 'false'}
-      data-i18n="optWhm"
+      data-i18n-res="optWhm"
     >
-      {labels.optWhm}
+      <span class="res-main">{resWhmParts.main}</span>{resWhmParts.sub && <span class="res-sub"> {resWhmParts.sub}</span>}
     </button>
     <button
       type="button"
       role="tab"
-      class={initialResidency === 'non_resident' ? 'calc-res-btn active' : 'calc-res-btn'}
+      class={initialResidency === 'non_resident' ? 'pg-seg-btn calc-res-btn active' : 'pg-seg-btn calc-res-btn'}
       data-res="non_resident"
       aria-selected={initialResidency === 'non_resident' ? 'true' : 'false'}
-      data-i18n="optNonRes"
+      data-i18n-res="optNonRes"
     >
-      {labels.optNonRes}
+      <span class="res-main">{resNonResParts.main}</span>{resNonResParts.sub && <span class="res-sub"> {resNonResParts.sub}</span>}
     </button>
   </div>
 
@@ -178,6 +203,7 @@ const initialAnnualForSlider =
         <input
           class="sub-input"
           type="number"
+          inputmode="decimal"
           min="1"
           max="100"
           value={initialMode === 'hourly' ? 24 : 38}
@@ -185,33 +211,53 @@ const initialAnnualForSlider =
         />
       </div>
 
-      <div class="switches">
-        <label class="switch-row" data-el="casual-wrap" style={initialMode === 'hourly' ? '' : 'display:none;'}>
-          <span data-i18n="casual">{labels.casual}</span>
-          <span class="ios-switch">
-            <input type="checkbox" data-el="casual" />
-            <span class="slider"></span>
-          </span>
-        </label>
+      <!-- Mobile-only unified Advanced Settings trigger (< 768px); hidden on desktop >= 768px -->
+      <button
+        type="button"
+        class="au-mobile-adv-trigger"
+        data-el="mobile-adv-toggle"
+        aria-expanded="false"
+      >
+        <span class="au-mobile-adv-left">
+          <span data-i18n="advTitle">{labels.advTitle}</span>
+          <span class="au-mobile-adv-badge" data-el="mobile-adv-badge" style="display:none;"></span>
+        </span>
+        <svg class="au-mobile-adv-chev" width="14" height="14" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
 
-        <label class="switch-row" data-el="inc-super-wrap">
-          <span data-el="inc-super-label">{labels.incSuper}</span>
-          <span class="ios-switch">
-            <input type="checkbox" data-el="includesSuper" />
-            <span class="slider"></span>
-          </span>
-        </label>
+      <div class="au-switches-collapse" data-el="mobile-switches-collapse">
+        <div class="au-switches-collapse-inner">
+          <div class="switches">
+            <label class="switch-row" data-el="casual-wrap" style={initialMode === 'hourly' ? '' : 'display:none;'}>
+              <span data-i18n="casual">{labels.casual}</span>
+              <span class="ios-switch">
+                <input type="checkbox" data-el="casual" />
+                <span class="slider"></span>
+              </span>
+            </label>
 
-        <label class="switch-row" data-el="medicare-wrap" style={initRes.applicable.medicareExemptionToggle ? '' : 'display:none;'}>
-          <span class="switch-label-group">
-            <span data-i18n="medicareExempt">{labels.medicareExempt}</span>
-            <small class="switch-sub" data-i18n="medicareExemptHint">{labels.medicareExemptHint}</small>
-          </span>
-          <span class="ios-switch">
-            <input type="checkbox" data-el="medicareExempt" />
-            <span class="slider"></span>
-          </span>
-        </label>
+            <label class="switch-row" data-el="inc-super-wrap">
+              <span data-el="inc-super-label">{labels.incSuper}</span>
+              <span class="ios-switch">
+                <input type="checkbox" data-el="includesSuper" />
+                <span class="slider"></span>
+              </span>
+            </label>
+
+            <label class="switch-row" data-el="medicare-wrap" style={initRes.applicable.medicareExemptionToggle ? '' : 'display:none;'}>
+              <span class="switch-label-group">
+                <span data-i18n="medicareExempt">{labels.medicareExempt}</span>
+                <small class="switch-sub" data-i18n="medicareExemptHint">{labels.medicareExemptHint}</small>
+              </span>
+              <span class="ios-switch">
+                <input type="checkbox" data-el="medicareExempt" />
+                <span class="slider"></span>
+              </span>
+            </label>
+          </div>
+        </div>
       </div>
 
       <AdvancedSettingsDrawer
@@ -257,75 +303,190 @@ const initialAnnualForSlider =
     flex-direction: column;
   }
 
-  /* Top 3-way Residency Capsule Tabs (matches /au/tax-rates & /au/tax-allocation) */
-  .calc-res-tabs {
-    position: relative;
-    display: inline-grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    background: var(--surface-2);
-    padding: 4px;
-    border-radius: 999px;
-    align-self: flex-start;
-    max-width: 100%;
-    margin-bottom: 14px;
-  }
-
-  .calc-res-thumb {
-    position: absolute;
-    top: 4px;
-    bottom: 4px;
-    left: 4px;
-    width: calc((100% - 8px) / 3);
-    border-radius: 999px;
-    background: var(--pill-active-bg);
+  /* Mobile-Only Sticky Live Result Bar (< 768px) */
+  .mobile-sticky-bar {
+    position: fixed;
+    top: var(--topbar-h, 50px);
+    left: 0;
+    right: 0;
+    z-index: 50;
+    background: var(--nav-bg);
+    backdrop-filter: saturate(180%) blur(18px);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    border-bottom: 1px solid var(--divider);
+    opacity: 0;
+    transform: translateY(-100%);
     pointer-events: none;
-    z-index: 0;
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .calc-res-tabs[data-active-index='1'] .calc-res-thumb {
-    transform: translateX(100%);
+  .mobile-sticky-bar.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
   }
 
-  .calc-res-tabs[data-active-index='2'] .calc-res-thumb {
-    transform: translateX(200%);
+  .mobile-sticky-inner {
+    height: 40px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
 
-  .calc-res-btn {
-    position: relative;
-    z-index: 1;
+  .mobile-sticky-left {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 13px;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mobile-sticky-kicker {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-2);
+    flex-shrink: 0;
+  }
+
+  .mobile-sticky-yr {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    flex-shrink: 0;
+  }
+
+  .mobile-sticky-unit {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-3);
+    flex-shrink: 0;
+  }
+
+  .mobile-sticky-mo {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mobile-sticky-jump {
     border: none;
     background: transparent;
-    color: var(--text-2);
-    padding: 8px 18px;
-    border-radius: 999px;
+    color: var(--accent);
+    border-radius: 4px;
+    padding: 6px 2px 6px 8px;
     font-family: inherit;
     font-size: 13px;
     font-weight: 600;
-    cursor: pointer;
+    line-height: 1.2;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    min-width: 0;
-    transition: color 0.16s ease;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
   }
 
-  .calc-res-btn:hover {
-    color: var(--text);
+  .mobile-sticky-jump:active {
+    opacity: 0.65;
   }
 
-  .calc-res-btn.active {
-    color: var(--pill-active-text);
+  @media (min-width: 768px) {
+    .mobile-sticky-bar {
+      display: none !important;
+    }
   }
 
-  @media (max-width: 560px) {
-    .calc-res-tabs {
+  /* AU Mobile-only unified Advanced Settings trigger (hidden on desktop >= 768px) */
+  .au-mobile-adv-trigger {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    .au-mobile-adv-trigger {
+      display: flex;
       width: 100%;
+      border: none;
+      border-top: 1px solid var(--divider);
+      background: transparent;
+      font-family: inherit;
+      letter-spacing: inherit;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-2);
+      cursor: pointer;
+      user-select: none;
+      padding: 13px 0 2px;
+      margin-top: 2px;
+      transition: color 0.15s;
     }
-    .calc-res-btn {
-      font-size: 12px;
-      padding: 8px 6px;
+    .au-mobile-adv-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
+    .au-mobile-adv-badge {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .au-mobile-adv-chev {
+      color: var(--text-3);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.15s;
+    }
+    .controls-card.is-mobile-adv-open .au-mobile-adv-chev {
+      transform: rotate(180deg);
+      color: var(--text-2);
+    }
+    .au-switches-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.2s ease,
+        visibility 0s linear 0.3s;
+    }
+    .controls-card.is-mobile-adv-open .au-switches-collapse {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      visibility: visible;
+      transition:
+        grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.22s ease 0.04s,
+        visibility 0s linear 0s;
+    }
+    .au-switches-collapse-inner {
+      overflow: hidden;
+    }
+    .au-switches-collapse .switches {
+      border-top: none;
+      padding-top: 14px;
+      padding-bottom: 6px;
+    }
+  }
+
+  /* Top 3-way Residency Capsule Tabs spacing (shared sizing in BaseLayout .pg-seg-tabs) */
+  .calc-res-tabs {
+    margin-bottom: 14px;
   }
 
   .calc-bento {
@@ -651,9 +812,48 @@ const initialAnnualForSlider =
     -moz-appearance: textfield;
   }
 
-  @media (max-width: 520px) {
+  @media (max-width: 640px) {
     .card {
-      padding: 20px 18px;
+      padding: 16px;
+    }
+    .fy-input-group {
+      margin-bottom: 14px;
+    }
+    .seg-control {
+      margin-bottom: 16px;
+    }
+    .seg-btn {
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .input-group {
+      margin-bottom: 16px;
+    }
+    .big-input-wrap {
+      padding: 9px 12px;
+    }
+    .big-currency {
+      font-size: 18px;
+    }
+    .big-input-wrap input {
+      font-size: 24px;
+    }
+    .quick-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .switch-row {
+      font-size: 13.5px;
+    }
+    .ios-switch {
+      width: 40px;
+      height: 22px;
+    }
+    .slider::before {
+      width: 18px;
+      height: 18px;
+    }
+    .ios-switch input:checked + .slider::before {
+      transform: translateX(18px);
     }
   }
 </style>

@@ -8,6 +8,7 @@ import {
   useTranslations,
 } from '../../i18n/index.js';
 import { buildWebPageSchema } from '../../lib/seo-schema.js';
+import { formatInfoPageTitle } from '../../lib/site-nav.js';
 
 interface Props {
   lang?: string;
@@ -17,9 +18,11 @@ const { lang = 'en' } = Astro.props;
 const { lang: activeLang, locale, t } = useTranslations(lang);
 const canonicalPath = localizePath('/terms', activeLang);
 const pageUrl = `${SITE_URL}${canonicalPath}`;
+const heading = t('legal.terms.heading');
+const pageTitle = formatInfoPageTitle(heading, activeLang);
 const pageSchema = buildWebPageSchema({
   type: 'WebPage',
-  name: t('meta.termsTitle'),
+  name: pageTitle,
   description: t('meta.termsDescription'),
   url: pageUrl,
   inLanguage: locale.htmlLang,
@@ -30,7 +33,7 @@ const liabilityParts = t('legal.terms.liabilityBody', { contactEmail: SITE_CONTA
 );
 ---
 <BaseLayout
-  title={t('meta.termsTitle')}
+  title={pageTitle}
   description={t('meta.termsDescription')}
   lang={activeLang}
   canonicalPath={canonicalPath}
@@ -40,7 +43,7 @@ const liabilityParts = t('legal.terms.liabilityBody', { contactEmail: SITE_CONTA
   jsonLd={[pageSchema]}
 >
   <div class="hero-block">
-    <h1>{t('legal.terms.heading')}</h1>
+    <h1>{heading}</h1>
   </div>
 
   <div class="legal-workspace">

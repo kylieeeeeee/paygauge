@@ -4,6 +4,7 @@
 
 import { AU_CPI_METADATA } from './cpi-data.js';
 import { CURRENCY_LOCALE, useTranslations } from '../../i18n/index.js';
+import { formatToolPageTitle } from '../site-nav.js';
 
 export function formatAudExact(n, { decimals = 2, showCode = false, prefix } = {}) {
   const sym = prefix ?? (showCode ? 'AU$' : '$');
@@ -87,7 +88,7 @@ export function getInflationPageLabels(lang) {
 
   return {
     ...dict.inflation,
-    pageTitle: dict.meta.inflationTitle,
+    pageTitle: formatToolPageTitle('au', dict.inflation.heading, code),
     sourceLead: isZh
       ? `澳洲統計局（Australian Bureau of Statistics, ABS）6401.0 Consumer Price Index, Australia — All Groups CPI（八大首府加權平均，數列代碼 ${AU_CPI_METADATA.seriesId}）。`
       : `Australian Bureau of Statistics (ABS) 6401.0 Consumer Price Index, Australia — All Groups CPI, Weighted average of eight capital cities (Series ID ${AU_CPI_METADATA.seriesId}).`,

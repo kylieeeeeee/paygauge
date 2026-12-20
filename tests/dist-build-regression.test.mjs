@@ -16,6 +16,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { LOCALES } from '../src/i18n/locales.js';
+import {
+  NO_SPACE_TITLE_LOCALES,
+  getCountryByCode,
+  getCountryNameForLocale,
+} from '../src/lib/site-nav.js';
 
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
 
@@ -36,9 +41,23 @@ function toRelPosix(fullPath) {
   return path.relative(DIST_DIR, fullPath).split(path.sep).join('/');
 }
 
+function decodeHtmlEntities(str) {
+  return String(str || '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&#x27;/g, "'");
+}
+
 function extractTitle(html) {
   const m = html.match(/<title>([^<]*)<\/title>/i);
-  return m ? m[1].trim() : '';
+  return m ? decodeHtmlEntities(m[1]).trim() : '';
+}
+
+function extractH1(html) {
+  const m = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
+  return m ? decodeHtmlEntities(m[1].replace(/<[^>]+>/g, '')).trim() : '';
 }
 
 describe('Build output static HTML regression checks (dist/)', () => {
@@ -94,7 +113,7 @@ describe('Build output static HTML regression checks (dist/)', () => {
     }
   });
 
-  it('verifies all 45 Taiwan HTML pages have unified titles, topbar TWD, zero redundant badges, zero AU gov links, and exact TW gov footer links', () => {
+  it('verifies all 45 Taiwan HTML pages have unified titles, dropdown TWD (no duplicate topbar code), zero redundant badges, zero AU gov links, and exact TW gov footer links', () => {
     const allHtml = walkHtmlFiles(DIST_DIR);
     const twFiles = allHtml.filter((f) => {
       const rel = toRelPosix(f);
@@ -118,7 +137,8 @@ describe('Build output static HTML regression checks (dist/)', () => {
       assert.ok(!html.includes('hero-currency-pill'), `${rel} must not render Hero KPI currency pill`);
       assert.ok(!html.includes('hero-currency-meta'), `${rel} must not render hero-currency-meta`);
       assert.ok(!html.includes('data-ta="stage-badge"'), `${rel} must not render orange budget stage-badge`);
-      assert.ok(html.includes('data-topbar-currency') && html.includes('>TWD<'), `${rel} must display topbar TWD currency badge`);
+      assert.ok(!html.includes('data-topbar-currency'), `${rel} must not render duplicate standalone topbar currency label`);
+      assert.ok(html.includes('class="top-dd-opt-code">TWD<'), `${rel} must keep TWD currency code inside country dropdown`);
 
       // Unified title checks
       assert.ok(title.endsWith(' | PayGauge'), `${rel} title must end with " | PayGauge", got "${title}"`);
@@ -146,7 +166,7 @@ describe('Build output static HTML regression checks (dist/)', () => {
     }
   });
 
-  it('verifies all 45 Australia HTML pages have unified titles, topbar AUD, zero redundant pills, and brand logo links to global root', () => {
+  it('verifies all 45 Australia HTML pages have unified titles, dropdown AUD (no duplicate topbar code), zero redundant pills, and brand logo links to global root', () => {
     const allHtml = walkHtmlFiles(DIST_DIR);
     const auFiles = allHtml.filter((f) => {
       const rel = toRelPosix(f);
@@ -165,7 +185,8 @@ describe('Build output static HTML regression checks (dist/)', () => {
       assert.ok(!html.includes('>undefined<'), `${rel} contains >undefined<`);
       assert.ok(!html.includes('hero-currency-pill'), `${rel} must not render Hero KPI currency pill`);
       assert.ok(!html.includes('hero-currency-meta'), `${rel} must not render hero-currency-meta`);
-      assert.ok(html.includes('data-topbar-currency') && html.includes('>AUD<'), `${rel} must display topbar AUD currency badge`);
+      assert.ok(!html.includes('data-topbar-currency'), `${rel} must not render duplicate standalone topbar currency label`);
+      assert.ok(html.includes('class="top-dd-opt-code">AUD<'), `${rel} must keep AUD currency code inside country dropdown`);
       assert.ok(title.endsWith(' | PayGauge'), `${rel} title must end with " | PayGauge", got "${title}"`);
       assert.ok(!title.includes('undefined'), `${rel} title contains undefined: "${title}"`);
       assert.ok(!title.includes('PayGauge | PayGauge'), `${rel} title duplicates PayGauge: "${title}"`);
@@ -192,5 +213,70 @@ describe('Build output static HTML regression checks (dist/)', () => {
         `${rel} still contains residual "澳洲" in Simplified Chinese HTML`
       );
     }
+  });
+
+  it('verifies all 90 tool main pages (2 countries x 5 modules x 9 locales) have <title> strictly equal to "{country}(space?){rendered <h1>} | PayGauge"', () => {
+    const toolModules = ['', 'tax-rates/', 'inflation/', 'tax-allocation/', 'income-percentile/'];
+    let checked = 0;
+
+    for (const loc of LOCALES) {
+      const prefix = loc.slug ? `${loc.slug}/` : '';
+      const sep = NO_SPACE_TITLE_LOCALES.has(loc.code) ? '' : ' ';
+
+      for (const countryCode of ['au', 'tw']) {
+        const countryName = getCountryNameForLocale(getCountryByCode(countryCode), loc.code);
+
+        for (const mod of toolModules) {
+          const rel = `${prefix}${countryCode}/${mod}index.html`;
+          const full = path.join(DIST_DIR, rel);
+          assert.ok(fs.existsSync(full), `Missing expected tool page: dist/${rel}`);
+
+          const html = fs.readFileSync(full, 'utf8');
+          const title = extractTitle(html);
+          const h1 = extractH1(html);
+
+          assert.ok(h1.length > 0, `${rel} must render a non-empty <h1>`);
+          const expectedTitle = `${countryName}${sep}${h1} | PayGauge`;
+          assert.equal(
+            title,
+            expectedTitle,
+            `${rel} <title> must strictly match rendered <h1>: expected "${expectedTitle}", got "${title}"`
+          );
+          checked++;
+        }
+      }
+    }
+
+    assert.equal(checked, 90, `Expected to verify 90 tool main pages, verified ${checked}`);
+  });
+
+  it('verifies all 4 global info pages (/about, /privacy, /terms, /mcp) across 9 locales have <title> strictly equal to "{rendered <h1>} | PayGauge"', () => {
+    const infoSlugs = ['about', 'privacy', 'terms', 'mcp'];
+    let checked = 0;
+
+    for (const loc of LOCALES) {
+      const prefix = loc.slug ? `${loc.slug}/` : '';
+
+      for (const slug of infoSlugs) {
+        const rel = `${prefix}${slug}/index.html`;
+        const full = path.join(DIST_DIR, rel);
+        assert.ok(fs.existsSync(full), `Missing expected info page: dist/${rel}`);
+
+        const html = fs.readFileSync(full, 'utf8');
+        const title = extractTitle(html);
+        const h1 = extractH1(html);
+
+        assert.ok(h1.length > 0, `${rel} must render a non-empty <h1>`);
+        const expectedTitle = `${h1} | PayGauge`;
+        assert.equal(
+          title,
+          expectedTitle,
+          `${rel} <title> must strictly match rendered <h1>: expected "${expectedTitle}", got "${title}"`
+        );
+        checked++;
+      }
+    }
+
+    assert.equal(checked, 36, `Expected to verify 36 info pages, verified ${checked}`);
   });
 });

@@ -2,6 +2,7 @@
 // Adapter backed by src/i18n/ dictionaries + locked en-AU currency formatting.
 
 import { CURRENCY_LOCALE, useTranslations } from '../../i18n/index.js';
+import { formatToolPageTitle } from '../site-nav.js';
 
 export const DEFAULT_INCOME_PERCENTILE_SALARY = 80000;
 
@@ -9,7 +10,7 @@ export function getIncomePercentileLabels(lang = 'en') {
   const { dict } = useTranslations(lang);
   return {
     ...dict.incomePercentile,
-    pageTitle: dict.meta.incomePercentileTitle,
+    pageTitle: formatToolPageTitle('au', dict.incomePercentile.heading, lang),
     metaDescription: dict.meta.incomePercentileDescription,
   };
 }

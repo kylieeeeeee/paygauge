@@ -137,31 +137,41 @@ function buildTwDistributionGeometry({
 }
 
 /** Full-width SVG chart geometry for /tw/income-percentile. */
-export function buildTwIncomeDistributionChartGeometry(annualSalary, basis = 'all') {
+export function buildTwIncomeDistributionChartGeometry(
+  annualSalary,
+  basis = 'all',
+  { compact = false } = {}
+) {
   return buildTwDistributionGeometry({
     annualSalary,
     basis,
-    vbW: 680,
-    vbH: 224,
-    padL: 16,
-    padR: 18,
+    vbW: compact ? 340 : 680,
+    vbH: compact ? 196 : 224,
+    padL: compact ? 12 : 16,
+    padR: compact ? 14 : 18,
     padT: 26,
     padB: 28,
-    xTickValues: [0, 500000, 1000000, 1500000, 2000000, 2500000, 3000000],
+    xTickValues: compact
+      ? [0, 1000000, 2000000, 3000000]
+      : [0, 500000, 1000000, 1500000, 2000000, 2500000, 3000000],
   });
 }
 
 /** Compact SVG preview chart geometry for /tw homepage Bento TwIncomePercentilePreviewCard. */
-export function buildTwIncomePreviewChartGeometry(annualSalary, basis = 'all') {
+export function buildTwIncomePreviewChartGeometry(
+  annualSalary,
+  basis = 'all',
+  { compact = false } = {}
+) {
   return buildTwDistributionGeometry({
     annualSalary,
     basis,
-    vbW: 360,
-    vbH: 136,
-    padL: 12,
-    padR: 12,
-    padT: 16,
-    padB: 22,
-    xTickValues: [0, 600000, 1200000, 2000000, 3000000],
+    vbW: compact ? 320 : 360,
+    vbH: compact ? 164 : 136,
+    padL: compact ? 10 : 12,
+    padR: compact ? 10 : 12,
+    padT: compact ? 18 : 16,
+    padB: compact ? 24 : 22,
+    xTickValues: compact ? [0, 1000000, 2000000, 3000000] : [0, 600000, 1200000, 2000000, 3000000],
   });
 }

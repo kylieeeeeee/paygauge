@@ -4,6 +4,10 @@
 // animated custom Popover dropdowns, pure SVG chart rendering, and live 9-locale switching.
 
 import { TW_CPI_METADATA, TW_CPI_MONTHLY } from '../tw/tw-cpi.js';
+import {
+  bindResponsiveChartRedraw,
+  isCompactChartViewport,
+} from '../charts/responsive-chart-observer.js';
 import { normalizeLocale } from '../../i18n/index.js';
 import {
   attachCurrencyInputFormatting,
@@ -504,10 +508,12 @@ function initTwInflationTool(root) {
     const fromSpec = buildPeriodSpec(ddFromYear.getValue() || '2021', ddFromMonth.getValue() || '11');
     const toSpec = buildPeriodSpec(ddToYear.getValue() || '2026', ddToMonth.getValue() || '11');
 
+    const compact = isCompactChartViewport();
     const chart = buildTwPurchasingPowerChartGeometry({
       amount,
       fromPeriod: fromSpec,
       toPeriod: toSpec,
+      compact,
     });
     lastPowerChart = chart;
     const r = chart.result;
@@ -542,11 +548,13 @@ function initTwInflationTool(root) {
     const pastSpec = buildPeriodSpec(ddPastYear.getValue() || '2021', ddPastMonth.getValue() || '11');
     const currSpec = buildPeriodSpec(ddCurrYear.getValue() || '2026', ddCurrMonth.getValue() || '11');
 
+    const compact = isCompactChartViewport();
     const chart = buildTwRealWageChartGeometry({
       pastSalary,
       currentSalary,
       pastPeriod: pastSpec,
       currentPeriod: currSpec,
+      compact,
     });
     const r = chart.result;
 
@@ -749,6 +757,11 @@ function initTwInflationTool(root) {
   applyUrlParams();
   updatePurchasingPower();
   updateRealWage();
+
+  bindResponsiveChartRedraw([ppSvg?.parentElement || ppSvg, rwSvg?.parentElement || rwSvg], () => {
+    updatePurchasingPower();
+    updateRealWage();
+  });
   if (
     root.getAttribute('data-inflation-hydrating') === '1' ||
     document.documentElement.getAttribute('data-inflation-hydrating') === '1'

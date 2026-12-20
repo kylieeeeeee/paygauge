@@ -8,6 +8,10 @@ import {
   TW_MILESTONE_PERCENTILES,
   getTwIncomeForPercentile,
 } from '../tw/tw-income-percentile.js';
+import {
+  bindResponsiveChartRedraw,
+  isCompactChartViewport,
+} from '../charts/responsive-chart-observer.js';
 import { normalizeLocale } from '../../i18n/index.js';
 import {
   attachCurrencyInputFormatting,
@@ -169,7 +173,8 @@ function initTwIncomePercentileTool(root) {
     const labels = getTwIncomePercentileLabels(lang);
     const annualSalary = Math.max(0, parseFormattedNumber(salaryInput?.value));
 
-    const chart = buildTwIncomeDistributionChartGeometry(annualSalary, basis);
+    const compact = isCompactChartViewport();
+    const chart = buildTwIncomeDistributionChartGeometry(annualSalary, basis, { compact });
     const res = chart.result;
 
     setOut(
@@ -291,6 +296,8 @@ function initTwIncomePercentileTool(root) {
 
   applyUrlParams();
   updateAll();
+
+  bindResponsiveChartRedraw(chartSvg?.parentElement || chartSvg, () => updateAll());
 }
 
 export function initTwIncomePercentileExplorers() {

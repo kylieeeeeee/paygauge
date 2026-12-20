@@ -31,6 +31,7 @@ import { createInflationPreviewCardController } from './inflation-preview-card.j
 import { createTaxAllocationPreviewCardController } from './tax-allocation-preview-card.js';
 import { createIncomePercentilePreviewCardController } from './income-percentile-preview-card.js';
 import { createTaxCliffRadarController } from './tax-cliff-radar-card.js';
+import { bindResponsiveChartRedraw } from '../charts/responsive-chart-observer.js';
 
 function initSingleCalculator(root) {
   if (root.dataset.calcInitialized === 'true') return;
@@ -66,6 +67,12 @@ function initSingleCalculator(root) {
   const elMedExempt = root.querySelector('[data-el="medicareExempt"]');
 
   // Advanced Settings elements
+  const elControlsCard = root.querySelector('[data-el="controls-card"]');
+  const elMobileAdvToggle = root.querySelector('[data-el="mobile-adv-toggle"]');
+  const elMobileAdvBadge = root.querySelector('[data-el="mobile-adv-badge"]');
+  const elStickyBar = root.querySelector('[data-el="mobile-sticky-bar"]');
+  const elStickyJump = root.querySelector('[data-el="sticky-jump"]');
+  const elHeroCard = root.querySelector('.hero-card');
   const elAdvDetails = root.querySelector('[data-el="adv-details"]');
   const elAdvToggle = root.querySelector('[data-el="adv-toggle"]');
   const elAdvPanel = root.querySelector('[data-el="adv-panel"]');
@@ -192,6 +199,18 @@ function initSingleCalculator(root) {
       const key = el.getAttribute('data-i18n');
       if (key && labels[key] !== undefined) {
         el.textContent = labels[key];
+      }
+    });
+
+    root.querySelectorAll('[data-i18n-res]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-res');
+      const txt = key ? labels[key] : '';
+      if (!txt) return;
+      const m = String(txt).match(/^(.*?)\s*([（(][^）)]+[）)]|\b417\/462\b)\s*$/);
+      if (m) {
+        el.innerHTML = `<span class="res-main">${m[1]}</span><span class="res-sub"> ${m[2]}</span>`;
+      } else {
+        el.innerHTML = `<span class="res-main">${txt}</span>`;
       }
     });
 
@@ -356,18 +375,32 @@ function initSingleCalculator(root) {
     }
 
     // Count active non-default advanced settings for subtle badge on collapsed summary
+    let advActiveCount = 0;
+    if (res.applicable.hecsHelp && calcInput.hasHelpDebt) advActiveCount++;
+    if (res.applicable.mls && !calcInput.hasPrivateHospitalCover) advActiveCount++;
+    if (res.annual.salarySacrifice > 0 || maximiseConcessionalSuper) advActiveCount++;
+    if (res.flags.noSuperGuarantee || res.flags.customSuperRateApplied) advActiveCount++;
+    if (res.annual.deductions > 0) advActiveCount++;
+
     if (elAdvActiveBadge) {
-      let activeCount = 0;
-      if (res.applicable.hecsHelp && calcInput.hasHelpDebt) activeCount++;
-      if (res.applicable.mls && !calcInput.hasPrivateHospitalCover) activeCount++;
-      if (res.annual.salarySacrifice > 0 || maximiseConcessionalSuper) activeCount++;
-      if (res.flags.noSuperGuarantee || res.flags.customSuperRateApplied) activeCount++;
-      if (res.annual.deductions > 0) activeCount++;
-      if (activeCount > 0) {
-        elAdvActiveBadge.textContent = String(activeCount);
+      if (advActiveCount > 0) {
+        elAdvActiveBadge.textContent = String(advActiveCount);
         elAdvActiveBadge.style.display = '';
       } else {
         elAdvActiveBadge.style.display = 'none';
+      }
+    }
+
+    if (elMobileAdvBadge) {
+      let mobileCount = advActiveCount;
+      if (calcInput.includesSuper) mobileCount++;
+      if (res.applicable.medicareExemptionToggle && calcInput.medicareExempt) mobileCount++;
+      if (mode === 'hourly' && calcInput.casual) mobileCount++;
+      if (mobileCount > 0) {
+        elMobileAdvBadge.textContent = String(mobileCount);
+        elMobileAdvBadge.style.display = '';
+      } else {
+        elMobileAdvBadge.style.display = 'none';
       }
     }
 
@@ -408,6 +441,9 @@ function initSingleCalculator(root) {
 
     // Layer 1: Hero & Split bar
     setOut('hero-net', formatAud(res.annual.netPay));
+    setOut('sticky-net-yr', formatAud(res.annual.netPay));
+    const stickyPerMonth = useTranslations(currentLang).t('calculator.stickyPerMonth');
+    setOut('sticky-net-mo', `(${formatAud(res.monthly.netPay)} ${stickyPerMonth})`);
     setOut('hero-fn', formatAud(res.fortnightly.netPay));
     setOut('hero-wk', formatAud(res.weekly.netPay));
     setOut('eff-rate', res.effectiveTaxRate + '%');
@@ -706,15 +742,127 @@ function initSingleCalculator(root) {
 
   if (elAdvToggle && elAdvDetails) {
     const elBento = root.querySelector('.calc-bento');
-    elAdvToggle.addEventListener('click', () => {
-      const nextOpen = !elAdvDetails.classList.contains('is-open');
+    const setAdvOpen = (nextOpen) => {
       elAdvDetails.classList.toggle('is-open', nextOpen);
+      elControlsCard?.classList.toggle('is-mobile-adv-open', nextOpen);
       elBento?.classList.toggle('is-adv-open', nextOpen);
       elAdvToggle.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+      elMobileAdvToggle?.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
       if (elAdvPanel) {
         elAdvPanel.setAttribute('aria-hidden', nextOpen ? 'false' : 'true');
       }
+    };
+    elAdvToggle.addEventListener('click', () => {
+      setAdvOpen(!elAdvDetails.classList.contains('is-open'));
     });
+    elMobileAdvToggle?.addEventListener('click', () => {
+      setAdvOpen(!elAdvDetails.classList.contains('is-open'));
+    });
+  }
+
+  // Mobile-only Sticky Live Result Bar (< 768px): show ONLY when scrolled past page h1
+  // (or actively editing a control input) AND the main hero result card is still below the viewport
+  if (elStickyBar && elHeroCard) {
+    elStickyJump?.addEventListener('click', () => {
+      elHeroCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    const stickyMq = window.matchMedia('(max-width: 767px)');
+    const elHeading = document.querySelector('main h1');
+    let heroObserver = null;
+    let isEditingInput = false;
+    let rafId = 0;
+
+    const evaluateSticky = () => {
+      if (!stickyMq.matches) {
+        elStickyBar.classList.remove('is-visible');
+        return;
+      }
+      const topbarH =
+        parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topbar-h')) || 50;
+      const pastHeading = elHeading
+        ? elHeading.getBoundingClientRect().bottom <= topbarH + 4
+        : window.scrollY > 48;
+      const heroRect = elHeroCard.getBoundingClientRect();
+      const viewportH = window.innerHeight || document.documentElement.clientHeight;
+      const heroBelow = heroRect.top >= viewportH - 24;
+      const shouldShow = (pastHeading || isEditingInput) && heroBelow;
+      elStickyBar.classList.toggle('is-visible', shouldShow);
+    };
+
+    const scheduleEvaluate = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        evaluateSticky();
+      });
+    };
+
+    const onFocusIn = (e) => {
+      if (e.target && e.target.matches && e.target.matches('input, select, textarea')) {
+        isEditingInput = true;
+        evaluateSticky();
+      }
+    };
+
+    const onFocusOut = () => {
+      window.requestAnimationFrame(() => {
+        const active = document.activeElement;
+        isEditingInput = Boolean(
+          elControlsCard &&
+            active &&
+            elControlsCard.contains(active) &&
+            active.matches &&
+            active.matches('input, select, textarea')
+        );
+        evaluateSticky();
+      });
+    };
+
+    const setupStickyObserver = () => {
+      if (heroObserver) {
+        heroObserver.disconnect();
+        heroObserver = null;
+      }
+      if (!stickyMq.matches) {
+        elStickyBar.classList.remove('is-visible');
+        return;
+      }
+      heroObserver = new IntersectionObserver(
+        () => {
+          evaluateSticky();
+        },
+        { threshold: [0, 0.05] }
+      );
+      heroObserver.observe(elHeroCard);
+      evaluateSticky();
+    };
+
+    setupStickyObserver();
+    window.addEventListener('scroll', scheduleEvaluate, { passive: true });
+    window.addEventListener('resize', scheduleEvaluate, { passive: true });
+    elControlsCard?.addEventListener('focusin', onFocusIn);
+    elControlsCard?.addEventListener('focusout', onFocusOut);
+    stickyMq.addEventListener('change', setupStickyObserver);
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        if (heroObserver) {
+          heroObserver.disconnect();
+          heroObserver = null;
+        }
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        window.removeEventListener('scroll', scheduleEvaluate);
+        window.removeEventListener('resize', scheduleEvaluate);
+        elControlsCard?.removeEventListener('focusin', onFocusIn);
+        elControlsCard?.removeEventListener('focusout', onFocusOut);
+        stickyMq.removeEventListener('change', setupStickyObserver);
+      },
+      { once: true }
+    );
   }
 
   if (elStdDeductionBtn && elDeductions) {
@@ -807,6 +955,16 @@ function initSingleCalculator(root) {
   applyUrlParams();
   renderRecent();
   update();
+
+  bindResponsiveChartRedraw(
+    [
+      root.querySelector('[data-tax-card]'),
+      root.querySelector('[data-inflation-card]'),
+      root.querySelector('[data-tax-alloc-card]'),
+      root.querySelector('[data-income-pct-card]'),
+    ],
+    () => update()
+  );
 }
 
 export function initSalaryCalculators() {

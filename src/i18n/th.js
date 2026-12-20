@@ -8,49 +8,35 @@ export const th = Object.freeze({
   brand: 'PayGauge',
 
   meta: Object.freeze({
-    homeTitle: 'ออสเตรเลียคำนวณเงินเดือนสุทธิ | PayGauge',
     homeDescription:
       'คำนวณเงินเดือนสุทธิและค่าแรงรายชั่วโมงในออสเตรเลียตามอัตราภาษี ATO 2026–27 (ขั้นภาษี 15%, กองทุนเกษียณ 12% Super), ค่าชดเชย Casual 25% และวีซ่า Working Holiday (417/462)',
     salaryLongTailTitle: 'ออสเตรเลียเงินเดือน${amount}หลังหักภาษี | PayGauge',
     salaryLongTailDescription:
       'เงินเดือนปีละ ${amount} AUD ในออสเตรเลีย รับสุทธิประมาณ {netAnnual} ต่อปี ({netFortnightly} ต่อ 2 สัปดาห์)',
-    inflationTitle: 'ออสเตรเลียคำนวณเงินเฟ้อและค่าจ้างที่แท้จริง | PayGauge',
     inflationDescription:
       'เปรียบเทียบอำนาจซื้อข้ามทศวรรษด้วยดัชนี All Groups CPI ทางการจาก ABS (1948–2026) และตรวจว่าเงินเดือนในออสเตรเลียโตทันเงินเฟ้อหรือไม่',
-    taxRatesTitle: 'ออสเตรเลียอัตราภาษีและขั้นภาษี | PayGauge',
     taxRatesDescription:
       'ตารางอัตราภาษีเงินได้บุคคลธรรมดาทางการของ ATO (2020–21 ถึง 2026–27) สำหรับผู้มีถิ่นที่อยู่ทางภาษี, วีซ่า Working Holiday (417/462) และผู้ไม่มีถิ่นที่อยู่ พร้อมเปรียบเทียบปฏิรูปภาษี (Stage 3), ภาษีประกันสุขภาพ (Medicare Levy), MLS, LITO, กองทุนเกษียณ (Super) และเกณฑ์ HECS-HELP',
-    taxAllocationTitle: 'ออสเตรเลียภาษีของคุณถูกใช้ไปที่ไหน | PayGauge',
     taxAllocationDescription:
       'ดูสัดส่วนภาษีเงินได้บุคคลธรรมดาในออสเตรเลียที่ถูกจัดสรรไปยัง 14 หมวดรายจ่ายของรัฐบาลกลางตามข้อมูลทางการ FY 2026–27 Budget Paper No. 1 Statement 6',
-    incomePercentileTitle: 'ออสเตรเลียเปอร์เซ็นไทล์รายได้ | PayGauge',
     incomePercentileDescription:
       'ตรวจสอบอันดับเปอร์เซ็นไทล์รายได้ของคุณในกลุ่มลูกจ้างออสเตรเลีย (ทั้งหมดหรือเต็มเวลา) จากข้อมูลทางการ ABS 6337.0 สิงหาคม 2025 พร้อมค่ามัธยฐาน ค่าเฉลี่ย และเกณฑ์ P10–P99',
-    privacyTitle: 'นโยบายความเป็นส่วนตัว | PayGauge',
     privacyDescription:
       'นโยบายความเป็นส่วนตัวของ PayGauge: การคำนวณบนเว็บทำงานในเบราว์เซอร์โดยไม่มีฐานข้อมูลเงินเดือน ชี้แจงพารามิเตอร์ URL และ /api/mcp แบบไร้สถานะ localStorage/sessionStorage และตัวเลือกปิดโฆษณา',
-    termsTitle: 'ข้อกำหนดการใช้งานและข้อจำกัดความรับผิดชอบ | PayGauge',
     termsDescription:
       'ข้อกำหนดการใช้งานของ PayGauge: แหล่งข้อมูลสาธารณะทางการของแต่ละประเทศ ข้อสงวนสิทธิ์ไม่ใช่คำแนะนำทางภาษีหรือการเงิน ความคลาดเคลื่อนเชิงสถิติ และทรัพย์สินทางปัญญา',
-    aboutTitle: 'เกี่ยวกับ PayGauge และติดต่อเรา | PayGauge',
     aboutDescription:
       'รู้จัก PayGauge เครื่องมือคำนวณเงินเดือน ภาษี เงินเฟ้อ และอันดับรายได้ที่ฟรี ไม่ต้องสมัครสมาชิก เน้นความเป็นส่วนตัว และอ้างอิงข้อมูลสาธารณะทางการของแต่ละประเทศ',
-    mcpTitle: 'MCP Server | PayGauge',
     mcpDescription:
       'เชื่อม Claude, ChatGPT หรือ Cursor กับเครื่องคำนวณภาษี เงินเฟ้อ งบประมาณ และอันดับรายได้ออสเตรเลียของ PayGauge ผ่าน MCP',
-    twSalaryTitle: 'ไต้หวันคำนวณเงินเดือนสุทธิ | PayGauge',
     twSalaryDescription:
       'คำนวณเงินเดือนสุทธิในไต้หวันตามตารางทางการของประกันภัยแรงงาน ระบบประกันสุขภาพ (NHI และเงินสมทบค่าประกันสุขภาพเพิ่มเติม 2.11%) กองทุนบำเหน็จบำนาญแรงงาน (6%) และภาษีเงินได้บุคคลธรรมดาหรือหักภาษี ณ ที่จ่ายไม่ถึง 183 วัน',
-    twTaxRatesTitle: 'ไต้หวันอัตราภาษีและขั้นภาษี | PayGauge',
     twTaxRatesDescription:
       'ตารางขั้นอัตราภาษีเงินได้บุคคลธรรมดาไต้หวัน (5%–40%), ค่าลดหย่อนส่วนตัวและมาตรฐาน, เกณฑ์หักภาษี ณ ที่จ่าย 6%/18% ไม่ถึง 183 วัน, ประกันภัยแรงงาน, ระบบประกันสุขภาพ (NHI) และกองทุนบำเหน็จบำนาญแรงงาน (6%)',
-    twInflationTitle: 'ไต้หวันคำนวณเงินเฟ้อและค่าจ้างที่แท้จริง | PayGauge',
     twInflationDescription:
       'เทียบกำลังซื้อช่วงปี 1981–2026 ด้วยดัชนีราคาผู้บริโภค (CPI) ทางการจาก DGBAS และตรวจสอบว่าค่าจ้างของคุณเติบโตชนะเงินเฟ้อหรือไม่',
-    twTaxAllocationTitle: 'ไต้หวันภาษีของคุณถูกใช้ไปที่ไหน | PayGauge',
     twTaxAllocationDescription:
       'ดูว่าภาษีเงินได้บุคคลธรรมดาของคุณในไต้หวันถูกจัดสรรไปยังรายจ่ายประจำปีทั้ง 9 ด้านของงบประมาณแผ่นดินรัฐบาลกลางอย่างไร (ข้อมูลทางการ DGBAS ปี 2001–2027)',
-    twIncomePercentileTitle: 'ไต้หวันเปอร์เซ็นไทล์รายได้ | PayGauge',
     twIncomePercentileDescription:
       'ตรวจสอบอันดับรายได้รวมต่อปีของคุณในกลุ่มลูกจ้างไต้หวัน (ทั้งหมดหรือเต็มเวลาสัญชาติไต้หวัน) เทียบค่ามัธยฐาน ค่าเฉลี่ย และเกณฑ์ P10–P99 จากข้อมูลทางการ DGBAS ปี 2025',
   }),
@@ -59,6 +45,7 @@ export const th = Object.freeze({
     countryAu: 'ออสเตรเลีย',
     countryTw: 'ไต้หวัน',
     toggleSidebar: 'เปิด/ปิดแถบเมนูด้านข้าง',
+    goBack: 'ย้อนกลับ',
     selectCountry: 'เลือกประเทศหรือภูมิภาค',
     selectLanguage: 'เปลี่ยนภาษา',
     toolsNav: 'เมนูเครื่องมือ',
@@ -115,6 +102,10 @@ export const th = Object.freeze({
     eyebrow: 'ปีภาษีออสเตรเลีย {fyDisplay}',
     heading: 'ภาพรวมเงินเดือน',
     sub: 'อัตราภาษี ATO {fyDisplay}, ขั้นแรก {firstBracketPct}%, กองทุน Super {statutorySuperPct}%',
+    stickyTakeHome: 'รับสุทธิ',
+    stickyPerYear: '/ ปี',
+    stickyPerMonth: '/ เดือน',
+    stickyViewBreakdown: 'ดูรายละเอียด ↓',
     taxYear: 'ปีงบประมาณ',
     annualBtn: 'รายปี',
     hourlyBtn: 'รายชั่วโมง',

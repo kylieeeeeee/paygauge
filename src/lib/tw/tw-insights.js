@@ -478,19 +478,20 @@ export function buildTwPreviewTaxStepChartGeometry(
   annualGross,
   year = DEFAULT_TW_TAX_YEAR,
   residency = 'resident',
-  extraDeductions = 0
+  extraDeductions = 0,
+  { compact = false } = {}
 ) {
   const info = getTwMarginalBracketInfo(annualGross, year, residency, extraDeductions);
   const { brackets, currentIndex, current } = info;
   const income = info.annualGross;
   const resType = normalizeTwResidency(residency);
 
-  const vbW = 460;
-  const vbH = 148;
-  const padL = 34;
-  const padR = 14;
-  const padT = 18;
-  const padB = 24;
+  const vbW = compact ? 330 : 460;
+  const vbH = compact ? 174 : 148;
+  const padL = compact ? 34 : 34;
+  const padR = compact ? 12 : 14;
+  const padT = compact ? 20 : 18;
+  const padB = compact ? 26 : 24;
   const plotW = vbW - padL - padR;
   const plotH = vbH - padT - padB;
 
@@ -611,6 +612,7 @@ export function buildTwTaxRatesStepChartGeometry({
   year = DEFAULT_TW_TAX_YEAR,
   residency = 'resident',
   xMaxOverride = null,
+  compact = false,
 } = {}) {
   const snapshot = getTwTaxRatesSnapshot({ salary, year, residency });
   const { bracketInfo, effectiveIncomeTaxRate } = snapshot;
@@ -618,12 +620,12 @@ export function buildTwTaxRatesStepChartGeometry({
   const income = snapshot.salary;
   const resType = snapshot.residency;
 
-  const vbW = 640;
-  const vbH = 228;
-  const padL = 42;
-  const padR = 18;
-  const padT = 26;
-  const padB = 30;
+  const vbW = compact ? 340 : 640;
+  const vbH = compact ? 196 : 228;
+  const padL = compact ? 36 : 42;
+  const padR = compact ? 12 : 18;
+  const padT = compact ? 24 : 26;
+  const padB = compact ? 28 : 30;
   const plotW = vbW - padL - padR;
   const plotH = vbH - padT - padB;
 

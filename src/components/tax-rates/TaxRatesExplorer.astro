@@ -38,6 +38,14 @@ const {
 } = Astro.props;
 
 const labels = getTaxRatesLabels(lang);
+function splitResLabel(text: string) {
+  const m = String(text || '').match(/^(.*?)\s*([（(][^）)]+[）)]|\b417\/462\b)\s*$/);
+  if (!m) return { main: text, sub: '' };
+  return { main: m[1], sub: m[2] };
+}
+const resResidentParts = splitResLabel(labels.optResident);
+const resWhmParts = splitResLabel(labels.optWhm);
+const resNonResParts = splitResLabel(labels.optNonRes);
 const fyOptions = CALCULATOR_FINANCIAL_YEARS.map((fy) => ({
   value: fy,
   label: formatFyDisplay(fy),
@@ -70,44 +78,45 @@ const initBackHref = localizePath('/au', lang, {
   data-financial-year={initSnapshot.financialYear}
   data-residency={initSnapshot.residency}
 >
-  <!-- Top Residency Capsule Segmented Tabs -->
+  <!-- Top Residency Capsule Segmented Tabs (unified .pg-seg-tabs) -->
   <div
-    class="tr-res-tabs"
+    class="pg-seg-tabs tr-res-tabs"
+    style="--seg-cols: 3;"
     role="tablist"
     aria-label={labels.residencyLabel}
     data-tr-res-tabs
     data-active-index={initSnapshot.residency === 'whm' ? '1' : initSnapshot.residency === 'non_resident' ? '2' : '0'}
   >
-    <span class="tr-res-thumb" aria-hidden="true"></span>
+    <span class="pg-seg-thumb tr-res-thumb" aria-hidden="true"></span>
     <button
       type="button"
       role="tab"
-      class={initSnapshot.residency === 'resident' ? 'tr-res-btn active' : 'tr-res-btn'}
+      class={initSnapshot.residency === 'resident' ? 'pg-seg-btn tr-res-btn active' : 'pg-seg-btn tr-res-btn'}
       data-tr-res="resident"
       aria-selected={initSnapshot.residency === 'resident' ? 'true' : 'false'}
-      data-tr-i18n="optResident"
+      data-tr-i18n-res="optResident"
     >
-      {labels.optResident}
+      <span class="res-main">{resResidentParts.main}</span>{resResidentParts.sub && <span class="res-sub"> {resResidentParts.sub}</span>}
     </button>
     <button
       type="button"
       role="tab"
-      class={initSnapshot.residency === 'whm' ? 'tr-res-btn active' : 'tr-res-btn'}
+      class={initSnapshot.residency === 'whm' ? 'pg-seg-btn tr-res-btn active' : 'pg-seg-btn tr-res-btn'}
       data-tr-res="whm"
       aria-selected={initSnapshot.residency === 'whm' ? 'true' : 'false'}
-      data-tr-i18n="optWhm"
+      data-tr-i18n-res="optWhm"
     >
-      {labels.optWhm}
+      <span class="res-main">{resWhmParts.main}</span>{resWhmParts.sub && <span class="res-sub"> {resWhmParts.sub}</span>}
     </button>
     <button
       type="button"
       role="tab"
-      class={initSnapshot.residency === 'non_resident' ? 'tr-res-btn active' : 'tr-res-btn'}
+      class={initSnapshot.residency === 'non_resident' ? 'pg-seg-btn tr-res-btn active' : 'pg-seg-btn tr-res-btn'}
       data-tr-res="non_resident"
       aria-selected={initSnapshot.residency === 'non_resident' ? 'true' : 'false'}
-      data-tr-i18n="optNonRes"
+      data-tr-i18n-res="optNonRes"
     >
-      {labels.optNonRes}
+      <span class="res-main">{resNonResParts.main}</span>{resNonResParts.sub && <span class="res-sub"> {resNonResParts.sub}</span>}
     </button>
   </div>
 
@@ -206,74 +215,6 @@ const initBackHref = localizePath('/au', lang, {
     display: flex;
     flex-direction: column;
     gap: 14px;
-  }
-
-  /* 3-way Capsule Segmented Tabs matching PayGauge design system */
-  .tr-res-tabs {
-    position: relative;
-    display: inline-grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    background: var(--surface-2);
-    padding: 4px;
-    border-radius: 999px;
-    align-self: flex-start;
-    max-width: 100%;
-  }
-
-  .tr-res-thumb {
-    position: absolute;
-    top: 4px;
-    bottom: 4px;
-    left: 4px;
-    width: calc((100% - 8px) / 3);
-    border-radius: 999px;
-    background: var(--pill-active-bg);
-    pointer-events: none;
-    z-index: 0;
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .tr-res-tabs[data-active-index='1'] .tr-res-thumb {
-    transform: translateX(100%);
-  }
-
-  .tr-res-tabs[data-active-index='2'] .tr-res-thumb {
-    transform: translateX(200%);
-  }
-
-  .tr-res-btn {
-    position: relative;
-    z-index: 1;
-    border: none;
-    background: transparent;
-    color: var(--text-2);
-    font-family: inherit;
-    letter-spacing: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    padding: 9px 16px;
-    border-radius: 999px;
-    cursor: pointer;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    min-width: 0;
-    text-align: center;
-    transition: color 0.18s ease;
-  }
-
-  .tr-res-btn:hover:not(.active) {
-    color: var(--text);
-  }
-
-  .tr-res-btn.active {
-    color: var(--pill-active-text);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .tr-res-thumb {
-      transition: none;
-    }
   }
 
   /* Primary 2-column Bento grid */
@@ -406,14 +347,16 @@ const initBackHref = localizePath('/au', lang, {
   }
 
   .hero-figure {
-    font-family: 'Inter', -apple-system, sans-serif;
-    font-size: clamp(42px, 6vw, 60px);
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    line-height: 1.04;
+    font-family: var(--hero-figure-font);
+    font-size: var(--hero-figure-size);
+    font-weight: var(--hero-figure-weight);
+    letter-spacing: var(--hero-figure-tracking);
+    line-height: var(--hero-figure-leading);
     color: var(--accent);
     font-variant-numeric: tabular-nums;
     margin-bottom: 20px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 
   .mini-metrics {
@@ -452,39 +395,48 @@ const initBackHref = localizePath('/au', lang, {
     color: var(--accent);
   }
 
-  @container (max-width: 430px) {
-    .mini-metrics {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
   @media (max-width: 860px) {
     .tr-bento {
       grid-template-columns: minmax(0, 1fr);
     }
   }
 
-  @media (max-width: 560px) {
+  @media (max-width: 640px) {
     .card,
     .hero-card {
-      padding: 18px 16px;
-    }
-
-    .tr-res-tabs {
-      width: 100%;
-    }
-
-    .tr-res-btn {
-      font-size: 12px;
-      padding: 8px 6px;
+      padding: 16px;
     }
 
     .mini-metrics {
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .mini-box {
+      padding: 10px 8px;
+      gap: 3px;
+    }
+
+    .mini-box span {
+      font-size: 11px;
+      line-height: 1.25;
+    }
+
+    .mini-box strong {
+      font-size: clamp(13px, 3.6vw, 16px);
+      white-space: nowrap;
+    }
+
+    .big-input-wrap {
+      padding: 9px 12px;
     }
 
     .big-input-wrap input {
-      font-size: 26px;
+      font-size: 24px;
+    }
+
+    .quick-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 </style>

@@ -5,6 +5,10 @@
 // updates P10-P99 milestones, and supports live in-place EN/zh-TW switching.
 
 import { MILESTONE_PERCENTILES, getIncomeForPercentile } from '../au/income-percentile.js';
+import {
+  bindResponsiveChartRedraw,
+  isCompactChartViewport,
+} from '../charts/responsive-chart-observer.js';
 import { localizePath, normalizeLocale } from '../../i18n/index.js';
 import { buildIncomeDistributionChartGeometry } from '../au/income-percentile-charts.js';
 import {
@@ -256,7 +260,7 @@ function initSingleExplorer(root) {
 
   function renderChart(chart, { instant = false } = {}) {
     if (!elChartSvg) return;
-    const basisKey = `${basis}:${chart.maxXVal}`;
+    const basisKey = `${basis}:${chart.maxXVal}:${chart.vbW}x${chart.vbH}`;
     const scaffoldChanged = basisKey !== lastChartBasisKey;
 
     if (scaffoldChanged) {
@@ -473,7 +477,8 @@ function initSingleExplorer(root) {
       : DEFAULT_INCOME_PERCENTILE_SALARY;
     const salary = Number.isFinite(rawSalary) ? Math.max(0, rawSalary) : 0;
 
-    const chart = buildIncomeDistributionChartGeometry(salary, basis);
+    const compact = isCompactChartViewport();
+    const chart = buildIncomeDistributionChartGeometry(salary, basis, { compact });
     const res = chart.result;
 
     if (elHeroKicker) {
@@ -587,6 +592,8 @@ function initSingleExplorer(root) {
     setFormattedInputValue(elSalary, DEFAULT_INCOME_PERCENTILE_SALARY);
   }
   update({ instant: true });
+
+  bindResponsiveChartRedraw(elChartSvg?.parentElement || elChartSvg, () => update({ instant: true }));
 }
 
 export function initIncomePercentileExplorers() {

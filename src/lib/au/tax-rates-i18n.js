@@ -4,6 +4,7 @@
 
 import { formatAud, getAuCapabilities } from '../au-tax.js';
 import { normalizeLocale, useTranslations } from '../../i18n/index.js';
+import { formatToolPageTitle } from '../site-nav.js';
 
 export function formatFyDisplay(fy) {
   return String(fy || '').replace('-', '–');
@@ -49,7 +50,7 @@ export function getTaxRatesLabels(lang) {
   const { dict } = useTranslations(lang);
   return {
     ...dict.taxRates,
-    pageTitle: dict.meta.taxRatesTitle,
+    pageTitle: formatToolPageTitle('au', dict.taxRates.heading, lang),
     metaDescription: dict.meta.taxRatesDescription,
   };
 }

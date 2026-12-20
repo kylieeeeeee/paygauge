@@ -6,6 +6,7 @@
 
 import { formatTwd } from '../tw/tw-tax.js';
 import { normalizeLocale, useTranslations } from '../../i18n/index.js';
+import { formatToolPageTitle } from '../site-nav.js';
 
 export const DEFAULT_TW_INCOME_PERCENTILE_SALARY = 720000;
 
@@ -222,9 +223,10 @@ export function getTwIncomePercentileLabels(lang = 'en') {
   const code = normalizeLocale(lang);
   const { dict } = useTranslations(code);
   const ov = TW_IP_OVERRIDES[code] ?? TW_IP_OVERRIDES.en;
+  const heading = ov.heading ?? dict.incomePercentile.heading;
   return {
     ...dict.incomePercentile,
     ...ov,
-    pageTitle: dict.meta.twIncomePercentileTitle,
+    pageTitle: formatToolPageTitle('tw', heading, code),
   };
 }

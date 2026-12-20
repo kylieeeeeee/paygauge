@@ -4,6 +4,7 @@
 
 import { buildFiveYearPreviewChartGeometry } from '../au/inflation-charts.js';
 import { formatInflationPreviewCopy } from '../au/inflation-i18n.js';
+import { isCompactChartViewport } from '../charts/responsive-chart-observer.js';
 import { localizePath } from '../../i18n/index.js';
 
 let gradCounter = 0;
@@ -70,7 +71,8 @@ export function createInflationPreviewCardController(root) {
 
   return {
     update({ lang, annualSalary }) {
-      const chart = buildFiveYearPreviewChartGeometry(annualSalary);
+      const compact = isCompactChartViewport();
+      const chart = buildFiveYearPreviewChartGeometry(annualSalary, { compact });
       const copy = formatInflationPreviewCopy(lang, chart.trend);
 
       if (elBadge) elBadge.textContent = copy.badge;

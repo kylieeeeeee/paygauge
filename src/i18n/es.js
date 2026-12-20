@@ -8,49 +8,35 @@ export const es = Object.freeze({
   brand: 'PayGauge',
 
   meta: Object.freeze({
-    homeTitle: 'Australia Calculadora de Salario Neto | PayGauge',
     homeDescription:
       'Calcula tu sueldo neto en Australia con las tasas ATO 2026–27 (tramo del 15%, pensión 12% Super), pago por hora, recargo casual del 25% y visa Working Holiday (417/462).',
     salaryLongTailTitle: 'Australia Salario Neto de ${amount} | PayGauge',
     salaryLongTailDescription:
       'Con un salario anual de ${amount} AUD en Australia, tu sueldo neto estimado es de {netAnnual} al año ({netFortnightly} quincenales).',
-    inflationTitle: 'Australia Calculadora de Inflación y Salario Real | PayGauge',
     inflationDescription:
       'Convierte el poder adquisitivo en Australia con el IPC oficial del ABS (1948–2026) y comprueba si tu salario superó la inflación.',
-    taxRatesTitle: 'Australia Tasas y Tramos Impositivos | PayGauge',
     taxRatesDescription:
       'Tramos oficiales del impuesto sobre la renta de la ATO (2020–21 a 2026–27) para residentes, Working Holiday (417/462) y no residentes, comparativa de reforma (Stage 3), impuesto de salud (Medicare Levy), MLS, LITO, pensión (Super) y umbrales HECS-HELP.',
-    taxAllocationTitle: 'Australia Destino de tus Impuestos | PayGauge',
     taxAllocationDescription:
       'Descubre cómo se distribuye tu impuesto sobre la renta en Australia entre las 14 partidas del Presupuesto Federal FY 2026–27 (Budget Paper No. 1, Statement 6, Table 6.3).',
-    incomePercentileTitle: 'Australia Calculadora de Percentil de Ingresos | PayGauge',
     incomePercentileDescription:
       'Consulta tu percentil salarial entre los empleados en Australia (todos o tiempo completo) según los datos oficiales ABS 6337.0 de agosto 2025, mediana, promedio y umbrales P10–P99.',
-    privacyTitle: 'Política de Privacidad | PayGauge',
     privacyDescription:
       'Política de privacidad de PayGauge: cálculos web en el navegador sin base de datos de salarios, detalles de parámetros URL y /api/mcp sin estado, localStorage/sessionStorage y exclusión de anuncios.',
-    termsTitle: 'Términos de Uso y Aviso Legal | PayGauge',
     termsDescription:
       'Términos de uso y exención de responsabilidad de PayGauge: fuentes públicas oficiales en cada país, uso meramente informativo, márgenes de estimación y propiedad intelectual.',
-    aboutTitle: 'Acerca de PayGauge y Contacto | PayGauge',
     aboutDescription:
       'Conoce PayGauge: herramientas gratuitas, sin registro y centradas en la privacidad para calcular salario, impuestos, inflación y percentil de ingresos con datos públicos oficiales.',
-    mcpTitle: 'Servidor MCP | PayGauge',
     mcpDescription:
       'Conecta Claude, ChatGPT o Cursor a las calculadoras de PayGauge de impuestos, inflación, presupuesto y percentil de ingresos de Australia vía MCP.',
-    twSalaryTitle: 'Taiwán Calculadora de Salario Neto | PayGauge',
     twSalaryDescription:
       'Calcula tu salario neto en Taiwán con tablas oficiales de Seguro laboral, Seguro Nacional de Salud (NHI, cuota complementaria 2.11%), Pensión laboral (6%) e Impuesto a la renta o retención en la fuente de 183 días.',
-    twTaxRatesTitle: 'Taiwán Tasas y Tramos Impositivos | PayGauge',
     twTaxRatesDescription:
       'Tramos oficiales del Impuesto a la renta en Taiwán (5%–40%), exención personal y deducción estándar, retención del 6%/18% para no residentes (<183 días), Seguro laboral, Seguro Nacional de Salud (NHI) y Pensión laboral (6%).',
-    twInflationTitle: 'Taiwán Calculadora de Inflación y Salario Real | PayGauge',
     twInflationDescription:
       'Convierte el poder adquisitivo entre 1981 y 2026 con datos oficiales del IPC / CPI de la DGBAS y comprueba si tu salario nominal superó la inflación en Taiwán.',
-    twTaxAllocationTitle: 'Taiwán Destino de tus Impuestos | PayGauge',
     twTaxAllocationDescription:
       'Descubre cómo se distribuye tu Impuesto a la renta en Taiwán entre las 9 funciones del Presupuesto General del Gobierno Central (datos oficiales DGBAS 2001–2027).',
-    twIncomePercentileTitle: 'Taiwán Calculadora de Percentil de Ingresos | PayGauge',
     twIncomePercentileDescription:
       'Consulta tu percentil salarial entre los empleados industriales y de servicios en Taiwán (todos o tiempo completo local) según deciles oficiales DGBAS 2025 y umbrales P10–P99.',
   }),
@@ -59,6 +45,7 @@ export const es = Object.freeze({
     countryAu: 'Australia',
     countryTw: 'Taiwán',
     toggleSidebar: 'Mostrar u ocultar menú lateral',
+    goBack: 'Volver',
     selectCountry: 'Seleccionar país o región',
     selectLanguage: 'Cambiar idioma',
     toolsNav: 'Menú de herramientas',
@@ -115,6 +102,10 @@ export const es = Object.freeze({
     eyebrow: 'Año fiscal {fyDisplay} Australia',
     heading: 'Resumen Salarial',
     sub: 'Tasas ATO {fyDisplay}, tramo {firstBracketPct}%, {statutorySuperPct}% Super',
+    stickyTakeHome: 'Neto',
+    stickyPerYear: '/ año',
+    stickyPerMonth: '/ mes',
+    stickyViewBreakdown: 'Detalle ↓',
     taxYear: 'Año fiscal',
     annualBtn: 'Anual',
     hourlyBtn: 'Por hora',

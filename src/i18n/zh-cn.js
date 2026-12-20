@@ -7,49 +7,35 @@ export const zhCn = Object.freeze({
   brand: 'PayGauge',
 
   meta: Object.freeze({
-    homeTitle: '澳大利亚税后薪资试算 | PayGauge',
     homeDescription:
       '基于 ATO 2026–27 官方税率（15% 税阶、12% 养老金 Super），计算澳大利亚年薪、时薪、25% Casual 加薪与 417/462 税后实发工资。',
     salaryLongTailTitle: '澳大利亚${amount}税后薪资试算 | PayGauge',
     salaryLongTailDescription:
       '澳大利亚年薪 ${amount} 澳币，按 ATO 2026–27 官方税率测算税后到手约每年 {netAnnual}（每两周 {netFortnightly}）。',
-    inflationTitle: '澳大利亚通胀与实际购买力薪资 | PayGauge',
     inflationDescription:
       '根据澳大利亚统计局（ABS）历年季度 All Groups CPI（1948–2026），换算跨期购买力并检验澳大利亚工资涨幅是否跑赢通胀。',
-    taxRatesTitle: '澳大利亚历年税率与级距 | PayGauge',
     taxRatesDescription:
       '完整收录 ATO 2020–21 至 2026–27 澳大利亚个人所得税税阶、居民／打工度假／非居民边际税率阶梯图、Stage 3 税改对比、国民保健征收费（Medicare Levy）、MLS、LITO、养老金（Super）与 HECS-HELP 门槛。',
-    taxAllocationTitle: '澳大利亚政府税金去向 | PayGauge',
     taxAllocationDescription:
       '输入年薪与税务身份，按澳大利亚联邦预算 FY 2026–27（Budget Paper No. 1, Statement 6, Table 6.3）拆解个人所得税在 14 项政府支出中的年、月、周、日去向。',
-    incomePercentileTitle: '澳大利亚薪资百分位 | PayGauge',
     incomePercentileDescription:
       '输入年薪查询你在澳大利亚雇员中的全国收入百分位（Top %）、ABS 周薪区间、与官方中位数及平均数对比，以及 P10–P99 薪资门槛曲线。',
-    privacyTitle: '隐私政策 | PayGauge',
     privacyDescription:
       'PayGauge 隐私政策：网页版测算于浏览器本地运行且不设数据库收集薪资，说明 URL 查询参数与无状态 /api/mcp 例外、localStorage／sessionStorage 用途及广告退订选项。',
-    termsTitle: '使用条款与免责声明 | PayGauge',
     termsDescription:
       'PayGauge 使用条款与免责声明：列明各国官方公开数据来源、非专业税务或理财建议声明、统计插值误差说明与知识产权声明。',
-    aboutTitle: '关于 PayGauge 与联系方式 | PayGauge',
     aboutDescription:
       '了解 PayGauge — 免费、免注册、注重隐私，基于各国官方公开数据打造的薪资、税率、通胀与收入百分位测算工具。',
-    mcpTitle: 'MCP 接入 | PayGauge',
     mcpDescription:
       '让 Claude、ChatGPT、Cursor 通过 MCP 直接使用 PayGauge 的澳大利亚税务、通胀、预算与收入百分位计算。',
-    twSalaryTitle: '中华民国税后薪资试算 | PayGauge',
     twSalaryDescription:
       '依据中华民国劳保局、健保署与财政部官方分级表，精准测算月薪／年薪税后实发、劳保（含／不含就保）、健保（0–3口眷属与二代补充保费）、劳退自提节税与 183 天外籍扣缴。',
-    twTaxRatesTitle: '中华民国历年税率与级距 | PayGauge',
     twTaxRatesDescription:
       '完整收录中华民国 115–116 年度个人综合所得税级距（5%–40%）、免税额与标准／薪资特别扣除额、外籍未满 183 天 6%/18% 扣缴门槛、劳保费率、健保与二代健保 4 倍补充保费及劳退 6% 规则。',
-    twInflationTitle: '中华民国通胀与实际购买力薪资 | PayGauge',
     twInflationDescription:
       '依据行政院主计总处（DGBAS）官方消费者物价总指数（1981 年 1 月至 2026 年 11 月），换算跨期购买力并检验名义薪资与实质薪资变化。',
-    twTaxAllocationTitle: '中华民国政府税金去向 | PayGauge',
     twTaxAllocationDescription:
       '依据行政院主计总处 2001–2027 年中央政府总预算岁出政事别数据，拆分个人综合所得税在 9 大政府支出领域的年、月、周、日去向。',
-    twIncomePercentileTitle: '中华民国薪资百分位 | PayGauge',
     twIncomePercentileDescription:
       '依据行政院主计总处 2025 年（民国 114 年）工业及服务业受雇员工全年总薪资分布，查询你在全体受雇员工或本地全职受雇员工中的百分位与 P10–P99 门槛。',
   }),
@@ -58,6 +44,7 @@ export const zhCn = Object.freeze({
     countryAu: '澳大利亚',
     countryTw: '中华民国',
     toggleSidebar: '切换侧边栏',
+    goBack: '返回上一页',
     selectCountry: '选择国家或地区',
     selectLanguage: '切换显示语言',
     toolsNav: '工具侧边栏',
@@ -115,6 +102,10 @@ export const zhCn = Object.freeze({
     eyebrow: '{fyDisplay} 澳大利亚财年',
     heading: '薪资总览',
     sub: 'ATO {fyDisplay} 税率，{firstBracketPct}% 税阶，{statutorySuperPct}% Super',
+    stickyTakeHome: '税后实领',
+    stickyPerYear: '/ 年',
+    stickyPerMonth: '/ 月',
+    stickyViewBreakdown: '看明细 ↓',
     taxYear: '财年',
     annualBtn: '年薪',
     hourlyBtn: '时薪',

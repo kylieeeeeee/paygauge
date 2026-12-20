@@ -3,6 +3,7 @@ import {
   DEFAULT_TW_TAX_YEAR,
   SUPPORTED_TW_TAX_YEARS,
   calculateTwSalary,
+  formatTwd,
 } from '../../lib/tw/tw-tax.js';
 import { DEFAULT_TW_MONTHLY_SALARY } from '../../lib/tw/tw-insights.js';
 import { formatTwYearLabel, getTwCalcLabels } from '../../lib/tw/tw-i18n.js';
@@ -42,6 +43,14 @@ const yearOptions = SUPPORTED_TW_TAX_YEARS.map((yr) => ({
 
 const labels = getTwCalcLabels(lang);
 
+function splitResLabel(text: string) {
+  const m = String(text || '').match(/^(.*?)\s*([（(][^）)]+[）)])\s*$/);
+  if (!m) return { main: text, sub: '' };
+  return { main: m[1], sub: m[2] };
+}
+const resResidentParts = splitResLabel(labels.optResident);
+const resNonResParts = splitResLabel(labels.optNonResident);
+
 const initRes = calculateTwSalary({
   year: activeYear,
   inputMode: initialMode,
@@ -66,34 +75,50 @@ const initRes = calculateTwSalary({
   data-residency={initialResidency}
   data-mode={initialMode}
 >
-  <!-- Top Residency Capsule Segmented Tabs (exact AU SalaryCalculator layout) -->
+  <!-- Mobile-Only Sticky Live Result Bar (< 768px) -->
+  <div class="mobile-sticky-bar" data-el="mobile-sticky-bar" aria-live="polite">
+    <div class="mobile-sticky-inner">
+      <div class="mobile-sticky-left">
+        <span class="mobile-sticky-kicker" data-tw-i18n="stickyTakeHome">{labels.stickyTakeHome}</span>
+        <strong class="mobile-sticky-yr" data-tw-out="sticky-net-yr">{formatTwd(initRes.annual.netPay)}</strong>
+        <span class="mobile-sticky-unit" data-tw-i18n="stickyPerYear">{labels.stickyPerYear}</span>
+        <span class="mobile-sticky-mo" data-tw-out="sticky-net-mo">({formatTwd(initRes.monthly.netPay)} {labels.stickyPerMonth})</span>
+      </div>
+      <button type="button" class="mobile-sticky-jump" data-el="sticky-jump" data-tw-i18n="stickyViewBreakdown">
+        {labels.stickyViewBreakdown}
+      </button>
+    </div>
+  </div>
+
+  <!-- Top Residency Capsule Segmented Tabs (unified .pg-seg-tabs) -->
   <div
-    class="calc-res-tabs"
+    class="pg-seg-tabs calc-res-tabs"
+    style="--seg-cols: 2;"
     role="tablist"
     aria-label={labels.residency}
     data-el="residency-group"
     data-active-index={initialResidency === 'nonResident' ? '1' : '0'}
   >
-    <span class="calc-res-thumb" aria-hidden="true"></span>
+    <span class="pg-seg-thumb calc-res-thumb" aria-hidden="true"></span>
     <button
       type="button"
       role="tab"
-      class={initialResidency === 'resident' ? 'calc-res-btn active' : 'calc-res-btn'}
+      class={initialResidency === 'resident' ? 'pg-seg-btn calc-res-btn active' : 'pg-seg-btn calc-res-btn'}
       data-res="resident"
       aria-selected={initialResidency === 'resident' ? 'true' : 'false'}
-      data-tw-i18n="optResident"
+      data-tw-i18n-res="optResident"
     >
-      {labels.optResident}
+      <span class="res-main">{resResidentParts.main}</span>{resResidentParts.sub && <span class="res-sub"> {resResidentParts.sub}</span>}
     </button>
     <button
       type="button"
       role="tab"
-      class={initialResidency === 'nonResident' ? 'calc-res-btn active' : 'calc-res-btn'}
+      class={initialResidency === 'nonResident' ? 'pg-seg-btn calc-res-btn active' : 'pg-seg-btn calc-res-btn'}
       data-res="nonResident"
       aria-selected={initialResidency === 'nonResident' ? 'true' : 'false'}
-      data-tw-i18n="optNonResident"
+      data-tw-i18n-res="optNonResident"
     >
-      {labels.optNonResident}
+      <span class="res-main">{resNonResParts.main}</span>{resNonResParts.sub && <span class="res-sub"> {resNonResParts.sub}</span>}
     </button>
   </div>
 
@@ -178,6 +203,7 @@ const initRes = calculateTwSalary({
             id="tw-guaranteed-months"
             class="sub-input"
             type="number"
+            inputmode="numeric"
             min="1"
             max="36"
             step="0.5"
@@ -262,71 +288,113 @@ const initRes = calculateTwSalary({
     flex-direction: column;
   }
 
-  /* Top 2-way Residency Capsule Tabs (exact AU SalaryCalculator style) */
-  .calc-res-tabs {
-    position: relative;
-    display: inline-grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    background: var(--surface-2);
-    padding: 4px;
-    border-radius: 999px;
-    align-self: flex-start;
-    max-width: 100%;
-    margin-bottom: 14px;
-  }
-
-  .calc-res-thumb {
-    position: absolute;
-    top: 4px;
-    bottom: 4px;
-    left: 4px;
-    width: calc((100% - 8px) / 2);
-    border-radius: 999px;
-    background: var(--pill-active-bg);
+  /* Mobile-Only Sticky Live Result Bar (< 768px) */
+  .mobile-sticky-bar {
+    position: fixed;
+    top: var(--topbar-h, 50px);
+    left: 0;
+    right: 0;
+    z-index: 50;
+    background: var(--nav-bg);
+    backdrop-filter: saturate(180%) blur(18px);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    border-bottom: 1px solid var(--divider);
+    opacity: 0;
+    transform: translateY(-100%);
     pointer-events: none;
-    z-index: 0;
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .calc-res-tabs[data-active-index='1'] .calc-res-thumb {
-    transform: translateX(100%);
+  .mobile-sticky-bar.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
   }
 
-  .calc-res-btn {
-    position: relative;
-    z-index: 1;
+  .mobile-sticky-inner {
+    height: 40px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .mobile-sticky-left {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 13px;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mobile-sticky-kicker {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-2);
+    flex-shrink: 0;
+  }
+
+  .mobile-sticky-yr {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    flex-shrink: 0;
+  }
+
+  .mobile-sticky-unit {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-3);
+    flex-shrink: 0;
+  }
+
+  .mobile-sticky-mo {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mobile-sticky-jump {
     border: none;
     background: transparent;
-    color: var(--text-2);
-    padding: 8px 18px;
-    border-radius: 999px;
+    color: var(--accent);
+    border-radius: 4px;
+    padding: 6px 2px 6px 8px;
     font-family: inherit;
     font-size: 13px;
     font-weight: 600;
-    cursor: pointer;
+    line-height: 1.2;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    min-width: 0;
-    transition: color 0.16s ease;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
   }
 
-  .calc-res-btn:hover {
-    color: var(--text);
+  .mobile-sticky-jump:active {
+    opacity: 0.65;
   }
 
-  .calc-res-btn.active {
-    color: var(--pill-active-text);
-  }
-
-  @media (max-width: 560px) {
-    .calc-res-tabs {
-      width: 100%;
+  @media (min-width: 768px) {
+    .mobile-sticky-bar {
+      display: none !important;
     }
-    .calc-res-btn {
-      font-size: 12px;
-      padding: 8px 8px;
-    }
+  }
+
+  /* Top 2-way Residency Capsule Tabs spacing (shared sizing in BaseLayout .pg-seg-tabs) */
+  .calc-res-tabs {
+    margin-bottom: 14px;
   }
 
   .calc-bento {
@@ -621,9 +689,38 @@ const initRes = calculateTwSalary({
     -moz-appearance: textfield;
   }
 
-  @media (max-width: 520px) {
+  @media (max-width: 640px) {
     .card {
-      padding: 20px 18px;
+      padding: 16px;
+    }
+    .fy-input-group {
+      margin-bottom: 14px;
+    }
+    .seg-control {
+      margin-bottom: 16px;
+    }
+    .seg-btn {
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .input-group {
+      margin-bottom: 14px;
+    }
+    .big-input-wrap {
+      padding: 9px 12px;
+    }
+    .big-currency {
+      font-size: 18px;
+    }
+    .big-input-wrap input {
+      font-size: 24px;
+    }
+    .quick-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .tw-sub-grid {
+      grid-template-columns: 1fr;
+      gap: 14px;
     }
   }
 </style>

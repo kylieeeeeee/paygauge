@@ -58,6 +58,13 @@ const quickSalaryPresets = [
   { value: 1200000, label: '$1.2M' },
   { value: 2500000, label: '$2.5M' },
 ];
+function splitResLabel(text: string) {
+  const m = String(text || '').match(/^(.*?)\s*([（(][^）)]+[）)])\s*$/);
+  if (!m) return { main: text, sub: '' };
+  return { main: m[1], sub: m[2] };
+}
+const resResidentParts = splitResLabel(labels.optResident);
+const resNonResParts = splitResLabel(labels.optNonResident);
 ---
 
 <div
@@ -67,34 +74,35 @@ const quickSalaryPresets = [
   data-year={initSnap.budgetYearKey}
   data-residency={initSnap.residency}
 >
-  <!-- Top Residency Capsule Segmented Tabs -->
+  <!-- Top Residency Capsule Segmented Tabs (unified .pg-seg-tabs) -->
   <div
-    class="ta-res-tabs"
+    class="pg-seg-tabs ta-res-tabs"
+    style="--seg-cols: 2;"
     role="tablist"
     aria-label={labels.residencyLabel}
     data-ta-res-tabs
     data-active-index={initSnap.residency === 'nonResident' ? '1' : '0'}
   >
-    <span class="ta-res-thumb" aria-hidden="true"></span>
+    <span class="pg-seg-thumb ta-res-thumb" aria-hidden="true"></span>
     <button
       type="button"
       role="tab"
-      class={initSnap.residency === 'resident' ? 'ta-res-btn active' : 'ta-res-btn'}
+      class={initSnap.residency === 'resident' ? 'pg-seg-btn ta-res-btn active' : 'pg-seg-btn ta-res-btn'}
       data-ta-res="resident"
       aria-selected={initSnap.residency === 'resident' ? 'true' : 'false'}
-      data-ta-i18n="optResident"
+      data-ta-i18n-res="optResident"
     >
-      {labels.optResident}
+      <span class="res-main">{resResidentParts.main}</span>{resResidentParts.sub && <span class="res-sub"> {resResidentParts.sub}</span>}
     </button>
     <button
       type="button"
       role="tab"
-      class={initSnap.residency === 'nonResident' ? 'ta-res-btn active' : 'ta-res-btn'}
+      class={initSnap.residency === 'nonResident' ? 'pg-seg-btn ta-res-btn active' : 'pg-seg-btn ta-res-btn'}
       data-ta-res="nonResident"
       aria-selected={initSnap.residency === 'nonResident' ? 'true' : 'false'}
-      data-ta-i18n="optNonResident"
+      data-ta-i18n-res="optNonResident"
     >
-      {labels.optNonResident}
+      <span class="res-main">{resNonResParts.main}</span>{resNonResParts.sub && <span class="res-sub"> {resNonResParts.sub}</span>}
     </button>
   </div>
 
@@ -223,6 +231,24 @@ const quickSalaryPresets = [
           </g>
         ))}
       </svg>
+
+      <!-- Mobile-only (< 640px) Full-Width Two-Layer Stacked Bars (zero horizontal scroll) -->
+      <div class="ta-mobile-bars" data-ta="mobile-bars">
+        {initChart.rows.map((row) => {
+          const fillPct = row.barMaxW > 0 ? Math.min(100, Math.max(1.5, (row.barW / row.barMaxW) * 100)) : 0;
+          return (
+            <div class="ta-mbar-item">
+              <div class="ta-mbar-head">
+                <span class="ta-mbar-name">{row.label}</span>
+                <span class="ta-mbar-val">{`${row.annualLabel} (${row.pctLabel})`}</span>
+              </div>
+              <div class="ta-mbar-track">
+                <div class="ta-mbar-fill" style={`width:${fillPct.toFixed(2)}%;background:${row.color};`}></div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
 
     <div class="pg-slider-bar">
@@ -263,7 +289,7 @@ const quickSalaryPresets = [
     </div>
 
     <div class="table-scroll">
-      <div class="ta-table-stack">
+      <div class={formatTwdWhole(initAlloc.totals.annualRounded).length >= 7 ? 'ta-table-stack is-wide-nums' : 'ta-table-stack'} data-ta="table-stack">
         <table class="ta-table">
           <colgroup>
             <col class="col-rank" />
@@ -298,10 +324,10 @@ const quickSalaryPresets = [
                     </span>
                   </td>
                   <td class="t-right t-num t-pct">{`${cat.displayPercentage.toFixed(2)}%`}</td>
-                  <td class="t-right t-num t-strong">{formatTwdWhole(cat.annualRounded)}</td>
-                  <td class="t-right t-num">{formatTwd2(cat.monthly)}</td>
-                  <td class="t-right t-num">{formatTwd2(cat.weekly)}</td>
-                  <td class="t-right t-num t-muted">{formatTwd2(cat.daily)}</td>
+                  <td class="t-right t-num t-strong" data-col-label={labels.colAnnual}>{formatTwdWhole(cat.annualRounded)}</td>
+                  <td class="t-right t-num" data-col-label={labels.colMonthly}>{formatTwd2(cat.monthly)}</td>
+                  <td class="t-right t-num" data-col-label={labels.colWeekly}>{formatTwd2(cat.weekly)}</td>
+                  <td class="t-right t-num t-muted" data-col-label={labels.colDaily}>{formatTwd2(cat.daily)}</td>
                 </tr>
               );
             })}
@@ -309,12 +335,12 @@ const quickSalaryPresets = [
           <tfoot data-ta="tfoot">
             <tr class="t-total-row">
               <td class="t-rank">—</td>
-              <td data-ta-i18n="rowTotal">{labels.rowTotal}</td>
-              <td class="t-right t-num">100.00%</td>
-              <td class="t-right t-num">{formatTwdWhole(initAlloc.totals.annualRounded)}</td>
-              <td class="t-right t-num">{formatTwd2(initAlloc.totals.monthly)}</td>
-              <td class="t-right t-num">{formatTwd2(initAlloc.totals.weekly)}</td>
-              <td class="t-right t-num">{formatTwd2(initAlloc.totals.daily)}</td>
+              <td class="t-cat" data-ta-i18n="rowTotal">{labels.rowTotal}</td>
+              <td class="t-right t-num t-pct">100.00%</td>
+              <td class="t-right t-num" data-col-label={labels.colAnnual}>{formatTwdWhole(initAlloc.totals.annualRounded)}</td>
+              <td class="t-right t-num" data-col-label={labels.colMonthly}>{formatTwd2(initAlloc.totals.monthly)}</td>
+              <td class="t-right t-num" data-col-label={labels.colWeekly}>{formatTwd2(initAlloc.totals.weekly)}</td>
+              <td class="t-right t-num" data-col-label={labels.colDaily}>{formatTwd2(initAlloc.totals.daily)}</td>
             </tr>
           </tfoot>
         </table>
@@ -333,61 +359,6 @@ const quickSalaryPresets = [
     display: flex;
     flex-direction: column;
     gap: 14px;
-  }
-
-  .ta-res-tabs {
-    position: relative;
-    display: inline-grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    background: var(--surface-2);
-    padding: 4px;
-    border-radius: 999px;
-    align-self: flex-start;
-    max-width: 100%;
-  }
-
-  .ta-res-thumb {
-    position: absolute;
-    top: 4px;
-    bottom: 4px;
-    left: 4px;
-    width: calc((100% - 8px) / 2);
-    border-radius: 999px;
-    background: var(--pill-active-bg);
-    pointer-events: none;
-    z-index: 0;
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .ta-res-tabs[data-active-index='1'] .ta-res-thumb {
-    transform: translateX(100%);
-  }
-
-  .ta-res-btn {
-    position: relative;
-    z-index: 1;
-    border: none;
-    background: transparent;
-    color: var(--text-2);
-    padding: 8px 18px;
-    border-radius: 999px;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    min-width: 0;
-    transition: color 0.16s ease;
-  }
-
-  .ta-res-btn:hover {
-    color: var(--text);
-  }
-
-  .ta-res-btn.active {
-    color: var(--pill-active-text);
   }
 
   .ta-bento {
@@ -472,6 +443,7 @@ const quickSalaryPresets = [
     font-size: 13px;
     font-weight: 600;
     color: var(--text-2);
+    margin-top: 0;
   }
 
   .unit-tag {
@@ -551,11 +523,11 @@ const quickSalaryPresets = [
   }
 
   .hero-card {
-    padding: 26px 28px;
+    padding: 24px 28px;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: 16px;
+    justify-content: space-between;
+    gap: 18px;
   }
 
   .hero-top-row {
@@ -570,6 +542,7 @@ const quickSalaryPresets = [
     font-size: 13px;
     font-weight: 600;
     color: var(--text-2);
+    margin-top: 0;
   }
 
   .stage-badge {
@@ -587,13 +560,15 @@ const quickSalaryPresets = [
   }
 
   .hero-figure {
-    font-family: 'Inter', -apple-system, sans-serif;
-    font-size: clamp(42px, 6vw, 60px);
-    font-weight: 800;
-    letter-spacing: -0.035em;
-    line-height: 1.06;
+    font-family: var(--hero-figure-font);
+    font-size: var(--hero-figure-size);
+    font-weight: var(--hero-figure-weight);
+    letter-spacing: var(--hero-figure-tracking);
+    line-height: var(--hero-figure-leading);
     color: var(--accent);
     font-variant-numeric: tabular-nums;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 
   .mini-metrics {
@@ -926,22 +901,268 @@ const quickSalaryPresets = [
     flex-shrink: 0;
   }
 
+  .ta-mobile-bars {
+    display: none;
+  }
+
   @media (max-width: 860px) {
     .ta-bento {
       grid-template-columns: minmax(0, 1fr);
     }
   }
 
-  @media (max-width: 600px) {
-    .mini-metrics {
-      grid-template-columns: minmax(0, 1fr);
-    }
+  @media (max-width: 640px) {
     .card,
-    .hero-card {
-      padding: 20px 18px;
+    .hero-card,
+    .ta-chart-card,
+    .table-card {
+      padding: 16px;
     }
-    .ta-res-tabs {
+    .big-input-wrap {
+      padding: 9px 12px;
+    }
+    .big-input-wrap input {
+      font-size: 24px;
+    }
+    .quick-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .mini-metrics {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .mini-box {
+      padding: 10px 8px;
+      gap: 3px;
+    }
+    .mini-box span {
+      font-size: 11px;
+      line-height: 1.25;
+    }
+    .mini-box strong {
+      font-size: clamp(13px, 3.6vw, 16px);
+      white-space: nowrap;
+    }
+
+    /* Item 6: Full-width two-layer stacked bars on mobile (zero horizontal scroll) */
+    .ta-chart-card {
+      gap: 10px;
+    }
+    .ta-chart-wrap {
+      overflow: visible;
+    }
+    .ta-svg {
+      display: none;
+    }
+    .ta-mobile-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .ta-mobile-bars :global(.ta-mbar-item) {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .ta-mobile-bars :global(.ta-mbar-head) {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .ta-mobile-bars :global(.ta-mbar-name) {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-2);
+      line-height: 1.3;
+      min-width: 0;
+    }
+    .ta-mobile-bars :global(.ta-mbar-val) {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .ta-mobile-bars :global(.ta-mbar-track) {
       width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .ta-mobile-bars :global(.ta-mbar-fill) {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.2s ease-out;
+    }
+    .pg-slider-bar {
+      padding-top: 10px;
+    }
+
+    /* Item 7: Minimalist hairline mobile list for expenditure breakdown (zero gray blocks) */
+    .table-scroll {
+      overflow-x: visible;
+    }
+    .ta-table-stack {
+      min-width: 0 !important;
+      width: 100%;
+    }
+    .ta-table {
+      min-width: 0 !important;
+      display: block;
+      width: 100%;
+      table-layout: auto;
+    }
+    .ta-table colgroup,
+    .ta-table thead {
+      display: none;
+    }
+    .ta-table tbody,
+    .ta-table tfoot {
+      display: block;
+      width: 100%;
+    }
+    .ta-table :global(tbody tr),
+    .ta-table :global(tbody tr:nth-child(even)),
+    .ta-table :global(tbody tr:hover) {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: start;
+      column-gap: 6px;
+      padding: 13px 0;
+      border: none !important;
+      border-bottom: 1px solid var(--divider) !important;
+      background: transparent !important;
+    }
+    .ta-table :global(tbody td),
+    .ta-table :global(tbody tr:nth-child(even) td),
+    .ta-table :global(tbody tr:hover td) {
+      border: none !important;
+      background: transparent !important;
+      padding: 0;
+      min-width: 0;
+    }
+    .ta-table :global(td.t-rank) {
+      display: none;
+    }
+    .ta-table :global(td.t-cat) {
+      grid-column: 1 / 4;
+      grid-row: 1;
+      text-align: left;
+      padding: 0 8px 8px 0;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--text);
+      white-space: normal;
+    }
+    .ta-table :global(.t-cat-wrap) {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .ta-table :global(.t-cat-dot) {
+      margin-top: 6px;
+    }
+    .ta-table :global(td:nth-child(3)) {
+      grid-column: 4 / 5;
+      grid-row: 1;
+      text-align: right;
+      padding: 0 0 8px 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      align-self: start;
+    }
+    .ta-table :global(td:nth-child(4)),
+    .ta-table :global(td:nth-child(5)),
+    .ta-table :global(td:nth-child(6)),
+    .ta-table :global(td:nth-child(7)) {
+      grid-row: 2;
+      background: transparent !important;
+      border-radius: 0 !important;
+      padding: 2px 0 0;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .ta-table :global(td:nth-child(4)) {
+      font-weight: 700;
+    }
+    .ta-table :global(td[data-col-label]::before) {
+      content: attr(data-col-label);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-3);
+      line-height: 1.2;
+    }
+    /* Auto borderless 2x2 grid when amounts are wide */
+    .ta-table-stack.is-wide-nums .ta-table :global(tbody tr),
+    .ta-table-stack.is-wide-nums .ta-table :global(tfoot tr.t-total-row) {
+      row-gap: 8px;
+      column-gap: 16px;
+    }
+    .ta-table-stack.is-wide-nums .ta-table :global(td.t-cat),
+    .ta-table-stack.is-wide-nums .ta-table :global(td:nth-child(3)) {
+      padding-bottom: 2px;
+    }
+    .ta-table-stack.is-wide-nums .ta-table :global(td:nth-child(4)) {
+      grid-column: 1 / 3;
+      grid-row: 2;
+      padding: 0;
+    }
+    .ta-table-stack.is-wide-nums .ta-table :global(td:nth-child(5)) {
+      grid-column: 3 / 5;
+      grid-row: 2;
+      padding: 0;
+    }
+    .ta-table-stack.is-wide-nums .ta-table :global(td:nth-child(6)) {
+      grid-column: 1 / 3;
+      grid-row: 3;
+      padding: 0;
+    }
+    .ta-table-stack.is-wide-nums .ta-table :global(td:nth-child(7)) {
+      grid-column: 3 / 5;
+      grid-row: 3;
+      padding: 0;
+    }
+    /* Highlighted Total Card Row */
+    .ta-table :global(tfoot tr.t-total-row) {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: start;
+      column-gap: 6px;
+      background: var(--accent-soft) !important;
+      border-radius: 8px;
+      padding: 13px 12px;
+      border: none !important;
+      margin-top: 8px;
+    }
+    .ta-table :global(tfoot tr.t-total-row td) {
+      background: transparent !important;
+      border: none !important;
+      color: var(--accent);
+      border-radius: 0 !important;
+      padding: 0;
+    }
+    .ta-table :global(tfoot tr.t-total-row td.t-cat),
+    .ta-table :global(tfoot tr.t-total-row td:nth-child(3)) {
+      padding-bottom: 8px;
+    }
+    .ta-table :global(tfoot tr.t-total-row td[data-col-label]::before) {
+      color: var(--accent);
+      opacity: 0.78;
     }
   }
 </style>

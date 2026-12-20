@@ -5,6 +5,7 @@
 import { formatAud } from './au-tax.js';
 import { formatRatePct } from './au-insights.js';
 import { CURRENCY_LOCALE, interpolate, useTranslations } from '../i18n/index.js';
+import { formatToolPageTitle } from './site-nav.js';
 
 export function getCalculatorLabels(lang, superPct = '12') {
   const { dict } = useTranslations(lang);
@@ -153,6 +154,6 @@ export function getPageCopy(lang, fyDisplay, firstBracketPct, statutorySuperPct,
     footer: t('footers.tax', { fyDisplay }),
     title: formattedAmt
       ? t('meta.salaryLongTailTitle', { amount: formattedAmt, fyDisplay })
-      : t('meta.homeTitle', { fyDisplay }),
+      : formatToolPageTitle('au', t('calculator.heading'), lang),
   };
 }

@@ -6,49 +6,35 @@ export const en = Object.freeze({
   brand: 'PayGauge',
 
   meta: Object.freeze({
-    homeTitle: 'Australia After-Tax Salary Calculator | PayGauge',
     homeDescription:
       'FY 2026–27 Australian take-home pay calculator with the 15% tax bracket, 12% super, casual loading, and Working Holiday (417/462) rates.',
     salaryLongTailTitle: 'Australia ${amount} After-Tax Salary | PayGauge',
     salaryLongTailDescription:
       'On ${amount} a year in Australia, you take home {netAnnual} per year ({netFortnightly} fortnightly).',
-    inflationTitle: 'Australia Inflation & Real Wage Calculator | PayGauge',
     inflationDescription:
       'Convert purchasing power across decades with official ABS All Groups CPI (1948–2026) and test whether your Australian salary kept up with inflation.',
-    taxRatesTitle: 'Australia Tax Rates & Brackets | PayGauge',
     taxRatesDescription:
       'Official ATO Australian income tax brackets (2020–21 to 2026–27) for residents, working holiday makers, and non-residents, plus Stage 3 comparisons, Medicare Levy, MLS, LITO, Super caps, and HECS-HELP thresholds.',
-    taxAllocationTitle: 'Australia Where Your Tax Goes | PayGauge',
     taxAllocationDescription:
       'See how your Australian income tax is allocated across all 14 federal government spending functions using official FY 2026–27 Budget Paper No. 1 Statement 6 data.',
-    incomePercentileTitle: 'Australia Income Percentile Calculator | PayGauge',
     incomePercentileDescription:
       'Find your income percentile among Australian employees (all or full-time) using official ABS 6337.0 August 2025 earnings brackets, median/mean benchmarks, and P10–P99 thresholds.',
-    privacyTitle: 'Privacy Policy | PayGauge',
     privacyDescription:
       'PayGauge Privacy Policy: client-side web calculations with no salary database, URL query and stateless /api/mcp disclosures, localStorage & sessionStorage details, and ad opt-out links.',
-    termsTitle: 'Terms of Use & Disclaimer | PayGauge',
     termsDescription:
       'PayGauge Terms of Use and Disclaimer: official public government data sources, informational-use disclaimer, estimation tolerances, and intellectual property terms.',
-    aboutTitle: 'About PayGauge & Contact | PayGauge',
     aboutDescription:
       'Learn about PayGauge — free, no-registration, privacy-first salary, tax, inflation, and income distribution calculators built on official public datasets.',
-    mcpTitle: 'MCP Server | PayGauge',
     mcpDescription:
       'Connect Claude, ChatGPT or Cursor to PayGauge\'s Australian tax, inflation, budget and income percentile calculators via MCP.',
-    twSalaryTitle: 'ROC (Taiwan) After-Tax Salary Calculator | PayGauge',
     twSalaryDescription:
       'Calculate ROC (Taiwan) take-home pay with official Labor Insurance, National Health Insurance (NHI, 0–3 dependents & 2.11% Supplementary Premium), Labor Pension (6%), and Individual Income Tax or 183-day non-resident withholding.',
-    twTaxRatesTitle: 'ROC (Taiwan) Tax Rates & Brackets | PayGauge',
     twTaxRatesDescription:
       'Official ROC (Taiwan) Individual Income Tax brackets (5%–40%), exemptions & deductions, 183-day non-resident 6%/18% withholding thresholds, Labor Insurance, National Health Insurance (NHI) & Supplementary Premium, and Labor Pension (6%).',
-    twInflationTitle: 'ROC (Taiwan) Inflation & Real Wage Calculator | PayGauge',
     twInflationDescription:
       'Convert purchasing power across 1981–2026 using official DGBAS Consumer Price Index (CPI) data and test whether your Taiwan nominal wage kept up with inflation.',
-    twTaxAllocationTitle: 'ROC (Taiwan) Where Your Tax Goes | PayGauge',
     twTaxAllocationDescription:
       'See how your Taiwan Individual Income Tax is allocated across all 9 official Central Government General Budget expenditure functions (2001–2027 DGBAS data).',
-    twIncomePercentileTitle: 'ROC (Taiwan) Income Percentile Calculator | PayGauge',
     twIncomePercentileDescription:
       'Find your annual earnings percentile among Taiwan industrial and services employees (all or domestic full-time) using official 2025 DGBAS deciles, median/mean benchmarks, and P10–P99 milestones.',
   }),
@@ -57,6 +43,7 @@ export const en = Object.freeze({
     countryAu: 'Australia',
     countryTw: 'ROC (Taiwan)',
     toggleSidebar: 'Toggle sidebar',
+    goBack: 'Go back',
     selectCountry: 'Select country or region',
     selectLanguage: 'Select language',
     toolsNav: 'Tools navigation',
@@ -114,6 +101,10 @@ export const en = Object.freeze({
     eyebrow: 'FY {fyDisplay} Australia',
     heading: 'Pay Overview',
     sub: 'ATO {fyDisplay} rates, {firstBracketPct}% bracket, {statutorySuperPct}% super',
+    stickyTakeHome: 'Take-home',
+    stickyPerYear: '/ yr',
+    stickyPerMonth: '/ mo',
+    stickyViewBreakdown: 'Breakdown ↓',
     taxYear: 'Financial year',
     annualBtn: 'Annual',
     hourlyBtn: 'Hourly',

@@ -2,7 +2,7 @@
 // Data-driven multi-country, multi-language, per-country sidebar tool registry,
 // and context-preserving country switcher routing (AU <-> TW across all 5 modules).
 
-import { LOCALES, getDictionary, localizePath, stripLocalePrefix } from '../i18n/index.js';
+import { LOCALES, getDictionary, localizePath, normalizeLocale, stripLocalePrefix } from '../i18n/index.js';
 
 export const SITE_LANGUAGES = LOCALES;
 
@@ -117,6 +117,34 @@ export function getCountryNameForLocale(country, lang = 'en') {
   const dict = getDictionary(lang);
   const key = country?.nameKey || (country?.code === 'tw' ? 'countryTw' : 'countryAu');
   return dict.nav?.[key] ?? country?.nameEn ?? dict.nav.countryAu;
+}
+
+export const NO_SPACE_TITLE_LOCALES = Object.freeze(new Set(['zh-TW', 'zh-CN', 'ja']));
+
+/**
+ * Single-source-of-truth <title> formatter for country tool pages:
+ * - No-space locales (zh-TW, zh-CN, ja): `{countryName}{heading} | {brand}`
+ * - Space locales (en, ko, es, vi, th, id): `{countryName} {heading} | {brand}`
+ */
+export function formatToolPageTitle(countryCode, heading, lang = 'en') {
+  const code = normalizeLocale(lang);
+  const dict = getDictionary(code);
+  const country = getCountryByCode(countryCode);
+  const countryName = getCountryNameForLocale(country, code);
+  const cleanHeading = String(heading ?? '').trim();
+  const sep = NO_SPACE_TITLE_LOCALES.has(code) ? '' : ' ';
+  return `${countryName}${sep}${cleanHeading} | ${dict.brand}`;
+}
+
+/**
+ * Single-source-of-truth <title> formatter for global info/legal pages (no country prefix):
+ * `{heading} | {brand}`
+ */
+export function formatInfoPageTitle(heading, lang = 'en') {
+  const code = normalizeLocale(lang);
+  const dict = getDictionary(code);
+  const cleanHeading = String(heading ?? '').trim();
+  return `${cleanHeading} | ${dict.brand}`;
 }
 
 /**

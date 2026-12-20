@@ -7,49 +7,35 @@ export const zhTw = Object.freeze({
   brand: 'PayGauge',
 
   meta: Object.freeze({
-    homeTitle: '澳洲稅後薪資試算 | PayGauge',
     homeDescription:
       'ATO 2026–27 稅率（15% 稅階、12% 退休金 Super），計算澳洲年薪、時薪、25% Casual 加給與 417/462 稅後實領。',
     salaryLongTailTitle: '澳洲${amount}稅後薪資試算 | PayGauge',
     salaryLongTailDescription:
       '澳洲年薪 ${amount} 澳幣，依 ATO 2026–27 稅率估算稅後實領約每年 {netAnnual}（每兩週 {netFortnightly}）。',
-    inflationTitle: '澳洲通膨與實質薪資 | PayGauge',
     inflationDescription:
       '以澳洲統計局（ABS）官方歷年季度 All Groups CPI（1948–2026）換算跨期購買力，並檢驗你的澳洲薪資漲幅是否跑贏通膨。',
-    taxRatesTitle: '澳洲歷年稅率與級距 | PayGauge',
     taxRatesDescription:
       '完整收錄 ATO 2020–21 至 2026–27 澳洲個人所得稅級距、居民／打工度假／非居民邊際稅率階梯圖、Stage 3 稅改對照、國民保健徵收費（Medicare Levy）、MLS、LITO、退休金（Super）與 HECS-HELP 門檻。',
-    taxAllocationTitle: '澳洲政府稅金去向 | PayGauge',
     taxAllocationDescription:
       '輸入年薪與稅務身分，依澳洲聯邦預算 FY 2026–27（Budget Paper No. 1, Statement 6, Table 6.3）精確拆分個人所得稅在 14 項政府支出的年、月、週、日去向。',
-    incomePercentileTitle: '澳洲薪資百分位 | PayGauge',
     incomePercentileDescription:
       '輸入年薪查詢你在澳洲受僱者中的全國收入百分位（Top %）、ABS 週薪級距、與官方中位數及平均數比較，以及 P10–P99 薪資門檻分布曲線。',
-    privacyTitle: '隱私權政策 | PayGauge',
     privacyDescription:
       'PayGauge 隱私權政策：網頁版試算於瀏覽器本機執行且不設資料庫蒐集薪資，說明 URL 查詢參數與無狀態 /api/mcp 例外、localStorage／sessionStorage 用途與廣告退訂選項。',
-    termsTitle: '使用條款與免責聲明 | PayGauge',
     termsDescription:
       'PayGauge 使用條款與免責聲明：載明各國官方公開資料來源、非正式稅務或理財建議聲明、統計插值誤差範圍與智慧財產權條款。',
-    aboutTitle: '關於 PayGauge 與聯絡方式 | PayGauge',
     aboutDescription:
       '認識 PayGauge — 免費、免註冊、重視隱私，依各國官方公開數據打造的薪資、稅率、通膨與收入百分位試算工具。',
-    mcpTitle: 'MCP 串接 | PayGauge',
     mcpDescription:
       '讓 Claude、ChatGPT、Cursor 透過 MCP 直接使用 PayGauge 的澳洲稅務、通膨、預算與收入百分位計算。',
-    twSalaryTitle: '中華民國稅後薪資試算 | PayGauge',
     twSalaryDescription:
       '依中華民國勞保局、健保署與財政部官方分級表，精算月薪／年薪稅後實領、勞保（含／不含就保）、健保（0–3口眷屬與二代補充保費）、勞退自提節稅與 183 天外籍扣繳。',
-    twTaxRatesTitle: '中華民國歷年稅率與級距 | PayGauge',
     twTaxRatesDescription:
       '完整收錄中華民國 115–116 年度個人綜合所得稅級距（5%–40%）、免稅額與標準／薪資特別扣除額、外籍未滿 183 天 6%/18% 扣繳門檻、勞保費率、健保與二代健保 4 倍補充保費及勞退 6% 規則。',
-    twInflationTitle: '中華民國通膨與實質薪資 | PayGauge',
     twInflationDescription:
       '依行政院主計總處（DGBAS）官方消費者物價總指數（民國 70 年 1 月至 115 年 11 月），換算跨期購買力並檢驗名目薪資與實質薪資變化。',
-    twTaxAllocationTitle: '中華民國政府稅金去向 | PayGauge',
     twTaxAllocationDescription:
       '依行政院主計總處民國 90–116 年中央政府總預算歲出政事別資料，拆分你的個人綜合所得稅在社會福利、教育科學文化、國防、經濟發展等 9 大項目的年、月、週、日去向。',
-    twIncomePercentileTitle: '中華民國薪資百分位 | PayGauge',
     twIncomePercentileDescription:
       '依行政院主計總處 114 年（2025）工業及服務業受僱員工全年總薪資分布，查詢你在全體受僱員工或本國籍全時受僱員工中的薪資百分位、中位數／平均數比較與 P10–P99 門檻。',
   }),
@@ -58,6 +44,7 @@ export const zhTw = Object.freeze({
     countryAu: '澳洲',
     countryTw: '中華民國',
     toggleSidebar: '切換側邊選單',
+    goBack: '返回上一頁',
     selectCountry: '選擇國家或地區',
     selectLanguage: '切換顯示語言',
     toolsNav: '工具側邊選單',
@@ -115,6 +102,10 @@ export const zhTw = Object.freeze({
     eyebrow: '{fyDisplay} 澳洲財年',
     heading: '薪資總覽',
     sub: 'ATO {fyDisplay} 稅率，{firstBracketPct}% 稅階，{statutorySuperPct}% Super',
+    stickyTakeHome: '稅後實領',
+    stickyPerYear: '/ 年',
+    stickyPerMonth: '/ 月',
+    stickyViewBreakdown: '看明細 ↓',
     taxYear: '財年',
     annualBtn: '年薪',
     hourlyBtn: '時薪',

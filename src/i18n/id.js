@@ -8,49 +8,35 @@ export const id = Object.freeze({
   brand: 'PayGauge',
 
   meta: Object.freeze({
-    homeTitle: 'Australia Kalkulator Gaji Bersih | PayGauge',
     homeDescription:
       'Hitung gaji bersih dan upah per jam di Australia dengan tarif resmi ATO 2026–27 (lapisan pajak 15%, dana pensiun 12% Super), tunjangan Casual 25%, dan visa Working Holiday (417/462).',
     salaryLongTailTitle: 'Australia Gaji Bersih ${amount} | PayGauge',
     salaryLongTailDescription:
       'Dengan gaji ${amount} AUD per tahun di Australia, perkiraan gaji bersih Anda adalah {netAnnual} per tahun ({netFortnightly} per dua minggu).',
-    inflationTitle: 'Australia Kalkulator Inflasi & Upah Riil | PayGauge',
     inflationDescription:
       'Konversi daya beli lintas dekade menggunakan All Groups CPI resmi ABS (1948–2026) dan cek apakah gaji Anda di Australia mengalahkan inflasi.',
-    taxRatesTitle: 'Australia Tarif & Lapisan Pajak | PayGauge',
     taxRatesDescription:
       'Tabel tarif pajak resmi ATO (2020–21 hingga 2026–27) untuk residen pajak, Working Holiday (417/462), dan non-residen, lengkap dengan perbandingan reformasi (Stage 3), pajak kesehatan (Medicare Levy), MLS, LITO, dana pensiun (Super), dan ambang HECS-HELP.',
-    taxAllocationTitle: 'Australia Alokasi Pajak Pemerintah | PayGauge',
     taxAllocationDescription:
       'Lihat rincian alokasi pajak penghasilan pribadi Anda di Australia ke 14 pos belanja Pemerintah Federal berdasarkan data resmi FY 2026–27 Budget Paper No. 1 Statement 6.',
-    incomePercentileTitle: 'Australia Kalkulator Persentil Pendapatan | PayGauge',
     incomePercentileDescription:
       'Cek posisi persentil gaji Anda di antara pekerja Australia (semua atau penuh waktu) berdasarkan data resmi ABS 6337.0 Agustus 2025, median, rata-rata, dan batas P10–P99.',
-    privacyTitle: 'Kebijakan Privasi | PayGauge',
     privacyDescription:
       'Kebijakan Privasi PayGauge: perhitungan web berjalan di browser tanpa basis data gaji, penjelasan parameter URL dan /api/mcp stateless, localStorage/sessionStorage, serta opsi opt-out iklan.',
-    termsTitle: 'Ketentuan Penggunaan & Penafian | PayGauge',
     termsDescription:
       'Ketentuan Penggunaan & Penafian PayGauge: sumber data publik resmi di setiap negara, penafian informasi umum, toleransi estimasi statistik, dan hak kekayaan intelektual.',
-    aboutTitle: 'Tentang PayGauge & Kontak | PayGauge',
     aboutDescription:
       'Kenali PayGauge — rangkaian kalkulator gaji, pajak, inflasi, dan persentil pendapatan yang gratis, tanpa registrasi, mengutamakan privasi, dan berbasis data publik resmi.',
-    mcpTitle: 'MCP Server | PayGauge',
     mcpDescription:
       'Hubungkan Claude, ChatGPT, atau Cursor ke kalkulator pajak, inflasi, anggaran, dan persentil pendapatan Australia dari PayGauge lewat MCP.',
-    twSalaryTitle: 'Taiwan Kalkulator Gaji Bersih | PayGauge',
     twSalaryDescription:
       'Hitung gaji bersih di Taiwan menggunakan tabel resmi Asuransi Tenaga Kerja, Asuransi Kesehatan Nasional (NHI & premi tambahan bonus 2,11%), Dana pensiun tenaga kerja (6%), serta Pajak penghasilan menyeluruh atau pemotongan 183 hari.',
-    twTaxRatesTitle: 'Taiwan Tarif & Lapisan Pajak | PayGauge',
     twTaxRatesDescription:
       'Tabel resmi lapisan pajak penghasilan menyeluruh Taiwan (5%–40%), PTKP & potongan standar, aturan pemotongan 6%/18% non-penduduk tetap (<183 hari), Asuransi Tenaga Kerja, Asuransi Kesehatan Nasional (NHI), dan Dana pensiun tenaga kerja (6%).',
-    twInflationTitle: 'Taiwan Kalkulator Inflasi & Upah Riil | PayGauge',
     twInflationDescription:
       'Konversi daya beli tahun 1981–2026 dengan Indeks Harga Konsumen (IHK / CPI) resmi DGBAS dan uji apakah kenaikan gaji Anda mengalahkan inflasi di Taiwan.',
-    twTaxAllocationTitle: 'Taiwan Alokasi Pajak Pemerintah | PayGauge',
     twTaxAllocationDescription:
       'Lihat bagaimana Pajak penghasilan menyeluruh Anda di Taiwan dialokasikan ke 9 fungsi belanja Anggaran Umum Pemerintah Pusat (data resmi DGBAS 2001–2027).',
-    twIncomePercentileTitle: 'Taiwan Kalkulator Persentil Pendapatan | PayGauge',
     twIncomePercentileDescription:
       'Temukan peringkat persentil gaji tahunan Anda di antara karyawan industri & jasa Taiwan (semua atau penuh waktu lokal) berdasarkan data resmi DGBAS 2025 dan ambang P10–P99.',
   }),
@@ -59,6 +45,7 @@ export const id = Object.freeze({
     countryAu: 'Australia',
     countryTw: 'Taiwan',
     toggleSidebar: 'Buka/tutup bilah samping',
+    goBack: 'Kembali',
     selectCountry: 'Pilih negara atau wilayah',
     selectLanguage: 'Pilih bahasa',
     toolsNav: 'Navigasi alat',
@@ -115,6 +102,10 @@ export const id = Object.freeze({
     eyebrow: 'Tahun Fiskal {fyDisplay} Australia',
     heading: 'Ringkasan Gaji',
     sub: 'Tarif ATO {fyDisplay}, lapisan {firstBracketPct}%, {statutorySuperPct}% Super',
+    stickyTakeHome: 'Gaji bersih',
+    stickyPerYear: '/ thn',
+    stickyPerMonth: '/ bln',
+    stickyViewBreakdown: 'Rincian ↓',
     taxYear: 'Tahun fiskal',
     annualBtn: 'Tahunan',
     hourlyBtn: 'Per jam',

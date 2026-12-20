@@ -5,6 +5,7 @@
 // Taiwan-specific statutory terms (勞保 / 健保 / 勞退 / 綜所稅 / 183天非居住者).
 
 import { normalizeLocale, useTranslations } from '../../i18n/index.js';
+import { formatToolPageTitle } from '../site-nav.js';
 import { formatTwd, getTwTaxTable } from './tw-tax.js';
 
 export function formatTwYearLabel(year, lang) {
@@ -1286,7 +1287,7 @@ export function getTwTaxRatesLabels(lang) {
     reform2022_2024Desc: ov.trReform2022_2024Desc,
     reform2026_2027Title: ov.trReform2026_2027Title,
     reform2026_2027Desc: ov.trReform2026_2027Desc,
-    pageTitle: dict.meta.twTaxRatesTitle,
+    pageTitle: formatToolPageTitle('tw', tr.heading, code),
   };
 }
 

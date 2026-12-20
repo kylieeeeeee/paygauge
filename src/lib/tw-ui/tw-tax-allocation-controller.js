@@ -5,6 +5,7 @@
 // pure SVG bar chart updates, interactive salary slider, and live 9-locale switching.
 
 import { normalizeLocale } from '../../i18n/index.js';
+import { bindResponsiveChartRedraw } from '../charts/responsive-chart-observer.js';
 import { formatTwYearLabel } from '../tw/tw-i18n.js';
 import {
   attachCurrencyInputFormatting,
@@ -115,20 +116,40 @@ function createYearDropdown(wrapperEl, { onChange }) {
   };
 }
 
-function renderBarChartSvg(svgEl, chart) {
-  if (!svgEl) return;
-  svgEl.setAttribute('viewBox', `0 0 ${chart.vbW} ${chart.vbH}`);
-  svgEl.innerHTML = chart.rows
-    .map(
-      (row) =>
-        `<g class="ta-bar-row">` +
-        `<text class="ta-bar-label" x="${row.labelX}" y="${row.yCenter + 3.5}" text-anchor="start">${row.label}</text>` +
-        `<rect class="ta-bar-track" x="${row.barX}" y="${row.barY}" width="${row.barMaxW}" height="${row.barH}" rx="3" />` +
-        `<rect class="ta-bar-fill" x="${row.barX}" y="${row.barY}" width="${row.barW}" height="${row.barH}" rx="3" style="fill:${row.color}" />` +
-        `<text class="ta-bar-val" x="${row.valueX}" y="${row.yCenter + 3.5}" text-anchor="end">${row.annualLabel} (${row.pctLabel})</text>` +
-        `</g>`
-    )
-    .join('');
+function renderBarChartSvg(svgEl, mobileBarsEl, chart) {
+  if (svgEl) {
+    svgEl.setAttribute('viewBox', `0 0 ${chart.vbW} ${chart.vbH}`);
+    svgEl.innerHTML = chart.rows
+      .map(
+        (row) =>
+          `<g class="ta-bar-row">` +
+          `<text class="ta-bar-label" x="${row.labelX}" y="${row.yCenter + 3.5}" text-anchor="start">${row.label}</text>` +
+          `<rect class="ta-bar-track" x="${row.barX}" y="${row.barY}" width="${row.barMaxW}" height="${row.barH}" rx="3" />` +
+          `<rect class="ta-bar-fill" x="${row.barX}" y="${row.barY}" width="${row.barW}" height="${row.barH}" rx="3" style="fill:${row.color}" />` +
+          `<text class="ta-bar-val" x="${row.valueX}" y="${row.yCenter + 3.5}" text-anchor="end">${row.annualLabel} (${row.pctLabel})</text>` +
+          `</g>`
+      )
+      .join('');
+  }
+  if (mobileBarsEl) {
+    mobileBarsEl.innerHTML = chart.rows
+      .map((row) => {
+        const fillPct =
+          row.barMaxW > 0 ? Math.min(100, Math.max(1.5, (row.barW / row.barMaxW) * 100)) : 0;
+        return (
+          `<div class="ta-mbar-item">` +
+          `<div class="ta-mbar-head">` +
+          `<span class="ta-mbar-name">${row.label}</span>` +
+          `<span class="ta-mbar-val">${row.annualLabel} (${row.pctLabel})</span>` +
+          `</div>` +
+          `<div class="ta-mbar-track">` +
+          `<div class="ta-mbar-fill" style="width:${fillPct.toFixed(2)}%;background:${row.color};"></div>` +
+          `</div>` +
+          `</div>`
+        );
+      })
+      .join('');
+  }
 }
 
 function initTwTaxAllocationTool(root) {
@@ -144,6 +165,8 @@ function initTwTaxAllocationTool(root) {
   const salaryInput = root.querySelector('[data-ta="salary"]');
   const quickBtns = [...root.querySelectorAll('[data-ta-quick]')];
   const chartSvg = root.querySelector('[data-ta="chart-svg"]');
+  const mobileBarsEl = root.querySelector('[data-ta="mobile-bars"]');
+  const tableStackEl = root.querySelector('[data-ta="table-stack"]');
   const sliderEl = root.querySelector('[data-ta="slider"]');
   const sliderValEl = root.querySelector('[data-ta="slider-value"]');
   const sliderTicksEl = root.querySelector('[data-ta="slider-ticks"]');
@@ -202,6 +225,10 @@ function initTwTaxAllocationTool(root) {
   }
 
   function renderTable(allocation, labels) {
+    tableStackEl?.classList.toggle(
+      'is-wide-nums',
+      formatTwdWhole(allocation.totals.annualRounded).length >= 7
+    );
     if (tbodyEl) {
       tbodyEl.innerHTML = allocation.categories
         .map((cat, idx) => {
@@ -211,10 +238,10 @@ function initTwTaxAllocationTool(root) {
             `<td class="t-rank t-num">${idx + 1}</td>` +
             `<td class="t-cat"><span class="t-cat-wrap"><i class="t-cat-dot" style="background:${dotColor};"></i><span>${getTwBudgetCategoryDisplayName(cat, lang)}</span></span></td>` +
             `<td class="t-right t-num t-pct">${cat.displayPercentage.toFixed(2)}%</td>` +
-            `<td class="t-right t-num t-strong">${formatTwdWhole(cat.annualRounded)}</td>` +
-            `<td class="t-right t-num">${formatTwd2(cat.monthly)}</td>` +
-            `<td class="t-right t-num">${formatTwd2(cat.weekly)}</td>` +
-            `<td class="t-right t-num t-muted">${formatTwd2(cat.daily)}</td>` +
+            `<td class="t-right t-num t-strong" data-col-label="${labels.colAnnual}">${formatTwdWhole(cat.annualRounded)}</td>` +
+            `<td class="t-right t-num" data-col-label="${labels.colMonthly}">${formatTwd2(cat.monthly)}</td>` +
+            `<td class="t-right t-num" data-col-label="${labels.colWeekly}">${formatTwd2(cat.weekly)}</td>` +
+            `<td class="t-right t-num t-muted" data-col-label="${labels.colDaily}">${formatTwd2(cat.daily)}</td>` +
             `</tr>`
           );
         })
@@ -224,12 +251,12 @@ function initTwTaxAllocationTool(root) {
       tfootEl.innerHTML =
         `<tr class="t-total-row">` +
         `<td class="t-rank">—</td>` +
-        `<td>${labels.rowTotal}</td>` +
-        `<td class="t-right t-num">100.00%</td>` +
-        `<td class="t-right t-num">${formatTwdWhole(allocation.totals.annualRounded)}</td>` +
-        `<td class="t-right t-num">${formatTwd2(allocation.totals.monthly)}</td>` +
-        `<td class="t-right t-num">${formatTwd2(allocation.totals.weekly)}</td>` +
-        `<td class="t-right t-num">${formatTwd2(allocation.totals.daily)}</td>` +
+        `<td class="t-cat">${labels.rowTotal}</td>` +
+        `<td class="t-right t-num t-pct">100.00%</td>` +
+        `<td class="t-right t-num" data-col-label="${labels.colAnnual}">${formatTwdWhole(allocation.totals.annualRounded)}</td>` +
+        `<td class="t-right t-num" data-col-label="${labels.colMonthly}">${formatTwd2(allocation.totals.monthly)}</td>` +
+        `<td class="t-right t-num" data-col-label="${labels.colWeekly}">${formatTwd2(allocation.totals.weekly)}</td>` +
+        `<td class="t-right t-num" data-col-label="${labels.colDaily}">${formatTwd2(allocation.totals.daily)}</td>` +
         `</tr>`;
     }
   }
@@ -266,7 +293,7 @@ function initTwTaxAllocationTool(root) {
     }
 
     const chart = buildTwTaxAllocationBarChartGeometry(alloc, lang);
-    renderBarChartSvg(chartSvg, chart);
+    renderBarChartSvg(chartSvg, mobileBarsEl, chart);
     renderTable(alloc, labels);
 
     if (!fromSlider) {
@@ -308,6 +335,18 @@ function initTwTaxAllocationTool(root) {
       const key = el.getAttribute('data-ta-i18n');
       if (key && labels[key] !== undefined) {
         el.textContent = labels[key];
+      }
+    });
+
+    root.querySelectorAll('[data-ta-i18n-res]').forEach((el) => {
+      const key = el.getAttribute('data-ta-i18n-res');
+      if (!key || labels[key] === undefined) return;
+      const text = String(labels[key]);
+      const m = text.match(/^(.*?)\s*([（(][^）)]+[）)])\s*$/);
+      if (m) {
+        el.innerHTML = `<span class="res-main">${m[1]}</span><span class="res-sub"> ${m[2]}</span>`;
+      } else {
+        el.innerHTML = `<span class="res-main">${text}</span>`;
       }
     });
 
@@ -365,6 +404,8 @@ function initTwTaxAllocationTool(root) {
 
   applyUrlParams();
   updateAll();
+
+  bindResponsiveChartRedraw(chartSvg?.parentElement || chartSvg, () => updateAll());
 }
 
 export function initTwTaxAllocationExplorers() {

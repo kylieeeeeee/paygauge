@@ -4,6 +4,7 @@
 // languages never requires touching src/lib/au/budget-data.js.
 
 import { CURRENCY_LOCALE, useTranslations } from '../../i18n/index.js';
+import { formatToolPageTitle } from '../site-nav.js';
 
 export const DEFAULT_TAX_ALLOCATION_SALARY = 80000;
 
@@ -11,7 +12,7 @@ export function getTaxAllocationLabels(lang = 'en') {
   const { dict } = useTranslations(lang);
   return {
     ...dict.taxAllocation,
-    pageTitle: dict.meta.taxAllocationTitle,
+    pageTitle: formatToolPageTitle('au', dict.taxAllocation.heading, lang),
     metaDescription: dict.meta.taxAllocationDescription,
   };
 }

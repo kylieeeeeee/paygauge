@@ -77,6 +77,15 @@ const initBackHref = localizePath('/au', lang, {
   year: activeYear,
   residency: initialResidency,
 });
+
+function splitResLabel(text: string) {
+  const m = String(text || '').match(/^(.*?)\s*([（(][^）)]+[）)]|\b417\/462\b)\s*$/);
+  if (!m) return { main: text, sub: '' };
+  return { main: m[1], sub: m[2] };
+}
+const resResidentParts = splitResLabel(labels.optResident);
+const resWhmParts = splitResLabel(labels.optWhm);
+const resNonResParts = splitResLabel(labels.optNonRes);
 ---
 
 <div
@@ -86,44 +95,45 @@ const initBackHref = localizePath('/au', lang, {
   data-financial-year={activeYear}
   data-residency={initialResidency}
 >
-  <!-- Top Residency Capsule Segmented Tabs -->
+  <!-- Top Residency Capsule Segmented Tabs (unified .pg-seg-tabs) -->
   <div
-    class="ta-res-tabs"
+    class="pg-seg-tabs ta-res-tabs"
+    style="--seg-cols: 3;"
     role="tablist"
     aria-label={labels.residencyLabel}
     data-ta-res-tabs
     data-active-index={initialResidency === 'whm' ? '1' : initialResidency === 'non_resident' ? '2' : '0'}
   >
-    <span class="ta-res-thumb" aria-hidden="true"></span>
+    <span class="pg-seg-thumb ta-res-thumb" aria-hidden="true"></span>
     <button
       type="button"
       role="tab"
-      class={initialResidency === 'resident' ? 'ta-res-btn active' : 'ta-res-btn'}
+      class={initialResidency === 'resident' ? 'pg-seg-btn ta-res-btn active' : 'pg-seg-btn ta-res-btn'}
       data-ta-res="resident"
       aria-selected={initialResidency === 'resident' ? 'true' : 'false'}
-      data-ta-i18n="optResident"
+      data-ta-i18n-res="optResident"
     >
-      {labels.optResident}
+      <span class="res-main">{resResidentParts.main}</span>{resResidentParts.sub && <span class="res-sub"> {resResidentParts.sub}</span>}
     </button>
     <button
       type="button"
       role="tab"
-      class={initialResidency === 'whm' ? 'ta-res-btn active' : 'ta-res-btn'}
+      class={initialResidency === 'whm' ? 'pg-seg-btn ta-res-btn active' : 'pg-seg-btn ta-res-btn'}
       data-ta-res="whm"
       aria-selected={initialResidency === 'whm' ? 'true' : 'false'}
-      data-ta-i18n="optWhm"
+      data-ta-i18n-res="optWhm"
     >
-      {labels.optWhm}
+      <span class="res-main">{resWhmParts.main}</span>{resWhmParts.sub && <span class="res-sub"> {resWhmParts.sub}</span>}
     </button>
     <button
       type="button"
       role="tab"
-      class={initialResidency === 'non_resident' ? 'ta-res-btn active' : 'ta-res-btn'}
+      class={initialResidency === 'non_resident' ? 'pg-seg-btn ta-res-btn active' : 'pg-seg-btn ta-res-btn'}
       data-ta-res="non_resident"
       aria-selected={initialResidency === 'non_resident' ? 'true' : 'false'}
-      data-ta-i18n="optNonRes"
+      data-ta-i18n-res="optNonRes"
     >
-      {labels.optNonRes}
+      <span class="res-main">{resNonResParts.main}</span>{resNonResParts.sub && <span class="res-sub"> {resNonResParts.sub}</span>}
     </button>
   </div>
 
@@ -256,6 +266,24 @@ const initBackHref = localizePath('/au', lang, {
           </g>
         ))}
       </svg>
+
+      <!-- Mobile-only (< 640px) Full-Width Two-Layer Stacked Bars (zero horizontal scroll) -->
+      <div class="ta-mobile-bars" data-ta="mobile-bars">
+        {initChart.rows.map((row) => {
+          const fillPct = row.barMaxW > 0 ? Math.min(100, Math.max(1.5, (row.barW / row.barMaxW) * 100)) : 0;
+          return (
+            <div class="ta-mbar-item">
+              <div class="ta-mbar-head">
+                <span class="ta-mbar-name">{row.label}</span>
+                <span class="ta-mbar-val">{`${row.annualLabel} (${row.pctLabel})`}</span>
+              </div>
+              <div class="ta-mbar-track">
+                <div class="ta-mbar-fill" style={`width:${fillPct.toFixed(2)}%;background:${row.color};`}></div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
 
     <!-- Integrated salary slider matching TaxStepChartCard & VisualDashboard -->
@@ -297,7 +325,7 @@ const initBackHref = localizePath('/au', lang, {
     </div>
 
     <div class="table-scroll">
-      <div class="ta-table-stack">
+      <div class={formatAud2(initAllocation.totals.annual).length >= 9 ? 'ta-table-stack is-wide-nums' : 'ta-table-stack'} data-ta="table-stack">
         <table class="ta-table">
           <colgroup>
             <col class="col-rank" />
@@ -340,10 +368,10 @@ const initBackHref = localizePath('/au', lang, {
                     </span>
                   </td>
                   <td class="t-right t-num t-pct">{`${cat.displayPercentage.toFixed(2)}%`}</td>
-                  <td class="t-right t-num t-strong">{formatAud2(cat.annual)}</td>
-                  <td class="t-right t-num">{formatAud2(cat.monthly)}</td>
-                  <td class="t-right t-num">{formatAud2(cat.weekly)}</td>
-                  <td class="t-right t-num t-muted">{formatAud2(cat.daily)}</td>
+                  <td class="t-right t-num t-strong" data-col-label={labels.colAnnual}>{formatAud2(cat.annual)}</td>
+                  <td class="t-right t-num" data-col-label={labels.colMonthly}>{formatAud2(cat.monthly)}</td>
+                  <td class="t-right t-num" data-col-label={labels.colWeekly}>{formatAud2(cat.weekly)}</td>
+                  <td class="t-right t-num t-muted" data-col-label={labels.colDaily}>{formatAud2(cat.daily)}</td>
                 </tr>
               );
             })}
@@ -381,10 +409,10 @@ const initBackHref = localizePath('/au', lang, {
                         </span>
                       </td>
                       <td class="t-right t-num t-muted">{`${restPct.toFixed(2)}%`}</td>
-                      <td class="t-right t-num t-muted">{formatAud2(restAnnual)}</td>
-                      <td class="t-right t-num t-muted">{formatAud2(restMonthly)}</td>
-                      <td class="t-right t-num t-muted">{formatAud2(restWeekly)}</td>
-                      <td class="t-right t-num t-muted">{formatAud2(restDaily)}</td>
+                      <td class="t-right t-num t-muted" data-col-label={labels.colAnnual}>{formatAud2(restAnnual)}</td>
+                      <td class="t-right t-num t-muted" data-col-label={labels.colMonthly}>{formatAud2(restMonthly)}</td>
+                      <td class="t-right t-num t-muted" data-col-label={labels.colWeekly}>{formatAud2(restWeekly)}</td>
+                      <td class="t-right t-num t-muted" data-col-label={labels.colDaily}>{formatAud2(restDaily)}</td>
                     </tr>
                   );
                 })()}
@@ -418,10 +446,10 @@ const initBackHref = localizePath('/au', lang, {
                         </span>
                       </td>
                       <td class="t-right t-num t-pct">{`${cat.displayPercentage.toFixed(2)}%`}</td>
-                      <td class="t-right t-num t-strong">{formatAud2(cat.annual)}</td>
-                      <td class="t-right t-num">{formatAud2(cat.monthly)}</td>
-                      <td class="t-right t-num">{formatAud2(cat.weekly)}</td>
-                      <td class="t-right t-num t-muted">{formatAud2(cat.daily)}</td>
+                      <td class="t-right t-num t-strong" data-col-label={labels.colAnnual}>{formatAud2(cat.annual)}</td>
+                      <td class="t-right t-num" data-col-label={labels.colMonthly}>{formatAud2(cat.monthly)}</td>
+                      <td class="t-right t-num" data-col-label={labels.colWeekly}>{formatAud2(cat.weekly)}</td>
+                      <td class="t-right t-num t-muted" data-col-label={labels.colDaily}>{formatAud2(cat.daily)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -444,12 +472,12 @@ const initBackHref = localizePath('/au', lang, {
           <tfoot>
             <tr class="t-total-row">
               <td class="t-rank">—</td>
-              <td data-ta-i18n="rowTotal">{labels.rowTotal}</td>
-              <td class="t-right t-num">100.00%</td>
-              <td class="t-right t-num" data-ta-out="totAnnual">{formatAud2(initAllocation.totals.annual)}</td>
-              <td class="t-right t-num" data-ta-out="totMonthly">{formatAud2(initAllocation.totals.monthly)}</td>
-              <td class="t-right t-num" data-ta-out="totWeekly">{formatAud2(initAllocation.totals.weekly)}</td>
-              <td class="t-right t-num" data-ta-out="totDaily">{formatAud2(initAllocation.totals.daily)}</td>
+              <td class="t-cat" data-ta-i18n="rowTotal">{labels.rowTotal}</td>
+              <td class="t-right t-num t-pct">100.00%</td>
+              <td class="t-right t-num" data-ta-out="totAnnual" data-col-label={labels.colAnnual}>{formatAud2(initAllocation.totals.annual)}</td>
+              <td class="t-right t-num" data-ta-out="totMonthly" data-col-label={labels.colMonthly}>{formatAud2(initAllocation.totals.monthly)}</td>
+              <td class="t-right t-num" data-ta-out="totWeekly" data-col-label={labels.colWeekly}>{formatAud2(initAllocation.totals.weekly)}</td>
+              <td class="t-right t-num" data-ta-out="totDaily" data-col-label={labels.colDaily}>{formatAud2(initAllocation.totals.daily)}</td>
             </tr>
           </tfoot>
         </table>
@@ -482,66 +510,6 @@ const initBackHref = localizePath('/au', lang, {
     display: flex;
     flex-direction: column;
     gap: 14px;
-  }
-
-  /* 3-way Capsule Segmented Tabs */
-  .ta-res-tabs {
-    position: relative;
-    display: inline-grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    background: var(--surface-2);
-    padding: 4px;
-    border-radius: 999px;
-    align-self: flex-start;
-    max-width: 100%;
-  }
-
-  .ta-res-thumb {
-    position: absolute;
-    top: 4px;
-    bottom: 4px;
-    left: 4px;
-    width: calc((100% - 8px) / 3);
-    border-radius: 999px;
-    background: var(--pill-active-bg);
-    pointer-events: none;
-    z-index: 0;
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .ta-res-tabs[data-active-index='1'] .ta-res-thumb {
-    transform: translateX(100%);
-  }
-
-  .ta-res-tabs[data-active-index='2'] .ta-res-thumb {
-    transform: translateX(200%);
-  }
-
-  .ta-res-btn {
-    position: relative;
-    z-index: 1;
-    border: none;
-    background: transparent;
-    color: var(--text-2);
-    padding: 8px 18px;
-    border-radius: 999px;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    min-width: 0;
-    transition: color 0.16s ease;
-  }
-
-  .ta-res-btn:hover {
-    color: var(--text);
-  }
-
-  .ta-res-btn.active {
-    color: var(--pill-active-text);
   }
 
   /* Primary 2-Column Bento Grid */
@@ -589,6 +557,7 @@ const initBackHref = localizePath('/au', lang, {
     font-size: 13px;
     font-weight: 600;
     color: var(--text-2);
+    margin-top: 0;
   }
 
   .unit-tag {
@@ -738,7 +707,7 @@ const initBackHref = localizePath('/au', lang, {
 
   /* Right Hero Card */
   .hero-card {
-    padding: 26px 28px;
+    padding: 24px 28px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -749,16 +718,19 @@ const initBackHref = localizePath('/au', lang, {
     font-size: 13px;
     font-weight: 600;
     color: var(--text-2);
+    margin-top: 0;
   }
 
   .hero-figure {
-    font-family: 'Inter', -apple-system, sans-serif;
-    font-size: clamp(42px, 6vw, 60px);
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    line-height: 1.05;
+    font-family: var(--hero-figure-font);
+    font-size: var(--hero-figure-size);
+    font-weight: var(--hero-figure-weight);
+    letter-spacing: var(--hero-figure-tracking);
+    line-height: var(--hero-figure-leading);
     color: var(--accent);
     font-variant-numeric: tabular-nums;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 
   .mini-metrics {
@@ -1235,21 +1207,272 @@ const initBackHref = localizePath('/au', lang, {
     transform: rotate(180deg);
   }
 
-  @media (max-width: 560px) {
+  .ta-mobile-bars {
+    display: none;
+  }
+
+  @media (max-width: 640px) {
     .card,
     .hero-card,
-    .ta-chart-card {
-      padding: 18px 16px;
+    .ta-chart-card,
+    .table-card {
+      padding: 16px;
     }
-    .ta-res-tabs {
-      width: 100%;
-    }
-    .ta-res-btn {
-      font-size: 12px;
-      padding: 8px 6px;
+    .big-input-wrap {
+      padding: 9px 12px;
     }
     .big-input-wrap input {
-      font-size: 26px;
+      font-size: 24px;
+    }
+    .quick-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .mini-metrics {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .mini-box {
+      padding: 10px 8px;
+      gap: 3px;
+    }
+    .mini-box span {
+      font-size: 11px;
+      line-height: 1.25;
+    }
+    .mini-box strong {
+      font-size: clamp(13px, 3.6vw, 16px);
+      white-space: nowrap;
+    }
+
+    /* Item 6: Full-width two-layer stacked bars on mobile (zero horizontal scroll) */
+    .ta-chart-card {
+      gap: 10px;
+    }
+    .ta-chart-wrap {
+      overflow: visible;
+    }
+    .ta-svg {
+      display: none;
+    }
+    .ta-mobile-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .ta-mobile-bars :global(.ta-mbar-item) {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .ta-mobile-bars :global(.ta-mbar-head) {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .ta-mobile-bars :global(.ta-mbar-name) {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-2);
+      line-height: 1.3;
+      min-width: 0;
+    }
+    .ta-mobile-bars :global(.ta-mbar-val) {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .ta-mobile-bars :global(.ta-mbar-track) {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .ta-mobile-bars :global(.ta-mbar-fill) {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.2s ease-out;
+    }
+    .pg-slider-bar {
+      padding-top: 10px;
+    }
+
+    /* Item 7: Minimalist hairline mobile list for expenditure breakdown (zero gray blocks) */
+    .table-scroll {
+      overflow-x: visible;
+    }
+    .ta-table-stack {
+      min-width: 0 !important;
+      width: 100%;
+    }
+    .ta-table {
+      min-width: 0 !important;
+      display: block;
+      width: 100%;
+      table-layout: auto;
+    }
+    .ta-table colgroup,
+    .ta-table thead {
+      display: none;
+    }
+    .ta-table tbody,
+    .ta-table tfoot {
+      display: block;
+      width: 100%;
+    }
+    .ta-table :global(tbody tr),
+    .ta-table :global(tbody tr:nth-child(even)),
+    .ta-table :global(tbody tr:hover) {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: start;
+      column-gap: 6px;
+      padding: 13px 0;
+      border: none !important;
+      border-bottom: 1px solid var(--divider) !important;
+      background: transparent !important;
+    }
+    .ta-table :global(tbody td),
+    .ta-table :global(tbody tr:nth-child(even) td),
+    .ta-table :global(tbody tr:hover td) {
+      border: none !important;
+      background: transparent !important;
+      padding: 0;
+      min-width: 0;
+    }
+    .ta-table :global(td.t-rank) {
+      display: none;
+    }
+    .ta-table :global(td.t-cat) {
+      grid-column: 1 / 4;
+      grid-row: 1;
+      text-align: left;
+      padding: 0 8px 8px 0;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--text);
+      white-space: normal;
+    }
+    .ta-table :global(.t-cat-wrap) {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .ta-table :global(.t-cat-dot) {
+      margin-top: 6px;
+    }
+    .ta-table :global(td:nth-child(3)) {
+      grid-column: 4 / 5;
+      grid-row: 1;
+      text-align: right;
+      padding: 0 0 8px 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      align-self: start;
+    }
+    .ta-table :global(tr.t-summary-row td:nth-child(3)) {
+      color: var(--text-2);
+    }
+    .ta-table :global(td:nth-child(4)),
+    .ta-table :global(td:nth-child(5)),
+    .ta-table :global(td:nth-child(6)),
+    .ta-table :global(td:nth-child(7)) {
+      grid-row: 2;
+      background: transparent !important;
+      border-radius: 0 !important;
+      padding: 2px 0 0;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .ta-table :global(td:nth-child(4)) {
+      font-weight: 700;
+    }
+    .ta-table :global(tr.t-summary-row td:nth-child(4)),
+    .ta-table :global(tr.t-summary-row td:nth-child(5)),
+    .ta-table :global(tr.t-summary-row td:nth-child(6)),
+    .ta-table :global(tr.t-summary-row td:nth-child(7)) {
+      color: var(--text-2);
+      font-weight: 500;
+    }
+    .ta-table :global(td[data-col-label]::before) {
+      content: attr(data-col-label);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-3);
+      line-height: 1.2;
+    }
+    /* Auto borderless 2x2 grid when amounts are wide */
+    .ta-table-stack.is-wide-nums .ta-table :global(tbody tr),
+    .ta-table-stack.is-wide-nums .ta-table :global(tfoot tr.t-total-row) {
+      row-gap: 8px;
+      column-gap: 16px;
+    }
+    .ta-table-stack.is-wide-nums .ta-table :global(td.t-cat),
+    .ta-table-stack.is-wide-nums .ta-table :global(td:nth-child(3)) {
+      padding-bottom: 2px;
+    }
+    .ta-table-stack.is-wide-nums .ta-table :global(td:nth-child(4)) {
+      grid-column: 1 / 3;
+      grid-row: 2;
+      padding: 0;
+    }
+    .ta-table-stack.is-wide-nums .ta-table :global(td:nth-child(5)) {
+      grid-column: 3 / 5;
+      grid-row: 2;
+      padding: 0;
+    }
+    .ta-table-stack.is-wide-nums .ta-table :global(td:nth-child(6)) {
+      grid-column: 1 / 3;
+      grid-row: 3;
+      padding: 0;
+    }
+    .ta-table-stack.is-wide-nums .ta-table :global(td:nth-child(7)) {
+      grid-column: 3 / 5;
+      grid-row: 3;
+      padding: 0;
+    }
+    /* Highlighted Total Card Row */
+    .ta-table :global(tfoot tr.t-total-row) {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: start;
+      column-gap: 6px;
+      background: var(--accent-soft) !important;
+      border-radius: 8px;
+      padding: 13px 12px;
+      border: none !important;
+      margin-top: 8px;
+    }
+    .ta-table :global(tfoot tr.t-total-row td) {
+      background: transparent !important;
+      border: none !important;
+      color: var(--accent);
+      border-radius: 0 !important;
+      padding: 0;
+    }
+    .ta-table :global(tfoot tr.t-total-row td.t-cat),
+    .ta-table :global(tfoot tr.t-total-row td:nth-child(3)) {
+      padding-bottom: 8px;
+    }
+    .ta-table :global(tfoot tr.t-total-row td[data-col-label]::before) {
+      color: var(--accent);
+      opacity: 0.78;
     }
   }
 </style>

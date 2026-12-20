@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import TwTaxRatesExplorer from '../tw/TwTaxRatesExplorer.astro';
 import { getTwTaxRatesLabels } from '../../lib/tw/tw-i18n.js';
 import { localizePath, useTranslations } from '../../i18n/index.js';
+import { formatToolPageTitle } from '../../lib/site-nav.js';
 
 interface Props {
   lang?: string;
@@ -14,7 +15,7 @@ const tr = getTwTaxRatesLabels(activeLang);
 ---
 
 <BaseLayout
-  title={t('meta.twTaxRatesTitle')}
+  title={formatToolPageTitle('tw', tr.heading, activeLang)}
   description={t('meta.twTaxRatesDescription')}
   lang={activeLang}
   canonicalPath={localizePath('/tw/tax-rates', activeLang)}

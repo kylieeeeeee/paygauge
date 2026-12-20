@@ -5,6 +5,7 @@
 import { TW_CPI_METADATA } from '../tw/tw-cpi.js';
 import { formatTwd } from '../tw/tw-tax.js';
 import { normalizeLocale, useTranslations } from '../../i18n/index.js';
+import { formatToolPageTitle } from '../site-nav.js';
 
 export const DEFAULT_TW_INFLATION_AMOUNT = 720000;
 export const DEFAULT_TW_PAST_SALARY = 600000;
@@ -149,10 +150,11 @@ export function getTwInflationPageLabels(lang) {
   const code = normalizeLocale(lang);
   const { dict } = useTranslations(code);
   const ov = TW_INFLATION_OVERRIDES[code] ?? TW_INFLATION_OVERRIDES.en;
+  const heading = ov.heading ?? dict.inflation.heading;
   return {
     ...dict.inflation,
     ...ov,
-    pageTitle: dict.meta.twInflationTitle,
+    pageTitle: formatToolPageTitle('tw', heading, code),
   };
 }
 
