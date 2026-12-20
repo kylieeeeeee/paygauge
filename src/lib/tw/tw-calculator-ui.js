@@ -9,9 +9,7 @@ import {
   TW_RESIDENCY_CAPABILITIES,
   calculateTwSalary,
   formatTwd,
-  getTwTaxTable,
   normalizeTwTaxYear,
-  resolveNhiSchedule,
 } from './tw-tax.js';
 import {
   DEFAULT_TW_MONTHLY_SALARY,
@@ -92,7 +90,6 @@ function initSingleTwCalculator(root) {
   const elLegendPen = root.querySelector('[data-tw-legend="pen"]');
   const elRowVol = root.querySelector('[data-tw-row="vol"]');
   const elRowSuppNhi = root.querySelector('[data-tw-row="supp-nhi"]');
-  const elTiersCta = root.querySelector('[data-tw-out="tiers-cta"]');
   const elTaxCard = root.querySelector('[data-tw-tax-card]');
   const elInsightsGrid = root.querySelector('[data-tw-insights-grid]');
 
@@ -465,41 +462,6 @@ function initSingleTwCalculator(root) {
       });
     }
 
-    // Layer 3 Card 2: Insured Wage Tiers Card
-    const table = getTwTaxTable(year);
-    const nhiSched = resolveNhiSchedule(table).schedule;
-    const liMax =
-      table.laborInsurance.maxInsuredSalary ??
-      table.laborInsurance.tiers[table.laborInsurance.tiers.length - 1]?.insuredSalary ??
-      0;
-    const nhiMax =
-      nhiSched.maxInsuredAmount ??
-      nhiSched.tiers[nhiSched.tiers.length - 1]?.insuredAmount ??
-      0;
-    const lpMax =
-      table.laborPension.maxMonthlyInsuredWage ??
-      table.laborPension.maxInsuredWage ??
-      table.laborPension.tiers[table.laborPension.tiers.length - 1]?.insuredWage ??
-      0;
-
-    const liAmt = res.tiers.laborInsurance.insuredSalary || 0;
-    const nhiAmt = res.tiers.nhi.insuredAmount || 0;
-    const lpAmt = res.tiers.laborPension.insuredWage || 0;
-
-    setOut('tier-li-val', formatTwd(liAmt));
-    setOut('tier-li-cap', `/ ${formatTwd(liMax)}`);
-    setOut('tier-nhi-val', formatTwd(nhiAmt));
-    setOut('tier-nhi-cap', `/ ${formatTwd(nhiMax)}`);
-    setOut('tier-lp-val', formatTwd(lpAmt));
-    setOut('tier-lp-cap', `/ ${formatTwd(lpMax)}`);
-
-    const liBar = root.querySelector('[data-tw-out="tier-li-bar"]');
-    const nhiBar = root.querySelector('[data-tw-out="tier-nhi-bar"]');
-    const lpBar = root.querySelector('[data-tw-out="tier-lp-bar"]');
-    if (liBar) liBar.style.width = `${(liMax > 0 ? Math.min(100, (liAmt / liMax) * 100) : 0).toFixed(1)}%`;
-    if (nhiBar) nhiBar.style.width = `${(nhiMax > 0 ? Math.min(100, (nhiAmt / nhiMax) * 100) : 0).toFixed(1)}%`;
-    if (lpBar) lpBar.style.width = `${(lpMax > 0 ? Math.min(100, (lpAmt / lpMax) * 100) : 0).toFixed(1)}%`;
-
     const roundedGross = Math.round(Math.max(0, res.annual.gross || 0));
     const taxRatesParams = {
       ...(roundedGross > 0 ? { salary: roundedGross } : {}),
@@ -507,9 +469,6 @@ function initSingleTwCalculator(root) {
       residency,
     };
     const taxRatesHref = localizePath('/tw/tax-rates', currentLang, taxRatesParams);
-    if (elTiersCta) {
-      elTiersCta.setAttribute('href', `${taxRatesHref}#tw-rules-heading`);
-    }
 
     // Update the 3 Taiwan Bento preview cards (Inflation, Tax Allocation, Income Percentile)
     updateTwInflationPreviewCard(root, {
