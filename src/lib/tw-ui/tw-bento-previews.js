@@ -98,8 +98,8 @@ export function updateTwTaxAllocationPreviewCard(root, { annualSalary, incomeTax
         (row) =>
           `<g>` +
           `<text class="tap-label" x="0" y="${row.yCenter + 3.5}" text-anchor="start">${row.label}</text>` +
-          `<rect class="tap-track" x="${row.barX}" y="${row.barY}" width="${row.barMaxW}" height="${row.barH}" rx="2.5" />` +
-          `<rect class="tap-fill" x="${row.barX}" y="${row.barY}" width="${row.barW}" height="${row.barH}" rx="2.5" style="fill:${row.color}" />` +
+          `<rect class="tap-track" x="${row.barX}" y="${row.barY}" width="${row.barMaxW}" height="${row.barH}" rx="${row.barH / 2}" ry="${row.barH / 2}" />` +
+          `<rect class="tap-fill" x="${row.barX}" y="${row.barY}" width="${row.barW}" height="${row.barH}" rx="${row.barH / 2}" ry="${row.barH / 2}" style="fill:${row.color}" />` +
           `<text class="tap-val" x="${row.valueX}" y="${row.yCenter + 3.5}" text-anchor="end">${row.annualLabel}</text>` +
           `</g>`
       )

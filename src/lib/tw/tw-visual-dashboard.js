@@ -41,6 +41,7 @@ export function createTwVisualDashboardController(root, { onSliderInput, onSlide
 
   const elSuperTotal = q('super-band-total');
   const elSuperTrack = q('super-bar-track');
+  const elSuperFill = q('super-bar-fill');
   const elSuperSg = q('super-bar-sg');
   const elSuperSac = q('super-bar-sac');
   const elSuperMiniGrid = q('super-mini-grid');
@@ -225,8 +226,13 @@ export function createTwVisualDashboardController(root, { onSliderInput, onSlide
     }
     const hasVol = pkg.voluntaryPension > 0;
     const hasBoth = pkg.employerPctOfCap > 0 && pkg.voluntaryPctOfCap > 0;
+    const pensionFillPct = Math.min(100, Math.max(0, pkg.employerPctOfCap + pkg.voluntaryPctOfCap));
     if (elSuperTrack) {
       elSuperTrack.classList.toggle('has-both', hasBoth);
+    }
+    if (elSuperFill) {
+      elSuperFill.style.display = pensionFillPct > 0 ? '' : 'none';
+      elSuperFill.style.width = `${pensionFillPct.toFixed(2)}%`;
     }
     if (elSuperMiniGrid) {
       elSuperMiniGrid.classList.toggle('is-three-col', hasVol);
@@ -239,11 +245,11 @@ export function createTwVisualDashboardController(root, { onSliderInput, onSlide
     }
     if (elSuperSg) {
       elSuperSg.style.display = pkg.employerPctOfCap > 0 ? '' : 'none';
-      elSuperSg.style.width = `${pkg.employerPctOfCap.toFixed(2)}%`;
+      elSuperSg.style.flexGrow = pkg.employerPctOfCap > 0 ? pkg.employerPctOfCap.toFixed(4) : '0';
     }
     if (elSuperSac) {
       elSuperSac.style.display = pkg.voluntaryPctOfCap > 0 ? '' : 'none';
-      elSuperSac.style.width = `${pkg.voluntaryPctOfCap.toFixed(2)}%`;
+      elSuperSac.style.flexGrow = pkg.voluntaryPctOfCap > 0 ? pkg.voluntaryPctOfCap.toFixed(4) : '0';
     }
     if (elSuperEmpVal) elSuperEmpVal.textContent = formatTwd(pkg.employerPension);
     if (elSuperSacVal) elSuperSacVal.textContent = formatTwd(pkg.voluntaryPension);

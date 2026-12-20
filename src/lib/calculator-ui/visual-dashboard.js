@@ -45,6 +45,7 @@ export function createVisualDashboardController(root, { onSliderInput, onSliderC
   const elSuperBadge = q('super-band-badge');
   const elSuperTotal = q('super-band-total');
   const elSuperTrack = q('super-bar-track');
+  const elSuperFill = q('super-bar-fill');
   const elSuperSg = q('super-bar-sg');
   const elSuperSac = q('super-bar-sac');
   const elSuperRight = q('super-band-right');
@@ -290,15 +291,22 @@ export function createVisualDashboardController(root, { onSliderInput, onSliderC
     }
     const hasSacrifice = pkg.salarySacrifice > 0;
     const hasBothSuper = pkg.employerPctOfCap > 0 && pkg.sacrificePctOfCap > 0;
+    const superFillPct = Math.min(100, Math.max(0, pkg.employerPctOfCap + pkg.sacrificePctOfCap));
     if (elSuperTrack) {
       elSuperTrack.classList.toggle('is-exceeded', pkg.capExceeded);
       elSuperTrack.classList.toggle('has-both', hasBothSuper);
     }
+    if (elSuperFill) {
+      elSuperFill.style.display = superFillPct > 0 ? '' : 'none';
+      elSuperFill.style.width = `${superFillPct.toFixed(2)}%`;
+    }
     if (elSuperSg) {
-      elSuperSg.style.width = `${pkg.employerPctOfCap.toFixed(2)}%`;
+      elSuperSg.style.display = pkg.employerPctOfCap > 0 ? '' : 'none';
+      elSuperSg.style.flexGrow = pkg.employerPctOfCap > 0 ? pkg.employerPctOfCap.toFixed(4) : '0';
     }
     if (elSuperSac) {
-      elSuperSac.style.width = `${pkg.sacrificePctOfCap.toFixed(2)}%`;
+      elSuperSac.style.display = pkg.sacrificePctOfCap > 0 ? '' : 'none';
+      elSuperSac.style.flexGrow = pkg.sacrificePctOfCap > 0 ? pkg.sacrificePctOfCap.toFixed(4) : '0';
     }
     if (elSuperRight) {
       elSuperRight.textContent = superCopy.rightText;

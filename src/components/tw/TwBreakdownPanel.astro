@@ -8,13 +8,18 @@ interface Props {
 
 const { initRes, labels } = Astro.props;
 const gross = initRes.annual.gross;
-const pNet = gross > 0 ? (initRes.annual.netPay / gross) * 100 : 0;
-const pTax = gross > 0 ? (initRes.annual.incomeTax / gross) * 100 : 0;
-const pIns =
-  gross > 0
-    ? ((initRes.annual.laborInsurance + initRes.annual.totalNhi) / gross) * 100
-    : 0;
-const pPen = gross > 0 ? (initRes.annual.voluntaryPension / gross) * 100 : 0;
+const amtNet = Math.max(0, initRes.annual.netPay || 0);
+const amtTax = Math.max(0, initRes.annual.incomeTax || 0);
+const amtIns = Math.max(
+  0,
+  (initRes.annual.laborInsurance || 0) + (initRes.annual.totalNhi || 0)
+);
+const amtPen = Math.max(0, initRes.annual.voluntaryPension || 0);
+const pNet = gross > 0 ? (amtNet / gross) * 100 : 0;
+const pTax = gross > 0 ? (amtTax / gross) * 100 : 0;
+const pIns = gross > 0 ? (amtIns / gross) * 100 : 0;
+const pPen = gross > 0 ? (amtPen / gross) * 100 : 0;
+const hasBarFill = gross > 0 && amtNet + amtTax + amtIns + amtPen > 0;
 const marginalPct = `${Number((initRes.marginalTaxRate * 100).toFixed(2))}%`;
 ---
 
@@ -24,14 +29,32 @@ const marginalPct = `${Number((initRes.marginalTaxRate * 100).toFixed(2))}%`;
     <div class="hero-figure" data-tw-out="hero-net">{formatTwd(initRes.annual.netPay)}</div>
 
     <div class="split-bar">
-      <div class="bar-net" data-tw-out="bar-net" style={`width:${pNet.toFixed(2)}%;`}></div>
-      <div class="bar-tax" data-tw-out="bar-tax" style={`width:${pTax.toFixed(2)}%;`}></div>
-      <div class="bar-med" data-tw-out="bar-ins" style={`width:${pIns.toFixed(2)}%;`}></div>
       <div
-        class="bar-super"
-        data-tw-out="bar-pen"
-        style={`width:${pPen.toFixed(2)}%;${pPen <= 0 ? 'display:none;' : ''}`}
-      ></div>
+        class="split-bar-fill"
+        data-tw-out="bar-fill"
+        style={`width:${hasBarFill ? '100%' : '0%'};${hasBarFill ? '' : 'display:none;'}`}
+      >
+        <div
+          class="bar-net"
+          data-tw-out="bar-net"
+          style={`flex-grow:${amtNet > 0 ? pNet.toFixed(4) : '0'};${amtNet > 0 ? '' : 'display:none;'}`}
+        ></div>
+        <div
+          class="bar-tax"
+          data-tw-out="bar-tax"
+          style={`flex-grow:${amtTax > 0 ? pTax.toFixed(4) : '0'};${amtTax > 0 ? '' : 'display:none;'}`}
+        ></div>
+        <div
+          class="bar-med"
+          data-tw-out="bar-ins"
+          style={`flex-grow:${amtIns > 0 ? pIns.toFixed(4) : '0'};${amtIns > 0 ? '' : 'display:none;'}`}
+        ></div>
+        <div
+          class="bar-super"
+          data-tw-out="bar-pen"
+          style={`flex-grow:${amtPen > 0 ? pPen.toFixed(4) : '0'};${amtPen > 0 ? '' : 'display:none;'}`}
+        ></div>
+      </div>
     </div>
 
     <div class="bar-legend">
@@ -222,34 +245,46 @@ const marginalPct = `${Number((initRes.marginalTaxRate * 100).toFixed(2))}%`;
   }
 
   .split-bar {
-    height: 7px;
-    border-radius: 999px;
-    overflow: hidden;
     display: flex;
-    gap: 2px;
+    width: 100%;
+    height: var(--bar-height, 7px);
+    border-radius: 9999px;
+    overflow: hidden;
     background: var(--surface-2);
     margin-top: 20px;
   }
 
+  .split-bar-fill {
+    display: flex;
+    height: 100%;
+    gap: 0;
+    border-radius: 9999px;
+    overflow: hidden;
+    transition: width 0.2s ease;
+  }
+
+  .split-bar-fill > div {
+    height: 100%;
+    flex: 0 1 0%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    transition: flex-grow 0.2s ease;
+  }
+
   .bar-net {
     background: var(--accent);
-    border-radius: 2px;
-    transition: width 0.2s ease;
   }
   .bar-tax {
     background: var(--danger);
-    border-radius: 2px;
-    transition: width 0.2s ease;
   }
   .bar-med {
     background: var(--warn);
-    border-radius: 2px;
-    transition: width 0.2s ease;
   }
   .bar-super {
     background: var(--chart-super);
-    border-radius: 2px;
-    transition: width 0.2s ease;
   }
 
   .bar-legend {
@@ -325,6 +360,22 @@ const marginalPct = `${Number((initRes.marginalTaxRate * 100).toFixed(2))}%`;
     white-space: nowrap;
   }
 
+  @media (max-width: 767px) {
+    .mini-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .mini-box span {
+      margin: 0;
+      line-height: 1.25;
+    }
+    .mini-box strong {
+      margin: 0;
+      line-height: 1.2;
+    }
+  }
+
   @media (max-width: 640px) {
     .mini-metrics {
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -332,7 +383,7 @@ const marginalPct = `${Number((initRes.marginalTaxRate * 100).toFixed(2))}%`;
     }
     .mini-box {
       padding: 10px 8px;
-      gap: 3px;
+      gap: 4px;
     }
     .mini-box span {
       font-size: 11px;
@@ -340,6 +391,7 @@ const marginalPct = `${Number((initRes.marginalTaxRate * 100).toFixed(2))}%`;
     }
     .mini-box strong {
       font-size: clamp(13px, 3.6vw, 16px);
+      line-height: 1.2;
       white-space: nowrap;
     }
     .hero-card {

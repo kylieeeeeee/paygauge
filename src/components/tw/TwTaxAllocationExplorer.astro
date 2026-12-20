@@ -214,7 +214,8 @@ const resNonResParts = splitResLabel(labels.optNonResident);
               y={row.barY}
               width={row.barMaxW}
               height={row.barH}
-              rx="3"
+              rx={row.barH / 2}
+              ry={row.barH / 2}
             />
             <rect
               class="ta-bar-fill"
@@ -222,7 +223,8 @@ const resNonResParts = splitResLabel(labels.optNonResident);
               y={row.barY}
               width={row.barW}
               height={row.barH}
-              rx="3"
+              rx={row.barH / 2}
+              ry={row.barH / 2}
               style={`fill:${row.color}`}
             />
             <text class="ta-bar-val" x={row.valueX} y={row.yCenter + 3.5} text-anchor="end">
@@ -911,6 +913,22 @@ const resNonResParts = splitResLabel(labels.optNonResident);
     }
   }
 
+  @media (max-width: 767px) {
+    .mini-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .mini-box > span {
+      margin: 0;
+      line-height: 1.25;
+    }
+    .mini-box > strong {
+      margin: 0;
+      line-height: 1.2;
+    }
+  }
+
   @media (max-width: 640px) {
     .card,
     .hero-card,
@@ -933,7 +951,7 @@ const resNonResParts = splitResLabel(labels.optNonResident);
     }
     .mini-box {
       padding: 10px 8px;
-      gap: 3px;
+      gap: 4px;
     }
     .mini-box span {
       font-size: 11px;
@@ -941,6 +959,7 @@ const resNonResParts = splitResLabel(labels.optNonResident);
     }
     .mini-box strong {
       font-size: clamp(13px, 3.6vw, 16px);
+      line-height: 1.2;
       white-space: nowrap;
     }
 
@@ -987,15 +1006,16 @@ const resNonResParts = splitResLabel(labels.optNonResident);
       flex-shrink: 0;
     }
     .ta-mobile-bars :global(.ta-mbar-track) {
+      display: flex;
       width: 100%;
-      height: 8px;
-      border-radius: 999px;
+      height: var(--bar-height, 7px);
+      border-radius: 9999px;
       background: var(--surface-2);
       overflow: hidden;
     }
     .ta-mobile-bars :global(.ta-mbar-fill) {
       height: 100%;
-      border-radius: 999px;
+      border-radius: 9999px;
       transition: width 0.2s ease-out;
     }
     .pg-slider-bar {

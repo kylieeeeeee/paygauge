@@ -463,15 +463,21 @@ function initSingleCalculator(root) {
       { key: 'help', amount: Math.max(0, res.annual.helpRepayment || 0) },
     ];
     const barTotal = barSegs.reduce((sum, s) => sum + s.amount, 0);
+    const hasBarFill = gross > 0 && barTotal > 0;
+    const barFillEl = root.querySelector('[data-out="bar-fill"]');
+    if (barFillEl) {
+      barFillEl.style.display = hasBarFill ? '' : 'none';
+      barFillEl.style.width = hasBarFill ? '100%' : '0%';
+    }
 
     for (const seg of barSegs) {
       const barEl = root.querySelector(`[data-out="bar-${seg.key}"]`);
       const legEl = root.querySelector(`[data-legend="${seg.key}"]`);
-      const show = gross > 0 && seg.amount > 0;
+      const show = hasBarFill && seg.amount > 0;
       const pct = barTotal > 0 ? (seg.amount / barTotal) * 100 : 0;
       if (barEl) {
         barEl.style.display = show ? '' : 'none';
-        barEl.style.width = show ? `${pct.toFixed(4)}%` : '0%';
+        barEl.style.flexGrow = show ? pct.toFixed(4) : '0';
       }
       if (legEl) {
         legEl.style.display = show ? '' : 'none';

@@ -234,8 +234,8 @@ function initSingleExplorer(root) {
           (row) =>
             `<g class="ta-bar-row">` +
             `<text class="ta-bar-label" x="${row.labelX}" y="${row.yCenter + 3.5}" text-anchor="start">${escapeHtml(row.label)}</text>` +
-            `<rect class="ta-bar-track" x="${row.barX}" y="${row.barY}" width="${row.barMaxW}" height="${row.barH}" rx="3" />` +
-            `<rect class="ta-bar-fill" x="${row.barX}" y="${row.barY}" width="${row.barW}" height="${row.barH}" rx="3" style="fill:${row.color}" />` +
+            `<rect class="ta-bar-track" x="${row.barX}" y="${row.barY}" width="${row.barMaxW}" height="${row.barH}" rx="${row.barH / 2}" ry="${row.barH / 2}" />` +
+            `<rect class="ta-bar-fill" x="${row.barX}" y="${row.barY}" width="${row.barW}" height="${row.barH}" rx="${row.barH / 2}" ry="${row.barH / 2}" style="fill:${row.color}" />` +
             `<text class="ta-bar-val" x="${row.valueX}" y="${row.yCenter + 3.5}" text-anchor="end">${escapeHtml(row.annualLabel)} (${escapeHtml(row.pctLabel)})</text>` +
             `</g>`
         )

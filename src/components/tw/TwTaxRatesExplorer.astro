@@ -1383,6 +1383,22 @@ const resNonResParts = splitResLabel(tr.optNonResident);
     }
   }
 
+  @media (max-width: 767px) {
+    .mini-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .mini-box span {
+      margin: 0;
+      line-height: 1.25;
+    }
+    .mini-box strong {
+      margin: 0;
+      line-height: 1.2;
+    }
+  }
+
   @media (max-width: 640px) {
     .card,
     .hero-card,
@@ -1396,7 +1412,7 @@ const resNonResParts = splitResLabel(tr.optNonResident);
     }
     .mini-box {
       padding: 10px 8px;
-      gap: 3px;
+      gap: 4px;
     }
     .mini-box span {
       font-size: 11px;
@@ -1404,6 +1420,7 @@ const resNonResParts = splitResLabel(tr.optNonResident);
     }
     .mini-box strong {
       font-size: clamp(13px, 3.6vw, 16px);
+      line-height: 1.2;
       white-space: nowrap;
     }
     .big-input-wrap {

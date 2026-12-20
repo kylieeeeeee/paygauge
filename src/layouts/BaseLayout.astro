@@ -502,6 +502,7 @@ const headLocales = LOCALES.map((l) => ({
         --hero-figure-weight: 800;
         --hero-figure-leading: 1.06;
         --hero-figure-tracking: -0.04em;
+        --bar-height: 7px;
       }
 
       [data-theme="light"] {
@@ -1087,10 +1088,15 @@ const headLocales = LOCALES.map((l) => ({
           box-shadow: none;
           visibility: hidden;
           pointer-events: none;
+          view-transition-name: none;
           transition:
             transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
             background 0.2s ease,
             visibility 0s linear 0.24s;
+        }
+        .sidebar-active-bg,
+        .sidebar-link-inner {
+          view-transition-name: none;
         }
         html[data-drawer="open"] .app-sidebar {
           transform: translateX(0);
@@ -1118,22 +1124,28 @@ const headLocales = LOCALES.map((l) => ({
       }
 
       html.drawer-instant-close .app-sidebar,
-      html.drawer-instant-close .sidebar-backdrop {
+      html.drawer-instant-close .app-sidebar *,
+      html.drawer-instant-close .app-sidebar::before,
+      html.drawer-instant-close .app-sidebar::after,
+      html.drawer-instant-close .sidebar-backdrop,
+      html.drawer-instant-close .sidebar-backdrop::before,
+      html.drawer-instant-close .sidebar-backdrop::after {
         transition: none !important;
+        animation: none !important;
+        box-shadow: none !important;
+        view-transition-name: none !important;
+      }
+
+      html.drawer-instant-close .app-sidebar,
+      html.drawer-instant-close .sidebar-backdrop {
+        display: none !important;
         visibility: hidden !important;
         opacity: 0 !important;
-        box-shadow: none !important;
         pointer-events: none !important;
       }
 
       html.drawer-instant-close .app-sidebar {
         transform: translateX(-100%) !important;
-        view-transition-name: none !important;
-      }
-
-      html.drawer-instant-close .sidebar-active-bg,
-      html.drawer-instant-close .sidebar-link-inner {
-        view-transition-name: none !important;
       }
 
       main {
@@ -1910,6 +1922,7 @@ const headLocales = LOCALES.map((l) => ({
       });
 
       const mobileQuery = window.matchMedia('(max-width: 1040px)');
+      const sidebarEl = document.getElementById('app-sidebar');
       const backdrop = document.querySelector('[data-sidebar-backdrop]');
       const topDropdowns = [...document.querySelectorAll('[data-top-dd]')];
 
@@ -1925,31 +1938,105 @@ const headLocales = LOCALES.map((l) => ({
         document.documentElement.removeAttribute('data-drawer');
       }
 
-      function closeMobileDrawerInstant() {
+      function isMobileDrawerVisible() {
+        if (!mobileQuery.matches) return false;
         const root = document.documentElement;
-        if (root.getAttribute('data-drawer') !== 'open') return;
+        if (root.getAttribute('data-drawer') === 'open') return true;
+        if (backdrop) {
+          const bStyle = getComputedStyle(backdrop);
+          if (
+            bStyle.display !== 'none' &&
+            (parseFloat(bStyle.opacity || '0') > 0 || bStyle.visibility === 'visible')
+          ) {
+            return true;
+          }
+        }
+        if (sidebarEl) {
+          const sStyle = getComputedStyle(sidebarEl);
+          if (sStyle.display !== 'none' && sStyle.visibility === 'visible') {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function closeMobileDrawerInstant(force = false) {
+        const root = document.documentElement;
+        if (!force && !isMobileDrawerVisible()) return false;
         root.classList.add('sidebar-no-anim', 'drawer-instant-close');
         root.removeAttribute('data-drawer');
         document.body.style.overflow = '';
         void root.offsetHeight;
+        return true;
       }
 
-      // Synchronously close open mobile drawer & backdrop before navigation / View Transition snapshot
+      function clearDrawerInstantClose() {
+        const root = document.documentElement;
+        if (root.getAttribute('data-drawer') === 'open') return;
+        root.classList.remove('drawer-instant-close', 'sidebar-no-anim');
+      }
+
+      // Synchronously close open/closing mobile drawer & backdrop, then wait 2 painted frames before navigation
+      let pendingDrawerNavLink = null;
+
       document.addEventListener(
         'click',
         (e) => {
-          if (document.documentElement.getAttribute('data-drawer') !== 'open') return;
+          pendingDrawerNavLink = null;
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
           const link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
           if (!link) return;
+          if (link.hasAttribute('download')) return;
+          const target = link.getAttribute('target');
+          if (target && target !== '_self') return;
           const href = link.getAttribute('href');
-          if (!href || href.startsWith('#')) return;
-          closeMobileDrawerInstant();
+          if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('javascript:')) return;
+          if (!isMobileDrawerVisible()) return;
+          closeMobileDrawerInstant(true);
+          try {
+            const destUrl = new URL(link.href, window.location.href);
+            if (destUrl.origin === window.location.origin) {
+              pendingDrawerNavLink = link;
+            }
+          } catch {}
         },
         true
       );
-      window.addEventListener('pageswap', closeMobileDrawerInstant);
-      window.addEventListener('pagehide', closeMobileDrawerInstant);
-      document.addEventListener('astro:before-preparation', closeMobileDrawerInstant);
+
+      document.addEventListener('click', (e) => {
+        const link = pendingDrawerNavLink;
+        pendingDrawerNavLink = null;
+        if (!link || e.defaultPrevented) return;
+        e.preventDefault();
+        const targetHref = link.href;
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            window.location.assign(targetHref);
+          });
+        });
+      });
+
+      window.addEventListener('pageswap', () => {
+        if (mobileQuery.matches) closeMobileDrawerInstant(true);
+      });
+      window.addEventListener('pagehide', () => {
+        if (mobileQuery.matches) closeMobileDrawerInstant(true);
+      });
+      window.addEventListener('pageshow', clearDrawerInstantClose);
+
+      document.addEventListener('astro:before-preparation', (event) => {
+        if (!isMobileDrawerVisible()) return;
+        closeMobileDrawerInstant(true);
+        if (event && typeof event.loader === 'function') {
+          const originalLoader = event.loader;
+          event.loader = async () => {
+            const waitPainted = new Promise((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(resolve))
+            );
+            await Promise.all([originalLoader(), waitPainted]);
+          };
+        }
+      });
 
       document.querySelectorAll('[data-sidebar-toggle]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -1959,7 +2046,13 @@ const headLocales = LOCALES.map((l) => ({
             const open = root.getAttribute('data-drawer') === 'open';
             if (open) closeMobileDrawer();
             else {
-              root.classList.remove('drawer-instant-close', 'sidebar-no-anim');
+              if (
+                root.classList.contains('drawer-instant-close') ||
+                root.classList.contains('sidebar-no-anim')
+              ) {
+                root.classList.remove('drawer-instant-close', 'sidebar-no-anim');
+                void root.offsetHeight;
+              }
               root.setAttribute('data-drawer', 'open');
             }
           } else {
@@ -1990,6 +2083,7 @@ const headLocales = LOCALES.map((l) => ({
         }
       });
       document.addEventListener('astro:page-load', () => {
+        clearDrawerInstantClose();
         if (lastInternalHref) hasInternalNav = true;
       });
 

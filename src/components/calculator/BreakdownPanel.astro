@@ -21,6 +21,7 @@ const pTax = gross > 0 ? (amtTax / gross) * 100 : 0;
 const pMed = gross > 0 ? (amtMed / gross) * 100 : 0;
 const pSac = gross > 0 ? (amtSac / gross) * 100 : 0;
 const pHelp = gross > 0 ? (amtHelp / gross) * 100 : 0;
+const hasBarFill = gross > 0 && amtNet + amtTax + amtMed + amtSac + amtHelp > 0;
 ---
 
 <div class="output-stack">
@@ -30,30 +31,36 @@ const pHelp = gross > 0 ? (amtHelp / gross) * 100 : 0;
 
     <div class="split-bar">
       <div
-        class="bar-net"
-        data-out="bar-net"
-        style={`width:${pNet.toFixed(4)}%;${amtNet > 0 ? '' : 'display:none;'}`}
-      ></div>
-      <div
-        class="bar-tax"
-        data-out="bar-tax"
-        style={`width:${pTax.toFixed(4)}%;${amtTax > 0 ? '' : 'display:none;'}`}
-      ></div>
-      <div
-        class="bar-med"
-        data-out="bar-med"
-        style={`width:${pMed.toFixed(4)}%;${amtMed > 0 ? '' : 'display:none;'}`}
-      ></div>
-      <div
-        class="bar-sac"
-        data-out="bar-sac"
-        style={`width:${pSac.toFixed(4)}%;${amtSac > 0 ? '' : 'display:none;'}`}
-      ></div>
-      <div
-        class="bar-help"
-        data-out="bar-help"
-        style={`width:${pHelp.toFixed(4)}%;${amtHelp > 0 ? '' : 'display:none;'}`}
-      ></div>
+        class="split-bar-fill"
+        data-out="bar-fill"
+        style={`width:${hasBarFill ? '100%' : '0%'};${hasBarFill ? '' : 'display:none;'}`}
+      >
+        <div
+          class="bar-net"
+          data-out="bar-net"
+          style={`flex-grow:${amtNet > 0 ? pNet.toFixed(4) : '0'};${amtNet > 0 ? '' : 'display:none;'}`}
+        ></div>
+        <div
+          class="bar-tax"
+          data-out="bar-tax"
+          style={`flex-grow:${amtTax > 0 ? pTax.toFixed(4) : '0'};${amtTax > 0 ? '' : 'display:none;'}`}
+        ></div>
+        <div
+          class="bar-med"
+          data-out="bar-med"
+          style={`flex-grow:${amtMed > 0 ? pMed.toFixed(4) : '0'};${amtMed > 0 ? '' : 'display:none;'}`}
+        ></div>
+        <div
+          class="bar-sac"
+          data-out="bar-sac"
+          style={`flex-grow:${amtSac > 0 ? pSac.toFixed(4) : '0'};${amtSac > 0 ? '' : 'display:none;'}`}
+        ></div>
+        <div
+          class="bar-help"
+          data-out="bar-help"
+          style={`flex-grow:${amtHelp > 0 ? pHelp.toFixed(4) : '0'};${amtHelp > 0 ? '' : 'display:none;'}`}
+        ></div>
+      </div>
     </div>
 
     <div class="bar-legend">
@@ -245,39 +252,49 @@ const pHelp = gross > 0 ? (amtHelp / gross) * 100 : 0;
   }
 
   .split-bar {
-    height: 7px;
-    border-radius: 999px;
-    overflow: hidden;
     display: flex;
-    gap: 2px;
+    width: 100%;
+    height: var(--bar-height, 7px);
+    border-radius: 9999px;
+    overflow: hidden;
     background: var(--surface-2);
     margin-top: 20px;
   }
 
+  .split-bar-fill {
+    display: flex;
+    height: 100%;
+    gap: 0;
+    border-radius: 9999px;
+    overflow: hidden;
+    transition: width 0.2s ease;
+  }
+
+  .split-bar-fill > div {
+    height: 100%;
+    flex: 0 1 0%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    transition: flex-grow 0.2s ease;
+  }
+
   .bar-net {
     background: var(--accent);
-    border-radius: 2px;
-    transition: width 0.2s ease;
   }
   .bar-tax {
     background: var(--danger);
-    border-radius: 2px;
-    transition: width 0.2s ease;
   }
   .bar-med {
     background: var(--warn);
-    border-radius: 2px;
-    transition: width 0.2s ease;
   }
   .bar-sac {
     background: var(--chart-super);
-    border-radius: 2px;
-    transition: width 0.2s ease;
   }
   .bar-help {
     background: #8b5cf6;
-    border-radius: 2px;
-    transition: width 0.2s ease;
   }
 
   .bar-legend {
@@ -355,6 +372,22 @@ const pHelp = gross > 0 ? (amtHelp / gross) * 100 : 0;
     font-variant-numeric: tabular-nums;
   }
 
+  @media (max-width: 767px) {
+    .mini-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .mini-box span {
+      margin: 0;
+      line-height: 1.25;
+    }
+    .mini-box strong {
+      margin: 0;
+      line-height: 1.2;
+    }
+  }
+
   @media (max-width: 640px) {
     .mini-metrics {
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -362,7 +395,7 @@ const pHelp = gross > 0 ? (amtHelp / gross) * 100 : 0;
     }
     .mini-box {
       padding: 10px 8px;
-      gap: 3px;
+      gap: 4px;
     }
     .mini-box span {
       font-size: 11px;
@@ -370,6 +403,7 @@ const pHelp = gross > 0 ? (amtHelp / gross) * 100 : 0;
     }
     .mini-box strong {
       font-size: clamp(13px, 3.6vw, 16px);
+      line-height: 1.2;
       white-space: nowrap;
     }
     .hero-card {

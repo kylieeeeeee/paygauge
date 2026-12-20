@@ -84,6 +84,7 @@ function initSingleTwCalculator(root) {
   const elStickyJump = root.querySelector('[data-el="sticky-jump"]');
   const elHeroCard = root.querySelector('.hero-card');
   const elHeroNet = root.querySelector('[data-tw-out="hero-net"]');
+  const elBarFill = root.querySelector('[data-tw-out="bar-fill"]');
   const elBarNet = root.querySelector('[data-tw-out="bar-net"]');
   const elBarTax = root.querySelector('[data-tw-out="bar-tax"]');
   const elBarIns = root.querySelector('[data-tw-out="bar-ins"]');
@@ -355,16 +356,30 @@ function initSingleTwCalculator(root) {
 
     const gross = res.annual.gross;
     if (gross > 0) {
-      const pNet = (res.annual.netPay / gross) * 100;
-      const pTax = (res.annual.incomeTax / gross) * 100;
-      const pIns = ((res.annual.laborInsurance + res.annual.totalNhi) / gross) * 100;
-      const pPen = (res.annual.voluntaryPension / gross) * 100;
-      if (elBarNet) elBarNet.style.width = `${pNet.toFixed(2)}%`;
-      if (elBarTax) elBarTax.style.width = `${pTax.toFixed(2)}%`;
-      if (elBarIns) elBarIns.style.width = `${pIns.toFixed(2)}%`;
+      const pNet = Math.max(0, (res.annual.netPay / gross) * 100);
+      const pTax = Math.max(0, (res.annual.incomeTax / gross) * 100);
+      const pIns = Math.max(0, ((res.annual.laborInsurance + res.annual.totalNhi) / gross) * 100);
+      const pPen = Math.max(0, (res.annual.voluntaryPension / gross) * 100);
+      const hasBarFill = pNet + pTax + pIns + pPen > 0;
+      if (elBarFill) {
+        elBarFill.style.display = hasBarFill ? '' : 'none';
+        elBarFill.style.width = hasBarFill ? '100%' : '0%';
+      }
+      if (elBarNet) {
+        elBarNet.style.display = pNet > 0 ? '' : 'none';
+        elBarNet.style.flexGrow = pNet > 0 ? pNet.toFixed(4) : '0';
+      }
+      if (elBarTax) {
+        elBarTax.style.display = pTax > 0 ? '' : 'none';
+        elBarTax.style.flexGrow = pTax > 0 ? pTax.toFixed(4) : '0';
+      }
+      if (elBarIns) {
+        elBarIns.style.display = pIns > 0 ? '' : 'none';
+        elBarIns.style.flexGrow = pIns > 0 ? pIns.toFixed(4) : '0';
+      }
       if (elBarPen) {
-        elBarPen.style.width = `${pPen.toFixed(2)}%`;
         elBarPen.style.display = pPen > 0 ? '' : 'none';
+        elBarPen.style.flexGrow = pPen > 0 ? pPen.toFixed(4) : '0';
       }
       if (elLegendPen) elLegendPen.style.display = pPen > 0 ? '' : 'none';
       setOut('pct-net', `${pNet.toFixed(1)}%`);
@@ -372,12 +387,25 @@ function initSingleTwCalculator(root) {
       setOut('pct-ins', `${pIns.toFixed(1)}%`);
       setOut('pct-pen', `${pPen.toFixed(1)}%`);
     } else {
-      if (elBarNet) elBarNet.style.width = '0%';
-      if (elBarTax) elBarTax.style.width = '0%';
-      if (elBarIns) elBarIns.style.width = '0%';
+      if (elBarFill) {
+        elBarFill.style.display = 'none';
+        elBarFill.style.width = '0%';
+      }
+      if (elBarNet) {
+        elBarNet.style.display = 'none';
+        elBarNet.style.flexGrow = '0';
+      }
+      if (elBarTax) {
+        elBarTax.style.display = 'none';
+        elBarTax.style.flexGrow = '0';
+      }
+      if (elBarIns) {
+        elBarIns.style.display = 'none';
+        elBarIns.style.flexGrow = '0';
+      }
       if (elBarPen) {
-        elBarPen.style.width = '0%';
         elBarPen.style.display = 'none';
+        elBarPen.style.flexGrow = '0';
       }
       if (elLegendPen) elLegendPen.style.display = 'none';
       setOut('pct-net', '0%');
