@@ -20,6 +20,10 @@ import {
   normalizeHistoricalTwTaxYear,
 } from './tw-historical-tax-data.js';
 import {
+  calculateHistoricalTwNonResWithholding,
+  getTwNonResWithholdingRuleForYear,
+} from './tw-nonres-withholding-history.js';
+import {
   buildRoundedStepPath,
   resolveNonOverlappingXTicks,
 } from '../charts/tax-step-chart-animator.js';
@@ -178,17 +182,56 @@ export function getTwTotalPackageBreakdown(res) {
 export function buildGrossBracketsSchedule(year = DEFAULT_TW_TAX_YEAR, residency = 'resident', extraDeductions = 0) {
   const cleanYear = normalizeTwTaxRatesYear(year);
   const fullSocialYear = isTwFullSocialInsuranceYear(cleanYear);
-  const resType = fullSocialYear ? normalizeTwResidency(residency) : 'resident';
+  const resType = normalizeTwResidency(residency);
 
   if (resType === 'nonResident') {
-    const table = getTwTaxTable(cleanYear);
-    const annualThreshold = table.nonResidentWithholding.threshold * 12;
+    if (fullSocialYear) {
+      const table = getTwTaxTable(cleanYear);
+      const annualThreshold = table.nonResidentWithholding.threshold * 12;
+      return [
+        {
+          index: 0,
+          threshold: 0,
+          limit: annualThreshold,
+          rate: table.nonResidentWithholding.lowRate,
+          netMin: 0,
+          netMax: annualThreshold,
+          progressiveDifference: 0,
+        },
+        {
+          index: 1,
+          threshold: annualThreshold,
+          limit: null,
+          rate: table.nonResidentWithholding.highRate,
+          netMin: annualThreshold,
+          netMax: null,
+          progressiveDifference: 0,
+        },
+      ];
+    }
+
+    const rule = getTwNonResWithholdingRuleForYear(cleanYear);
+    if (rule.isFlatOnly) {
+      return [
+        {
+          index: 0,
+          threshold: 0,
+          limit: null,
+          rate: rule.highRate,
+          netMin: 0,
+          netMax: null,
+          progressiveDifference: 0,
+        },
+      ];
+    }
+
+    const annualThreshold = rule.annualThreshold;
     return [
       {
         index: 0,
         threshold: 0,
         limit: annualThreshold,
-        rate: table.nonResidentWithholding.lowRate,
+        rate: rule.lowRate,
         netMin: 0,
         netMax: annualThreshold,
         progressiveDifference: 0,
@@ -197,7 +240,7 @@ export function buildGrossBracketsSchedule(year = DEFAULT_TW_TAX_YEAR, residency
         index: 1,
         threshold: annualThreshold,
         limit: null,
-        rate: table.nonResidentWithholding.highRate,
+        rate: rule.highRate,
         netMin: annualThreshold,
         netMax: null,
         progressiveDifference: 0,
@@ -290,8 +333,119 @@ export function getTwTaxRatesSnapshot({
 } = {}) {
   const cleanYear = normalizeTwTaxRatesYear(year);
   const fullSocialYear = isTwFullSocialInsuranceYear(cleanYear);
-  const resType = fullSocialYear ? normalizeTwResidency(residency) : 'resident';
+  const resType = normalizeTwResidency(residency);
   const cleanSalary = normalizeTwSalary(salary);
+
+  if (!fullSocialYear && resType === 'nonResident') {
+    const taxSchedule = getHistoricalTwTaxSchedule(cleanYear);
+    const histNrCalc = calculateHistoricalTwNonResWithholding(cleanSalary, cleanYear);
+    const rule = histNrCalc.rule;
+    const bracketInfo = getTwMarginalBracketInfo(cleanSalary, cleanYear, 'nonResident');
+    const monthlySalary = cleanSalary / 12;
+
+    const bracketRows = rule.isFlatOnly
+      ? [
+          {
+            index: 0,
+            level: 1,
+            min: 0,
+            max: null,
+            rate: rule.highRate,
+            ratePct: formatTwRatePct(rule.highRate),
+            progressiveDifference: 0,
+            isCurrent: cleanSalary > 0,
+            isNonResident: true,
+            isFlatOnly: true,
+          },
+        ]
+      : [
+          {
+            index: 0,
+            level: 1,
+            min: 0,
+            max: rule.monthlyThreshold,
+            rate: rule.lowRate,
+            ratePct: formatTwRatePct(rule.lowRate),
+            progressiveDifference: 0,
+            isCurrent: cleanSalary > 0 && monthlySalary <= rule.monthlyThreshold,
+            isNonResident: true,
+            isFlatOnly: false,
+          },
+          {
+            index: 1,
+            level: 2,
+            min: rule.hasHalfTwd ? rule.monthlyThreshold : rule.monthlyThreshold + 1,
+            max: null,
+            rate: rule.highRate,
+            ratePct: formatTwRatePct(rule.highRate),
+            progressiveDifference: 0,
+            isCurrent: cleanSalary > 0 && monthlySalary > rule.monthlyThreshold,
+            isNonResident: true,
+            isFlatOnly: false,
+          },
+        ];
+
+    const applicable = Object.freeze({
+      progressiveTaxBrackets: false,
+      exemptionsAndDeductions: false,
+      nonResidentWithholding: true,
+      laborInsurance: false,
+      employmentInsuranceToggle: false,
+      nhiStandard: false,
+      nhiSupplementary: false,
+      laborPension: false,
+      voluntaryPensionTaxSaving: false,
+      taxRatesCardLayout: 'historical-1col',
+    });
+
+    return {
+      salary: cleanSalary,
+      year: cleanYear,
+      rocYear: rule.rocYear,
+      residency: 'nonResident',
+      isHistoricalOnly: true,
+      regime: rule.isFlatOnly
+        ? 'nonres-flat-20'
+        : rule.highRate >= 0.2
+          ? 'nonres-2tier-6to20'
+          : 'nonres-2tier-6to18',
+      nonResRule: rule,
+      table: null,
+      taxSchedule,
+      nhiSchedule: null,
+      calc: {
+        year: cleanYear,
+        rocYear: rule.rocYear,
+        residency: 'nonResident',
+        applicable,
+        effectiveTaxRate: histNrCalc.effectiveTaxRatePct,
+        marginalTaxRate: histNrCalc.withholdingRate,
+        annual: {
+          gross: cleanSalary,
+          incomeTax: histNrCalc.incomeTax,
+          netPay: histNrCalc.afterTaxSalaryBeforeSocialInsurance,
+        },
+        tax: {
+          netTaxableIncome: cleanSalary,
+          bracketLevel: histNrCalc.bracketLevel,
+          marginalTaxRatePercent: histNrCalc.withholdingRatePct,
+          nonResidentThreshold: rule.monthlyThreshold,
+        },
+      },
+      applicable,
+      bracketInfo,
+      bracketRows,
+      marginalRate: histNrCalc.withholdingRate,
+      marginalPct: formatTwRatePct(histNrCalc.withholdingRate),
+      effectiveIncomeTaxRate: histNrCalc.effectiveTaxRatePct,
+      provisionalNoteActive: false,
+      taxProvisional: false,
+      taxSourceYear: cleanYear,
+      nhiProvisional: false,
+      nhiSourceYear: null,
+      sources: TW_SOURCES,
+    };
+  }
 
   if (!fullSocialYear) {
     const taxSchedule = getHistoricalTwTaxSchedule(cleanYear);
@@ -451,6 +605,7 @@ export function getTwTaxRatesSnapshot({
     residency: resType,
     isHistoricalOnly: false,
     regime: TW_HISTORICAL_TAX_SCHEDULES[cleanYear]?.regime ?? '5-tier-5to40',
+    nonResRule: getTwNonResWithholdingRuleForYear(cleanYear),
     table,
     taxSchedule,
     nhiSchedule,
@@ -540,7 +695,11 @@ export function buildTwPreviewTaxStepChartGeometry(
 
   const yTicks = (
     resType === 'nonResident'
-      ? [0, 0.06, 0.12, 0.18]
+      ? brackets.length === 1
+        ? [0, 0.10, 0.20]
+        : topRate >= 0.2
+          ? [0, 0.06, 0.12, 0.20]
+          : [0, 0.06, 0.12, 0.18]
       : topRate >= 0.45
         ? [0, 0.15, 0.30, 0.45]
         : [0, 0.15, 0.30, 0.40]
@@ -678,20 +837,32 @@ export function buildTwTaxRatesStepChartGeometry({
   const effPts = [];
 
   if (resType === 'nonResident') {
-    const th = brackets[0].limit;
-    const lowR = brackets[0].rate;
-    const highR = brackets[1].rate;
-    const rawPts = [
-      [xOf(0), yOf(lowR)],
-      [xOf(Math.min(th, xMax)), yOf(lowR)],
-    ];
-    if (th < xMax) {
-      rawPts.push([xOf(th), yOf(highR)], [xOf(xMax), yOf(highR)]);
+    if (brackets.length === 1) {
+      const flatR = brackets[0].rate;
+      const rawPts = [
+        [xOf(0), yOf(flatR)],
+        [xOf(xMax), yOf(flatR)],
+      ];
+      rawPts.forEach((p) => effPts.push(p));
+      effectiveLinePath = rawPts
+        .map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt[0]} ${pt[1]}`)
+        .join(' ');
+    } else {
+      const th = brackets[0].limit;
+      const lowR = brackets[0].rate;
+      const highR = brackets[1].rate;
+      const rawPts = [
+        [xOf(0), yOf(lowR)],
+        [xOf(Math.min(th, xMax)), yOf(lowR)],
+      ];
+      if (th < xMax) {
+        rawPts.push([xOf(th), yOf(highR)], [xOf(xMax), yOf(highR)]);
+      }
+      rawPts.forEach((p) => effPts.push(p));
+      effectiveLinePath = rawPts
+        .map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt[0]} ${pt[1]}`)
+        .join(' ');
     }
-    rawPts.forEach((p) => effPts.push(p));
-    effectiveLinePath = rawPts
-      .map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt[0]} ${pt[1]}`)
-      .join(' ');
   } else {
     const sampleCount = 60;
     const keyIncomes = new Set([0, xMax]);
@@ -732,7 +903,11 @@ export function buildTwTaxRatesStepChartGeometry({
 
   const yTicks = (
     resType === 'nonResident'
-      ? [0, 0.06, 0.12, 0.18]
+      ? brackets.length === 1
+        ? [0, 0.10, 0.20]
+        : topRate >= 0.2
+          ? [0, 0.06, 0.12, 0.20]
+          : [0, 0.06, 0.12, 0.18]
       : topRate >= 0.45
         ? [0, 0.15, 0.30, 0.45]
         : [0, 0.15, 0.30, 0.40]

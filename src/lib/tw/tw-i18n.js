@@ -7,6 +7,7 @@
 import { normalizeLocale, useTranslations } from '../../i18n/index.js';
 import { formatToolPageTitle } from '../site-nav.js';
 import { formatTwd, getTwTaxTable } from './tw-tax.js';
+import { formatTwThresholdTwd } from './tw-nonres-withholding-history.js';
 
 export function formatTwYearLabel(year, lang) {
   const code = normalizeLocale(lang);
@@ -194,6 +195,17 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trNrHistChangeNoThreshold: '無 1.5 倍低薪分級',
     trNrHistNote1: '* 標示之 1.5 倍門檻含 0.5 元，實務計算遇臨界金額通常建議依 18% 扣繳以免補稅。',
     trNrHistNote2: '現行《各類所得扣繳率標準》第 3 條條文仍寫「每月基本工資」，實務依行政院核定之每月最低工資 × 1.5 計算。',
+    trRulesTitleNonResHist: '非居住者薪資扣繳規則總覽',
+    trAllSalaryRangeLabel: '全額薪資給付（不分門檻）',
+    trNonResTableNoteHist:
+      '註：{year}（民國 {rocYear} 年）基本／最低工資 {minW}，1.5 倍扣繳門檻為 {th}／月（扣繳率 {lowRate}% / {highRate}%）。勞保、健保與勞退費率表目前僅涵蓋 2026–2027 年度。',
+    trNonResTableNotePre2009:
+      '註：{year}（民國 {rocYear} 年）適用民國 98 年修法前規定，當時尚無 1.5 倍基本工資 6% 低薪分級，薪資給付總額一律扣繳 20%。勞保、健保與勞退費率表目前僅涵蓋 2026–2027 年度。',
+    trRuleNonResHistDetail:
+      '在臺未滿 183 天者不適用免稅額與扣除額：單月給付總額在基本／最低工資（{minW}）1.5 倍（{th}）以下扣繳 {lowRate}%，超過則全額扣繳 {highRate}%。',
+    trRuleNonResPre2009Detail:
+      '民國 97 年（2008）以前尚無 1.5 倍基本工資 6% 低薪分級：在臺未滿 183 天者，薪資給付總額一律適用 20% 扣繳率，依法免辦結算申報。',
+    trChartTitleNonRes: '非居住者薪資扣繳率與有效稅率曲線',
   },
 
   'zh-CN': {
@@ -335,6 +347,17 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trNrHistChangeNoThreshold: '无 1.5 倍低薪分级',
     trNrHistNote1: '* 标示之 1.5 倍门槛含 0.5 元，实务计算遇临界金额通常建议依 18% 扣缴以免补税。',
     trNrHistNote2: '现行《各类所得扣缴率标准》第 3 条条文仍写“每月基本工资”，实务依行政院核定之每月最低工资 × 1.5 计算。',
+    trRulesTitleNonResHist: '非居住者薪资扣缴规则总览',
+    trAllSalaryRangeLabel: '全额薪资给付（不分门槛）',
+    trNonResTableNoteHist:
+      '注：{year}（民国 {rocYear} 年）基本／最低工资 {minW}，1.5 倍扣缴门槛为 {th}／月（扣缴率 {lowRate}% / {highRate}%）。劳保、健保与劳退费率表目前仅涵盖 2026–2027 年度。',
+    trNonResTableNotePre2009:
+      '注：{year}（民国 {rocYear} 年）适用民国 98 年修法前规定，当时尚无 1.5 倍基本工资 6% 低薪分级，薪资给付总额一律扣缴 20%。劳保、健保与劳退费率表目前仅涵盖 2026–2027 年度。',
+    trRuleNonResHistDetail:
+      '在台未满 183 天者不适用免税额与扣除额：单月给付总额在基本／最低工资（{minW}）1.5 倍（{th}）以下扣缴 {lowRate}%，超过则全额扣缴 {highRate}%。',
+    trRuleNonResPre2009Detail:
+      '民国 97 年（2008）以前尚无 1.5 倍基本工资 6% 低薪分级：在台未满 183 天者，薪资给付总额一律适用 20% 扣缴率，依法免办结算申报。',
+    trChartTitleNonRes: '非居住者薪资扣缴率与有效税率曲线',
   },
 
   en: {
@@ -476,6 +499,17 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trNrHistChangeNoThreshold: 'No 1.5× low-wage tier',
     trNrHistNote1: '* Thresholds marked with * end in NT$0.5. Official guidance references both rounding down and rounding half-up; withholding agents typically apply the 18% Withholding Rate at borderline amounts to avoid underpayment.',
     trNrHistNote2: 'Article 3 of the Standards of Withholding Rates for Various Incomes still uses the wording "monthly Basic Wage", while administrative practice calculates the threshold as Minimum Wage × 1.5.',
+    trRulesTitleNonResHist: 'Non-resident Withholding Rules Summary',
+    trAllSalaryRangeLabel: 'All monthly salary (no threshold)',
+    trNonResTableNoteHist:
+      'Note: For {year} (ROC {rocYear}), the monthly Basic/Minimum Wage is {minW} (1.5× threshold: {th}/mo; Withholding Rate {lowRate}% / {highRate}%). Labor Insurance, NHI, and Labor Pension rate tables currently cover 2026–2027 only.',
+    trNonResTableNotePre2009:
+      'Note: {year} (ROC {rocYear}) follows pre-2009 rules with no 1.5× Basic Wage 6% tier; all salary payments are subject to a flat 20% Withholding Rate. Labor Insurance, NHI, and Labor Pension rate tables currently cover 2026–2027 only.',
+    trRuleNonResHistDetail:
+      'Stays under 183 days receive no exemptions or deductions: flat {lowRate}% Withholding Rate for monthly pay ≤ 1.5× Basic/Minimum Wage ({minW} → {th}), or {highRate}% above.',
+    trRuleNonResPre2009Detail:
+      'Before 2009 (ROC ≤97), there was no 1.5× Basic Wage 6% low-wage tier: non-residents (<183 days) were subject to a flat 20% Withholding Rate on total salary with Exemption from Filing an Income Tax Return.',
+    trChartTitleNonRes: 'Non-resident Withholding Rate vs. Effective Rate',
   },
 
   ko: {
@@ -617,6 +651,17 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trNrHistChangeNoThreshold: '1.5배 저임금 구간 없음',
     trNrHistNote1: '* 표시된 1.5배 기준액은 0.5원이 포함됩니다. 실무 안내에서는 버림과 반올림이 혼용되므로 경계 금액은 추징 방지를 위해 보통 18%로 원천징수합니다.',
     trNrHistNote2: '현행 「각류소득 원천징수 세율 기준」 제3조는 여전히 “월 기본임금”으로 표기되어 있으나 실무상 “최저임금 × 1.5”로 산정합니다.',
+    trRulesTitleNonResHist: '비거주자 원천징수 규칙 요약',
+    trAllSalaryRangeLabel: '전체 월 급여 (기준 없음)',
+    trNonResTableNoteHist:
+      '참고: {year}년(민국 {rocYear}년) 월 기본/최저임금은 {minW}이며 1.5배 원천징수 기준은 월 {th}입니다(원천징수 세율 {lowRate}% / {highRate}%). 노동보험·전민건강보험(NHI)·퇴직연금 요율표는 현재 2026–2027년만 지원합니다.',
+    trNonResTableNotePre2009:
+      '참고: {year}년(민국 {rocYear}년)은 2009년 개정 이전 규정으로 1.5배 6% 저임금 구간이 없으며 급여 총액에 일괄 20% 원천징수 세율이 적용됩니다. 노동보험·전민건강보험(NHI)·퇴직연금 요율표는 현재 2026–2027년만 지원합니다.',
+    trRuleNonResHistDetail:
+      '183일 미만 체류 시 공제 미적용: 월 총지급액이 기본/최저임금({minW})의 1.5배({th}) 이하 {lowRate}%, 초과 시 전액 {highRate}% 원천징수.',
+    trRuleNonResPre2009Detail:
+      '2008년(민국 97년) 이전에는 1.5배 저임금 6% 구간이 없었으며, 183일 미만 비거주자 급여 총액에 일괄 20% 원천징수 세율이 적용되었습니다(확정신고 면제).',
+    trChartTitleNonRes: '비거주자 원천징수 세율 vs. 실효세율',
   },
 
   ja: {
@@ -758,6 +803,17 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trNrHistChangeNoThreshold: '1.5倍低賃金区分なし',
     trNrHistNote1: '* 付きの1.5倍基準額には0.5元が含まれます。実務上は切捨てと四捨五入の双方が見られ、境界額では追徴回避のため通常18%で源泉徴収されます。',
     trNrHistNote2: '現行「各類所得扣繳率標準」第3条の条文は「月額基本給」のままですが、実務公告では「最低賃金 × 1.5」で算出します。',
+    trRulesTitleNonResHist: '非居住者 源泉徴収ルール概要',
+    trAllSalaryRangeLabel: '月額給与総額（基準なし）',
+    trNonResTableNoteHist:
+      '注：{year}年（民国{rocYear}年）の月額基本給／最低賃金は {minW}、1.5倍の源泉徴収基準は月額 {th} です（源泉徴収税率 {lowRate}% / {highRate}%）。労働保険・全民健康保険（全民健保）・労働者退職年金の料率表は現在 2026–2027 年のみ対応しています。',
+    trNonResTableNotePre2009:
+      '注：{year}年（民国{rocYear}年）は2009年改正前の規定が適用され、1.5倍の6%低賃金区分はなく給与総額に一律20%の源泉徴収税率が適用されます。労働保険・全民健康保険（全民健保）・労働者退職年金の料率表は現在 2026–2027 年のみ対応しています。',
+    trRuleNonResHistDetail:
+      '183日未満の滞在は控除対象外：月額支給総額が基本給／最低賃金（{minW}）の1.5倍（{th}）以下は {lowRate}%、超過時は全額 {highRate}% 源泉徴収。',
+    trRuleNonResPre2009Detail:
+      '2008年（民国97年）以前は1.5倍基本給の6%低賃金区分がなく、非居住者（183日未満）は給与総額に一律20%の源泉徴収税率が適用されました（確定申告不要）。',
+    trChartTitleNonRes: '非居住者 源泉徴収税率と実効税率',
   },
 
   es: {
@@ -899,6 +955,17 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trNrHistChangeNoThreshold: 'Sin tramo reducido de 1.5×',
     trNrHistNote1: '* Los umbrales marcados incluyen NT$0.5. En la práctica se recomienda aplicar 18% en montos límite para evitar ajustes fiscales.',
     trNrHistNote2: 'El artículo 3 aún menciona "salario básico mensual", pero la práctica oficial calcula el umbral como salario mínimo × 1.5.',
+    trRulesTitleNonResHist: 'Resumen de Reglas de Retención para No Residentes',
+    trAllSalaryRangeLabel: 'Todo el salario mensual (sin umbral)',
+    trNonResTableNoteHist:
+      'Nota: En {year} (ROC {rocYear}), el salario básico/mínimo es {minW} (umbral 1.5×: {th}/mes; tasa de retención {lowRate}% / {highRate}%). Las tablas de Seguro laboral, NHI y Pensión laboral solo cubren 2026–2027.',
+    trNonResTableNotePre2009:
+      'Nota: {year} (ROC {rocYear}) aplica reglas anteriores a 2009 sin tramo del 6% por 1.5×; todo el salario tributa al 20% de tasa de retención fija. Las tablas de Seguro laboral, NHI y Pensión laboral solo cubren 2026–2027.',
+    trRuleNonResHistDetail:
+      'Estancia menor a 183 días sin deducciones: retención del {lowRate}% hasta 1.5× salario básico/mínimo ({minW} → {th}) y {highRate}% por encima.',
+    trRuleNonResPre2009Detail:
+      'Antes de 2009 (ROC ≤97) no existía el tramo reducido del 6% por 1.5×; los no residentes (<183 días) pagaban una tasa de retención fija del 20% sobre el total (exento de declaración anual).',
+    trChartTitleNonRes: 'Tasa de retención (no residente) vs. tasa efectiva',
   },
 
   vi: {
@@ -1040,6 +1107,17 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trNrHistChangeNoThreshold: 'Chưa có bậc 1,5 lần',
     trNrHistNote1: '* Ngưỡng 1,5 lần có lẻ 0,5 TWD; hướng dẫn thực tế có cả làm tròn xuống và làm tròn thường, nên mức sát ngưỡng thường khấu trừ 18% để tránh truy thu.',
     trNrHistNote2: 'Điều 3 hiện vẫn ghi "lương cơ bản tháng", nhưng thực tế áp dụng "lương tối thiểu × 1,5".',
+    trRulesTitleNonResHist: 'Tóm Tắt Quy Tắc Khấu Trừ Người Không Cư Trú',
+    trAllSalaryRangeLabel: 'Toàn bộ lương tháng (không có ngưỡng)',
+    trNonResTableNoteHist:
+      'Lưu ý: Năm {year} (ROC {rocYear}), mức lương cơ bản/tối thiểu là {minW} (ngưỡng 1,5×: {th}/tháng; thuế suất khấu trừ {lowRate}% / {highRate}%). Biểu Bảo hiểm lao động, BHYT NHI và Quỹ hưu trí hiện chỉ áp dụng cho 2026–2027.',
+    trNonResTableNotePre2009:
+      'Lưu ý: Năm {year} (ROC {rocYear}) áp dụng quy định trước năm 2009, chưa có bậc 6% (1,5×); toàn bộ lương chịu thuế suất khấu trừ 20%. Biểu Bảo hiểm lao động, BHYT NHI và Quỹ hưu trí hiện chỉ áp dụng cho 2026–2027.',
+    trRuleNonResHistDetail:
+      'Cư trú dưới 183 ngày không áp dụng miễn trừ: khấu trừ {lowRate}% nếu lương tháng ≤ 1,5× mức lương cơ bản/tối thiểu ({minW} → {th}), và {highRate}% nếu vượt mức.',
+    trRuleNonResPre2009Detail:
+      'Trước năm 2009 (ROC ≤97) chưa có bậc lương thấp 6% theo ngưỡng 1,5×; người không cư trú (<183 ngày) chịu thuế suất khấu trừ cố định 20% trên tổng lương (miễn khai báo kết toán thuế).',
+    trChartTitleNonRes: 'Thuế suất khấu trừ (không cư trú) vs. Thuế suất thực tế',
   },
 
   th: {
@@ -1181,6 +1259,17 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trNrHistChangeNoThreshold: 'ไม่มีขั้น 1.5 เท่า',
     trNrHistNote1: '* เกณฑ์ 1.5 เท่าที่มีทศนิยม 0.5 บาท ในทางปฏิบัติอาจปัดเศษต่างกัน ผู้มีหน้าที่หักภาษีมักหัก 18% ที่ยอดกึ่งกลางเพื่อเลี่ยงการเรียกเก็บย้อนหลัง',
     trNrHistNote2: 'มาตรา 3 ปัจจุบันยังคงใช้คำว่า "ค่าจ้างพื้นฐานรายเดือน" แต่ประกาศปฏิบัติคำนวณจาก "ค่าจ้างขั้นต่ำ × 1.5"',
+    trRulesTitleNonResHist: 'สรุปกฎการหักภาษี ณ ที่จ่ายสำหรับผู้ไม่มีถิ่นที่อยู่',
+    trAllSalaryRangeLabel: 'เงินเดือนทั้งหมด (ไม่มีเกณฑ์)',
+    trNonResTableNoteHist:
+      'หมายเหตุ: ปี {year} (ROC {rocYear}) ค่าจ้างพื้นฐาน/ขั้นต่ำคือ {minW} (เกณฑ์ 1.5 เท่า: {th}/เดือน; อัตราหัก ณ ที่จ่าย {lowRate}% / {highRate}%) ตารางประกันภัยแรงงาน ระบบประกันสุขภาพ (NHI) และกองทุนบำเหน็จบำนาญครอบคลุมเฉพาะปี 2026–2027',
+    trNonResTableNotePre2009:
+      'หมายเหตุ: ปี {year} (ROC {rocYear}) ใช้กฎก่อนปี 2009 ซึ่งไม่มีขั้น 6% (1.5 เท่า) เงินเดือนทั้งหมดถูกหักภาษี ณ ที่จ่าย 20% ตารางประกันภัยแรงงาน ระบบประกันสุขภาพ (NHI) และกองทุนบำเหน็จบำนาญครอบคลุมเฉพาะปี 2026–2027',
+    trRuleNonResHistDetail:
+      'พำนักไม่ถึง 183 วันไม่ได้รับค่าลดหย่อน: หัก ณ ที่จ่าย {lowRate}% เมื่อรายรับเดือนไม่เกิน 1.5 เท่าของค่าจ้างพื้นฐาน/ขั้นต่ำ ({minW} → {th}) และ {highRate}% เมื่อเกินเกณฑ์',
+    trRuleNonResPre2009Detail:
+      'ก่อนปี 2009 (ROC ≤97) ยังไม่มีขั้น 6% ตามเกณฑ์ 1.5 เท่า ผู้ไม่มีถิ่นที่อยู่ (<183 วัน) ถูกหักภาษี ณ ที่จ่ายคงที่ 20% จากเงินเดือนทั้งหมด (ไม่ต้องยื่นแบบแสดงรายการเสียภาษี)',
+    trChartTitleNonRes: 'อัตราหัก ณ ที่จ่าย (ผู้ไม่มีถิ่นที่อยู่) เทียบกับอัตราภาษีที่แท้จริง',
   },
 
   id: {
@@ -1322,6 +1411,17 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trNrHistChangeNoThreshold: 'Tanpa lapisan 1,5×',
     trNrHistNote1: '* Ambang 1,5× berakhir 0,5 TWD. Praktik resmi menggunakan pembulatan ke bawah maupun pembulatan biasa; pada nilai batas biasanya diterapkan tarif 18% untuk menghindari kurang bayar.',
     trNrHistNote2: 'Pasal 3 masih menulis "gaji pokok bulanan", namun praktik resmi menghitung "upah minimum × 1,5".',
+    trRulesTitleNonResHist: 'Ringkasan Aturan Pemotongan Non-penduduk tetap',
+    trAllSalaryRangeLabel: 'Seluruh gaji bulanan (tanpa ambang)',
+    trNonResTableNoteHist:
+      'Catatan: Tahun {year} (ROC {rocYear}), gaji pokok/upah minimum {minW} (ambang 1,5×: {th}/bln; tarif pemotongan {lowRate}% / {highRate}%). Tabel Asuransi Tenaga Kerja, NHI, dan Dana pensiun saat ini hanya mencakup 2026–2027.',
+    trNonResTableNotePre2009:
+      'Catatan: Tahun {year} (ROC {rocYear}) mengikuti aturan sebelum 2009 tanpa lapisan 6% (1,5×); seluruh gaji dikenakan tarif pemotongan tetap 20%. Tabel Asuransi Tenaga Kerja, NHI, dan Dana pensiun saat ini hanya mencakup 2026–2027.',
+    trRuleNonResHistDetail:
+      'Tinggal <183 hari tanpa potongan pajak: dipotong {lowRate}% untuk gaji bulanan ≤ 1,5× gaji pokok/upah minimum ({minW} → {th}), dan {highRate}% di atas batas.',
+    trRuleNonResPre2009Detail:
+      'Sebelum 2009 (ROC ≤97) belum ada lapisan upah rendah 6% berdasarkan ambang 1,5×; non-penduduk tetap (<183 hari) dikenakan tarif pemotongan tetap 20% atas seluruh gaji (tidak perlu pelaporan pajak).',
+    trChartTitleNonRes: 'Tarif pemotongan (non-penduduk tetap) vs. Tarif pajak efektif',
   },
 });
 
@@ -1395,6 +1495,7 @@ export function getTwTaxRatesLabels(lang) {
     statIncomeTax: tr.statIncomeTax,
     statTakeHome: tr.statTakeHome,
     chartTitle: tr.chartTitle,
+    chartTitleNonRes: ov.trChartTitleNonRes,
     chartLegendMarginal: tr.chartLegendMarginal,
     chartLegendEffective: tr.chartLegendEffective,
     sliderLabel: tr.sliderLabel,
@@ -1487,6 +1588,12 @@ export function getTwTaxRatesLabels(lang) {
     nrHistChangeNoThreshold: ov.trNrHistChangeNoThreshold,
     nrHistNote1: ov.trNrHistNote1,
     nrHistNote2: ov.trNrHistNote2,
+    rulesTitleNonResHist: ov.trRulesTitleNonResHist,
+    allSalaryRangeLabel: ov.trAllSalaryRangeLabel,
+    nonResTableNoteHist: ov.trNonResTableNoteHist,
+    nonResTableNotePre2009: ov.trNonResTableNotePre2009,
+    ruleNonResHistDetail: ov.trRuleNonResHistDetail,
+    ruleNonResPre2009Detail: ov.trRuleNonResPre2009Detail,
     pageTitle: formatToolPageTitle('tw', tr.heading, code),
   };
 }
@@ -1541,6 +1648,38 @@ export function formatTwRuleCardsCopy(lang, snapshot) {
     id: `Batas bebas pajak dasar (lajang): PTKP ${formatTwd(taxSchedule.exemption.general)} (70+: ${formatTwd(taxSchedule.exemption.senior70Plus)}) + potongan standar ${formatTwd(taxSchedule.standardDeduction.single)} (menikah ${formatTwd(taxSchedule.standardDeduction.married)}) + potongan khusus gaji ${formatTwd(taxSchedule.specialDeductions.salary)}.`,
     en: `Single employee tax-free base: Exemptions ${formatTwd(taxSchedule.exemption.general)} (70+: ${formatTwd(taxSchedule.exemption.senior70Plus)}) + Standard Deduction ${formatTwd(taxSchedule.standardDeduction.single)} (married ${formatTwd(taxSchedule.standardDeduction.married)}) + Special Deduction for Employment Income ${formatTwd(taxSchedule.specialDeductions.salary)}.`,
   };
+
+  if (isHistoricalOnly && residency === 'nonResident' && snapshot.nonResRule) {
+    const rule = snapshot.nonResRule;
+    if (rule.isFlatOnly) {
+      return [
+        {
+          id: 'non-res',
+          visible: true,
+          title: l.ruleNonResTitle,
+          headline: `${Math.round(rule.highRate * 100)}%`,
+          detail: l.ruleNonResPre2009Detail,
+          accent: 'accent',
+        },
+      ];
+    }
+    const thText = formatTwThresholdTwd(rule.thresholdExact, { hasHalf: rule.hasHalfTwd });
+    return [
+      {
+        id: 'non-res',
+        visible: true,
+        title: l.ruleNonResTitle,
+        headline: thText,
+        detail: interpolateTw(l.ruleNonResHistDetail, {
+          minW: formatTwd(rule.minWage),
+          th: thText,
+          lowRate: Math.round(rule.lowRate * 100),
+          highRate: Math.round(rule.highRate * 100),
+        }),
+        accent: 'accent',
+      },
+    ];
+  }
 
   if (isHistoricalOnly || !table || !nhiSchedule) {
     const topBracket = taxSchedule.brackets[taxSchedule.brackets.length - 1];

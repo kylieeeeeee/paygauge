@@ -22,7 +22,6 @@ import {
   DEFAULT_TW_TAX_RATES_SALARY,
   buildTwTaxRatesStepChartGeometry,
   getTwTaxRatesSnapshot,
-  isTwFullSocialInsuranceYear,
   normalizeTwResidency,
   normalizeTwTaxRatesYear,
 } from './tw-insights.js';
@@ -99,7 +98,6 @@ function initSingleTwTaxRates(root) {
   let currentLang = normalizeLocale(root.getAttribute('data-lang'));
   let year = normalizeTwTaxRatesYear(root.getAttribute('data-year') || DEFAULT_TW_TAX_YEAR);
   let residency = normalizeTwResidency(root.getAttribute('data-residency') || 'resident');
-  if (!isTwFullSocialInsuranceYear(year)) residency = 'resident';
 
   const uid = ++svgSeq;
   const gradId = `tw-tr-step-grad-live-${uid}`;
@@ -201,7 +199,7 @@ function initSingleTwTaxRates(root) {
       }
       const qRes = params.get('residency');
       if (qRes === 'nonResident' || qRes === 'non_resident') {
-        residency = isTwFullSocialInsuranceYear(year) ? 'nonResident' : 'resident';
+        residency = 'nonResident';
       } else if (qRes === 'resident') {
         residency = 'resident';
       }
@@ -270,10 +268,6 @@ function initSingleTwTaxRates(root) {
     const tr = getTwTaxRatesLabels(currentLang);
     const salary = parseFormattedNumber(elSalary?.value);
 
-    // Ensure nonResident only applies on 2026-2027 (official withholding + social insurance years)
-    if (!isTwFullSocialInsuranceYear(year) && residency !== 'resident') {
-      residency = 'resident';
-    }
     root.setAttribute('data-residency', residency);
     root.setAttribute('data-year', year);
 
@@ -314,6 +308,9 @@ function initSingleTwTaxRates(root) {
     if (elChartSection) {
       elChartSection.style.display = '';
     }
+    const chartHeading = app.nonResidentWithholding ? tr.chartTitleNonRes : tr.chartTitle;
+    setText('chart-title', chartHeading);
+    if (elSvg) elSvg.setAttribute('aria-label', chartHeading);
     setText(
       'chart-legend-marginal',
       app.nonResidentWithholding ? tr.colRateNonRes : tr.chartLegendMarginal
@@ -338,24 +335,48 @@ function initSingleTwTaxRates(root) {
       if (needsRebuild) {
         lastBracketsTableKey = tableKey;
         if (app.nonResidentWithholding) {
-          const th = snap.table.nonResidentWithholding.threshold;
-          elBracketsBody.innerHTML = snap.bracketRows
-            .map((r, idx) => {
-              const range =
-                idx === 0
-                  ? interpolateTw(tr.upToLabel, { end: formatTwd(th) })
-                  : interpolateTw(tr.overLabel, { start: formatTwd(th + 1) });
-              const formula = interpolateTw(tr.formulaNonRes, { ratePct: r.ratePct });
-              return (
-                `<tr class="${r.isCurrent ? 'is-current' : ''}" data-bracket-idx="${idx}">` +
-                `<td class="t-range"><span>${escapeHtml(range)}</span>` +
-                `<span class="tr-active-badge" aria-hidden="${r.isCurrent ? 'false' : 'true'}">${escapeHtml(tr.badgeCurrent)}</span></td>` +
-                `<td class="t-right t-rate">${r.ratePct}%</td>` +
-                `<td class="t-formula">${escapeHtml(formula)}</td>` +
-                `</tr>`
-              );
-            })
-            .join('');
+          const nrRule = snap.nonResRule;
+          if (nrRule && nrRule.isFlatOnly) {
+            elBracketsBody.innerHTML = snap.bracketRows
+              .map((r, idx) => {
+                const formula = interpolateTw(tr.formulaNonRes, { ratePct: r.ratePct });
+                return (
+                  `<tr class="${r.isCurrent ? 'is-current' : ''}" data-bracket-idx="${idx}">` +
+                  `<td class="t-range"><span>${escapeHtml(tr.allSalaryRangeLabel)}</span>` +
+                  `<span class="tr-active-badge" aria-hidden="${r.isCurrent ? 'false' : 'true'}">${escapeHtml(tr.badgeCurrent)}</span></td>` +
+                  `<td class="t-right t-rate">${r.ratePct}%</td>` +
+                  `<td class="t-formula">${escapeHtml(formula)}</td>` +
+                  `</tr>`
+                );
+              })
+              .join('');
+          } else {
+            const th = snap.table
+              ? snap.table.nonResidentWithholding.threshold
+              : nrRule.thresholdExact;
+            const hasHalf = Boolean(nrRule?.hasHalfTwd);
+            const thEndText = formatTwThresholdTwd(th, { hasHalf });
+            const thStartText = hasHalf
+              ? formatTwThresholdTwd(th, { hasHalf: true })
+              : formatTwd(th + 1);
+            elBracketsBody.innerHTML = snap.bracketRows
+              .map((r, idx) => {
+                const range =
+                  idx === 0
+                    ? interpolateTw(tr.upToLabel, { end: thEndText })
+                    : interpolateTw(tr.overLabel, { start: thStartText });
+                const formula = interpolateTw(tr.formulaNonRes, { ratePct: r.ratePct });
+                return (
+                  `<tr class="${r.isCurrent ? 'is-current' : ''}" data-bracket-idx="${idx}">` +
+                  `<td class="t-range"><span>${escapeHtml(range)}</span>` +
+                  `<span class="tr-active-badge" aria-hidden="${r.isCurrent ? 'false' : 'true'}">${escapeHtml(tr.badgeCurrent)}</span></td>` +
+                  `<td class="t-right t-rate">${r.ratePct}%</td>` +
+                  `<td class="t-formula">${escapeHtml(formula)}</td>` +
+                  `</tr>`
+                );
+              })
+              .join('');
+          }
         } else {
           elBracketsBody.innerHTML = snap.bracketRows
             .map((r, idx) => {
@@ -422,13 +443,38 @@ function initSingleTwTaxRates(root) {
           th: formatTwd(snap.table.nonResidentWithholding.threshold),
         });
         nonResNoteEl.style.display = '';
+      } else if (app.nonResidentWithholding && snap.isHistoricalOnly && snap.nonResRule) {
+        const nrRule = snap.nonResRule;
+        if (nrRule.isFlatOnly) {
+          nonResNoteEl.textContent = interpolateTw(tr.nonResTableNotePre2009, {
+            year: snap.year,
+            rocYear: snap.rocYear,
+          });
+        } else {
+          nonResNoteEl.textContent = interpolateTw(tr.nonResTableNoteHist, {
+            year: snap.year,
+            rocYear: snap.rocYear,
+            minW: formatTwd(nrRule.minWage),
+            th: formatTwThresholdTwd(nrRule.thresholdExact, { hasHalf: nrRule.hasHalfTwd }),
+            lowRate: Math.round(nrRule.lowRate * 100),
+            highRate: Math.round(nrRule.highRate * 100),
+          });
+        }
+        nonResNoteEl.style.display = '';
       } else {
         nonResNoteEl.style.display = 'none';
       }
     }
 
     // Statutory Rule Cards (strictly gated by applicable.* with symmetric Grid layout)
-    setText('rules-title', app.nonResidentWithholding ? tr.rulesTitleNonRes : tr.rulesTitle);
+    setText(
+      'rules-title',
+      !app.nonResidentWithholding
+        ? tr.rulesTitle
+        : snap.isHistoricalOnly
+          ? tr.rulesTitleNonResHist
+          : tr.rulesTitleNonRes
+    );
     const taxSched = snap.taxSchedule;
     const zeroFloor =
       taxSched.exemption.general +
@@ -460,7 +506,14 @@ function initSingleTwTaxRates(root) {
       })
     );
 
-    if (!snap.isHistoricalOnly && snap.table && snap.nhiSchedule) {
+    if (snap.isHistoricalOnly && app.nonResidentWithholding && snap.nonResRule) {
+      const ruleCardsCopy = formatTwRuleCardsCopy(currentLang, snap);
+      const nrCardCopy = ruleCardsCopy.find((c) => c.id === 'non-res');
+      if (nrCardCopy) {
+        setText('rule-nr-head', nrCardCopy.headline);
+        setText('rule-nr-detail', nrCardCopy.detail);
+      }
+    } else if (!snap.isHistoricalOnly && snap.table && snap.nhiSchedule) {
       const table = snap.table;
       const liSched = table.laborInsurance;
       const nhiSched = snap.nhiSchedule;
@@ -523,15 +576,25 @@ function initSingleTwTaxRates(root) {
 
     if (elRulesGrid) {
       const cardVisibility = snap.isHistoricalOnly
-        ? {
-            deductions: true,
-            regime: true,
-            'non-res': false,
-            li: false,
-            nhi: false,
-            'supp-nhi': false,
-            lp: false,
-          }
+        ? app.nonResidentWithholding
+          ? {
+              deductions: false,
+              regime: false,
+              'non-res': true,
+              li: false,
+              nhi: false,
+              'supp-nhi': false,
+              lp: false,
+            }
+          : {
+              deductions: true,
+              regime: true,
+              'non-res': false,
+              li: false,
+              nhi: false,
+              'supp-nhi': false,
+              lp: false,
+            }
         : {
             deductions: app.exemptionsAndDeductions,
             regime: false,
@@ -644,9 +707,6 @@ function initSingleTwTaxRates(root) {
     const normalized = normalizeTwTaxRatesYear(nextYear);
     if (!TW_HISTORICAL_TAX_SCHEDULES[normalized]) return;
     year = normalized;
-    if (!isTwFullSocialInsuranceYear(year)) {
-      residency = 'resident';
-    }
     syncYearDropdownUi();
     closeYearDropdown();
     render({ syncUrl: true });
@@ -660,11 +720,7 @@ function initSingleTwTaxRates(root) {
     btn.addEventListener('click', () => {
       const next = btn.getAttribute('data-twtr-res');
       if (next !== 'resident' && next !== 'nonResident') return;
-      if (next === 'nonResident' && !isTwFullSocialInsuranceYear(year)) {
-        year = DEFAULT_TW_TAX_YEAR;
-        syncYearDropdownUi();
-      }
-      if (next !== residency || !isTwFullSocialInsuranceYear(year)) {
+      if (next !== residency) {
         residency = next;
         render({ syncUrl: true });
       }

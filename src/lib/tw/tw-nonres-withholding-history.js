@@ -343,16 +343,127 @@ export function formatTwNonResHistoryYear(row, locale = 'en') {
 }
 
 /**
+ * Look up the official non-resident (<183 days) salary withholding rule for any
+ * Gregorian year (1990–2027) from the single-source-of-truth history table.
+ * - 2015 & 2016 map to the `2015-2016` row ($20,008 / $30,012).
+ * - 2008 and earlier map to the `pre-2009` baseline (flat 20%, no 1.5x threshold).
+ */
+export function getTwNonResWithholdingRuleForYear(year) {
+  const num = Number(year);
+  if (!Number.isFinite(num)) {
+    throw new RangeError(`Invalid Taiwan tax year: ${year}`);
+  }
+  const yr = Math.trunc(num);
+
+  let row;
+  if (yr <= 2008) {
+    row = TW_NONRES_WITHHOLDING_HISTORY.find((r) => r.isBaseline);
+  } else if (yr === 2015 || yr === 2016) {
+    row = TW_NONRES_WITHHOLDING_HISTORY.find((r) => r.id === '2015-2016');
+  } else {
+    row = TW_NONRES_WITHHOLDING_HISTORY.find((r) => !r.isBaseline && r.year === yr);
+  }
+
+  if (!row) {
+    throw new RangeError(`No non-resident withholding rule found for year: ${year}`);
+  }
+
+  const isFlatOnly = row.isBaseline || row.thresholdExact === null;
+  return Object.freeze({
+    ruleId: row.id,
+    year: yr,
+    rocYear: yr - 1911,
+    row,
+    isBaseline: row.isBaseline,
+    isFlatOnly,
+    minWage: row.minWage,
+    thresholdExact: row.thresholdExact,
+    monthlyThreshold: row.thresholdExact,
+    annualThreshold: row.thresholdExact === null ? null : row.thresholdExact * 12,
+    hasHalfTwd: row.hasHalfTwd,
+    lowRate: row.rateBelow,
+    highRate: row.rateAbove,
+  });
+}
+
+/**
+ * Calculate annual non-resident (<183 days) salary withholding using the exact
+ * statutory step-up rule matching `calculateNonResidentIncomeTax()` in `tw-tax.js`.
+ * - Pre-2009 (1990–2008): flat 20% withholding with no 1.5x threshold tier.
+ * - 2009–2027: 6% if monthly pay <= 1.5x Basic/Minimum Wage, else 20% (2009) or 18% (2010–2027).
+ */
+export function calculateHistoricalTwNonResWithholding(annualSalary, year) {
+  const gross = Math.max(0, Number(annualSalary) || 0);
+  const rule = getTwNonResWithholdingRuleForYear(year);
+  const monthlySalary = gross / 12;
+
+  if (gross <= 0) {
+    return Object.freeze({
+      rule,
+      year: rule.year,
+      rocYear: rule.rocYear,
+      annualGross: 0,
+      monthlySalary: 0,
+      withholdingRate: 0,
+      withholdingRatePct: 0,
+      monthlyIncomeTax: 0,
+      incomeTax: 0,
+      afterTaxSalaryBeforeSocialInsurance: 0,
+      effectiveTaxRate: 0,
+      effectiveTaxRatePct: 0,
+      bracketLevel: null,
+    });
+  }
+
+  const withholdingRate = rule.isFlatOnly
+    ? rule.highRate
+    : monthlySalary <= rule.monthlyThreshold
+      ? rule.lowRate
+      : rule.highRate;
+  const monthlyIncomeTax = Math.floor(monthlySalary * withholdingRate + 1e-9);
+  const incomeTax = Math.round(monthlyIncomeTax * 12);
+  const afterTaxSalaryBeforeSocialInsurance = Math.max(0, Math.round(gross - incomeTax));
+  const effectiveTaxRate = incomeTax / gross;
+  const effectiveTaxRatePct = Math.round((effectiveTaxRate + Number.EPSILON) * 10000) / 100;
+  const bracketLevel = rule.isFlatOnly ? 1 : monthlySalary <= rule.monthlyThreshold ? 1 : 2;
+
+  return Object.freeze({
+    rule,
+    year: rule.year,
+    rocYear: rule.rocYear,
+    annualGross: Math.round(gross),
+    monthlySalary,
+    withholdingRate,
+    withholdingRatePct: Math.round(withholdingRate * 10000) / 100,
+    monthlyIncomeTax,
+    incomeTax,
+    afterTaxSalaryBeforeSocialInsurance,
+    effectiveTaxRate,
+    effectiveTaxRatePct,
+    bracketLevel,
+  });
+}
+
+/**
  * Return a frozen copy of the history rows annotated with `isSelected`
- * when the currently viewed year is `2026` or `2027`.
+ * matching any Gregorian year (1990–2027), including `2015`/`2016` -> `2015-2016`
+ * and `<= 2008` -> `pre-2009`.
  */
 export function getTwNonResWithholdingHistoryRows(selectedYear) {
-  const yr = String(selectedYear ?? '');
+  let activeRuleId = null;
+  const yrStr = String(selectedYear ?? '').trim();
+  if (yrStr !== '') {
+    try {
+      activeRuleId = getTwNonResWithholdingRuleForYear(yrStr).ruleId;
+    } catch {
+      activeRuleId = null;
+    }
+  }
   return Object.freeze(
     TW_NONRES_WITHHOLDING_HISTORY.map((row) =>
       Object.freeze({
         ...row,
-        isSelected: !row.isBaseline && (yr === '2026' || yr === '2027') && String(row.year) === yr,
+        isSelected: activeRuleId !== null && row.id === activeRuleId,
       })
     )
   );

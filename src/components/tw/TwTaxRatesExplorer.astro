@@ -128,10 +128,18 @@ const resNonResParts = splitResLabel(tr.optNonResident);
         var params = new URLSearchParams(window.location.search);
         var qRes = params.get('residency');
         if (qRes === 'nonResident' || qRes === 'non_resident') {
-          var qYear = params.get('year');
-          var isValidYear = !qYear || qYear === '2026' || qYear === '2027';
-          if (isValidYear && document.currentScript && document.currentScript.parentElement) {
-            document.currentScript.parentElement.setAttribute('data-residency', 'nonResident');
+          var rootEl = document.currentScript && document.currentScript.parentElement;
+          if (rootEl) {
+            rootEl.setAttribute('data-residency', 'nonResident');
+            var tabs = rootEl.querySelector('[data-twtr="res-tabs"]');
+            if (tabs) {
+              tabs.setAttribute('data-active-index', '1');
+              tabs.querySelectorAll('[data-twtr-res]').forEach(function (btn) {
+                var isNr = btn.getAttribute('data-twtr-res') === 'nonResident';
+                btn.classList.toggle('active', isNr);
+                btn.setAttribute('aria-selected', isNr ? 'true' : 'false');
+              });
+            }
           }
         }
       } catch (e) {}
@@ -243,7 +251,7 @@ const resNonResParts = splitResLabel(tr.optNonResident);
     data-twtr="chart-section"
   >
     <div class="tr-chart-header">
-      <h2 class="tr-chart-title" data-twtr-i18n="chartTitle">{tr.chartTitle}</h2>
+      <h2 class="tr-chart-title" data-twtr-out="chart-title">{tr.chartTitle}</h2>
       <div class="tr-chart-legend">
         <span class="tr-legend-item">
           <span class="tr-legend-swatch is-marginal"></span>
@@ -1119,8 +1127,8 @@ const resNonResParts = splitResLabel(tr.optNonResident);
     padding-left: 8px;
     font-size: 12px;
     font-weight: 500;
-    color: var(--warn);
-    line-height: 1.5;
+    color: var(--text-3);
+    line-height: 1.55;
   }
 
   .tr-historical-note {
@@ -1151,6 +1159,10 @@ const resNonResParts = splitResLabel(tr.optNonResident);
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px;
+  }
+
+  .tr-rules-grid[data-visible-count='1'] {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .tr-rules-grid.is-two-col,
