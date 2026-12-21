@@ -28,7 +28,7 @@ export const id = Object.freeze({
     aboutDescription:
       'Kenali PayGauge — rangkaian kalkulator gaji, pajak, inflasi, dan persentil pendapatan yang gratis, tanpa registrasi, mengutamakan privasi, dan berbasis data publik resmi.',
     mcpDescription:
-      'Hubungkan Claude, ChatGPT, atau Cursor ke kalkulator pajak, inflasi, anggaran, dan persentil pendapatan Australia dari PayGauge lewat MCP.',
+      'Hubungkan Claude, ChatGPT, Gemini, atau Cursor ke 10 alat MCP baca-saja PayGauge untuk kalkulator gaji, pajak, inflasi, anggaran, dan persentil pendapatan Australia & Taiwan.',
     twSalaryDescription:
       'Hitung gaji bersih di Taiwan menggunakan tabel resmi Asuransi Tenaga Kerja, Asuransi Kesehatan Nasional (NHI & premi tambahan bonus 2,11%), Dana pensiun tenaga kerja (6%), serta Pajak penghasilan menyeluruh atau pemotongan 183 hari.',
     twTaxRatesDescription:
@@ -592,17 +592,26 @@ export const id = Object.freeze({
     cursorTitle: 'Cursor / klien lain',
     cursorSteps: 'Tambahkan ke konfigurasi MCP:',
     toolsTitle: 'Alat',
+    toolsAuGroup: 'Australia',
+    toolsTwGroup: 'Taiwan',
     toolSalaryDesc: 'Gaji bersih, pajak, Medicare, MLS, HECS-HELP, dan Super.',
     toolInflationDesc: 'Daya beli dan perubahan gaji riil (ABS CPI).',
     toolAllocationDesc: 'Ke mana pajak federal Anda dipakai, di 14 bidang.',
     toolPercentileDesc: 'Peringkat gaji Anda di antara karyawan Australia.',
     toolInsightsDesc: 'Ambang MLS, lapisan pajak berikutnya, sisa batas Super.',
+    toolTwSalaryDesc: 'Gaji bersih 2026–2027, Asuransi Tenaga Kerja, NHI, premi tambahan 2.11%, dana pensiun (0–6%), dan pajak penghasilan menyeluruh (termasuk non-penduduk <183 hari).',
+    toolTwInflationDesc: 'Konversi daya beli antar periode dan pemeriksaan upah riil (DGBAS CPI).',
+    toolTwAllocationDesc: 'Alokasi pajak penghasilan ke 9 fungsi Anggaran Umum Pemerintah Pusat (2001–2027).',
+    toolTwPercentileDesc: 'Peringkat persentil gaji tahunan di antara karyawan Taiwan (DGBAS 2025).',
+    toolTwTaxRatesDesc: 'Lapisan tarif & potongan pajak 1990–2027, ambang pemotongan 6%/18% non-penduduk, serta batas asuransi sosial 2026–2027.',
     promptsTitle: 'Coba tanyakan',
     prompt1: 'Dengan gaji $120,000, berapa gaji bersih yang saya terima setelah pajak?',
     prompt2: 'Gaji saya naik dari $80,000 di 2021 ke $100,000 sekarang — apakah mengalahkan inflasi?',
     prompt3: 'Gaji $100,000 berada di persentil pendapatan berapa dan ke mana pajak saya dialokasikan?',
+    prompt4: 'Di Taiwan tahun 2027, dengan gaji NT$80,000/bulan, jaminan 14 bulan, dan iuran pensiun sukarela 6%, berapa gaji bersih tahunan dan pajak saya?',
+    prompt5: 'Di persentil berapa gaji NT$1,000,000/tahun di antara karyawan Taiwan, dan bagaimana pajak saya dialokasikan pada anggaran 2027?',
     privacyTitle: 'Privasi & sumber',
     privacyStateless: 'Setiap permintaan dihitung dan langsung dikembalikan. Tidak ada yang dicatat atau disimpan.',
-    privacySources: 'Data: tabel pajak ATO, ABS CPI (6401.0), ABS Employee Earnings (6337.0), Anggaran 2026–27. Hanya estimasi, bukan nasihat pajak.',
+    privacySources: 'Data: ATO, ABS CPI (6401.0), ABS Employee Earnings (6337.0), Anggaran AU 2026–27; MOF, BLI, NHIA, dan DGBAS. Hanya estimasi, bukan nasihat pajak.',
   }),
 });

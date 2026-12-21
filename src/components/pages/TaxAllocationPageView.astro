@@ -3,23 +3,40 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import TaxAllocationExplorer from '../tax-allocation/TaxAllocationExplorer.astro';
 import { localizePath, useTranslations } from '../../i18n/index.js';
 import { formatToolPageTitle } from '../../lib/site-nav.js';
+import { SITE_URL } from '../../lib/site-config.js';
+import { buildDatasetSchema } from '../../lib/seo-schema.js';
 
 interface Props {
   lang?: string;
 }
 
 const { lang = 'en' } = Astro.props;
-const { lang: activeLang, t } = useTranslations(lang);
+const { lang: activeLang, locale, t } = useTranslations(lang);
 const heading = t('taxAllocation.heading');
+const pageTitle = formatToolPageTitle('au', heading, activeLang);
+const canonicalPath = localizePath('/au/tax-allocation', activeLang);
+const datasetSchema = buildDatasetSchema({
+  name: pageTitle,
+  description: t('meta.taxAllocationDescription'),
+  url: `${SITE_URL}${canonicalPath}`,
+  inLanguage: locale.htmlLang,
+  temporalCoverage: '2026/2027',
+  spatialCoverage: 'Australia',
+  creators: [
+    { name: 'Australian Government Budget', url: 'https://budget.gov.au/' },
+    { name: 'Australian Taxation Office (ATO)', url: 'https://www.ato.gov.au/' },
+  ],
+});
 ---
 <BaseLayout
-  title={formatToolPageTitle('au', heading, activeLang)}
+  title={pageTitle}
   description={t('meta.taxAllocationDescription')}
   lang={activeLang}
-  canonicalPath={localizePath('/au/tax-allocation', activeLang)}
+  canonicalPath={canonicalPath}
   country="Australia"
   activeNav="tax-allocation"
   footerMode="tax-allocation"
+  jsonLd={[datasetSchema]}
 >
   <div class="hero-block">
     <h1 data-ta-page="heading">{heading}</h1>

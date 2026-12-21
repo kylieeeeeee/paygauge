@@ -1,0 +1,329 @@
+# PayGauge — Full Structured Reference (`llms-full.txt`)
+
+> Authoritative, machine-verifiable dataset and formula reference for PayGauge (https://paygauge.app), generated directly from verified production calculation modules (`src/lib/au/`, `src/lib/tw/`, `api/mcp.js`).
+> Contact: contact@paygauge.app · Summary index: https://paygauge.app/llms.txt · Remote MCP: https://paygauge.app/api/mcp
+
+## Supported Locales (9)
+
+- `en` (`hreflang="en"`): `/`
+- `zh-TW` (`hreflang="zh-Hant"`): `/zh-tw`
+- `zh-CN` (`hreflang="zh-Hans"`): `/zh-cn`
+- `ko` (`hreflang="ko"`): `/ko`
+- `ja` (`hreflang="ja"`): `/ja`
+- `es` (`hreflang="es"`): `/es`
+- `vi` (`hreflang="vi"`): `/vi`
+- `th` (`hreflang="th"`): `/th`
+- `id` (`hreflang="id"`): `/id`
+
+---
+
+## 1. Australia (AUD) — Official Statutory Parameters & Datasets
+
+### 1.1 FY 2026-27 Income Tax Brackets (ATO QC 73320 / QC 73321 / QC 73322)
+
+#### Australian Resident for Tax Purposes (FY 2026-27)
+| Taxable Income (AUD) | Marginal Rate | Base Tax |
+| :--- | ---: | ---: |
+| $0 – $18,200 | 0% | $0 |
+| $18,201 – $45,000 | 15% | $0 |
+| $45,001 – $135,000 | 30% | $4,020 |
+| $135,001 – $190,000 | 37% | $31,020 |
+| $190,001+ | 45% | $51,370 |
+
+#### Working Holiday Maker (WHM 417/462, FY 2026-27)
+| Taxable Income (AUD) | Marginal Rate | Base Tax |
+| :--- | ---: | ---: |
+| $0 – $45,000 | 15% | $0 |
+| $45,001 – $135,000 | 30% | $6,750 |
+| $135,001 – $190,000 | 37% | $33,750 |
+| $190,001+ | 45% | $54,100 |
+
+#### Foreign Resident / Non-Resident (FY 2026-27)
+| Taxable Income (AUD) | Marginal Rate | Base Tax |
+| :--- | ---: | ---: |
+| $0 – $135,000 | 30% | $0 |
+| $135,001 – $190,000 | 37% | $40,500 |
+| $190,001+ | 45% | $60,850 |
+
+### 1.2 LITO, Medicare Levy, MLS & Superannuation (FY 2026-27)
+
+- **Low Income Tax Offset (LITO, ATO QC 105020)**:
+  - Maximum offset: **$700** for taxable income ≤ $37,500.
+  - Phase-out 1: 5.0% per dollar from $37,500 to $45,000 (reduces to $325).
+  - Phase-out 2: 1.5% per dollar from $45,000 to $66,667 ($0 above $66,667).
+- **Medicare Levy (ATO QC 27031)**: **2%** of taxable income for eligible residents; low-income reduction lower threshold **$28,011**, upper threshold **$35,013** (10% phase-in rate; provisional 2025-26 thresholds for FY 2026-27).
+- **Medicare Levy Surcharge (MLS, ATO QC 49961, FY 2026-27)** (uninsured residents without exemption):
+  - Single thresholds: Base ≤ $105,000 (0%) | Tier 1 (1%): $105,001–$123,000 | Tier 2 (1.25%): $123,001–$164,000 | Tier 3 (1.50%): $164,001+.
+  - Family thresholds: Base ≤ $210,000 (0%) | Tier 1: $210,001–$246,000 | Tier 2: $246,001–$328,000 | Tier 3: $328,001+ (+$1,500 per dependent child after the first).
+- **Superannuation Guarantee & Caps (ATO QC 18123 / QC 19749, FY 2026-27)**:
+  - Statutory Superannuation Guarantee (SG) rate: **12.0%**
+  - Annual Maximum Contribution Base (MCB): **$270,830**
+  - Concessional Contributions Cap: **$32,500** (vs. $30,000 in FY 2025–26)
+
+### 1.3 Consumer Price Index (ABS 6401.0)
+
+- **Source**: Australian Bureau of Statistics (ABS) — 6401.0 Consumer Price Index, Australia (TABLE 17. CPI: Quarterly All Groups, Index numbers and Percentage change, Series ID `A2325846C`)
+- **Index Base**: September 2025 = 100.0
+- **Coverage**: `1948-Q3` (2.59) to `2026-Q3` (103.64) — 313 contiguous quarterly observations.
+- **Formulas**:
+  - Purchasing power equivalence: `equivalentAmount = amount * (cpiTo / cpiFrom)`
+  - Real wage change (exact Fisher equation): `realChange = ((1 + nominalChange) / (1 + cumulativeInflation)) - 1`
+
+### 1.4 Federal Budget Tax Allocation (FY 2026-27, Statement 6 Table 6.3)
+
+- **Source**: Australian Government — Treasury — Budget 2026–27, Budget Paper No. 1: Budget Strategy and Outlook, Statement 6: Expenses and Net Capital Investment, Table 6.3: Estimates of expenses by function (cross-checked with Table A.6.1)
+- **Total General Government Expenses**: $833,264 million (14 official functions)
+- **Top Spending Functions by Share**:
+  - **Social security and welfare**: 37.05% ($308,737m)
+  - **Other purposes**: 19.64% ($163,622m)
+  - **Health**: 16.43% ($136,918m)
+  - **Education**: 6.88% ($57,349m)
+  - **Defence**: 6.25% ($52,055m)
+  - **General public services**: 3.90% ($32,499m)
+  - **Transport and communication**: 1.84% ($15,338m)
+
+### 1.5 Employee Earnings Distribution (6337.0 Employee Earnings, August 2025)
+
+- **Source**: Australian Bureau of Statistics (ABS) — 6337.0 Employee Earnings, August 2025 (Tables 1 & 7; Released at 11:30 am (Canberra time) Friday 12 December 2025)
+- **All Employees** (12,257,650 employees):
+  - Official Median: **$74,100/yr** ($1,425/wk)
+  - Official Mean: **$86,600/yr** ($1665.38/wk)
+  - Milestones: P10 $24,585 · P25 $48,606 · P50 $74,100 · P75 $111,473 · P90 $158,788 · P95 $202,438 · P99 $325,637
+- **Full-Time Employees** (8,450,044 employees):
+  - Official Median: **$90,532/yr** ($1,741/wk)
+  - Official Mean: **$106,173/yr** ($2041.78/wk)
+  - Milestones: P10 $52,501 · P25 $67,240 · P50 $90,532 · P75 $128,544 · P90 $177,413 · P95 $229,846 · P99 $364,670
+
+---
+
+## 2. ROC (Taiwan) (TWD) — Official Statutory Parameters & Datasets
+
+### 2.1 Individual Income Tax (2026–2027 / ROC 115–116, MOF)
+
+- **Historical Coverage**: 1990–2027 (ROC 79–116, 38 consecutive years).
+- **2026–2027 Exemptions & Deductions (Finalized unchanged for 2027 / ROC 116)**:
+  - Personal Exemption (General): **NT$101,000** (Age 70+: NT$151,500)
+  - Standard Deduction: **NT$136,000** (Single) / **NT$272,000** (Married)
+  - Special Deduction for Employment Income: **NT$227,000**
+  - **Single Salaried Employee Tax-Free Threshold**: **NT$464,000** (NT$101,000 + NT$136,000 + NT$227,000)
+
+| Level | Net Consolidated Income (TWD) | Marginal Rate | Progressive Difference |
+| :---: | :--- | ---: | ---: |
+| 1 | NT$0 – NT$610,000 | 5% | NT$0 |
+| 2 | NT$610,001 – NT$1,380,000 | 12% | NT$42,700 |
+| 3 | NT$1,380,001 – NT$2,770,000 | 20% | NT$153,100 |
+| 4 | NT$2,770,001 – NT$5,190,000 | 30% | NT$430,100 |
+| 5 | NT$5,190,001+ | 40% | NT$949,100 |
+
+### 2.2 Non-Resident (<183 Days) Tax Withheld at Source
+
+- **Statutory Rule**: Monthly gross pay ≤ 1.5× Minimum Wage → **6%**; monthly gross pay > 1.5× Minimum Wage → **18%** (no exemptions or deductions).
+- **2026 (ROC 115)**: Minimum Wage NT$29,500 → 1.5× threshold **NT$44,250/mo** (NT$531,000/yr).
+- **2027 (ROC 116)**: Minimum Wage NT$30,900 → 1.5× threshold **NT$46,350/mo** (NT$556,200/yr).
+
+### 2.3 Labor Insurance, National Health Insurance (NHI) & Labor Pension (2026–2027)
+
+- **Labor Insurance (BLI, Ministry of Labor)**:
+  - 2026 (ROC 115): Ordinary 11.5% + Employment Insurance 1% = **12.5%**; Employee 20% / Employer 70% / Gov 10%; Monthly Insured Salary Cap: **NT$45,800**.
+  - 2027 (ROC 116): Ordinary 12.0% + Employment Insurance 1% = **13.0%**; Employee 20% / Employer 70% / Gov 10%; Monthly Insured Salary Cap: **NT$45,800**.
+- **National Health Insurance (NHIA, Category 1 Employed Workers)**:
+  - Standard Premium Rate: **5.17%** (Employee 30% / Employer 60% / Gov 10%; Dependents capped at **3**); Monthly Salary Basis Cap: **NT$313,000**.
+  - 2nd-Gen Supplementary Premium: **2.11%** on cumulative annual bonuses exceeding **4×** monthly Salary Basis (single payment cap NT$10,000,000).
+- **Labor Pension (New System, BLI)**:
+  - Employer mandatory minimum: **6%**; Employee voluntary contribution: **0%–6%** (tax-exempt for eligible residents); Monthly Insured Wage Cap: **NT$150,000**.
+
+### 2.4 Consumer Price Index (DGBAS)
+
+- **Source**: Directorate-General of Budget, Accounting and Statistics (DGBAS) (行政院主計總處（DGBAS）) — Consumer Price Index (CPI) — General Index
+- **Index Base**: 民國110年 = 100 (2021 = 100)
+- **Coverage**: Monthly `1981-01` (52.95) to `2026-11` (112.95) (551 months); Complete Annual `1981` to `2025` (45 years).
+
+### 2.5 Central Government General Budget Tax Allocation (2027 / ROC 116, DGBAS)
+
+- **Source**: Directorate-General of Budget, Accounting and Statistics (DGBAS) (行政院主計總處（DGBAS）) — Central Government General Budget — Annual Expenditures by Function (Current & Capital Combined)
+- **Coverage**: 2001–2027 (ROC 90–116, 27 calendar fiscal years, 9 official expenditure functions).
+- **2027 (ROC 116) Top Expenditure Functions** (Total: NT$3,926,598,346,000):
+  - **Social Welfare (社會福利支出)**: 30.28%
+  - **Economic Development (經濟發展支出)**: 19.33%
+  - **National Defense (國防支出)**: 17.41%
+  - **Education, Science and Culture (教育科學文化支出)**: 15.62%
+  - **General Administration (一般政務支出)**: 8.15%
+  - **Retirement and Condolence (退休撫卹支出)**: 4.89%
+
+### 2.6 Employee Earnings Distribution (2025 / ROC 114, DGBAS)
+
+- **Source**: Directorate-General of Budget, Accounting and Statistics (DGBAS) (行政院主計總處（DGBAS）) — 2025 Median and Distribution of Annual Total Earnings of Employees in Industry and Services
+- **All Industrial & Services Employees**:
+  - Official Median: **NT$566,000/yr** · Official Mean: **NT$761,000/yr**
+  - Milestones: P10 NT$343,000 · P25 NT$419,000 · P50 NT$566,000 · P75 NT$871,000 · P90 NT$1,374,000 · P95 NT$1,903,101 · P99 NT$4,054,682
+- **Domestic Full-Time Employees**:
+  - Official Median: **NT$602,000/yr** · Official Mean: **NT$806,000/yr**
+  - Milestones: P10 NT$370,000 · P25 NT$450,000 · P50 NT$602,000 · P75 NT$936,000 · P90 NT$1,439,000 · P95 NT$1,953,510 · P99 NT$3,972,492
+
+---
+
+## 3. Remote MCP Server (https://paygauge.app/api/mcp) — All 10 Read-Only Tools
+
+- **Transport**: Stateless Streamable HTTP (`POST`, JSON-RPC 2.0, CORS enabled, `Cache-Control: no-store`, zero data retention)
+- **Methods**: `initialize`, `ping`, `tools/list`, `tools/call`
+
+### `calculate_au_salary`
+- **Title**: Australia Salary & Take-Home Pay Calculator
+- **Description**: Calculate Australian annual, monthly, fortnightly, and weekly take-home pay, income tax, LITO, 2% Medicare Levy (with low-income reduction & exemption), Medicare Levy Surcharge (MLS), HECS-HELP repayment, Superannuation Guarantee (with Maximum Contribution Base & concessional cap tracking), salary sacrifice net tax savings, and effective tax rate. Data sources: Official ATO schedules (QC 73320, QC 73321, QC 73322, QC 105020, QC 27031, QC 49961, QC 16176, QC 18123, QC 19749).
+- **Parameters**:
+  - `amount` *(required)*: Gross salary or wage in AUD. Interpreted as annual salary when mode="annual", or hourly rate when mode="hourly".
+  - `financialYear` (default: `"2026-27"`): Australian financial year (2026-27 to 2026-27). Defaults to "2026-27".
+  - `mode` (default: `"annual"`): Input pay basis: "annual" (default) or "hourly".
+  - `hoursPerWeek` (default: `38`): Hours worked per week (used when mode="hourly"; defaults to 38).
+  - `casualLoading` (default: `false`): Apply 25% casual loading (used when mode="hourly").
+  - `includesSuper` (default: `false`): Set true if amount is a Total Remuneration Package inclusive of employer Superannuation Guarantee.
+  - `residency` (default: `"resident"`): Tax residency status: "resident" (Australian tax resident), "whm" (Working Holiday Maker 417/462), or "non_resident" (foreign resident).
+  - `medicareExempt` (default: `false`): Set true if exempt from the 2% Medicare Levy and MLS (e.g. eligible temporary visa holders).
+  - `sapto` (default: `false`): Set true if eligible for Seniors and Pensioners Tax Offset (SAPTO) Medicare Levy low-income reduction thresholds.
+  - `hasHelpDebt` (default: `false`): Set true to include compulsory HECS-HELP / study and training loan repayments.
+  - `hasPrivateHospitalCover` (default: `true`): Set false if the taxpayer does not hold appropriate private patient hospital cover (may trigger Medicare Levy Surcharge).
+  - `isFamily` (default: `false`): Set true to apply the family Medicare Levy Surcharge (MLS) threshold.
+  - `dependentsCount` (default: `0`): Number of dependent children for MLS threshold calculation (adds $1,500 per child after the first; > 0 activates family threshold).
+  - `salarySacrifice` (default: `0`): Annual pre-tax salary sacrifice into superannuation in AUD.
+  - `maximiseConcessionalSuper` (default: `false`): Automatically set salary sacrifice to fill the remaining annual concessional superannuation cap.
+  - `noSuperGuarantee` (default: `false`): ABN / self-employed mode with 0% employer Superannuation Guarantee.
+  - `customSuperRate`: Optional custom employer superannuation rate as a decimal (e.g. 0.15 for 15%), overriding the statutory SG rate.
+  - `deductions` (default: `0`): Annual allowable tax deductions in AUD.
+
+### `calculate_au_inflation`
+- **Title**: Australia CPI Inflation & Real Wage Calculator
+- **Description**: Calculate Australian cross-period purchasing power equivalence ("purchasing_power" mode, matching RBA methodology) or run a Nominal vs. Real Wage Check using the exact Fisher equation ("real_wage_check" mode). Data source: Official ABS 6401.0 Consumer Price Index, Australia — Table 17 All Groups CPI (Weighted average of eight capital cities, Series ID A2325846C, 1948-Q3 to 2026-Q3).
+- **Parameters**:
+  - `mode` (default: `"purchasing_power"`): "purchasing_power" converts an amount between two periods; "real_wage_check" compares pastSalary vs currentSalary against cumulative CPI inflation.
+  - `amount`: Required for mode="purchasing_power": original nominal AUD amount (>= 0).
+  - `fromPeriod`: Required for mode="purchasing_power": base period — quarter ("2020-Q3", "Sep 2020"), calendar year (2000 or "2000"), financial year ("2020-21"), or alias ("latest", "latest-year", "latest-fy").
+  - `toPeriod` (default: `"latest"`): Optional for mode="purchasing_power": target period (same formats as fromPeriod; defaults to "latest", i.e. 2026-Q3).
+  - `pastSalary`: Required for mode="real_wage_check": past nominal salary in AUD (> 0).
+  - `currentSalary`: Required for mode="real_wage_check": current nominal salary in AUD (>= 0).
+  - `pastPeriod`: Required for mode="real_wage_check": past salary period (quarter, calendar year, or financial year).
+  - `currentPeriod` (default: `"latest"`): Optional for mode="real_wage_check": current salary period (defaults to "latest", i.e. 2026-Q3).
+
+### `calculate_au_tax_allocation`
+- **Title**: Australia Federal Budget Tax Allocation Calculator
+- **Description**: Split an individual taxpayer's annual Australian federal tax contribution across all 14 official General Government Sector spending functions (annual, monthly, weekly, and daily with zero rounding drift via Largest Remainder Method). Provide either totalTaxAmount directly OR annualSalary to compute tax automatically via ATO tables. Data source: Australian Government Budget 2026–27, Budget Paper No. 1, Statement 6, Table 6.3 ($833,264m total expenses).
+- **Parameters**:
+  - `totalTaxAmount`: Direct annual federal tax amount in AUD (>= 0). Provide either totalTaxAmount or annualSalary.
+  - `annualSalary`: Optional gross annual salary in AUD (>= 0). When provided instead of totalTaxAmount, tax is computed via calculateAuSalary before allocation.
+  - `financialYear` (default: `"2026-27"`): Financial year for salary tax calculation (only used when annualSalary is provided; defaults to "2026-27").
+  - `residency` (default: `"resident"`): Tax residency status for salary tax calculation (only used when annualSalary is provided).
+  - `hasPrivateHospitalCover` (default: `true`): Private hospital cover flag for salary tax calculation (only used when annualSalary is provided).
+  - `medicareExempt` (default: `false`): Medicare Levy exemption flag for salary tax calculation (only used when annualSalary is provided).
+  - `salarySacrifice` (default: `0`): Pre-tax salary sacrifice in AUD (only used when annualSalary is provided).
+  - `deductions` (default: `0`): Allowable tax deductions in AUD (only used when annualSalary is provided).
+  - `includeMedicareLevy` (default: `false`): Include the 2% Medicare Levy in addition to personal income tax (HECS-HELP is always excluded).
+  - `includeMedicareLevySurcharge` (default: `false`): Also include Medicare Levy Surcharge (MLS). Requires includeMedicareLevy: true.
+  - `daysPerYear` (default: `365`): Divisor used for daily tax allocation figures (defaults to 365).
+
+### `calculate_au_income_percentile`
+- **Title**: Australia National Income Percentile Calculator
+- **Description**: Map a gross annual salary in AUD to a national percentile rank among Australian employees ("all" or "fullTime" cohort), including Top X% rank, ABS median and mean comparisons, weekly bracket details, and P10–P99 milestones. Uses piecewise-linear CDF interpolation anchored to the official ABS median with a Pareto Type I right tail above $260,000/yr. Data source: ABS 6337.0 Employee Earnings, August 2025 (Tables 1 & 7).
+- **Parameters**:
+  - `annualIncome` *(required)*: Gross annual salary or earnings in AUD (>= 0).
+  - `cohort` (default: `"all"`): Comparison cohort: "all" (12,257,650 all Australian employees) or "fullTime" (8,450,044 full-time employees).
+  - `includeDistributionCurve` (default: `false`): Set true to include the 70-point normalized distribution curve array (omitted by default to keep responses compact).
+
+### `analyze_au_tax_insights`
+- **Title**: Australia Tax Cliff Radar & Super Optimization Analyzer
+- **Description**: Analyze an Australian taxpayer's salary profile for: (1) Medicare Levy Surcharge (MLS) tax cliffs, negative take-home dead zones, break-even gross recovery income, and private cover break-even cost; (2) distance to the next marginal tax bracket jump and effective marginal rate; and (3) Superannuation concessional cap remaining headroom and exact optimal salary sacrifice sweet spot after 15% super contributions tax. Data sources: Official ATO tables (QC 73320, QC 49961, QC 19749, QC 18123, QC 27031).
+- **Parameters**:
+  - `amount` *(required)*: Gross salary or wage in AUD. Interpreted as annual salary when mode="annual", or hourly rate when mode="hourly".
+  - `financialYear` (default: `"2026-27"`): Australian financial year (2026-27 to 2026-27). Defaults to "2026-27".
+  - `mode` (default: `"annual"`): Input pay basis: "annual" (default) or "hourly".
+  - `hoursPerWeek` (default: `38`): Hours worked per week (used when mode="hourly"; defaults to 38).
+  - `casualLoading` (default: `false`): Apply 25% casual loading (used when mode="hourly").
+  - `includesSuper` (default: `false`): Set true if amount is a Total Remuneration Package inclusive of employer Superannuation Guarantee.
+  - `residency` (default: `"resident"`): Tax residency status: "resident" (Australian tax resident), "whm" (Working Holiday Maker 417/462), or "non_resident" (foreign resident).
+  - `medicareExempt` (default: `false`): Set true if exempt from the 2% Medicare Levy and MLS (e.g. eligible temporary visa holders).
+  - `sapto` (default: `false`): Set true if eligible for Seniors and Pensioners Tax Offset (SAPTO) Medicare Levy low-income reduction thresholds.
+  - `hasHelpDebt` (default: `false`): Set true to include compulsory HECS-HELP / study and training loan repayments.
+  - `hasPrivateHospitalCover` (default: `true`): Set false if the taxpayer does not hold appropriate private patient hospital cover (may trigger Medicare Levy Surcharge).
+  - `isFamily` (default: `false`): Set true to apply the family Medicare Levy Surcharge (MLS) threshold.
+  - `dependentsCount` (default: `0`): Number of dependent children for MLS threshold calculation (adds $1,500 per child after the first; > 0 activates family threshold).
+  - `salarySacrifice` (default: `0`): Annual pre-tax salary sacrifice into superannuation in AUD.
+  - `maximiseConcessionalSuper` (default: `false`): Automatically set salary sacrifice to fill the remaining annual concessional superannuation cap.
+  - `noSuperGuarantee` (default: `false`): ABN / self-employed mode with 0% employer Superannuation Guarantee.
+  - `customSuperRate`: Optional custom employer superannuation rate as a decimal (e.g. 0.15 for 15%), overriding the statutory SG rate.
+  - `deductions` (default: `0`): Annual allowable tax deductions in AUD.
+  - `mlsProximityWindow` (default: `5000`): Distance in AUD below an MLS threshold that triggers an approaching-cliff warning (defaults to 5000).
+  - `bracketProximityWindow` (default: `10000`): Distance in AUD below the next marginal tax bracket that triggers an approaching-jump warning (defaults to 10000).
+  - `targetSacrificeAmount`: Optional custom additional pre-tax salary sacrifice amount in AUD to simulate alongside the optimal sweet-spot scenario.
+
+### `calculate_tw_salary`
+- **Title**: ROC (Taiwan) Salary, Social Insurance & Income Tax Calculator
+- **Description**: Calculate ROC (Taiwan) 2026–2027 (ROC 115–116) monthly and annual take-home pay, Labor Insurance (with/without 1% Employment Insurance), National Health Insurance (NHI, 0–3 dependents), 2nd-Gen Supplementary NHI Premium (2.11% over 4x monthly Salary Basis), Labor Pension (6% employer + 0–6% voluntary tax-exempt contribution), Individual Income Tax (5%–40% progressive brackets for residents >=183 days), and 183-day non-resident 6%/18% Tax Withheld at Source. Data sources: Official MOF, BLI, and NHIA schedules.
+- **Parameters**:
+  - `amount` *(required)*: Gross salary in TWD. Interpreted as monthly base salary when inputMode="monthly" (default), or annual salary when inputMode="annual".
+  - `year` (default: `"2027"`): ROC (Taiwan) tax year: "2026" (ROC 115) or "2027" (ROC 116). Defaults to "2027".
+  - `inputMode` (default: `"monthly"`): Input pay basis: "monthly" (default) or "annual".
+  - `guaranteedMonths` (default: `12`): Guaranteed pay months per year (e.g. 12, 13, 14). Defaults to 12.
+  - `extraBonus` (default: `0`): Additional non-guaranteed annual bonus in TWD (combined with guaranteed bonus for 2.11% Supplementary NHI over 4x monthly Salary Basis).
+  - `residency` (default: `"resident"`): Tax residency status: "resident" (>=183 days, progressive 5%–40% tax) or "nonResident" / "non_resident" (<183 days, 6%/18% withholding at 1.5x Minimum Wage).
+  - `filingStatus` (default: `"single"`): Resident Individual Income Tax filing status: "single" (default) or "married".
+  - `includeEmploymentInsurance` (default: `true`): Include 1% Employment Insurance with Labor Insurance (defaults to true).
+  - `laborPensionEligible`: Labor Pension eligibility (defaults to true for residents and false for non-residents).
+  - `voluntaryPensionRate` (default: `0`): Employee voluntary Labor Pension contribution rate as a decimal from 0 to 0.06 (0%–6%, tax-exempt for eligible residents).
+  - `nhiDependents` (default: `0`): Number of NHI dependents (capped at 3 per NHIA rules).
+  - `extraDeductions` (default: `0`): Optional extra deductions in TWD (applicable to residents only).
+
+### `calculate_tw_inflation`
+- **Title**: ROC (Taiwan) CPI Inflation & Real Wage Calculator
+- **Description**: Calculate ROC (Taiwan) cross-period purchasing power equivalence ("purchasing_power" mode) or run a Nominal vs. Real Wage Check using the exact Fisher equation ("real_wage_check" mode) in TWD. Data source: Official DGBAS Consumer Price Index (CPI, base: 2021 = 100, Jan 1981 to Nov 2026).
+- **Parameters**:
+  - `mode` (default: `"purchasing_power"`): "purchasing_power" converts a TWD amount between two periods; "real_wage_check" compares pastSalary vs currentSalary against cumulative DGBAS CPI inflation.
+  - `amount`: Required for mode="purchasing_power": original nominal TWD amount (>= 0).
+  - `fromPeriod`: Required for mode="purchasing_power": start period — year (2000 or "2000"), year-month ("2020-01"), ROC year ("89年"), or alias ("latest", "latest-year").
+  - `toPeriod` (default: `"latest"`): Optional for mode="purchasing_power": end period (defaults to "latest", i.e. 2026-11).
+  - `pastSalary`: Required for mode="real_wage_check": past nominal salary in TWD (> 0).
+  - `currentSalary`: Required for mode="real_wage_check": current nominal salary in TWD (>= 0).
+  - `pastPeriod`: Required for mode="real_wage_check": past salary period.
+  - `currentPeriod` (default: `"latest"`): Optional for mode="real_wage_check": current salary period (defaults to "latest").
+  - `autoSwap` (default: `false`): Automatically swap start and end periods chronologically if start > end.
+
+### `calculate_tw_tax_allocation`
+- **Title**: ROC (Taiwan) Central Government Budget Tax Allocation Calculator
+- **Description**: Split an individual taxpayer's annual ROC (Taiwan) Individual Income Tax across all 9 official Central Government General Budget expenditure functions (2001–2027 / ROC 90–116) at annual, monthly, weekly, and daily granularity with zero rounding drift via Largest Remainder Method. Provide either totalTaxAmount directly OR annualSalary to compute income tax via calculateTwSalary first. Data source: DGBAS Central Government General Budget.
+- **Parameters**:
+  - `totalTaxAmount`: Direct annual Individual Income Tax in TWD (>= 0). Provide either totalTaxAmount or annualSalary.
+  - `annualSalary`: Optional gross annual salary in TWD (>= 0). When provided instead of totalTaxAmount, Individual Income Tax is computed via calculateTwSalary before allocation.
+  - `year` (default: `"2027"`): Central Government General Budget fiscal year (2001–2027 or ROC 90–116, or "latest"). Defaults to "2027".
+  - `taxYear` (default: `"2027"`): Tax year ("2026" or "2027") used to compute income tax when annualSalary is provided.
+  - `residency` (default: `"resident"`): Tax residency status (only used when annualSalary is provided).
+  - `filingStatus` (default: `"single"`): Filing status (only used when annualSalary is provided).
+  - `voluntaryPensionRate` (default: `0`): Voluntary Labor Pension rate 0–0.06 (only used when annualSalary is provided).
+  - `extraDeductions` (default: `0`): Extra deductions in TWD (only used when annualSalary is provided).
+  - `daysPerYear` (default: `365`): Divisor used for daily tax allocation figures (defaults to 365).
+
+### `calculate_tw_income_percentile`
+- **Title**: ROC (Taiwan) Employee Earnings Percentile Calculator
+- **Description**: Map gross annual total earnings in TWD to a national percentile rank among ROC (Taiwan) industrial and services employees ("all" or "domesticFullTime" cohort), including Top X% rank, official DGBAS 2025 (ROC 114) median/mean comparisons, official deciles/quartiles, and P10–P99 milestones. Data source: DGBAS 2025 (ROC 114) Industrial and Services Employees Annual Total Earnings Distribution.
+- **Parameters**:
+  - `annualIncome` *(required)*: Gross annual total earnings in TWD (>= 0).
+  - `basis` (default: `"all"`): Comparison cohort: "all" (all industrial & services employees) or "domesticFullTime" (domestic full-time employees).
+  - `includeDistributionCurve` (default: `false`): Set true to include the 60-point normalized distribution curve array (omitted by default).
+
+### `get_tw_tax_rates`
+- **Title**: ROC (Taiwan) Historical Tax Rates & Social Insurance Schedules
+- **Description**: Retrieve ROC (Taiwan) Individual Income Tax progressive brackets, exemptions, and deductions for any year from 1990 to 2027 (ROC 79–116), 183-day non-resident salary withholding thresholds & rates (1990–2027), and 2026–2027 Labor Insurance, National Health Insurance (including 2.11% Supplementary Premium), and Labor Pension statutory rates and caps. Data sources: Official MOF, BLI, and NHIA schedules.
+- **Parameters**:
+  - `year` (default: `"2027"`): Tax year from 1990 to 2027 (or ROC 79–116, or "latest"). Defaults to "2027".
+  - `includeNonResidentHistory` (default: `false`): Set true to include the full 19-row historical non-resident 1.5x Minimum Wage withholding table (pre-2009 to 2027).
+
+### Representative Verified Examples
+
+1. **Australia FY 2026-27 Resident Salary ($100,000/yr)**:
+   - Annual Take-Home Pay: **$77,480** · Income Tax: **$20,520** · Medicare Levy: **$2,000** · Employer Super (12%): **$12,000** · Effective Tax Rate: **22.52%**.
+2. **Australia CPI Purchasing Power ($100,000 from 2020-Q3 to 2026-Q3)**:
+   - Equivalent Amount: **$128,474** (Cumulative Inflation: **+28.47%**).
+3. **ROC (Taiwan) 2027 Resident Salary (NT$80,000/mo × 14 months, 6% voluntary Labor Pension)**:
+   - Annual Gross: **NT$1,120,000** · Annual Take-Home Pay: **NT$1,054,254** · Individual Income Tax: **NT$35,950** · Labor Insurance: **NT$14,292** · NHI (incl. Supplementary): **NT$14,928** · Voluntary Pension Tax Saving: **NT$70**.
+4. **ROC (Taiwan) CPI Purchasing Power (NT$100,000 from 2020 to 2026-11)**:
+   - Equivalent Amount: **NT$115,173** (Cumulative Inflation: **+15.17%**).
+
+## Disclaimer
+
+All PayGauge calculations are estimates for general informational and educational purposes only and do not constitute tax, accounting, financial, superannuation, or legal advice.

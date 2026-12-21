@@ -27,7 +27,7 @@ export const zhCn = Object.freeze({
     aboutDescription:
       '了解 PayGauge — 免费、免注册、注重隐私，基于各国官方公开数据打造的薪资、税率、通胀与收入百分位测算工具。',
     mcpDescription:
-      '让 Claude、ChatGPT、Cursor 通过 MCP 直接使用 PayGauge 的澳大利亚税务、通胀、预算与收入百分位计算。',
+      '让 Claude、ChatGPT、Gemini 或 Cursor 通过 MCP 直接调用 PayGauge 澳大利亚与中华民国共 10 支只读薪资、税务、通胀、预算与收入百分位工具。',
     twSalaryDescription:
       '依据中华民国劳保局、健保署与财政部官方分级表，精准测算月薪／年薪税后实发、劳保（含／不含就保）、健保（0–3口眷属与二代补充保费）、劳退自提节税与 183 天外籍扣缴。',
     twTaxRatesDescription:
@@ -590,17 +590,26 @@ export const zhCn = Object.freeze({
     cursorTitle: 'Cursor／其他客户端',
     cursorSteps: '加入 MCP 配置文件：',
     toolsTitle: '工具',
+    toolsAuGroup: '澳大利亚',
+    toolsTwGroup: '中华民国',
     toolSalaryDesc: '税后实发、个人所得税、Medicare、MLS、HECS-HELP、Super。',
     toolInflationDesc: '购买力换算、实际工资涨幅（ABS CPI）。',
     toolAllocationDesc: '你的联邦税花在哪 14 个预算项目。',
     toolPercentileDesc: '年薪在全澳雇员中的排名。',
     toolInsightsDesc: 'MLS 悬崖、下个税阶、Super 剩余额度。',
+    toolTwSalaryDesc: '2026–2027 税后实领、劳健保、二代健保 2.11%、劳退自提 0–6% 与综所税（含非居住者 183 天扣缴）。',
+    toolTwInflationDesc: '跨期购买力换算与名义 vs. 实质薪资检验（主计总处 CPI）。',
+    toolTwAllocationDesc: '按中央政府总预算岁出政事别 9 大项目（2001–2027）拆分个人所得税去向。',
+    toolTwPercentileDesc: '查询年薪在中华民国受雇员工中的全国百分位与中位数差距（主计总处 114 年）。',
+    toolTwTaxRatesDesc: '查询 1990–2027 居住者综所税级距与扣除额、非居住者 6%/18% 扣缴门槛及 2026–2027 劳健保劳退上限。',
     promptsTitle: '可以这样问',
     prompt1: '年薪 $120,000，扣完税后实际到手多少？',
     prompt2: '我的工资从 2021 年的 $80,000 涨到今年的 $100,000，跑赢通胀了吗？',
     prompt3: '年薪 $100,000 在全国大概排第几百分位？我缴的税主要花在哪些地方？',
+    prompt4: '在台湾月薪 NT$80,000、保 14 个月并劳退自提 6%，一年实际到手多少、要缴多少所得税？',
+    prompt5: '年薪 100 万在全台湾大概排第几百分位？我缴的所得税主要花在哪些政府支出？',
     privacyTitle: '隐私与数据来源',
     privacyStateless: '每次请求即算即回，不记录、不存储。',
-    privacySources: '数据：ATO 税率表、ABS CPI（6401.0）、ABS Employee Earnings（6337.0）、2026–27 联邦预算书。结果仅供参考，非税务建议。',
+    privacySources: '数据：ATO 税率表、ABS CPI（6401.0）、ABS Employee Earnings（6337.0）、澳大利亚 2026–27 联邦预算书；财政部赋税署、劳动部劳保局、卫福部健保署、行政院主计总处。结果仅供参考，非税务建议。',
   }),
 });

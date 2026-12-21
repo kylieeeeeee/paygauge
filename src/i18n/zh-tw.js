@@ -27,7 +27,7 @@ export const zhTw = Object.freeze({
     aboutDescription:
       '認識 PayGauge — 免費、免註冊、重視隱私，依各國官方公開數據打造的薪資、稅率、通膨與收入百分位試算工具。',
     mcpDescription:
-      '讓 Claude、ChatGPT、Cursor 透過 MCP 直接使用 PayGauge 的澳洲稅務、通膨、預算與收入百分位計算。',
+      '讓 Claude、ChatGPT、Gemini 或 Cursor 透過 MCP 直接呼叫 PayGauge 澳洲與中華民國共 10 支唯讀薪資、稅務、通膨、預算與收入百分位工具。',
     twSalaryDescription:
       '依中華民國勞保局、健保署與財政部官方分級表，精算月薪／年薪稅後實領、勞保（含／不含就保）、健保（0–3口眷屬與二代補充保費）、勞退自提節稅與 183 天外籍扣繳。',
     twTaxRatesDescription:
@@ -589,17 +589,26 @@ export const zhTw = Object.freeze({
     cursorTitle: 'Cursor／其他用戶端',
     cursorSteps: '加入 MCP 設定檔：',
     toolsTitle: '工具',
+    toolsAuGroup: '澳洲',
+    toolsTwGroup: '中華民國',
     toolSalaryDesc: '稅後實領、所得稅、Medicare、MLS、HECS-HELP、Super。',
     toolInflationDesc: '購買力換算、實質薪資漲幅（ABS CPI）。',
     toolAllocationDesc: '你的聯邦稅花在哪 14 個預算項目。',
     toolPercentileDesc: '年薪在全澳受僱者中的排名。',
     toolInsightsDesc: 'MLS 懸崖、下個稅階、Super 剩餘額度。',
+    toolTwSalaryDesc: '2026–2027 稅後實領、勞健保、二代健保 2.11%、勞退自提 0–6% 與綜所稅（含非居住者 183 天扣繳）。',
+    toolTwInflationDesc: '跨期購買力換算與名目 vs. 實質薪資檢驗（主計總處 CPI）。',
+    toolTwAllocationDesc: '依中央政府總預算歲出政事別 9 大項目（2001–2027）拆分個人所得稅去向。',
+    toolTwPercentileDesc: '查詢年薪在中華民國受僱員工中的全國百分位與中位數差距（主計總處 114 年）。',
+    toolTwTaxRatesDesc: '查詢 1990–2027 居住者綜所稅級距與扣除額、非居住者 6%/18% 扣繳門檻及 2026–2027 勞健保勞退上限。',
     promptsTitle: '可以這樣問',
     prompt1: '年薪 $120,000，扣完稅後實際能領多少？',
     prompt2: '我的薪水從 2021 年的 $80,000 漲到今年的 $100,000，有跑贏通膨嗎？',
     prompt3: '年薪 $100,000 在全國大概排第幾百分位？我繳的稅主要花在哪些地方？',
+    prompt4: '在臺灣月薪 NT$80,000、保 14 個月並勞退自提 6%，一年實際能領多少、要繳多少所得稅？',
+    prompt5: '年薪 100 萬在全臺大概排第幾百分位？我繳的所得稅主要花在哪些政府支出？',
     privacyTitle: '隱私與資料來源',
     privacyStateless: '每次請求即算即回，不記錄、不儲存。',
-    privacySources: '資料：ATO 稅率表、ABS CPI（6401.0）、ABS Employee Earnings（6337.0）、2026–27 聯邦預算書。結果僅供參考，非稅務建議。',
+    privacySources: '資料：ATO 稅率表、ABS CPI（6401.0）、ABS Employee Earnings（6337.0）、澳洲 2026–27 聯邦預算書；財政部賦稅署、勞動部勞保局、衛福部健保署、行政院主計總處。結果僅供參考，非稅務建議。',
   }),
 });

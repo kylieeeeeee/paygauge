@@ -27,7 +27,7 @@ export const ja = Object.freeze({
     aboutDescription:
       '無料・登録不要・プライバシー重視で各国の公的データに基づく給与・税金・インフレ・所得パーセンタイル計算ツール PayGauge のご案内。',
     mcpDescription:
-      'Claude・ChatGPT・Cursor から MCP で PayGauge の豪州税金・インフレ・予算・所得パーセンタイル計算を直接使えます。',
+      'Claude・ChatGPT・Gemini・Cursor から MCP で PayGauge のオーストラリア・台湾対応 10 種の給与・税金・インフレ・予算・所得パーセンタイルツールを直接使えます。',
     twSalaryDescription:
       '台湾の公式テーブルに基づき、月給・年収の手取り額、労働保険、全民健康保険（全民健保・被扶養者0〜3人・補充保険料）、労働者退職年金 (6%) 任意拠出の節税、183日未満非居住者源泉徴収を試算。',
     twTaxRatesDescription:
@@ -592,17 +592,26 @@ export const ja = Object.freeze({
     cursorTitle: 'Cursor / その他',
     cursorSteps: 'MCP 設定ファイルに追加：',
     toolsTitle: 'ツール',
+    toolsAuGroup: 'オーストラリア',
+    toolsTwGroup: '台湾',
     toolSalaryDesc: '手取り、所得税、Medicare、MLS、HECS-HELP、Super。',
     toolInflationDesc: '購買力の換算と実質賃金の変化（ABS CPI）。',
     toolAllocationDesc: '連邦税が14の予算分野にどう使われるか。',
     toolPercentileDesc: '豪州の雇用者の中での年収順位。',
     toolInsightsDesc: 'MLSクリフ、次の税率区分、Super の残り枠。',
+    toolTwSalaryDesc: '2026–2027 の手取り、労働保険、全民健保、2.11%補充保険料、退職年金（0–6%）および総合所得税（183日非居住者含む）。',
+    toolTwInflationDesc: '期間別の購買力換算と名目・実質賃金チェック（行政院主計総処 CPI）。',
+    toolTwAllocationDesc: '中央政府総予算の9つの機能別分野（2001–2027）への所得税配分。',
+    toolTwPercentileDesc: '台湾の被雇用者における年間総給与パーセンタイルと中央値比較（主計総処 2025）。',
+    toolTwTaxRatesDesc: '1990–2027 居住者総合所得税の税率区分・控除額、非居住者6%/18%源泉徴収基準および2026–2027社会保険上限。',
     promptsTitle: '質問の例',
     prompt1: '年収 $120,000 の場合、税引き後の手取りはいくらですか？',
     prompt2: '2021年の $80,000 から現在 $100,000 に増えました。インフレに勝っていますか？',
     prompt3: '年収 $100,000 は全国で何パーセンタイルですか？納めた税金はどこに使われますか？',
+    prompt4: '2027年の台湾で月給 NT$80,000（年間14か月保証）、退職年金任意拠出6%の場合、年間手取りと総合所得税はいくらですか？',
+    prompt5: '年収 NT$1,000,000 は台湾の被雇用者で何パーセンタイルですか？納めた税金は2027年中央政府総予算にどう配分されますか？',
     privacyTitle: 'プライバシーと出典',
     privacyStateless: 'リクエストはその場で計算して返すだけで、記録・保存はしません。',
-    privacySources: 'データ：ATO 税率表、ABS CPI（6401.0）、ABS Employee Earnings（6337.0）、2026–27 連邦予算書。概算であり税務アドバイスではありません。',
+    privacySources: 'データ：ATO、ABS CPI（6401.0）、ABS Employee Earnings（6337.0）、豪州 2026–27 連邦予算書；財政部、労働保険局（BLI）、健保署（NHIA）、行政院主計総処（DGBAS）。概算であり税務アドバイスではありません。',
   }),
 });

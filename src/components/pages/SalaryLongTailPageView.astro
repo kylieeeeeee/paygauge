@@ -1,10 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SalaryCalculator from '../SalaryCalculator.astro';
-import { DEFAULT_FINANCIAL_YEAR, calculateAuSalary, formatAud, getTaxTable } from '../../lib/au-tax.js';
-import { formatRatePct } from '../../lib/au-insights.js';
+import { DEFAULT_FINANCIAL_YEAR, calculateAuSalary, formatAud } from '../../lib/au-tax.js';
 import { CURRENCY_LOCALE, localizePath, useTranslations } from '../../i18n/index.js';
-import { buildFaqPageSchema } from '../../lib/seo-schema.js';
 
 interface Props {
   lang?: string;
@@ -15,31 +13,8 @@ const { lang = 'en', amount } = Astro.props;
 const { lang: activeLang, t } = useTranslations(lang);
 const fyDisplay = DEFAULT_FINANCIAL_YEAR.replace('-', '–');
 const res = calculateAuSalary({ mode: 'annual', amount, residency: 'resident' });
-const superPct = formatRatePct(getTaxTable(DEFAULT_FINANCIAL_YEAR).superRate);
 const formatted = Number(amount).toLocaleString(CURRENCY_LOCALE);
 const basePath = `/salary/${amount}-after-tax-australia`;
-const salaryFaqSchema = buildFaqPageSchema([
-  {
-    question: t('legal.salaryFaq.q1', { amount: formatted, fyDisplay }),
-    answer: t('legal.salaryFaq.a1', {
-      amount: formatted,
-      fyDisplay,
-      netAnnual: formatAud(res.annual.netPay),
-      netFortnightly: formatAud(res.fortnightly.netPay),
-      incomeTax: formatAud(res.annual.incomeTax),
-      medicareLevy: formatAud(res.annual.medicareLevy),
-    }),
-  },
-  {
-    question: t('legal.salaryFaq.q2', { amount: formatted, fyDisplay }),
-    answer: t('legal.salaryFaq.a2', {
-      amount: formatted,
-      fyDisplay,
-      superPct,
-      superAnnual: formatAud(res.annual.superannuation),
-    }),
-  },
-]);
 ---
 <BaseLayout
   title={t('meta.salaryLongTailTitle', { amount: formatted, fyDisplay })}
@@ -53,7 +28,6 @@ const salaryFaqSchema = buildFaqPageSchema([
   country="Australia"
   activeNav="salary"
   footerMode="tax"
-  jsonLd={salaryFaqSchema ? [salaryFaqSchema] : []}
 >
   <div class="hero-block">
     <h1 data-fy-heading>{t('calculator.heading')}</h1>

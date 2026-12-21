@@ -28,7 +28,7 @@ export const es = Object.freeze({
     aboutDescription:
       'Conoce PayGauge: herramientas gratuitas, sin registro y centradas en la privacidad para calcular salario, impuestos, inflación y percentil de ingresos con datos públicos oficiales.',
     mcpDescription:
-      'Conecta Claude, ChatGPT o Cursor a las calculadoras de PayGauge de impuestos, inflación, presupuesto y percentil de ingresos de Australia vía MCP.',
+      'Conecta Claude, ChatGPT, Gemini o Cursor a las 10 herramientas MCP de solo lectura de PayGauge para salarios, impuestos, inflación, presupuesto y percentil de Australia y Taiwán.',
     twSalaryDescription:
       'Calcula tu salario neto en Taiwán con tablas oficiales de Seguro laboral, Seguro Nacional de Salud (NHI, cuota complementaria 2.11%), Pensión laboral (6%) e Impuesto a la renta o retención en la fuente de 183 días.',
     twTaxRatesDescription:
@@ -592,17 +592,26 @@ export const es = Object.freeze({
     cursorTitle: 'Cursor / otros clientes',
     cursorSteps: 'Añade esto a tu configuración MCP:',
     toolsTitle: 'Herramientas',
+    toolsAuGroup: 'Australia',
+    toolsTwGroup: 'Taiwán',
     toolSalaryDesc: 'Sueldo neto, impuesto, Medicare, MLS, HECS-HELP y super.',
     toolInflationDesc: 'Poder adquisitivo y salario real (IPC de ABS).',
     toolAllocationDesc: 'A dónde va tu impuesto federal, en 14 áreas.',
     toolPercentileDesc: 'Cómo se compara tu salario con el de otros empleados.',
     toolInsightsDesc: 'Saltos de MLS, siguiente tramo y margen de super.',
+    toolTwSalaryDesc: 'Salario neto 2026–2027, Seguro laboral, NHI, cuota complementaria 2.11%, pensión laboral (0–6%) e impuesto a la renta (incl. no residente <183 días).',
+    toolTwInflationDesc: 'Poder adquisitivo entre períodos y salario real (IPC de DGBAS).',
+    toolTwAllocationDesc: 'Distribución del impuesto a la renta en 9 áreas del Presupuesto General del Gobierno Central (2001–2027).',
+    toolTwPercentileDesc: 'Percentil salarial anual entre empleados de Taiwán (DGBAS 2025).',
+    toolTwTaxRatesDesc: 'Tramos y deducciones del impuesto a la renta 1990–2027, retención 6%/18% para no residentes y topes de seguro social 2026–2027.',
     promptsTitle: 'Prueba a preguntar',
     prompt1: 'Con un salario de $120,000, ¿cuánto cobro neto después de impuestos?',
     prompt2: 'Mi salario pasó de $80,000 en 2021 a $100,000 ahora, ¿le gané a la inflación?',
     prompt3: '¿En qué percentil de ingresos está $100,000 y adónde van mis impuestos?',
+    prompt4: 'En Taiwán en 2027, con NT$80,000/mes, 14 meses garantizados y 6% de aporte voluntario de pensión, ¿cuál es mi salario neto anual y mi impuesto?',
+    prompt5: '¿En qué percentil está NT$1,000,000 anuales entre empleados de Taiwán y cómo se asigna mi impuesto en el presupuesto 2027?',
     privacyTitle: 'Privacidad y fuentes',
     privacyStateless: 'Cada solicitud se calcula y se devuelve al momento. No se registra ni se guarda nada.',
-    privacySources: 'Datos: tablas de la ATO, IPC de ABS (6401.0), ABS Employee Earnings (6337.0), Presupuesto 2026–27. Solo estimaciones, no es asesoría fiscal.',
+    privacySources: 'Datos: ATO, IPC de ABS (6401.0), ABS Employee Earnings (6337.0), Presupuesto AU 2026–27; MOF, BLI, NHIA y DGBAS. Solo estimaciones, no es asesoría fiscal.',
   }),
 });

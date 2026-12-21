@@ -1,7 +1,7 @@
 // api/mcp.js
 // PayGauge Remote MCP Server (Stateless Streamable HTTP over Vercel Serverless Function)
-// Exposes verified Australian tax, inflation, federal budget tax allocation,
-// income percentile, and tax cliff radar engines from `src/lib/` as read-only MCP tools.
+// Exposes verified Australia (5 tools) and ROC (Taiwan) (5 tools) calculation engines
+// from `src/lib/` as 10 read-only MCP tools.
 // Zero data retention: no salary or financial inputs are logged, cached, or stored.
 
 import {
@@ -30,6 +30,43 @@ import {
   DEFAULT_MLS_PROXIMITY_WINDOW,
   analyzeTaxInsights,
 } from '../src/lib/au/tax-cliff-radar.js';
+import {
+  DEFAULT_TW_TAX_YEAR,
+  LABOR_INSURANCE_SCHEDULES,
+  LABOR_PENSION_SCHEDULES,
+  NHI_SCHEDULES,
+  SUPPORTED_TW_TAX_YEARS,
+  TW_SOURCES,
+  calculateTwSalary,
+  normalizeTwTaxYear,
+} from '../src/lib/tw/tw-tax.js';
+import {
+  TW_CPI_METADATA,
+  calculateTwPurchasingPower,
+  compareTwNominalVsRealSalary,
+} from '../src/lib/tw/tw-cpi.js';
+import {
+  LATEST_TW_BUDGET_YEAR,
+  TW_BUDGET_METADATA,
+  calculateTwTaxAllocation,
+  calculateTwTaxAllocationFromSalary,
+} from '../src/lib/tw/tw-tax-allocation.js';
+import {
+  TW_INCOME_BASIS,
+  TW_INCOME_METADATA,
+  calculateTwIncomePercentile,
+} from '../src/lib/tw/tw-income-percentile.js';
+import {
+  LATEST_HISTORICAL_TW_TAX_YEAR,
+  TW_HISTORICAL_TAX_METADATA,
+  getHistoricalTwTaxSchedule,
+  normalizeHistoricalTwTaxYear,
+} from '../src/lib/tw/tw-historical-tax-data.js';
+import {
+  TW_NONRES_WITHHOLDING_HISTORY,
+  TW_NONRES_WITHHOLDING_HISTORY_METADATA,
+  getTwNonResWithholdingRuleForYear,
+} from '../src/lib/tw/tw-nonres-withholding-history.js';
 
 export const SUPPORTED_PROTOCOL_VERSIONS = Object.freeze([
   '2025-06-18',
@@ -40,12 +77,12 @@ export const LATEST_PROTOCOL_VERSION = SUPPORTED_PROTOCOL_VERSIONS[0];
 
 export const MCP_SERVER_INFO = Object.freeze({
   name: 'paygauge-au-mcp',
-  title: 'PayGauge Australia Financial & Tax MCP Server',
-  version: '1.0.0',
+  title: 'PayGauge Australia & ROC (Taiwan) Financial & Tax MCP Server',
+  version: '2.0.0',
 });
 
 const MCP_INSTRUCTIONS =
-  'Read-only Australian salary, tax, CPI inflation, federal budget tax allocation, national income percentile, and tax cliff optimization tools powered by official ATO, ABS, and Australian Treasury public datasets. All amounts are in AUD. Stateless with zero data retention. Estimates are for informational purposes only and do not constitute tax, financial, or legal advice.';
+  'Read-only Australia (AUD) and ROC (Taiwan) (TWD) salary, income tax, social insurance, CPI inflation, government budget tax allocation, national income percentile, and tax rate tools powered by official ATO, ABS, Australian Treasury, MOF, BLI, NHIA, and DGBAS public datasets. Stateless with zero data retention. Estimates are for informational purposes only and do not constitute tax, financial, or legal advice.';
 
 const GENERAL_DISCLAIMER =
   'Estimates are for general informational and educational purposes only and do not constitute tax, accounting, financial, superannuation, or legal advice.';
@@ -55,6 +92,10 @@ const VALID_RESIDENCIES = Object.freeze(['resident', 'whm', 'non_resident']);
 const VALID_SALARY_MODES = Object.freeze(['annual', 'hourly']);
 const VALID_INFLATION_MODES = Object.freeze(['purchasing_power', 'real_wage_check']);
 const VALID_COHORTS = Object.freeze([INCOME_COHORTS.ALL, INCOME_COHORTS.FULL_TIME]);
+const VALID_TW_INPUT_MODES = Object.freeze(['monthly', 'annual']);
+const VALID_TW_RESIDENCIES = Object.freeze(['resident', 'nonResident', 'non_resident']);
+const VALID_TW_FILING_STATUSES = Object.freeze(['single', 'married']);
+const VALID_TW_INCOME_BASES = Object.freeze([TW_INCOME_BASIS.ALL, TW_INCOME_BASIS.DOMESTIC_FULL_TIME]);
 
 const SALARY_INPUT_PROPERTIES = Object.freeze({
   amount: {
@@ -392,6 +433,278 @@ export const TOOLS = Object.freeze([
       },
     },
   },
+  {
+    name: 'calculate_tw_salary',
+    title: 'ROC (Taiwan) Salary, Social Insurance & Income Tax Calculator',
+    description:
+      'Calculate ROC (Taiwan) 2026–2027 (ROC 115–116) monthly and annual take-home pay, Labor Insurance (with/without 1% Employment Insurance), National Health Insurance (NHI, 0–3 dependents), 2nd-Gen Supplementary NHI Premium (2.11% over 4x monthly Salary Basis), Labor Pension (6% employer + 0–6% voluntary tax-exempt contribution), Individual Income Tax (5%–40% progressive brackets for residents >=183 days), and 183-day non-resident 6%/18% Tax Withheld at Source. Data sources: Official MOF, BLI, and NHIA schedules.',
+    annotations: READ_ONLY_ANNOTATIONS,
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['amount'],
+      properties: {
+        amount: {
+          type: 'number',
+          minimum: 0,
+          description:
+            'Gross salary in TWD. Interpreted as monthly base salary when inputMode="monthly" (default), or annual salary when inputMode="annual".',
+        },
+        year: {
+          oneOf: [{ type: 'string' }, { type: 'integer' }],
+          default: DEFAULT_TW_TAX_YEAR,
+          description: `ROC (Taiwan) tax year: "2026" (ROC 115) or "2027" (ROC 116). Defaults to "${DEFAULT_TW_TAX_YEAR}".`,
+        },
+        inputMode: {
+          type: 'string',
+          enum: [...VALID_TW_INPUT_MODES],
+          default: 'monthly',
+          description: 'Input pay basis: "monthly" (default) or "annual".',
+        },
+        guaranteedMonths: {
+          type: 'number',
+          minimum: 1,
+          maximum: 36,
+          default: 12,
+          description: 'Guaranteed pay months per year (e.g. 12, 13, 14). Defaults to 12.',
+        },
+        extraBonus: {
+          type: 'number',
+          minimum: 0,
+          default: 0,
+          description:
+            'Additional non-guaranteed annual bonus in TWD (combined with guaranteed bonus for 2.11% Supplementary NHI over 4x monthly Salary Basis).',
+        },
+        residency: {
+          type: 'string',
+          enum: [...VALID_TW_RESIDENCIES],
+          default: 'resident',
+          description:
+            'Tax residency status: "resident" (>=183 days, progressive 5%–40% tax) or "nonResident" / "non_resident" (<183 days, 6%/18% withholding at 1.5x Minimum Wage).',
+        },
+        filingStatus: {
+          type: 'string',
+          enum: [...VALID_TW_FILING_STATUSES],
+          default: 'single',
+          description: 'Resident Individual Income Tax filing status: "single" (default) or "married".',
+        },
+        includeEmploymentInsurance: {
+          type: 'boolean',
+          default: true,
+          description: 'Include 1% Employment Insurance with Labor Insurance (defaults to true).',
+        },
+        laborPensionEligible: {
+          type: 'boolean',
+          description:
+            'Labor Pension eligibility (defaults to true for residents and false for non-residents).',
+        },
+        voluntaryPensionRate: {
+          type: 'number',
+          minimum: 0,
+          maximum: 0.06,
+          default: 0,
+          description:
+            'Employee voluntary Labor Pension contribution rate as a decimal from 0 to 0.06 (0%–6%, tax-exempt for eligible residents).',
+        },
+        nhiDependents: {
+          type: 'integer',
+          minimum: 0,
+          maximum: 10,
+          default: 0,
+          description: 'Number of NHI dependents (capped at 3 per NHIA rules).',
+        },
+        extraDeductions: {
+          type: 'number',
+          minimum: 0,
+          default: 0,
+          description: 'Optional extra deductions in TWD (applicable to residents only).',
+        },
+      },
+    },
+  },
+  {
+    name: 'calculate_tw_inflation',
+    title: 'ROC (Taiwan) CPI Inflation & Real Wage Calculator',
+    description:
+      'Calculate ROC (Taiwan) cross-period purchasing power equivalence ("purchasing_power" mode) or run a Nominal vs. Real Wage Check using the exact Fisher equation ("real_wage_check" mode) in TWD. Data source: Official DGBAS Consumer Price Index (CPI, base: 2021 = 100, Jan 1981 to Nov 2026).',
+    annotations: READ_ONLY_ANNOTATIONS,
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        mode: {
+          type: 'string',
+          enum: [...VALID_INFLATION_MODES],
+          default: 'purchasing_power',
+          description:
+            '"purchasing_power" converts a TWD amount between two periods; "real_wage_check" compares pastSalary vs currentSalary against cumulative DGBAS CPI inflation.',
+        },
+        amount: {
+          type: 'number',
+          minimum: 0,
+          description: 'Required for mode="purchasing_power": original nominal TWD amount (>= 0).',
+        },
+        fromPeriod: {
+          oneOf: [{ type: 'string' }, { type: 'integer' }],
+          description:
+            'Required for mode="purchasing_power": start period — year (2000 or "2000"), year-month ("2020-01"), ROC year ("89年"), or alias ("latest", "latest-year").',
+        },
+        toPeriod: {
+          oneOf: [{ type: 'string' }, { type: 'integer' }],
+          default: 'latest',
+          description:
+            'Optional for mode="purchasing_power": end period (defaults to "latest", i.e. 2026-11).',
+        },
+        pastSalary: {
+          type: 'number',
+          exclusiveMinimum: 0,
+          description: 'Required for mode="real_wage_check": past nominal salary in TWD (> 0).',
+        },
+        currentSalary: {
+          type: 'number',
+          minimum: 0,
+          description: 'Required for mode="real_wage_check": current nominal salary in TWD (>= 0).',
+        },
+        pastPeriod: {
+          oneOf: [{ type: 'string' }, { type: 'integer' }],
+          description: 'Required for mode="real_wage_check": past salary period.',
+        },
+        currentPeriod: {
+          oneOf: [{ type: 'string' }, { type: 'integer' }],
+          default: 'latest',
+          description: 'Optional for mode="real_wage_check": current salary period (defaults to "latest").',
+        },
+        autoSwap: {
+          type: 'boolean',
+          default: false,
+          description: 'Automatically swap start and end periods chronologically if start > end.',
+        },
+      },
+    },
+  },
+  {
+    name: 'calculate_tw_tax_allocation',
+    title: 'ROC (Taiwan) Central Government Budget Tax Allocation Calculator',
+    description:
+      'Split an individual taxpayer\'s annual ROC (Taiwan) Individual Income Tax across all 9 official Central Government General Budget expenditure functions (2001–2027 / ROC 90–116) at annual, monthly, weekly, and daily granularity with zero rounding drift via Largest Remainder Method. Provide either totalTaxAmount directly OR annualSalary to compute income tax via calculateTwSalary first. Data source: DGBAS Central Government General Budget.',
+    annotations: READ_ONLY_ANNOTATIONS,
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        totalTaxAmount: {
+          type: 'number',
+          minimum: 0,
+          description:
+            'Direct annual Individual Income Tax in TWD (>= 0). Provide either totalTaxAmount or annualSalary.',
+        },
+        annualSalary: {
+          type: 'number',
+          minimum: 0,
+          description:
+            'Optional gross annual salary in TWD (>= 0). When provided instead of totalTaxAmount, Individual Income Tax is computed via calculateTwSalary before allocation.',
+        },
+        year: {
+          oneOf: [{ type: 'string' }, { type: 'integer' }],
+          default: LATEST_TW_BUDGET_YEAR,
+          description: `Central Government General Budget fiscal year (2001–2027 or ROC 90–116, or "latest"). Defaults to "${LATEST_TW_BUDGET_YEAR}".`,
+        },
+        taxYear: {
+          oneOf: [{ type: 'string' }, { type: 'integer' }],
+          default: DEFAULT_TW_TAX_YEAR,
+          description:
+            'Tax year ("2026" or "2027") used to compute income tax when annualSalary is provided.',
+        },
+        residency: {
+          type: 'string',
+          enum: [...VALID_TW_RESIDENCIES],
+          default: 'resident',
+          description: 'Tax residency status (only used when annualSalary is provided).',
+        },
+        filingStatus: {
+          type: 'string',
+          enum: [...VALID_TW_FILING_STATUSES],
+          default: 'single',
+          description: 'Filing status (only used when annualSalary is provided).',
+        },
+        voluntaryPensionRate: {
+          type: 'number',
+          minimum: 0,
+          maximum: 0.06,
+          default: 0,
+          description: 'Voluntary Labor Pension rate 0–0.06 (only used when annualSalary is provided).',
+        },
+        extraDeductions: {
+          type: 'number',
+          minimum: 0,
+          default: 0,
+          description: 'Extra deductions in TWD (only used when annualSalary is provided).',
+        },
+        daysPerYear: {
+          type: 'number',
+          exclusiveMinimum: 0,
+          default: 365,
+          description: 'Divisor used for daily tax allocation figures (defaults to 365).',
+        },
+      },
+    },
+  },
+  {
+    name: 'calculate_tw_income_percentile',
+    title: 'ROC (Taiwan) Employee Earnings Percentile Calculator',
+    description:
+      'Map gross annual total earnings in TWD to a national percentile rank among ROC (Taiwan) industrial and services employees ("all" or "domesticFullTime" cohort), including Top X% rank, official DGBAS 2025 (ROC 114) median/mean comparisons, official deciles/quartiles, and P10–P99 milestones. Data source: DGBAS 2025 (ROC 114) Industrial and Services Employees Annual Total Earnings Distribution.',
+    annotations: READ_ONLY_ANNOTATIONS,
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['annualIncome'],
+      properties: {
+        annualIncome: {
+          type: 'number',
+          minimum: 0,
+          description: 'Gross annual total earnings in TWD (>= 0).',
+        },
+        basis: {
+          type: 'string',
+          enum: [...VALID_TW_INCOME_BASES],
+          default: TW_INCOME_BASIS.ALL,
+          description:
+            'Comparison cohort: "all" (all industrial & services employees) or "domesticFullTime" (domestic full-time employees).',
+        },
+        includeDistributionCurve: {
+          type: 'boolean',
+          default: false,
+          description:
+            'Set true to include the 60-point normalized distribution curve array (omitted by default).',
+        },
+      },
+    },
+  },
+  {
+    name: 'get_tw_tax_rates',
+    title: 'ROC (Taiwan) Historical Tax Rates & Social Insurance Schedules',
+    description:
+      'Retrieve ROC (Taiwan) Individual Income Tax progressive brackets, exemptions, and deductions for any year from 1990 to 2027 (ROC 79–116), 183-day non-resident salary withholding thresholds & rates (1990–2027), and 2026–2027 Labor Insurance, National Health Insurance (including 2.11% Supplementary Premium), and Labor Pension statutory rates and caps. Data sources: Official MOF, BLI, and NHIA schedules.',
+    annotations: READ_ONLY_ANNOTATIONS,
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        year: {
+          oneOf: [{ type: 'string' }, { type: 'integer' }],
+          default: LATEST_HISTORICAL_TW_TAX_YEAR,
+          description: `Tax year from 1990 to 2027 (or ROC 79–116, or "latest"). Defaults to "${LATEST_HISTORICAL_TW_TAX_YEAR}".`,
+        },
+        includeNonResidentHistory: {
+          type: 'boolean',
+          default: false,
+          description:
+            'Set true to include the full 19-row historical non-resident 1.5x Minimum Wage withholding table (pre-2009 to 2027).',
+        },
+      },
+    },
+  },
 ]);
 
 class ToolInputError extends Error {
@@ -678,12 +991,322 @@ function executeAnalyzeAuTaxInsights(args) {
   };
 }
 
+function executeCalculateTwSalary(args) {
+  const obj = assertObject(args);
+  assertFiniteNumber(obj.amount, 'amount', { min: 0 });
+
+  const year = obj.year === undefined ? DEFAULT_TW_TAX_YEAR : normalizeTwTaxYear(obj.year);
+  if (!SUPPORTED_TW_TAX_YEARS.includes(year)) {
+    throw new ToolInputError(
+      `Unsupported ROC (Taiwan) tax year "${obj.year}". Supported: ${SUPPORTED_TW_TAX_YEARS.join(', ')} (or ROC 115, 116).`
+    );
+  }
+
+  const inputMode = obj.inputMode ?? 'monthly';
+  if (!VALID_TW_INPUT_MODES.includes(inputMode)) {
+    throw new ToolInputError(
+      `Unsupported inputMode "${inputMode}". Expected "monthly" or "annual".`
+    );
+  }
+
+  const residency = obj.residency ?? 'resident';
+  if (!VALID_TW_RESIDENCIES.includes(residency)) {
+    throw new ToolInputError(
+      `Unsupported residency "${residency}". Expected one of: ${VALID_TW_RESIDENCIES.join(', ')}.`
+    );
+  }
+
+  const filingStatus = obj.filingStatus ?? 'single';
+  if (!VALID_TW_FILING_STATUSES.includes(filingStatus)) {
+    throw new ToolInputError(
+      `Unsupported filingStatus "${filingStatus}". Expected "single" or "married".`
+    );
+  }
+
+  if (obj.guaranteedMonths !== undefined) {
+    assertFiniteNumber(obj.guaranteedMonths, 'guaranteedMonths', { min: 1, max: 36 });
+  }
+  if (obj.extraBonus !== undefined) {
+    assertFiniteNumber(obj.extraBonus, 'extraBonus', { min: 0 });
+  }
+  if (obj.voluntaryPensionRate !== undefined) {
+    assertFiniteNumber(obj.voluntaryPensionRate, 'voluntaryPensionRate', { min: 0, max: 0.06 });
+  }
+  if (obj.nhiDependents !== undefined) {
+    const dep = assertFiniteNumber(obj.nhiDependents, 'nhiDependents', { min: 0, max: 10 });
+    if (!Number.isInteger(dep)) {
+      throw new ToolInputError('nhiDependents must be an integer.');
+    }
+  }
+  if (obj.extraDeductions !== undefined) {
+    assertFiniteNumber(obj.extraDeductions, 'extraDeductions', { min: 0 });
+  }
+
+  const result = calculateTwSalary({
+    amount: obj.amount,
+    year,
+    inputMode,
+    guaranteedMonths: obj.guaranteedMonths ?? 12,
+    extraBonus: obj.extraBonus ?? 0,
+    residency,
+    filingStatus,
+    includeEmploymentInsurance:
+      obj.includeEmploymentInsurance === undefined ? true : Boolean(obj.includeEmploymentInsurance),
+    laborPensionEligible:
+      obj.laborPensionEligible === undefined ? undefined : Boolean(obj.laborPensionEligible),
+    voluntaryPensionRate: obj.voluntaryPensionRate ?? 0,
+    nhiDependents: obj.nhiDependents ?? 0,
+    extraDeductions: obj.extraDeductions ?? 0,
+  });
+
+  return {
+    ...result,
+    currency: 'TWD',
+    sources: TW_SOURCES,
+    disclaimer: GENERAL_DISCLAIMER,
+  };
+}
+
+function executeCalculateTwInflation(args) {
+  const obj = assertObject(args);
+  const mode = obj.mode ?? 'purchasing_power';
+
+  if (!VALID_INFLATION_MODES.includes(mode)) {
+    throw new ToolInputError(
+      `Unsupported mode "${mode}". Expected "purchasing_power" or "real_wage_check".`
+    );
+  }
+
+  if (mode === 'real_wage_check') {
+    assertFiniteNumber(obj.pastSalary, 'pastSalary', { exclusiveMin: 0 });
+    assertFiniteNumber(obj.currentSalary, 'currentSalary', { min: 0 });
+    if (obj.pastPeriod === undefined || obj.pastPeriod === null || obj.pastPeriod === '') {
+      throw new ToolInputError('pastPeriod is required when mode="real_wage_check".');
+    }
+    const result = compareTwNominalVsRealSalary({
+      pastSalary: obj.pastSalary,
+      currentSalary: obj.currentSalary,
+      pastPeriod: obj.pastPeriod,
+      currentPeriod: obj.currentPeriod ?? TW_CPI_METADATA.latestMonth,
+      autoSwap: Boolean(obj.autoSwap),
+    });
+    return {
+      mode,
+      currency: 'TWD',
+      ...result,
+      disclaimer: GENERAL_DISCLAIMER,
+    };
+  }
+
+  assertFiniteNumber(obj.amount, 'amount', { min: 0 });
+  if (obj.fromPeriod === undefined || obj.fromPeriod === null || obj.fromPeriod === '') {
+    throw new ToolInputError('fromPeriod is required when mode="purchasing_power".');
+  }
+  const result = calculateTwPurchasingPower({
+    amount: obj.amount,
+    fromPeriod: obj.fromPeriod,
+    toPeriod: obj.toPeriod ?? TW_CPI_METADATA.latestMonth,
+    autoSwap: Boolean(obj.autoSwap),
+  });
+  return {
+    mode,
+    currency: 'TWD',
+    ...result,
+    disclaimer: GENERAL_DISCLAIMER,
+  };
+}
+
+function executeCalculateTwTaxAllocation(args) {
+  const obj = assertObject(args);
+  const hasDirectTax = obj.totalTaxAmount !== undefined && obj.totalTaxAmount !== null;
+  const hasSalary = obj.annualSalary !== undefined && obj.annualSalary !== null;
+
+  if (!hasDirectTax && !hasSalary) {
+    throw new ToolInputError('Provide either totalTaxAmount or annualSalary.');
+  }
+  if (hasDirectTax && hasSalary) {
+    throw new ToolInputError('Provide either totalTaxAmount or annualSalary, not both.');
+  }
+
+  const options = {
+    year: obj.year ?? LATEST_TW_BUDGET_YEAR,
+  };
+  if (obj.daysPerYear !== undefined) {
+    options.daysPerYear = assertFiniteNumber(obj.daysPerYear, 'daysPerYear', { exclusiveMin: 0 });
+  }
+
+  let result;
+  if (hasSalary) {
+    assertFiniteNumber(obj.annualSalary, 'annualSalary', { min: 0 });
+    const taxYear = obj.taxYear === undefined ? DEFAULT_TW_TAX_YEAR : normalizeTwTaxYear(obj.taxYear);
+    if (!SUPPORTED_TW_TAX_YEARS.includes(taxYear)) {
+      throw new ToolInputError(
+        `Unsupported taxYear "${obj.taxYear}". Supported: ${SUPPORTED_TW_TAX_YEARS.join(', ')}.`
+      );
+    }
+    const residency = obj.residency ?? 'resident';
+    if (!VALID_TW_RESIDENCIES.includes(residency)) {
+      throw new ToolInputError(
+        `Unsupported residency "${residency}". Expected one of: ${VALID_TW_RESIDENCIES.join(', ')}.`
+      );
+    }
+    const filingStatus = obj.filingStatus ?? 'single';
+    if (!VALID_TW_FILING_STATUSES.includes(filingStatus)) {
+      throw new ToolInputError(
+        `Unsupported filingStatus "${filingStatus}". Expected "single" or "married".`
+      );
+    }
+    if (obj.voluntaryPensionRate !== undefined) {
+      assertFiniteNumber(obj.voluntaryPensionRate, 'voluntaryPensionRate', { min: 0, max: 0.06 });
+    }
+    if (obj.extraDeductions !== undefined) {
+      assertFiniteNumber(obj.extraDeductions, 'extraDeductions', { min: 0 });
+    }
+
+    result = calculateTwTaxAllocationFromSalary(
+      {
+        amount: obj.annualSalary,
+        inputMode: 'annual',
+        year: taxYear,
+        residency,
+        filingStatus,
+        voluntaryPensionRate: obj.voluntaryPensionRate ?? 0,
+        extraDeductions: obj.extraDeductions ?? 0,
+      },
+      options
+    );
+  } else {
+    assertFiniteNumber(obj.totalTaxAmount, 'totalTaxAmount', { min: 0 });
+    result = calculateTwTaxAllocation(obj.totalTaxAmount, options);
+  }
+
+  return {
+    ...result,
+    currency: 'TWD',
+    budgetSource: TW_BUDGET_METADATA,
+    disclaimer: GENERAL_DISCLAIMER,
+  };
+}
+
+function executeCalculateTwIncomePercentile(args) {
+  const obj = assertObject(args);
+  assertFiniteNumber(obj.annualIncome, 'annualIncome', { min: 0 });
+
+  const basis = obj.basis ?? TW_INCOME_BASIS.ALL;
+  if (!VALID_TW_INCOME_BASES.includes(basis)) {
+    throw new ToolInputError(
+      `Unsupported basis "${basis}". Expected one of: ${VALID_TW_INCOME_BASES.join(', ')}.`
+    );
+  }
+
+  const fullResult = calculateTwIncomePercentile(obj.annualIncome, basis);
+  const includeCurve = Boolean(obj.includeDistributionCurve);
+
+  if (includeCurve) {
+    return {
+      ...fullResult,
+      currency: 'TWD',
+      disclaimer: GENERAL_DISCLAIMER,
+    };
+  }
+
+  const { distributionCurve: _omitted, ...compactResult } = fullResult;
+  return {
+    ...compactResult,
+    currency: 'TWD',
+    source: TW_INCOME_METADATA,
+    disclaimer: GENERAL_DISCLAIMER,
+  };
+}
+
+function executeGetTwTaxRates(args) {
+  const obj = assertObject(args);
+  const yearKey = normalizeHistoricalTwTaxYear(obj.year ?? LATEST_HISTORICAL_TW_TAX_YEAR);
+  const residentSchedule = getHistoricalTwTaxSchedule(yearKey);
+  const nonResidentRule = getTwNonResWithholdingRuleForYear(residentSchedule.year);
+
+  const statutoryYear = SUPPORTED_TW_TAX_YEARS.includes(yearKey) ? yearKey : DEFAULT_TW_TAX_YEAR;
+  const li = LABOR_INSURANCE_SCHEDULES[statutoryYear];
+  const lp = LABOR_PENSION_SCHEDULES[statutoryYear];
+  const nhi = NHI_SCHEDULES['2026'];
+
+  const payload = {
+    year: residentSchedule.year,
+    rocYear: residentSchedule.rocYear,
+    currency: 'TWD',
+    residentIncomeTax: residentSchedule,
+    nonResidentWithholding: {
+      ruleId: nonResidentRule.ruleId,
+      year: nonResidentRule.year,
+      rocYear: nonResidentRule.rocYear,
+      isFlatOnly: nonResidentRule.isFlatOnly,
+      minWage: nonResidentRule.minWage,
+      monthlyThreshold: nonResidentRule.monthlyThreshold,
+      annualThreshold: nonResidentRule.annualThreshold,
+      hasHalfTwd: nonResidentRule.hasHalfTwd,
+      lowRate: nonResidentRule.lowRate,
+      highRate: nonResidentRule.highRate,
+    },
+    socialInsuranceAndPension: {
+      statutoryYear,
+      laborInsurance: {
+        effectiveDate: li.effectiveDate,
+        ordinaryRate: li.ordinaryRate,
+        employmentInsuranceRate: li.employmentInsuranceRate,
+        combinedRate: li.combinedRate,
+        employeeShareRatio: li.employeeShareRatio,
+        employerShareRatio: li.employerShareRatio,
+        governmentShareRatio: li.governmentShareRatio,
+        minInsuredSalary: li.tiers[0].insuredSalary,
+        maxInsuredSalary: li.maxInsuredSalary,
+      },
+      nhi: {
+        sourceYear: '2026',
+        standardRate: nhi.rate,
+        employeeShareRatio: nhi.employeeShareRatio,
+        employerShareRatio: nhi.employerShareRatio,
+        governmentShareRatio: nhi.governmentShareRatio,
+        maxCountedDependents: nhi.maxCountedDependents,
+        minInsuredAmount: nhi.tiers[0].insuredAmount,
+        maxInsuredAmount: nhi.maxInsuredAmount,
+        supplementaryRate: nhi.supplementary.rate,
+        supplementaryBonusMultiplier: nhi.supplementary.bonusMultiplier,
+        supplementarySinglePaymentCap: nhi.supplementary.singlePaymentCap,
+      },
+      laborPension: {
+        effectiveDate: lp.effectiveDate,
+        employerRate: lp.employerRate,
+        voluntaryRateMin: lp.voluntaryRateMin,
+        voluntaryRateMax: lp.voluntaryRateMax,
+        maxMonthlyInsuredWage: lp.maxMonthlyInsuredWage,
+      },
+    },
+    sources: {
+      historicalIncomeTax: TW_HISTORICAL_TAX_METADATA,
+      nonResidentWithholding: TW_NONRES_WITHHOLDING_HISTORY_METADATA,
+      socialInsuranceAndPension: TW_SOURCES,
+    },
+    disclaimer: GENERAL_DISCLAIMER,
+  };
+
+  if (obj.includeNonResidentHistory) {
+    payload.nonResidentHistory = TW_NONRES_WITHHOLDING_HISTORY;
+  }
+
+  return payload;
+}
+
 const TOOL_HANDLERS = Object.freeze({
   calculate_au_salary: executeCalculateAuSalary,
   calculate_au_inflation: executeCalculateAuInflation,
   calculate_au_tax_allocation: executeCalculateAuTaxAllocation,
   calculate_au_income_percentile: executeCalculateAuIncomePercentile,
   analyze_au_tax_insights: executeAnalyzeAuTaxInsights,
+  calculate_tw_salary: executeCalculateTwSalary,
+  calculate_tw_inflation: executeCalculateTwInflation,
+  calculate_tw_tax_allocation: executeCalculateTwTaxAllocation,
+  calculate_tw_income_percentile: executeCalculateTwIncomePercentile,
+  get_tw_tax_rates: executeGetTwTaxRates,
 });
 
 function jsonRpcResult(id, result) {

@@ -27,7 +27,7 @@ export const ko = Object.freeze({
     aboutDescription:
       '무료, 회원가입 불필요, 개인정보 보호 중심의 각국 공식 공공데이터 기반 급여·세금·인플레이션·소득 백분위 계산 도구 PayGauge를 소개합니다.',
     mcpDescription:
-      'Claude, ChatGPT, Cursor에서 MCP로 PayGauge의 호주 세금·인플레이션·예산·소득 백분위 계산기를 바로 사용하세요.',
+      'Claude, ChatGPT, Gemini, Cursor에서 MCP로 PayGauge의 호주 및 대만 읽기 전용 급여·세금·인플레이션·예산·소득 백분위 도구 10종을 바로 사용하세요.',
     twSalaryDescription:
       '대만 공식 노동보험(勞保)·건강보험(健保, 부양가족 0~3명 및 2세대 보너스 보험료)·퇴직연금(勞退 6%)·종합소득세 및 183일 비거주자 원천징수 기준 세후 급여 계산기.',
     twTaxRatesDescription:
@@ -590,17 +590,26 @@ export const ko = Object.freeze({
     cursorTitle: 'Cursor / 기타 클라이언트',
     cursorSteps: 'MCP 설정 파일에 추가:',
     toolsTitle: '도구',
+    toolsAuGroup: '호주',
+    toolsTwGroup: '대만',
     toolSalaryDesc: '세후 실수령액, 소득세, Medicare, MLS, HECS-HELP, Super.',
     toolInflationDesc: '구매력 환산, 실질 임금 변화 (ABS CPI).',
     toolAllocationDesc: '내 연방세가 14개 예산 분야에 쓰이는 비율.',
     toolPercentileDesc: '호주 근로자 중 내 연봉 순위.',
     toolInsightsDesc: 'MLS 절벽, 다음 세율 구간, Super 잔여 한도.',
+    toolTwSalaryDesc: '2026–2027 세후 실수령액, 노동보험, 전민건강보험, 2.11% 추가 보험료, 퇴직연금(0–6%) 및 종합소득세(183일 비거주자 포함).',
+    toolTwInflationDesc: '기간별 구매력 환산 및 실질 임금 변화 (행정원 주계총처 CPI).',
+    toolTwAllocationDesc: '중앙정부 총예산 9개 기능별(2001–2027) 소득세 배분 내역.',
+    toolTwPercentileDesc: '대만 임금근로자 중 연간 총급여 백분위 및 중앙값 비교 (주계총처 2025).',
+    toolTwTaxRatesDesc: '1990–2027 거주자 종합소득세 구간·공제액, 비거주자 6%/18% 원천징수 기준 및 2026–2027 사회보험 상한.',
     promptsTitle: '이렇게 물어보세요',
     prompt1: '연봉 $120,000이면 세후 실수령액이 얼마나 되나요?',
     prompt2: '2021년 $80,000에서 지금 $100,000로 올랐는데 물가 상승률을 이겼나요?',
     prompt3: '연봉 $100,000은 전국 소득 백분위 몇 %이고, 내가 낸 세금은 어디에 쓰이나요?',
+    prompt4: '2027년 대만에서 월급 NT$80,000(연 14개월 보장)에 퇴직연금 자발적 납입 6%를 적용하면 연간 실수령액과 소득세는 얼마인가요?',
+    prompt5: '연봉 NT$1,000,000은 대만 임금근로자 중 상위 몇 %이고, 낸 세금은 2027년 중앙정부 총예산에 어떻게 배분되나요?',
     privacyTitle: '개인정보 및 출처',
     privacyStateless: '요청은 즉시 계산되어 반환되며, 기록하거나 저장하지 않습니다.',
-    privacySources: '데이터: ATO 세율표, ABS CPI (6401.0), ABS Employee Earnings (6337.0), 2026–27 연방 예산서. 추정치이며 세무 자문이 아닙니다.',
+    privacySources: '데이터: ATO, ABS CPI (6401.0), ABS Employee Earnings (6337.0), 호주 2026–27 연방 예산서; 재정부, 노동보험국(BLI), 중앙건강보험서(NHIA), 행정원 주계총처(DGBAS). 추정치이며 세무 자문이 아닙니다.',
   }),
 });

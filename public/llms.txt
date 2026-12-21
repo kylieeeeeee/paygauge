@@ -1,111 +1,67 @@
 # PayGauge
 
-> PayGauge (https://paygauge.app) is a free, no-registration, privacy-first suite of salary, income tax, retirement, inflation, public budget tax allocation, and national income percentile calculators built on official government public datasets (currently supporting Australia and ROC (Taiwan), with additional countries planned). Every calculation executes 100% locally in the user's browser with zero personal data uploaded to servers.
+> PayGauge (https://paygauge.app) is a free, no-registration, privacy-first suite of salary, income tax, retirement, CPI inflation, public budget tax allocation, and national employee earnings percentile calculators built on official government public datasets for Australia (AUD) and ROC (Taiwan) (TWD). All web calculations execute 100% client-side with zero personal data uploaded to servers.
 
-## Site Overview & Positioning
-
-- **Domain**: https://paygauge.app
-- **Platform Scope**: Official-data salary, tax, and economic calculators (currently live: Australia & ROC (Taiwan), 5 full modules each)
-- **Cost & Access**: 100% free, no login or account required
-- **Privacy Architecture**: Client-side JavaScript calculations only; `localStorage` is used solely for UI preferences (theme, language, sidebar state, recent local shortcuts)
-- **Supported Locales (9)**:
-  - English (default, root): `/`
-  - Traditional Chinese (`zh-Hant`): `/zh-tw`
-  - Simplified Chinese (`zh-Hans`): `/zh-cn`
-  - Korean (`ko`): `/ko`
-  - Japanese (`ja`): `/ja`
-  - Spanish (`es`): `/es`
-  - Vietnamese (`vi`): `/vi`
-  - Thai (`th`): `/th`
-  - Indonesian (`id`): `/id`
+- **Full structured data & formulas reference**: https://paygauge.app/llms-full.txt
+- **Sitemap**: https://paygauge.app/sitemap-index.xml
+- **Remote MCP Endpoint**: https://paygauge.app/api/mcp (Stateless Streamable HTTP, JSON-RPC 2.0 `POST`, 10 read-only tools, zero data retention)
 - **Contact**: contact@paygauge.app
-- **Last Updated**: 2026-12-15
 
-## Remote MCP Server (AI Agent Integration)
+## Supported Locales (9)
 
-PayGauge exposes its verified Australian calculation engines as a stateless, read-only **Model Context Protocol (MCP)** server over standard **Streamable HTTP** (`JSON-RPC 2.0` via `POST`), with zero data retention (no salary or financial inputs are logged, cached, or stored).
+- English (default, root): `/`
+- Traditional Chinese (`zh-Hant`): `/zh-tw`
+- Simplified Chinese (`zh-Hans`): `/zh-cn`
+- Korean (`ko`): `/ko`
+- Japanese (`ja`): `/ja`
+- Spanish (`es`): `/es`
+- Vietnamese (`vi`): `/vi`
+- Thai (`th`): `/th`
+- Indonesian (`id`): `/id`
 
-- **Endpoint**: `https://paygauge.app/api/mcp`
-- **Transport**: Streamable HTTP (`POST`, stateless mode, CORS enabled, `Cache-Control: no-store`)
-- **Supported Methods**: `initialize`, `ping`, `tools/list`, `tools/call`
-- **Registered Read-Only Tools (5)**:
-  - `calculate_au_salary`: Computes Australian take-home pay (annual, monthly, fortnightly, weekly), income tax, LITO, 2% Medicare Levy (with low-income reduction & exemption), Medicare Levy Surcharge (MLS), HECS-HELP repayment, Superannuation Guarantee (with MCB & concessional cap tracking), salary sacrifice net tax savings, and effective tax rate across FY 2020–21 to FY 2026–27 (ATO schedules).
-  - `calculate_au_inflation`: Computes cross-period purchasing power equivalence (`purchasing_power`) or nominal vs. real wage comparison using the exact Fisher equation (`real_wage_check`) on official ABS 6401.0 All Groups CPI (1948-Q3 to 2026-Q3).
-  - `calculate_au_tax_allocation`: Splits an individual's annual federal tax contribution (direct tax amount or derived from gross annual salary) across all 14 official FY 2026–27 Federal Budget spending functions at annual, monthly, weekly, and daily granularity with zero rounding drift.
-  - `calculate_au_income_percentile`: Maps a gross annual salary in AUD to a national percentile rank among all Australian employees (`all`) or full-time employees (`fullTime`), with ABS median/mean comparisons and P10–P99 milestones (ABS 6337.0 Employee Earnings, August 2025).
-  - `analyze_au_tax_insights`: Runs the Tax Cliff Radar to detect MLS cliff zones and break-even recovery income, distance to the next marginal tax bracket jump, and optimal superannuation salary sacrifice headroom after 15% contributions tax.
+## Australia Calculators (AUD — `/au/...` & `/{locale}/au/...`)
 
-## Global Entry & Australia Tool Routes
+- [Australia Pay Overview](https://paygauge.app/au): FY 2020–21 to FY 2026–27 take-home pay, income tax, LITO, 2% Medicare Levy & MLS, HECS-HELP, Superannuation Guarantee (12%), salary sacrifice, and Resident / WHM (417/462) / Non-resident modes.
+- [Australia Tax Rates](https://paygauge.app/au/tax-rates): Official ATO tax brackets, marginal vs. effective rate charts, and Stage 2 → Stage 3 → FY 2026–27 comparisons.
+- [Australia Inflation & Real Wage](https://paygauge.app/au/inflation): ABS 6401.0 All Groups CPI purchasing power converter (1948-Q3 to 2026-Q3) and Fisher-equation Real Wage Check.
+- [Australia Tax Allocation](https://paygauge.app/au/tax-allocation): Splits personal federal income tax across all 14 official FY 2026–27 Federal Budget spending functions.
+- [Australia Income Percentile](https://paygauge.app/au/income-percentile): National employee earnings percentile rank (`all` & `fullTime`) from ABS 6337.0 (August 2025).
+- **Salary After-Tax Reference Pages**: `/salary/{amount}-after-tax-australia` (`40000` to `180000`).
 
-- [PayGauge Global Country Selector](https://paygauge.app/): Decentralized global landing page linking to Australia (`AU$`, `/au`) and ROC (Taiwan) (`NT$`, `/tw`) across all 9 locales.
-- [Pay Overview (Australian Salary & Take-Home Pay Calculator)](https://paygauge.app/au): Calculates FY 2020–21 to FY 2026–27 annual, monthly, fortnightly, and weekly take-home pay, income tax, LITO, 2% Medicare Levy (with low-income reduction and temporary-visa exemption), Medicare Levy Surcharge (single/family + dependent children), HECS-HELP repayments, Superannuation Guarantee (with Maximum Contribution Base cap and ABN/self-employed 0% SG mode), pre-tax salary sacrifice, concessional cap tracking, hourly rate + 25% casual loading, and Resident / Working Holiday Maker (417/462) / Non-resident tax statuses.
-- [Australia Tax Rates & Formulas](https://paygauge.app/au/tax-rates): Interactive explorer of official ATO tax brackets (FY 2020–21 to FY 2026–27) for residents, WHM 417/462, and non-residents, marginal vs. effective rate step charts, statutory rule cards, and historical Stage 2 → Stage 3 → FY 2026–27 tax cut comparisons.
-- [Australia Inflation & Purchasing Power Calculator](https://paygauge.app/au/inflation): Converts historical purchasing power from 1948 Q3 to 2026 Q3 using official ABS All Groups CPI and runs a Real Wage Check comparing nominal pay raises against cumulative CPI inflation using the exact Fisher equation.
-- [Where Your Tax Goes (Federal Budget Tax Allocation)](https://paygauge.app/au/tax-allocation): Splits a taxpayer's personal income tax (optionally including 2% Medicare Levy; excluding HECS-HELP) across all 14 Australian Federal Budget spending functions at annual, monthly, weekly, and daily granularity.
-- [Australia Income Percentile Calculator](https://paygauge.app/au/income-percentile): Maps an annual gross salary to a national percentile rank among all Australian employees or full-time employees, alongside ABS official median/mean benchmarks and P10–P99 milestones.
-- **Salary After-Tax Reference Pages**: Pre-rendered static reference routes at `/salary/{amount}-after-tax-australia` (and `/{locale}/salary/{amount}-after-tax-australia`) for `$40,000`, `$50,000`, `$60,000`, `$70,000`, `$80,000`, `$90,000`, `$100,000`, `$120,000`, `$150,000`, and `$180,000`.
+## ROC (Taiwan) Calculators (TWD — `/tw/...` & `/{locale}/tw/...`)
 
-## ROC (Taiwan) Tool Routes (All 9 Locales: `/tw/...` & `/{locale}/tw/...`)
+- [ROC (Taiwan) Pay Overview](https://paygauge.app/tw): 2026–2027 (ROC 115–116) take-home pay, Labor Insurance, NHI (0–3 dependents & 2.11% Supplementary Premium), Labor Pension (6% employer + 0–6% voluntary), Individual Income Tax (5%–40%), and 183-day non-resident 6%/18% withholding.
+- [ROC (Taiwan) Tax Rates](https://paygauge.app/tw/tax-rates): 38 years of MOF Individual Income Tax brackets (1990–2027 / ROC 79–116), 183-day non-resident withholding history, and 2026–2027 social insurance statutory caps.
+- [ROC (Taiwan) Inflation & Real Wage](https://paygauge.app/tw/inflation): DGBAS CPI purchasing power converter (Jan 1981 to Nov 2026, base 2021 = 100) and Fisher-equation Real Wage Check.
+- [ROC (Taiwan) Tax Allocation](https://paygauge.app/tw/tax-allocation): Splits Individual Income Tax across all 9 official Central Government General Budget expenditure functions (2001–2027 / ROC 90–116).
+- [ROC (Taiwan) Income Percentile](https://paygauge.app/tw/income-percentile): National employee earnings percentile rank (`all` & `domesticFullTime`) from DGBAS 2025 (ROC 114).
 
-- [Taiwan Pay Overview (Salary, Social Insurance & Tax Calculator)](https://paygauge.app/tw): Calculates 2026–2027 (ROC 115–116) monthly/annual take-home pay, Labor Insurance (with/without 1% Employment Insurance), National Health Insurance (NHI, 0–3 dependents & 2.11% Supplementary Premium over 4× insured salary basis), Labor Pension (6% employer + 0–6% voluntary tax-exempt contribution), Individual Income Tax (5%–40%), and 183-day non-resident 6%/18% Tax Withheld at Source.
-- [Taiwan Tax Rates & Social Insurance Schedules](https://paygauge.app/tw/tax-rates): Interactive explorer of 38 years of official MOF Individual Income Tax brackets (1990–2027 / ROC 79–116), 183-day non-resident 6%/18% withholding cliffs, 2026–2027 Labor Insurance / NHI / Labor Pension statutory rules, and major tax reform comparisons.
-- [Taiwan Inflation & Real Wage Calculator](https://paygauge.app/tw/inflation): Cross-period purchasing power converter and Fisher-equation Real Wage Check powered by official DGBAS Consumer Price Index (CPI) data from Jan 1981 to Nov 2026 (base: 2021 = 100).
-- [Where Your Tax Goes in Taiwan (Central Government General Budget)](https://paygauge.app/tw/tax-allocation): Allocates an individual's annual Taiwan Individual Income Tax across all 9 official Central Government General Budget expenditure functions for 2001–2027 (ROC 90–116) with annual, monthly, weekly, and daily breakdowns, budget stage indicators (`enacted` vs. `proposal`), and zero-tax guards.
-- [Taiwan Employee Earnings Percentile Calculator](https://paygauge.app/tw/income-percentile): Maps gross annual total earnings in TWD to a national percentile rank among Taiwan industrial and services employees (`all` or `domesticFullTime`), with DGBAS 2025 official median/mean comparisons, P10–P99 milestones, and an interactive distribution curve.
+## Remote MCP Server (10 Read-Only Tools)
 
-## Compliance & Trust Pages
+Endpoint: `https://paygauge.app/api/mcp` · Docs: https://paygauge.app/mcp
 
-- [About PayGauge & FAQ](https://paygauge.app/about): Core principles, tool overview, FAQ, and contact information.
-- [Privacy Policy](https://paygauge.app/privacy): Client-side execution guarantee, `localStorage` usage, and Google AdSense / Google Analytics third-party cookie disclosure.
-- [Terms of Use & Disclaimer](https://paygauge.app/terms): General informational disclaimer (not tax, financial, or legal advice), data attribution, estimation tolerances, and intellectual property terms.
+### Australia (5 tools)
+- `calculate_au_salary`: FY 2020–21 to FY 2026–27 take-home pay, tax, LITO, Medicare Levy, MLS, HECS-HELP, Superannuation, and salary sacrifice.
+- `calculate_au_inflation`: Cross-period purchasing power and Fisher real wage check (ABS 6401.0 CPI).
+- `calculate_au_tax_allocation`: Personal federal tax split across 14 FY 2026–27 Federal Budget functions.
+- `calculate_au_income_percentile`: National percentile rank among Australian employees (ABS 6337.0).
+- `analyze_au_tax_insights`: Tax Cliff Radar (MLS cliffs, next marginal bracket jump, optimal super salary sacrifice headroom).
+
+### ROC (Taiwan) (5 tools)
+- `calculate_tw_salary`: 2026–2027 take-home pay, Labor Insurance, NHI, 2.11% Supplementary Premium, Labor Pension (0–6% voluntary), Individual Income Tax, and 183-day non-resident withholding.
+- `calculate_tw_inflation`: Cross-period purchasing power and Fisher real wage check (DGBAS CPI).
+- `calculate_tw_tax_allocation`: Personal Individual Income Tax split across 9 Central Government General Budget functions (2001–2027).
+- `calculate_tw_income_percentile`: National percentile rank among ROC (Taiwan) employees (DGBAS 2025).
+- `get_tw_tax_rates`: 1990–2027 resident Individual Income Tax brackets & deductions, non-resident 6%/18% withholding thresholds, and 2026–2027 Labor Insurance / NHI / Labor Pension statutory caps.
 
 ## Official Public Data Sources
 
-### 1. Australian Taxation Office (ATO)
-- **Resident tax rates (FY 2019–20 to FY 2026–27)**: ATO QC 73320 — FY 2026–27 brackets: 0% (`$0–$18,200`), 15% (`$18,201–$45,000`), 30% (`$45,001–$135,000`), 37% (`$135,001–$190,000`), 45% (`$190,001+`).
-- **Foreign resident tax rates**: ATO QC 73321 — FY 2026–27: 30% (`$0–$135,000`), 37% (`$135,001–$190,000`), 45% (`$190,001+`).
-- **Working Holiday Maker (417/462) tax rates**: ATO QC 73322 — 15% from `$1` to `$45,000`, then resident marginal tiers (2025–26 schedule applied provisionally for 2026–27).
-- **Low Income Tax Offset (LITO)**: ATO QC 105020 — up to `$700` for residents (`<= $37,500`), tapering at 5c/`$1` to `$45,000`, then 1.5c/`$1` until `$66,667`; non-refundable against income tax only.
-- **Medicare Levy & Low-Income Reduction**: ATO QC 27031 — 2% for residents, with 10% phase-in reduction between low-income lower/upper thresholds (2025–26 thresholds `$28,011–$35,013` used provisionally for 2026–27).
-- **Medicare Levy Surcharge (MLS)**: ATO QC 49961 — applies to uninsured residents without Medicare exemption. FY 2026–27 single thresholds: Tier 1 (`1.0%`) over `$105,000`, Tier 2 (`1.25%`) over `$123,000`, Tier 3 (`1.5%`) over `$164,000`; family thresholds double (`$210,000 / $246,000 / $328,000`) plus `$1,500` per dependent child after the first.
-- **Study & Training Loans (HECS-HELP)**: ATO QC 16176 — marginal repayment system from FY 2025–26 onwards (FY 2026–27: nil up to `$69,528`, 15% over `$69,528` to `$129,717`, `$9,028 + 17%` over `$129,717` to `$186,050`, and 10% of total repayment income from `$186,051+`); total-income rate schedules preserved for FY 2020–21 to FY 2024–25.
-- **Superannuation Guarantee & Caps**: ATO QC 18123 & QC 19749 — FY 2026–27 statutory SG rate `12%`, annual Maximum Contribution Base `$270,830`, concessional contributions cap `$32,500` (`$30,000` in FY 2024–25 and FY 2025–26).
+- **Australia**: Australian Taxation Office (ATO — QC 73320, 73321, 73322, 105020, 27031, 49961, 16176, 18123, 19749), Australian Bureau of Statistics (ABS 6401.0 CPI & ABS 6337.0 Employee Earnings), Australian Government Treasury (Budget 2026–27 Paper No. 1, Statement 6, Table 6.3).
+- **ROC (Taiwan)**: Ministry of Finance / Taxation Administration (MOF), Bureau of Labor Insurance / Ministry of Labor (BLI / MOL), National Health Insurance Administration / Ministry of Health and Welfare (NHIA), Directorate-General of Budget, Accounting and Statistics (DGBAS).
 
-### 2. Australian Bureau of Statistics (ABS) — Consumer Price Index
-- **Publication**: ABS 6401.0 Consumer Price Index, Australia — Table 17 (All Groups CPI, Weighted average of eight capital cities, Series ID `A2325846C`).
-- **Coverage**: 313 contiguous quarterly observations from `1948-Q3` (`2.59`) to `2026-Q3` (`103.64`), index reference period `September 2025 = 100.0`.
+## Compliance & Trust Pages
 
-### 3. Australian Bureau of Statistics (ABS) — Employee Earnings
-- **Publication**: ABS 6337.0 Employee Earnings, August 2025 (Tables 1 & 7, released 12 December 2025).
-- **Coverage**: `12,257,650` all Australian employees (official median `$1,425/wk` = `$74,100/yr`; mean `$1,665.38/wk` = `$86,599.76/yr`) and `8,450,044` full-time employees (official median `$1,741/wk` = `$90,532/yr`; mean `$2,041.78/wk` = `$106,172.56/yr`) across 51 `$100` weekly brackets.
-
-### 4. Australian Government Treasury — Federal Budget
-- **Publication**: Budget 2026–27, Budget Paper No. 1: Budget Strategy and Outlook, Statement 6, Table 6.3 (Estimates of expenses by function, accrual basis, page 225).
-- **Coverage**: All 14 general government sector spending functions summing to `$833,264m` (largest shares: Social security and welfare `37.05%`, Other purposes `19.64%`, Health `16.43%`, Education `6.88%`, Defence `6.25%`).
-
-### 5. ROC (Taiwan) Official Public Data Sources
-- **Ministry of Finance (MOF) / Taxation Administration**: 38-year Individual Income Tax progressive brackets, exemptions, standard & employment deductions (1990–2027 / ROC 79–116; 2027 finalized unchanged from 2026: NT$101,000 exemption, NT$136,000 single standard deduction, NT$227,000 employment deduction, NT$464,000 single tax-free base; 5%–40% brackets), plus 183-day non-resident flat 6%/18% withholding at 1.5× Minimum Wage.
-- **Bureau of Labor Insurance (BLI), Ministry of Labor**: Official 2026–2027 Labor Insurance contribution tables (with and without 1% Employment Insurance), Minimum Wage (NT$29,500 in 2026; NT$30,900 in 2027), and Labor Pension (6% employer + 0–6% voluntary, monthly wage cap NT$150,000).
-- **National Health Insurance Administration (NHIA), Ministry of Health and Welfare**: Category 1 Standard Premium schedule (5.17%, 30% employee / 60% employer / 10% government, 0–3 dependents cap) and 2.11% Supplementary Premium on cumulative annual bonuses exceeding 4× monthly Salary Basis.
-- **Directorate-General of Budget, Accounting and Statistics (DGBAS)**:
-  - **Consumer Price Index (CPI)**: Monthly & annual All Items CPI from Jan 1981 to Nov 2026 (551 months, 45 complete calendar years; base: 2021 = 100).
-  - **Central Government General Budget**: Annual Expenditures by Function (9 official categories, 2001–2027 / ROC 90–116 calendar-year series; excludes Supplementary General Budgets, Special Budgets, and the 18-month ROC 88 H2 & 89 transition period).
-  - **Employee Earnings Distribution (2025 / ROC 114)**: Industrial and services employees annual total earnings deciles (D1–D9), quartiles (Q1, Q3), median, and mean for both all employees and domestic full-time employees; piecewise-linear interpolation across official knots with a Pareto Type I right tail above D9 (display capped at 99.9%).
-
-## Calculation Methodology Summary
-
-1. **Income Tax, Levies & Superannuation**:
-   - `taxableIncome = max(0, grossAnnual - salarySacrifice - deductions)`
-   - Per ATO rules, `repaymentIncome` (HECS-HELP) and `mlsIncome` (MLS threshold test) add back reportable pre-tax salary sacrifice (`taxableIncome + salarySacrifice`), whereas MLS surcharge dollars are levied on `taxableIncome`.
-   - Salary sacrifice net tax savings account for personal income tax, Medicare Levy, and MLS saved minus the standard `15%` concessional super contributions entry tax.
-2. **Inflation & Real Wage Check**:
-   - Purchasing power equivalence: `amount * (cpiTo / cpiFrom)`.
-   - Real wage change uses the exact Fisher equation: `((1 + nominalChange) / (1 + cumulativeInflation)) - 1`.
-3. **Federal Tax Allocation**:
-   - Uses the Largest Remainder Method (Hamilton apportionment) so all 14 function allocations sum to the exact total tax paid with zero rounding drift across annual, monthly, weekly, and daily periods.
-4. **Income Percentile Distribution**:
-   - Uses piecewise-linear interpolation across official `$100` weekly ABS brackets (annualised at `weekly * 52`) with a fitted Pareto Type I right tail above `$5,000/wk` (`$260,000/yr`) for continuous, strictly monotonic percentiles and exact inverse lookups.
-
-## Disclaimer
-
-All PayGauge calculations are estimates for general informational and educational purposes only and do not constitute tax, accounting, financial, superannuation, or legal advice.
+- [About PayGauge](https://paygauge.app/about)
+- [MCP Server](https://paygauge.app/mcp)
+- [Privacy Policy](https://paygauge.app/privacy)
+- [Terms of Use](https://paygauge.app/terms)

@@ -826,7 +826,7 @@ export function calculateTwSalary(input = {}, config = null) {
           ? tax.filingStatus === 'married'
             ? '標準扣除額（有配偶）＋薪資所得特別扣除額＋免稅額（2人）'
             : '標準扣除額（單身）＋薪資所得特別扣除額＋免稅額（1人）'
-          : '非居住者（同一課稅年度在台未滿183天）就源扣繳（最低工資1.5倍以下6%，超過18%，不適用免稅額及扣除額）',
+          : '非居住者（同一課稅年度在臺未滿183天）就源扣繳（最低工資1.5倍以下6%，超過18%，不適用免稅額及扣除額）',
       excludesOccupationalAccidentInsurance: true,
       provisionalFlags: {
         nhiProvisionalFallback: nhi.isProvisionalFallback,

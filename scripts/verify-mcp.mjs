@@ -19,6 +19,11 @@ import {
 } from '../src/lib/au/tax-allocation.js';
 import { calculateIncomePercentile } from '../src/lib/au/income-percentile.js';
 import { analyzeTaxInsights } from '../src/lib/au/tax-cliff-radar.js';
+import { calculateTwSalary } from '../src/lib/tw/tw-tax.js';
+import { calculateTwPurchasingPower } from '../src/lib/tw/tw-cpi.js';
+import { calculateTwTaxAllocation } from '../src/lib/tw/tw-tax-allocation.js';
+import { calculateTwIncomePercentile } from '../src/lib/tw/tw-income-percentile.js';
+import { getHistoricalTwTaxSchedule } from '../src/lib/tw/tw-historical-tax-data.js';
 
 const EXPECTED_TOOLS = [
   'calculate_au_salary',
@@ -26,6 +31,11 @@ const EXPECTED_TOOLS = [
   'calculate_au_tax_allocation',
   'calculate_au_income_percentile',
   'analyze_au_tax_insights',
+  'calculate_tw_salary',
+  'calculate_tw_inflation',
+  'calculate_tw_tax_allocation',
+  'calculate_tw_income_percentile',
+  'get_tw_tax_rates',
 ];
 
 let passed = 0;
@@ -139,7 +149,7 @@ try {
     assert.deepEqual(json.result, {});
   });
 
-  await check('tools/list registers all 5 read-only tools with JSON Schemas', async () => {
+  await check('tools/list registers all 10 read-only tools (5 AU + 5 TW) with JSON Schemas', async () => {
     const { res, json } = await postRpc(baseUrl, {
       jsonrpc: '2.0',
       id: 3,
@@ -291,6 +301,25 @@ try {
     assert.deepEqual(actual.marginalBracketJump, expected.marginalBracketJump);
     assert.deepEqual(actual.superSweetSpot, expected.superSweetSpot);
     assert.equal(actual.mlsCliff.status, 'in_cliff_zone');
+  });
+
+  await check('tools/call 5 ROC (Taiwan) tools match src/lib/tw/ engines', async () => {
+    const twSalArgs = { amount: 80000, year: '2027', inputMode: 'monthly', guaranteedMonths: 14, voluntaryPensionRate: 0.06 };
+    const twSal = parseToolPayload((await postRpc(baseUrl, { jsonrpc: '2.0', id: 20, method: 'tools/call', params: { name: 'calculate_tw_salary', arguments: twSalArgs } })).json);
+    assert.deepEqual(twSal.annual, calculateTwSalary(twSalArgs).annual);
+
+    const twInfArgs = { mode: 'purchasing_power', amount: 100000, fromPeriod: '2000', toPeriod: '2026-11' };
+    const twInf = parseToolPayload((await postRpc(baseUrl, { jsonrpc: '2.0', id: 21, method: 'tools/call', params: { name: 'calculate_tw_inflation', arguments: twInfArgs } })).json);
+    assert.equal(twInf.equivalentAmount, calculateTwPurchasingPower(twInfArgs).equivalentAmount);
+
+    const twAlloc = parseToolPayload((await postRpc(baseUrl, { jsonrpc: '2.0', id: 22, method: 'tools/call', params: { name: 'calculate_tw_tax_allocation', arguments: { totalTaxAmount: 100000, year: '2027' } } })).json);
+    assert.deepEqual(twAlloc.totals, calculateTwTaxAllocation(100000, { year: '2027' }).totals);
+
+    const twPct = parseToolPayload((await postRpc(baseUrl, { jsonrpc: '2.0', id: 23, method: 'tools/call', params: { name: 'calculate_tw_income_percentile', arguments: { annualIncome: 1000000, basis: 'all' } } })).json);
+    assert.equal(twPct.percentile, calculateTwIncomePercentile(1000000, 'all').percentile);
+
+    const twRates = parseToolPayload((await postRpc(baseUrl, { jsonrpc: '2.0', id: 24, method: 'tools/call', params: { name: 'get_tw_tax_rates', arguments: { year: 2027 } } })).json);
+    assert.deepEqual(twRates.residentIncomeTax, getHistoricalTwTaxSchedule(2027));
   });
 
   await check('Error handling returns JSON-RPC -32601/-32602 and tool isError=true for invalid inputs', async () => {

@@ -26,17 +26,17 @@ export const en = Object.freeze({
     aboutDescription:
       'Learn about PayGauge — free, no-registration, privacy-first salary, tax, inflation, and income distribution calculators built on official public datasets.',
     mcpDescription:
-      'Connect Claude, ChatGPT or Cursor to PayGauge\'s Australian tax, inflation, budget and income percentile calculators via MCP.',
+      'Connect Claude, ChatGPT, Gemini, or Cursor to PayGauge\'s 10 read-only Australia and ROC (Taiwan) salary, tax, inflation, budget, and income percentile MCP tools.',
     twSalaryDescription:
       'Calculate ROC (Taiwan) take-home pay with official Labor Insurance, National Health Insurance (NHI, 0–3 dependents & 2.11% Supplementary Premium), Labor Pension (6%), and Individual Income Tax or 183-day non-resident withholding.',
     twTaxRatesDescription:
       'Official ROC (Taiwan) Individual Income Tax brackets (5%–40%), exemptions & deductions, 183-day non-resident 6%/18% withholding thresholds, Labor Insurance, National Health Insurance (NHI) & Supplementary Premium, and Labor Pension (6%).',
     twInflationDescription:
-      'Convert purchasing power across 1981–2026 using official DGBAS Consumer Price Index (CPI) data and test whether your Taiwan nominal wage kept up with inflation.',
+      'Convert purchasing power across 1981–2026 using official DGBAS Consumer Price Index (CPI) data and test whether your ROC (Taiwan) nominal wage kept up with inflation.',
     twTaxAllocationDescription:
-      'See how your Taiwan Individual Income Tax is allocated across all 9 official Central Government General Budget expenditure functions (2001–2027 DGBAS data).',
+      'See how your ROC (Taiwan) Individual Income Tax is allocated across all 9 official Central Government General Budget expenditure functions (2001–2027 DGBAS data).',
     twIncomePercentileDescription:
-      'Find your annual earnings percentile among Taiwan industrial and services employees (all or domestic full-time) using official 2025 DGBAS deciles, median/mean benchmarks, and P10–P99 milestones.',
+      'Find your annual earnings percentile among ROC (Taiwan) industrial and services employees (all or domestic full-time) using official 2025 DGBAS deciles, median/mean benchmarks, and P10–P99 milestones.',
   }),
 
   nav: Object.freeze({
@@ -594,17 +594,26 @@ export const en = Object.freeze({
     cursorTitle: 'Cursor / other clients',
     cursorSteps: 'Add this to your MCP config:',
     toolsTitle: 'Tools',
+    toolsAuGroup: 'Australia',
+    toolsTwGroup: 'ROC (Taiwan)',
     toolSalaryDesc: 'Take-home pay, income tax, Medicare, MLS, HECS-HELP and super.',
     toolInflationDesc: 'Purchasing power and real wage change (ABS CPI).',
     toolAllocationDesc: 'Where your federal tax goes, across 14 budget areas.',
     toolPercentileDesc: 'Where your salary ranks among Australian employees.',
     toolInsightsDesc: 'MLS cliffs, next tax bracket and super headroom.',
+    toolTwSalaryDesc: '2026–2027 take-home pay, Labor Insurance, NHI, 2.11% Supplementary Premium, 6% Labor Pension and Individual Income Tax (incl. 183-day non-resident).',
+    toolTwInflationDesc: 'Cross-period purchasing power and Fisher real wage check (DGBAS CPI).',
+    toolTwAllocationDesc: 'Where your Individual Income Tax goes across 9 Central Government General Budget functions (2001–2027).',
+    toolTwPercentileDesc: 'Where your annual earnings rank among ROC (Taiwan) employees (DGBAS 2025).',
+    toolTwTaxRatesDesc: '1990–2027 resident Individual Income Tax brackets, non-resident 6%/18% withholding thresholds, and 2026–2027 social insurance caps.',
     promptsTitle: 'Try asking',
     prompt1: 'On a $120,000 salary, how much do I actually take home after tax?',
     prompt2: 'My salary went from $80,000 in 2021 to $100,000 now — did it beat inflation?',
     prompt3: 'What income percentile is $100,000, and where do my tax dollars go?',
+    prompt4: 'In Taiwan, on NT$80,000/month with 14 guaranteed months and 6% voluntary pension, how much do I take home a year after tax?',
+    prompt5: 'Where does NT$1,000,000 a year rank among employees in Taiwan, and where does my income tax go?',
     privacyTitle: 'Privacy & sources',
     privacyStateless: 'Each request is calculated and returned straight away. Nothing is logged or stored.',
-    privacySources: 'Data: ATO tax tables, ABS CPI (6401.0), ABS Employee Earnings (6337.0), Budget 2026–27 Paper No. 1. Estimates only, not tax advice.',
+    privacySources: 'Data: ATO, ABS CPI (6401.0), ABS Employee Earnings (6337.0), AU Budget 2026–27; MOF, BLI, NHIA, and DGBAS (CPI, Central Government General Budget, 2025 Employee Earnings). Estimates only, not tax advice.',
   }),
 });

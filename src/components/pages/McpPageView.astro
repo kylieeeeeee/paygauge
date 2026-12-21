@@ -21,7 +21,29 @@ const pageUrl = `${SITE_URL}${canonicalPath}`;
 const heading = t('mcp.heading');
 const pageTitle = formatInfoPageTitle(heading, activeLang);
 
-const examplePrompts = [t('mcp.prompt1'), t('mcp.prompt2'), t('mcp.prompt3')];
+const auTools = [
+  { name: 'calculate_au_salary', desc: t('mcp.toolSalaryDesc') },
+  { name: 'calculate_au_inflation', desc: t('mcp.toolInflationDesc') },
+  { name: 'calculate_au_tax_allocation', desc: t('mcp.toolAllocationDesc') },
+  { name: 'calculate_au_income_percentile', desc: t('mcp.toolPercentileDesc') },
+  { name: 'analyze_au_tax_insights', desc: t('mcp.toolInsightsDesc') },
+];
+
+const twTools = [
+  { name: 'calculate_tw_salary', desc: t('mcp.toolTwSalaryDesc') },
+  { name: 'calculate_tw_inflation', desc: t('mcp.toolTwInflationDesc') },
+  { name: 'calculate_tw_tax_allocation', desc: t('mcp.toolTwAllocationDesc') },
+  { name: 'calculate_tw_income_percentile', desc: t('mcp.toolTwPercentileDesc') },
+  { name: 'get_tw_tax_rates', desc: t('mcp.toolTwTaxRatesDesc') },
+];
+
+const examplePrompts = [
+  t('mcp.prompt1'),
+  t('mcp.prompt2'),
+  t('mcp.prompt3'),
+  t('mcp.prompt4'),
+  t('mcp.prompt5'),
+];
 
 const pageSchema = buildWebPageSchema({
   type: 'TechArticle',
@@ -66,6 +88,35 @@ const pageSchema = buildWebPageSchema({
         >
           {t('mcp.copyBtn')}
         </button>
+      </div>
+    </section>
+
+    <!-- Registered Tools Card (10 read-only tools: AU 5 + TW 5) -->
+    <section class="mcp-card" aria-labelledby="mcp-tools-heading">
+      <h2 id="mcp-tools-heading">{t('mcp.toolsTitle')}</h2>
+      <div class="tools-groups">
+        <div class="tools-group">
+          <h3 class="tools-group-title">{t('mcp.toolsAuGroup')}</h3>
+          <ul class="tools-list">
+            {auTools.map((tool) => (
+              <li class="tool-row">
+                <code class="tool-name">{tool.name}</code>
+                <span class="tool-desc">{tool.desc}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="tools-group">
+          <h3 class="tools-group-title">{t('mcp.toolsTwGroup')}</h3>
+          <ul class="tools-list">
+            {twTools.map((tool) => (
+              <li class="tool-row">
+                <code class="tool-name">{tool.name}</code>
+                <span class="tool-desc">{tool.desc}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
 
@@ -221,6 +272,56 @@ const pageSchema = buildWebPageSchema({
   .copy-btn.is-copied {
     color: var(--accent);
     border-color: var(--accent);
+  }
+
+  .tools-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .tools-group-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--text-2);
+    margin-bottom: 8px;
+  }
+
+  .tools-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tool-row {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .tool-row:first-child {
+    padding-top: 2px;
+  }
+
+  .tool-row:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .tool-name {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .tool-desc {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-2);
   }
 
   .prompts-list {

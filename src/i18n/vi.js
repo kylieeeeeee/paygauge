@@ -28,7 +28,7 @@ export const vi = Object.freeze({
     aboutDescription:
       'Tìm hiểu về PayGauge — bộ công cụ tính lương, thuế, lạm phát và xếp hạng thu nhập miễn phí, không cần đăng ký, tôn trọng quyền riêng tư và dựa trên dữ liệu công khai chính thức.',
     mcpDescription:
-      'Kết nối Claude, ChatGPT hoặc Cursor với các công cụ tính thuế, lạm phát, ngân sách và xếp hạng thu nhập Úc của PayGauge qua MCP.',
+      'Kết nối Claude, ChatGPT, Gemini hoặc Cursor với 10 công cụ MCP chỉ đọc của PayGauge cho lương, thuế, lạm phát, ngân sách và phân vị thu nhập tại Úc và Đài Loan.',
     twSalaryDescription:
       'Tính số tiền thực lĩnh tại Đài Loan theo bảng phân cấp mức đóng chính thức của Bảo hiểm lao động, Bảo hiểm y tế toàn dân (NHI & phí bảo hiểm bổ sung 2,11%), Quỹ hưu trí lao động (6%), Thuế thu nhập tổng hợp và khấu trừ trực tiếp tại nguồn dưới 183 ngày.',
     twTaxRatesDescription:
@@ -592,17 +592,26 @@ export const vi = Object.freeze({
     cursorTitle: 'Cursor / ứng dụng khác',
     cursorSteps: 'Thêm vào file cấu hình MCP:',
     toolsTitle: 'Công cụ',
+    toolsAuGroup: 'Úc',
+    toolsTwGroup: 'Đài Loan',
     toolSalaryDesc: 'Lương thực nhận, thuế, Medicare, MLS, HECS-HELP và Super.',
     toolInflationDesc: 'Sức mua và mức tăng lương thực tế (ABS CPI).',
     toolAllocationDesc: 'Thuế liên bang của bạn được chi vào 14 lĩnh vực nào.',
     toolPercentileDesc: 'Mức lương của bạn xếp hạng thế nào ở Úc.',
     toolInsightsDesc: 'Ngưỡng MLS, bậc thuế tiếp theo, hạn mức Super còn lại.',
+    toolTwSalaryDesc: 'Số tiền thực lĩnh 2026–2027, Bảo hiểm lao động, Bảo hiểm y tế toàn dân (NHI), phí bổ sung 2.11%, Quỹ hưu trí lao động (0–6%) và Thuế thu nhập tổng hợp (gồm người không cư trú <183 ngày).',
+    toolTwInflationDesc: 'Quy đổi sức mua theo thời gian và kiểm tra tiền lương thực tế (CPI DGBAS).',
+    toolTwAllocationDesc: 'Phân bổ thuế thu nhập vào 9 lĩnh vực Tổng ngân sách chính quyền trung ương (2001–2027).',
+    toolTwPercentileDesc: 'Xếp hạng phân vị tổng lương năm trong nhóm người lao động tại Đài Loan (DGBAS 2025).',
+    toolTwTaxRatesDesc: 'Bậc thuế suất và khấu trừ 1990–2027, ngưỡng khấu trừ 6%/18% người không cư trú và mức trần bảo hiểm 2026–2027.',
     promptsTitle: 'Thử hỏi',
     prompt1: 'Với mức lương $120,000, số tiền thực nhận sau thuế là bao nhiêu?',
     prompt2: 'Lương tôi tăng từ $80,000 năm 2021 lên $100,000 hiện tại, có thắng lạm phát không?',
     prompt3: 'Mức lương $100,000 nằm ở phân vị thu nhập nào và tiền thuế của tôi đi về đâu?',
+    prompt4: 'Tại Đài Loan năm 2027, lương tháng NT$80,000 bảo đảm 14 tháng và tự nguyện đóng quỹ hưu trí 6% thì thực lĩnh năm và thuế thu nhập là bao nhiêu?',
+    prompt5: 'Tổng lương năm NT$1,000,000 nằm ở phân vị nào của người lao động tại Đài Loan và thuế của tôi được phân bổ ra sao trong ngân sách 2027?',
     privacyTitle: 'Quyền riêng tư & nguồn',
     privacyStateless: 'Mỗi yêu cầu được tính và trả về ngay. Không ghi lại, không lưu trữ.',
-    privacySources: 'Dữ liệu: bảng thuế ATO, ABS CPI (6401.0), ABS Employee Earnings (6337.0), Ngân sách 2026–27. Chỉ là ước tính, không phải tư vấn thuế.',
+    privacySources: 'Dữ liệu: ATO, ABS CPI (6401.0), ABS Employee Earnings (6337.0), Ngân sách Úc 2026–27; Bộ Tài chính, Cục bảo hiểm lao động (BLI), Sở Bảo hiểm Y tế (NHIA), DGBAS. Chỉ là ước tính, không phải tư vấn thuế.',
   }),
 });

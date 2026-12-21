@@ -21,7 +21,13 @@ import {
   getToolsForCountry,
   resolveCountrySwitchPath,
 } from '../lib/site-nav.js';
-import { buildWebApplicationSchema } from '../lib/seo-schema.js';
+import {
+  SITE_OG_IMAGE_URL,
+  buildBreadcrumbListSchema,
+  buildOrganizationSchema,
+  buildWebApplicationSchema,
+  buildWebSiteSchema,
+} from '../lib/seo-schema.js';
 import { SITE_URL } from '../lib/site-config.js';
 import { getGlobalHomeText } from '../lib/global-home-i18n.js';
 
@@ -162,10 +168,58 @@ const legalPages = [
   { id: 'terms', basePath: '/terms' },
 ];
 
+const OG_LOCALE_MAP: Record<string, string> = {
+  en: 'en_US',
+  'zh-TW': 'zh_TW',
+  'zh-CN': 'zh_CN',
+  ko: 'ko_KR',
+  ja: 'ja_JP',
+  es: 'es_ES',
+  vi: 'vi_VN',
+  th: 'th_TH',
+  id: 'id_ID',
+};
+const ogLocale = OG_LOCALE_MAP[activeLang] ?? 'en_US';
+const ogImageUrl = SITE_OG_IMAGE_URL;
+
 const shouldEmitWebApp = includeWebAppSchema ?? resolvedNav !== 'none';
 const extraSchemas = Array.isArray(jsonLd) ? jsonLd.filter(Boolean) : jsonLd ? [jsonLd] : [];
 const hasCustomWebApp = extraSchemas.some((s) => s && s['@type'] === 'WebApplication');
+const hasCustomBreadcrumb = extraSchemas.some((s) => s && s['@type'] === 'BreadcrumbList');
+
+let autoBreadcrumbSchema = null;
+if (!isGlobalLanding && !isInfoPage && activeCountry && !hasCustomBreadcrumb) {
+  const homeUrl = `${siteOrigin}${localizePath('/', activeLang)}`;
+  const countryUrl = `${siteOrigin}${localizePath(activeCountry.basePath, activeLang)}`;
+  const isCountryRoot = strippedPath === activeCountry.basePath;
+  const crumbItems = [
+    { name: brandName, item: homeUrl },
+    { name: localizedCountry, item: countryUrl },
+  ];
+  if (!isCountryRoot) {
+    const toolLabel =
+      strippedPath.startsWith('/salary/')
+        ? title.replace(/\s*\|\s*PayGauge\s*$/i, '').trim()
+        : dict.nav.tools?.[resolvedNav] ?? title.replace(/\s*\|\s*PayGauge\s*$/i, '').trim();
+    crumbItems.push({ name: toolLabel, item: canonicalHref });
+  }
+  autoBreadcrumbSchema = buildBreadcrumbListSchema(crumbItems);
+}
+
+const globalLandingSchemas = isGlobalLanding
+  ? [
+      buildOrganizationSchema(),
+      buildWebSiteSchema({
+        name: brandName,
+        description,
+        url: canonicalHref,
+        inLanguage: activeLangObj.htmlLang,
+      }),
+    ]
+  : [];
+
 const jsonLdSchemas = [
+  ...globalLandingSchemas,
   ...(shouldEmitWebApp && !hasCustomWebApp
     ? [
         buildWebApplicationSchema({
@@ -177,6 +231,7 @@ const jsonLdSchemas = [
         }),
       ]
     : []),
+  ...(autoBreadcrumbSchema ? [autoBreadcrumbSchema] : []),
   ...extraSchemas,
 ];
 
@@ -271,6 +326,20 @@ const headLocales = LOCALES.map((l) => ({
     {alternateLinks.map((alt) => (
       <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
     ))}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={brandName} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalHref} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={fullTitle} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
     {jsonLdSchemas.map((schema) => (
       <script type="application/ld+json" set:html={JSON.stringify(schema)} />
     ))}
