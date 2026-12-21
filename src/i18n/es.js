@@ -60,26 +60,26 @@ export const es = Object.freeze({
   }),
 
   footers: Object.freeze({
-    tax: 'Calculado con tasas oficiales ATO {fyDisplay} (incluye LITO, HECS-HELP, MLS y tope de Super). Solo referencia.',
+    tax: 'Fuente: Australian Taxation Office (ATO) tasas y umbrales publicados (FY {fyDisplay}; incl. LITO, HECS-HELP, MLS y tope de Super), solo referencia.',
     inflation:
-      'Fuente: ABS 6401.0 All Groups CPI (promedio ponderado de 8 capitales, serie A2325846C, 1948 Q3 – 2026 Q3, base Sep 2025 = 100.0). Solo referencia.',
+      'Fuente: Australian Bureau of Statistics (ABS) 6401.0 All Groups CPI (promedio ponderado de 8 capitales, 1948 Q3 – 2026 Q3, base: sep 2025 = 100.0, serie A2325846C), solo referencia.',
     taxRates:
-      'Fuente: tablas oficiales de la Australian Taxation Office (ATO) para los años fiscales 2020–21 a 2026–27 (viendo {fyDisplay}). Solo referencia.',
+      'Fuente: Australian Taxation Office (ATO) tasas y umbrales publicados (FY 2020–21 a FY 2026–27; viendo FY {fyDisplay}), solo referencia.',
     taxAllocation:
-      'Fuente: Presupuesto Federal de Australia FY 2026–27 (Budget Paper No. 1, Statement 6, Table 6.3) y tasas ATO. Asigna el impuesto sobre la renta personal (opcionalmente con 2% de Medicare Levy); excluye HECS-HELP.',
+      'Fuente: Presupuesto Federal de Australia (FY 2026–27, Budget Paper No. 1, Statement 6, Table 6.3) y Australian Taxation Office (ATO) tasas publicadas (asigna el impuesto sobre la renta personal, opcionalmente incl. 2% Medicare Levy; excluye HECS-HELP), solo referencia.',
     incomePercentile:
-      'Fuente: ABS 6337.0 Employee Earnings (agosto 2025, empleados en Australia). Interpolación lineal por tramos semanales de $100 (cola derecha Pareto), anualizada a semanal × 52 (~1% de variación frente a la mediana de la encuesta).',
-    legalPage: 'PayGauge — Calculadoras gratuitas y privadas de salario e impuestos con datos públicos oficiales.',
+      'Fuente: Australian Bureau of Statistics (ABS) 6337.0 Employee Earnings (ago 2025, empleados en Australia; interpolación lineal por tramos semanales de $100 con cola derecha Pareto, anualizada a semanal × 52; ~1% de variación frente a la mediana de la encuesta), solo referencia.',
+    legalPage: 'Calculadoras gratuitas y privadas de salario e impuestos con datos públicos oficiales.',
     twSalary:
-      'Fuente: tablas oficiales del Buró del Seguro Laboral (Ministerio de Trabajo), Administración del Seguro Nacional de Salud (Ministerio de Salud y Bienestar) y Administración Fiscal (Ministerio de Finanzas) de Taiwán (2026–2027 / ROC 115–116; incl. cuota complementaria NHI 2.11% y regla de 183 días; excluye seguro de accidentes laborales del empleador). Solo referencia.',
+      'Fuente: tablas oficiales del Buró del Seguro Laboral (BLI), Administración del Seguro Nacional de Salud (NHIA) y Administración Fiscal (MOF) de Taiwán (ROC 115–116 / 2026–2027; incl. cuota complementaria NHI 2.11% y regla de 183 días; excluye seguro de accidentes laborales; los montos reales siguen los últimos anuncios oficiales), solo referencia.',
     twTaxRates:
-      'Fuente: Administración Fiscal (Ministerio de Finanzas) de Taiwán — tramos y deducciones históricas del impuesto a la renta (1990–2027 / ROC 79–116), y tablas oficiales de BLI y NHIA (2026–2027 / ROC 115–116). Solo referencia.',
+      'Fuente: Administración Fiscal (MOF) de ROC (Taiwan) — tramos y deducciones históricas del impuesto a la renta (ROC 79–116 / 1990–2027) y Normas de Tasas de Retención para Diversos Ingresos, Ministerio de Trabajo (MOL) — ajustes históricos del salario mínimo/básico (ROC 98–116 / 2009–2027), y tablas oficiales de BLI y NHIA (ROC 115–116 / 2026–2027), solo referencia.',
     twInflation:
-      'Fuente: Dirección General de Presupuesto, Contabilidad y Estadísticas (DGBAS), Yuan Ejecutivo de Taiwán — Índice de Precios al Consumidor (IPC / CPI), ene 1981 – nov 2026 (base: 2021 / ROC 110 = 100). Solo referencia.',
+      'Fuente: Dirección General de Presupuesto, Contabilidad y Estadísticas (DGBAS), Yuan Ejecutivo de Taiwán — Índice de Precios al Consumidor (ene 1981 – nov 2026 / ROC 70–115, base: 2021 / ROC 110 = 100), solo referencia.',
     twTaxAllocation:
-      'Fuente: DGBAS, Yuan Ejecutivo de Taiwán — Presupuesto General del Gobierno Central, gastos anuales por función (2001–2027 / ROC 90–116; excluye presupuestos suplementarios, especiales y transición ROC 88 H2/89; 2027 es proyecto sujeto a aprobación legal) y fórmula MOF. Solo referencia.',
+      'Fuente: Dirección General de Presupuesto, Contabilidad y Estadísticas (DGBAS), Yuan Ejecutivo de Taiwán — Presupuesto General del Gobierno Central, gastos anuales por función (ROC 90–116 / 2001–2027; excluye presupuestos suplementarios, especiales y transición ROC 88 H2/89; 2027 es proyecto sujeto a aprobación legal) y fórmula MOF, solo referencia.',
     twIncomePercentile:
-      'Fuente: DGBAS, Yuan Ejecutivo de Taiwán — Mediana y distribución salarial anual de empleados industriales y de servicios 2025 (ROC 114). Interpolación lineal por tramos en deciles D1–D9 y cuartiles (Q1, Q3) con cola derecha Pareto. Solo referencia.',
+      'Fuente: Dirección General de Presupuesto, Contabilidad y Estadísticas (DGBAS), Yuan Ejecutivo de Taiwán — Mediana y distribución salarial anual de empleados industriales y de servicios 2025 (ROC 114; interpolación lineal por tramos en deciles D1–D9 y cuartiles Q1, Q3 con cola derecha Pareto), solo referencia.',
     legal: Object.freeze({
       about: 'Acerca de',
       privacy: 'Privacidad',

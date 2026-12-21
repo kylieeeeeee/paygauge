@@ -12,6 +12,8 @@ import {
   convertTwPayPeriodAmount,
   createPayPeriodAnchor,
 } from '../src/lib/pay-period-anchor.js';
+import { calculateAuSalary } from '../src/lib/au-tax.js';
+import { calculateTwSalary } from '../src/lib/tw/tw-tax.js';
 
 describe('Pay-period anchor: TW (annual <-> monthly)', () => {
   it('restores exact 2,770,000 (annual, 12m) after annual -> monthly -> annual with zero drift', () => {
@@ -177,5 +179,133 @@ describe('Pay-period anchor: AU (annual <-> hourly)', () => {
         convertAuPayPeriodAmount({ fromMode, toMode, amount, ...newFactors }),
     });
     assert.equal(newAnnual, Math.round(37.55 * 1.25 * 40 * 52));
+  });
+
+  it('locks AU calculation input to exact unrounded anchor $100,000 on annual -> hourly switch (zero net-pay jump)', () => {
+    const anchor = createPayPeriodAnchor();
+    const factors = { hoursPerWeek: 38, casualLoading: false, includesSuper: false };
+    const key = buildAuConversionKey(factors);
+
+    anchor.set('annual', 100000, key);
+    const baseline = calculateAuSalary({
+      financialYear: '2026-27',
+      mode: 'annual',
+      amount: 100000,
+      ...factors,
+    });
+    assert.equal(Math.round(baseline.annual.netPay), 77480);
+
+    // Switch annual -> hourly: display input rounds to $50.61
+    const hourlyDisplay = anchor.resolveSwitch({
+      fromMode: 'annual',
+      toMode: 'hourly',
+      currentAmount: 100000,
+      conversionKey: key,
+      convert: ({ fromMode, toMode, amount }) =>
+        convertAuPayPeriodAmount({ fromMode, toMode, amount, ...factors }),
+    });
+    assert.equal(hourlyDisplay, 50.61);
+
+    // Effective input sent to calculation engine stays exact annual $100,000 (not 50.61 * 1,976 = $100,005)
+    const effective = anchor.getEffectiveInput({
+      mode: 'hourly',
+      currentAmount: hourlyDisplay,
+      conversionKey: key,
+    });
+    assert.deepEqual(effective, { mode: 'annual', amount: 100000, isAnchored: true });
+
+    const switchedRes = calculateAuSalary({
+      financialYear: '2026-27',
+      mode: effective.mode,
+      amount: effective.amount,
+      ...factors,
+    });
+    assert.equal(switchedRes.annual.gross, baseline.annual.gross);
+    assert.equal(Math.round(switchedRes.annual.netPay), 77480);
+
+    // Confirm unanchored hourly $50.61 would have drifted to $77,484
+    const unanchoredRes = calculateAuSalary({
+      financialYear: '2026-27',
+      mode: 'hourly',
+      amount: hourlyDisplay,
+      ...factors,
+    });
+    assert.equal(Math.round(unanchoredRes.annual.netPay), 77484);
+
+    // Manual edit to hourly input immediately releases anchor and recalculates from new value
+    anchor.set('hourly', 52, key);
+    const edited = anchor.getEffectiveInput({
+      mode: 'hourly',
+      currentAmount: 52,
+      conversionKey: key,
+    });
+    assert.deepEqual(edited, { mode: 'hourly', amount: 52, isAnchored: false });
+  });
+});
+
+describe('Pay-period anchor: TW effective calculation locking', () => {
+  it('locks TW calculation input to exact unrounded anchor $2,770,000 on annual -> monthly switch (zero drift)', () => {
+    const anchor = createPayPeriodAnchor();
+    const key12 = buildTwConversionKey({ guaranteedMonths: 12 });
+
+    anchor.set('annual', 2770000, key12);
+    const baseline = calculateTwSalary({
+      year: '2026',
+      inputMode: 'annual',
+      annualSalary: 2770000,
+      guaranteedMonths: 12,
+    });
+
+    // Switch annual -> monthly: display input rounds to $230,833
+    const monthlyDisplay = anchor.resolveSwitch({
+      fromMode: 'annual',
+      toMode: 'monthly',
+      currentAmount: 2770000,
+      conversionKey: key12,
+      convert: ({ fromMode, toMode, amount }) =>
+        convertTwPayPeriodAmount({ fromMode, toMode, amount, guaranteedMonths: 12 }),
+    });
+    assert.equal(monthlyDisplay, 230833);
+
+    // Effective input stays exact annual $2,770,000
+    const effective = anchor.getEffectiveInput({
+      mode: 'monthly',
+      currentAmount: monthlyDisplay,
+      conversionKey: key12,
+    });
+    assert.deepEqual(effective, { mode: 'annual', amount: 2770000, isAnchored: true });
+
+    const switchedRes = calculateTwSalary({
+      year: '2026',
+      inputMode: effective.mode,
+      monthlySalary: effective.mode === 'monthly' ? effective.amount : undefined,
+      annualSalary: effective.mode === 'annual' ? effective.amount : undefined,
+      guaranteedMonths: 12,
+    });
+    assert.equal(switchedRes.annual.gross, 2770000);
+    assert.equal(switchedRes.annual.netPay, baseline.annual.netPay);
+
+    // Confirm unanchored monthly $230,833 would have drifted by -$4 gross
+    const unanchoredRes = calculateTwSalary({
+      year: '2026',
+      inputMode: 'monthly',
+      monthlySalary: monthlyDisplay,
+      guaranteedMonths: 12,
+    });
+    assert.equal(unanchoredRes.annual.gross, 2769996);
+
+    // Manual edit or changing guaranteedMonths immediately releases anchor
+    anchor.set('monthly', 235000, key12);
+    assert.deepEqual(
+      anchor.getEffectiveInput({ mode: 'monthly', currentAmount: 235000, conversionKey: key12 }),
+      { mode: 'monthly', amount: 235000, isAnchored: false }
+    );
+
+    anchor.clear();
+    const key14 = buildTwConversionKey({ guaranteedMonths: 14 });
+    assert.deepEqual(
+      anchor.getEffectiveInput({ mode: 'monthly', currentAmount: 235000, conversionKey: key14 }),
+      { mode: 'monthly', amount: 235000, isAnchored: false }
+    );
   });
 });

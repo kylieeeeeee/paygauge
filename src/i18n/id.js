@@ -60,26 +60,26 @@ export const id = Object.freeze({
   }),
 
   footers: Object.freeze({
-    tax: 'Menggunakan tarif resmi ATO {fyDisplay} (termasuk LITO, HECS-HELP, MLS & batas Super). Hanya sebagai estimasi.',
+    tax: 'Sumber: Australian Taxation Office (ATO) tarif dan ambang batas resmi (FY {fyDisplay}; termasuk LITO, HECS-HELP, MLS & batas Super), hanya untuk referensi.',
     inflation:
-      'Sumber: ABS 6401.0 All Groups CPI (rata-rata tertimbang 8 ibu kota, seri A2325846C, 1948 Q3 – 2026 Q3, basis Sep 2025 = 100.0). Hanya referensi.',
+      'Sumber: Australian Bureau of Statistics (ABS) 6401.0 All Groups CPI (rata-rata tertimbang 8 ibu kota, 1948 Q3 – 2026 Q3, basis: Sep 2025 = 100.0, seri A2325846C), hanya untuk referensi.',
     taxRates:
-      'Sumber: tabel resmi Australian Taxation Office (ATO) tahun fiskal 2020–21 hingga 2026–27 (menampilkan {fyDisplay}). Hanya referensi.',
+      'Sumber: Australian Taxation Office (ATO) tarif dan ambang batas resmi (FY 2020–21 hingga FY 2026–27; menampilkan FY {fyDisplay}), hanya untuk referensi.',
     taxAllocation:
-      'Sumber: Anggaran Federal Australia FY 2026–27 (Budget Paper No. 1, Statement 6, Table 6.3) & tarif ATO. Mengalokasikan pajak penghasilan pribadi (opsional termasuk 2% Medicare Levy); tidak termasuk HECS-HELP.',
+      'Sumber: Anggaran Federal Australia (FY 2026–27, Budget Paper No. 1, Statement 6, Table 6.3) dan Australian Taxation Office (ATO) tarif resmi (mengalokasikan pajak penghasilan pribadi, opsional termasuk 2% Medicare Levy; tidak termasuk HECS-HELP), hanya untuk referensi.',
     incomePercentile:
-      'Sumber: ABS 6337.0 Employee Earnings (Agustus 2025, pekerja di Australia). Interpolasi linear bertahap per rentang mingguan $100 (ekor kanan Pareto), disetahunkan mingguan × 52 (selisih ~1% dari median survei).',
-    legalPage: 'PayGauge — Kalkulator gaji dan pajak gratis yang mengutamakan privasi, berbasis data publik resmi.',
+      'Sumber: Australian Bureau of Statistics (ABS) 6337.0 Employee Earnings (Agustus 2025, pekerja di Australia; interpolasi linear bertahap per rentang mingguan $100 dengan ekor kanan Pareto, disetahunkan mingguan × 52; selisih ~1% dari median survei), hanya untuk referensi.',
+    legalPage: 'Kalkulator gaji dan pajak gratis yang mengutamakan privasi, berbasis data publik resmi.',
     twSalary:
-      'Sumber: tabel resmi Biro Asuransi Tenaga Kerja (Kementerian Tenaga Kerja), Badan Asuransi Kesehatan Nasional (Kementerian Kesehatan & Kesejahteraan), dan Administrasi Perpajakan (Kementerian Keuangan) Taiwan (2026–2027 / ROC 115–116; termasuk premi tambahan NHI 2,11% & aturan pajak 183 hari; tidak termasuk asuransi kecelakaan kerja). Hanya referensi.',
+      'Sumber: tabel resmi Biro Asuransi Tenaga Kerja (BLI), Badan Asuransi Kesehatan Nasional (NHIA), dan Administrasi Perpajakan (MOF) Taiwan (ROC 115–116 / 2026–2027; termasuk premi tambahan NHI 2,11% & aturan pajak 183 hari; tidak termasuk asuransi kecelakaan kerja; jumlah aktual mengikuti pengumuman resmi terbaru), hanya untuk referensi.',
     twTaxRates:
-      'Sumber: Administrasi Perpajakan (Kementerian Keuangan) Taiwan — lapisan tarif dan potongan pajak historis (1990–2027 / ROC 79–116), serta tabel resmi BLI dan NHIA (2026–2027 / ROC 115–116). Hanya referensi.',
+      'Sumber: Administrasi Perpajakan (MOF) ROC (Taiwan) — lapisan tarif dan potongan pajak historis (ROC 79–116 / 1990–2027) serta Standar Tarif Pemotongan Berbagai Penghasilan, Kementerian Tenaga Kerja (MOL) — pengumuman penyesuaian upah minimum/gaji pokok historis (ROC 98–116 / 2009–2027), dan tabel resmi BLI serta NHIA (ROC 115–116 / 2026–2027), hanya untuk referensi.',
     twInflation:
-      'Sumber: Direktorat Jenderal Anggaran, Akuntansi, dan Statistik (DGBAS), Yuan Eksekutif Taiwan — Indeks Harga Konsumen (IHK / CPI), Jan 1981 – Nov 2026 (dasar: 2021 / ROC 110 = 100). Hanya referensi.',
+      'Sumber: Direktorat Jenderal Anggaran, Akuntansi, dan Statistik (DGBAS), Yuan Eksekutif Taiwan — Indeks Harga Konsumen (Jan 1981 – Nov 2026 / ROC 70–115, basis: 2021 / ROC 110 = 100), hanya untuk referensi.',
     twTaxAllocation:
-      'Sumber: DGBAS, Yuan Eksekutif Taiwan — Anggaran Umum Pemerintah Pusat, Belanja Tahunan Berdasarkan Fungsi (2001–2027 / ROC 90–116; tidak termasuk anggaran tambahan, khusus & transisi ROC 88 H2/89; 2027 adalah rancangan anggaran) dan rumus pajak MOF. Hanya referensi.',
+      'Sumber: Direktorat Jenderal Anggaran, Akuntansi, dan Statistik (DGBAS), Yuan Eksekutif Taiwan — Anggaran Umum Pemerintah Pusat, Belanja Tahunan Berdasarkan Fungsi (ROC 90–116 / 2001–2027; tidak termasuk anggaran tambahan, khusus & transisi ROC 88 H2/89; 2027 adalah rancangan anggaran) dan rumus pajak MOF, hanya untuk referensi.',
     twIncomePercentile:
-      'Sumber: DGBAS, Yuan Eksekutif Taiwan — Statistik Median & Distribusi Gaji Tahunan Karyawan 2025 (ROC 114). Interpolasi linear bertahap pada desil D1–D9 dan kuartil (Q1, Q3) dengan ekor kanan Pareto. Hanya referensi.',
+      'Sumber: Direktorat Jenderal Anggaran, Akuntansi, dan Statistik (DGBAS), Yuan Eksekutif Taiwan — Statistik Median & Distribusi Gaji Tahunan Karyawan 2025 (ROC 114; interpolasi linear bertahap pada desil D1–D9 dan kuartil Q1, Q3 dengan ekor kanan Pareto), hanya untuk referensi.',
     legal: Object.freeze({
       about: 'Tentang',
       privacy: 'Privasi',

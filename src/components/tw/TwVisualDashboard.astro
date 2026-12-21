@@ -1,6 +1,7 @@
 ---
 import { formatTwd } from '../../lib/tw/tw-tax.js';
 import { getTwTotalPackageBreakdown } from '../../lib/tw/tw-insights.js';
+import { getTwGrossSplit } from '../../lib/calculator-ui/salary-split.js';
 
 interface Props {
   initRes: any;
@@ -9,19 +10,29 @@ interface Props {
 
 const { initRes, labels } = Astro.props;
 const pkg = getTwTotalPackageBreakdown(initRes);
+const split = getTwGrossSplit(initRes);
 const pensionFillPct = Math.min(100, Math.max(0, pkg.employerPctOfCap + pkg.voluntaryPctOfCap));
 
 // Donut geometry (r = 72 — exact match to AU VisualDashboard.astro)
+// 100% nominal gross salary denominator
 const R = 72;
 const C = 2 * Math.PI * R;
-const nonZeroCount = [pkg.netPay, pkg.totalTaxAndInsurance, pkg.totalPension].filter((v) => v > 0).length;
-const gap = nonZeroCount > 1 ? 2.5 : 0;
-const lenNet = (pkg.netPct / 100) * C;
-const lenTax = (pkg.taxPct / 100) * C;
-const lenPen = (pkg.pensionPct / 100) * C;
-const dashNet = pkg.netPay > 0 ? Math.max(1, lenNet - gap) : 0;
-const dashTax = pkg.totalTaxAndInsurance > 0 ? Math.max(1, lenTax - gap) : 0;
-const dashPen = pkg.totalPension > 0 ? Math.max(1, lenPen - gap) : 0;
+const visibleSegCount = split.segments.filter((s) => s.amount > 0).length;
+const gap = visibleSegCount > 1 ? 2.5 : 0;
+let runningOffset = 0;
+const donutMeta: Record<string, { dash: number; offset: number; amount: number; pct: number }> = {};
+for (const seg of split.segments) {
+  const len = (seg.pct / 100) * C;
+  const dash = seg.amount > 0 ? Math.max(1, len - gap) : 0;
+  donutMeta[seg.key] = { dash, offset: runningOffset, amount: seg.amount, pct: seg.pct };
+  runningOffset += len;
+}
+const labelKeyMap: Record<string, string> = {
+  net: 'barNet',
+  tax: 'barTax',
+  ins: 'barInsurance',
+  pen: 'barPension',
+};
 ---
 
 <section class="visual-dashboard" data-dashboard aria-label={labels.dashEyebrow}>
@@ -51,86 +62,53 @@ const dashPen = pkg.totalPension > 0 ? Math.max(1, lenPen - gap) : 0;
               fill="none"
               stroke-width="18"
             />
-            <circle
-              class="donut-seg seg-net"
-              data-dash="donut-net"
-              cx="92"
-              cy="92"
-              r={R}
-              fill="none"
-              stroke-width="18"
-              stroke-dasharray={`${dashNet.toFixed(2)} ${C.toFixed(2)}`}
-              stroke-dashoffset="0"
-              transform="rotate(-90 92 92)"
-            />
-            <circle
-              class="donut-seg seg-tax"
-              data-dash="donut-tax"
-              cx="92"
-              cy="92"
-              r={R}
-              fill="none"
-              stroke-width="18"
-              stroke-dasharray={`${dashTax.toFixed(2)} ${C.toFixed(2)}`}
-              stroke-dashoffset={(-lenNet).toFixed(2)}
-              transform="rotate(-90 92 92)"
-            />
-            <circle
-              class="donut-seg seg-super"
-              data-dash="donut-super"
-              cx="92"
-              cy="92"
-              r={R}
-              fill="none"
-              stroke-width="18"
-              stroke-dasharray={`${dashPen.toFixed(2)} ${C.toFixed(2)}`}
-              stroke-dashoffset={(-(lenNet + lenTax)).toFixed(2)}
-              transform="rotate(-90 92 92)"
-            />
+            {split.segments.map((seg) => {
+              const m = donutMeta[seg.key];
+              return (
+                <circle
+                  class={`donut-seg seg-${seg.key}`}
+                  data-dash={`donut-${seg.key}`}
+                  cx="92"
+                  cy="92"
+                  r={R}
+                  fill="none"
+                  stroke-width="18"
+                  stroke-dasharray={`${m.dash.toFixed(2)} ${C.toFixed(2)}`}
+                  stroke-dashoffset={(-m.offset).toFixed(2)}
+                  transform="rotate(-90 92 92)"
+                />
+              );
+            })}
           </svg>
 
           <div class="donut-center">
-            <span class="donut-center-kicker" data-tw-i18n="donutCenterLabel">
-              {labels.donutCenterLabel}
+            <span class="donut-center-kicker" data-tw-i18n="rowGross">
+              {labels.rowGross}
             </span>
             <strong class="donut-center-val" data-dash="total-package">
-              {formatTwd(pkg.totalPackage)}
+              {formatTwd(split.gross)}
             </strong>
           </div>
         </div>
 
         <div class="donut-side">
           <ul class="donut-legend">
-            <li>
-              <div class="dl-left">
-                <i class="dl-dot net"></i>
-                <span data-tw-i18n="donutNet">{labels.donutNet}</span>
-              </div>
-              <div class="dl-right">
-                <strong data-dash="val-net">{formatTwd(pkg.netPay)}</strong>
-                <span data-dash="pct-net">{pkg.netPct.toFixed(1)}%</span>
-              </div>
-            </li>
-            <li>
-              <div class="dl-left">
-                <i class="dl-dot tax"></i>
-                <span data-tw-i18n="donutTax">{labels.donutTax}</span>
-              </div>
-              <div class="dl-right">
-                <strong data-dash="val-tax">{formatTwd(pkg.totalTaxAndInsurance)}</strong>
-                <span data-dash="pct-tax">{pkg.taxPct.toFixed(1)}%</span>
-              </div>
-            </li>
-            <li>
-              <div class="dl-left">
-                <i class="dl-dot super"></i>
-                <span data-tw-i18n="donutPension">{labels.donutPension}</span>
-              </div>
-              <div class="dl-right">
-                <strong data-dash="val-super">{formatTwd(pkg.totalPension)}</strong>
-                <span data-dash="pct-super">{pkg.pensionPct.toFixed(1)}%</span>
-              </div>
-            </li>
+            {split.segments.map((seg) => {
+              const labelKey = labelKeyMap[seg.key];
+              const show = split.hasFill && seg.amount > 0;
+              return (
+                <li data-dash-legend={seg.key} style={show ? '' : 'display:none;'}>
+                  <div class="dl-left">
+                    <i class={`dl-dot ${seg.key}`}></i>
+                    <span data-tw-i18n={labelKey}>{labels[labelKey]}</span>
+                  </div>
+                  <div class="dl-right">
+                    <strong data-dash={`val-${seg.key}`}>{formatTwd(seg.amount)}</strong>
+                    <span data-dash={`pct-${seg.key}`}>{seg.pct.toFixed(1)}%</span>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </div>
@@ -283,7 +261,10 @@ const dashPen = pkg.totalPension > 0 ? Math.max(1, lenPen - gap) : 0;
   .seg-tax {
     stroke: var(--danger);
   }
-  .seg-super {
+  .seg-ins {
+    stroke: var(--warn);
+  }
+  .seg-pen {
     stroke: var(--chart-super);
   }
 
@@ -373,7 +354,10 @@ const dashPen = pkg.totalPension > 0 ? Math.max(1, lenPen - gap) : 0;
   .dl-dot.tax {
     background: var(--danger);
   }
-  .dl-dot.super {
+  .dl-dot.ins {
+    background: var(--warn);
+  }
+  .dl-dot.pen {
     background: var(--chart-super);
   }
 

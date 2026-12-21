@@ -26,6 +26,7 @@ import {
   getPageCopy,
 } from '../i18n.js';
 import { createVisualDashboardController } from './visual-dashboard.js';
+import { getAuGrossSplit } from './salary-split.js';
 import { createTaxBracketCardController } from './tax-bracket-card.js';
 import { createInflationPreviewCardController } from './inflation-preview-card.js';
 import { createTaxAllocationPreviewCardController } from './tax-allocation-preview-card.js';
@@ -368,10 +369,17 @@ function initSingleCalculator(root) {
       }
     }
 
+    const anchorFactors = getAuAnchorFactors();
+    const effectiveInput = payPeriodAnchor.getEffectiveInput({
+      mode,
+      currentAmount: parseFormattedNumber(elAmount?.value),
+      conversionKey: buildAuConversionKey(anchorFactors),
+    });
+
     const calcInput = {
       financialYear,
-      mode,
-      amount: parseFormattedNumber(elAmount?.value),
+      mode: effectiveInput.mode,
+      amount: effectiveInput.amount,
       hoursPerWeek: elHours?.value ?? 38,
       casualLoading: Boolean(elCasual?.checked),
       includesSuper: Boolean(elIncSuper?.checked),
@@ -472,41 +480,26 @@ function initSingleCalculator(root) {
     setOut('hero-wk', formatAud(res.weekly.netPay));
     setOut('eff-rate', res.effectiveTaxRate + '%');
 
-    const gross = res.annual.gross;
-    const barSegs = [
-      { key: 'net', amount: Math.max(0, res.annual.netPay || 0) },
-      { key: 'tax', amount: Math.max(0, res.annual.incomeTax || 0) },
-      {
-        key: 'med',
-        amount: Math.max(
-          0,
-          (res.annual.medicareLevy || 0) + (res.annual.medicareLevySurcharge || 0)
-        ),
-      },
-      { key: 'sac', amount: Math.max(0, res.annual.salarySacrifice || 0) },
-      { key: 'help', amount: Math.max(0, res.annual.helpRepayment || 0) },
-    ];
-    const barTotal = barSegs.reduce((sum, s) => sum + s.amount, 0);
-    const hasBarFill = gross > 0 && barTotal > 0;
+    const split = getAuGrossSplit(res);
+    const hasBarFill = split.hasFill;
     const barFillEl = root.querySelector('[data-out="bar-fill"]');
     if (barFillEl) {
       barFillEl.style.display = hasBarFill ? '' : 'none';
       barFillEl.style.width = hasBarFill ? '100%' : '0%';
     }
 
-    for (const seg of barSegs) {
+    for (const seg of split.segments) {
       const barEl = root.querySelector(`[data-out="bar-${seg.key}"]`);
       const legEl = root.querySelector(`[data-legend="${seg.key}"]`);
       const show = hasBarFill && seg.amount > 0;
-      const pct = barTotal > 0 ? (seg.amount / barTotal) * 100 : 0;
       if (barEl) {
         barEl.style.display = show ? '' : 'none';
-        barEl.style.flexGrow = show ? pct.toFixed(4) : '0';
+        barEl.style.flexGrow = show ? seg.pct.toFixed(4) : '0';
       }
       if (legEl) {
         legEl.style.display = show ? '' : 'none';
       }
-      setOut(`pct-${seg.key}`, show ? pct.toFixed(1) + '%' : '0.0%');
+      setOut(`pct-${seg.key}`, show ? seg.pct.toFixed(1) + '%' : '0.0%');
     }
 
     // Dynamic breakdown rows: only show when annual amount > 0

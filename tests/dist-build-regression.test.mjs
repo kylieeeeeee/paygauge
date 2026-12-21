@@ -165,6 +165,17 @@ describe('Build output static HTML regression checks (dist/)', () => {
         assert.ok(html.includes('dgbas.gov.tw'), `${rel} missing dgbas.gov.tw footer link`);
         assert.ok(html.includes('mof.gov.tw'), `${rel} missing mof.gov.tw footer link`);
       }
+
+      if (rel.endsWith('/tw/index.html') || rel === 'tw/index.html') {
+        assert.ok(!html.includes('data-tw-out="emp-ins-y"'), `${rel} must not render employer insurance row`);
+        assert.ok(!html.includes('data-tw-out="emp-ins-m"'), `${rel} must not render employer insurance row`);
+        assert.ok(!html.includes('data-tw-out="emp-tot-y"'), `${rel} must not render employer total cost row`);
+        assert.ok(!html.includes('data-tw-out="emp-tot-m"'), `${rel} must not render employer total cost row`);
+        assert.ok(!html.includes('data-tw-i18n="rowEmployerIns"'), `${rel} must not render rowEmployerIns`);
+        assert.ok(!html.includes('data-tw-i18n="rowEmployerTotal"'), `${rel} must not render rowEmployerTotal`);
+        assert.ok(html.includes('data-tw-out="emp-lp-y"'), `${rel} must keep employer labor pension 6% row`);
+        assert.ok(html.includes('data-dash="donut-ins"'), `${rel} donut must include separate ins segment`);
+      }
     }
   });
 
@@ -281,5 +292,80 @@ describe('Build output static HTML regression checks (dist/)', () => {
     }
 
     assert.equal(checked, 36, `Expected to verify 36 info pages, verified ${checked}`);
+  });
+
+  it('verifies PWA manifest, solid PNG icons with exact dimensions, and shared <head> tags across key routes', () => {
+    const manifestPath = path.join(DIST_DIR, 'manifest.webmanifest');
+    assert.ok(fs.existsSync(manifestPath), 'Missing dist/manifest.webmanifest');
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+
+    assert.equal(manifest.id, '/');
+    assert.equal(manifest.name, 'PayGauge');
+    assert.equal(manifest.short_name, 'PayGauge');
+    assert.equal(manifest.start_url, '/');
+    assert.equal(manifest.scope, '/');
+    assert.equal(manifest.display, 'standalone');
+    assert.ok(manifest.background_color, 'manifest missing background_color');
+    assert.ok(manifest.theme_color, 'manifest missing theme_color');
+    assert.deepEqual(
+      manifest.icons.map((i) => [i.src, i.sizes, i.type, i.purpose]),
+      [
+        ['/icon-192.png', '192x192', 'image/png', 'any'],
+        ['/icon-512.png', '512x512', 'image/png', 'any'],
+        ['/icon-maskable-512.png', '512x512', 'image/png', 'maskable'],
+      ]
+    );
+
+    const pngChecks = [
+      ['apple-touch-icon.png', 180, 180],
+      ['icon-192.png', 192, 192],
+      ['icon-512.png', 512, 512],
+      ['icon-maskable-512.png', 512, 512],
+    ];
+    for (const [name, expW, expH] of pngChecks) {
+      const full = path.join(DIST_DIR, name);
+      assert.ok(fs.existsSync(full), `Missing dist/${name}`);
+      const buf = fs.readFileSync(full);
+      assert.deepEqual(
+        [...buf.subarray(0, 8)],
+        [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+        `${name} is not a valid PNG`
+      );
+      const width = buf.readUInt32BE(16);
+      const height = buf.readUInt32BE(20);
+      assert.equal(width, expW, `${name} width mismatch`);
+      assert.equal(height, expH, `${name} height mismatch`);
+      // Color type byte 25: 2 = RGB (no alpha channel / solid background)
+      assert.equal(buf[25], 2, `${name} must be solid RGB PNG without transparency`);
+    }
+
+    // Verify existing favicon preserved
+    assert.ok(fs.existsSync(path.join(DIST_DIR, 'favicon.svg')), 'favicon.svg must remain');
+    assert.ok(fs.existsSync(path.join(DIST_DIR, 'favicon.ico')), 'favicon.ico must remain');
+
+    const headRoutes = [
+      'index.html',
+      'zh-tw/index.html',
+      'au/index.html',
+      'tw/index.html',
+      'about/index.html',
+      'privacy/index.html',
+      'terms/index.html',
+      'mcp/index.html',
+    ];
+    for (const rel of headRoutes) {
+      const html = fs.readFileSync(path.join(DIST_DIR, rel), 'utf8');
+      assert.ok(html.includes('<link rel="manifest" href="/manifest.webmanifest">') || html.includes('<link rel="manifest" href="/manifest.webmanifest" />'), `${rel} missing manifest link`);
+      assert.ok(html.includes('<link rel="apple-touch-icon" href="/apple-touch-icon.png">') || html.includes('<link rel="apple-touch-icon" href="/apple-touch-icon.png" />'), `${rel} missing apple-touch-icon link`);
+      assert.ok(html.includes('name="theme-color" content="#fbfbfd" media="(prefers-color-scheme: light)"'), `${rel} missing light theme-color`);
+      assert.ok(html.includes('name="theme-color" content="#000000" media="(prefers-color-scheme: dark)"'), `${rel} missing dark theme-color`);
+      assert.ok(html.includes('name="mobile-web-app-capable" content="yes"'), `${rel} missing mobile-web-app-capable`);
+      assert.ok(html.includes('name="apple-mobile-web-app-capable" content="yes"'), `${rel} missing apple-mobile-web-app-capable`);
+      assert.ok(html.includes('name="apple-mobile-web-app-title" content="PayGauge"'), `${rel} missing apple-mobile-web-app-title`);
+      assert.ok(html.includes('name="apple-mobile-web-app-status-bar-style" content="default"'), `${rel} missing apple-mobile-web-app-status-bar-style`);
+      assert.ok(!html.includes('msapplication-'), `${rel} must not contain msapplication-* tags`);
+      assert.ok(!html.includes('apple-touch-icon-precomposed'), `${rel} must not contain apple-touch-icon-precomposed`);
+      assert.ok(!html.includes('serviceWorker.register'), `${rel} must not register a service worker`);
+    }
   });
 });

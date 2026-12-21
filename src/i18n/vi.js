@@ -60,26 +60,26 @@ export const vi = Object.freeze({
   }),
 
   footers: Object.freeze({
-    tax: 'Áp dụng biểu thuế công khai ATO {fyDisplay} (gồm LITO, HECS-HELP, MLS & trần Super). Chỉ mang tính tham khảo.',
+    tax: 'Nguồn: Sở Thuế Úc (ATO) biểu thuế và ngưỡng công khai (FY {fyDisplay}; gồm LITO, HECS-HELP, MLS & trần Super), chỉ mang tính tham khảo.',
     inflation:
-      'Nguồn: ABS 6401.0 All Groups CPI (trung bình gia quyền 8 thủ phủ, chuỗi A2325846C, 1948 Q3 – 2026 Q3, gốc Sep 2025 = 100.0). Chỉ mang tính tham khảo.',
+      'Nguồn: Cục Thống kê Úc (ABS) 6401.0 All Groups CPI (trung bình gia quyền 8 thủ phủ, 1948 Q3 – 2026 Q3, gốc: Sep 2025 = 100.0, chuỗi A2325846C), chỉ mang tính tham khảo.',
     taxRates:
-      'Nguồn: biểu thuế công khai của Sở Thuế Úc (ATO) từ năm tài chính 2020–21 đến 2026–27 (đang xem {fyDisplay}). Chỉ mang tính tham khảo.',
+      'Nguồn: Sở Thuế Úc (ATO) biểu thuế và ngưỡng công khai (FY 2020–21 đến FY 2026–27; đang xem FY {fyDisplay}), chỉ mang tính tham khảo.',
     taxAllocation:
-      'Nguồn: Ngân sách Liên bang Úc FY 2026–27 (Budget Paper No. 1, Statement 6, Table 6.3) & biểu thuế ATO. Phân bổ thuế thu nhập cá nhân (tùy chọn gồm 2% Medicare Levy); không gồm HECS-HELP.',
+      'Nguồn: Ngân sách Liên bang Úc (FY 2026–27, Budget Paper No. 1, Statement 6, Table 6.3) và Sở Thuế Úc (ATO) biểu thuế công khai (phân bổ thuế thu nhập cá nhân, tùy chọn gồm 2% Medicare Levy; không gồm HECS-HELP), chỉ mang tính tham khảo.',
     incomePercentile:
-      'Nguồn: ABS 6337.0 Employee Earnings (tháng 8/2025, người lao động Úc). Nội suy tuyến tính từng đoạn theo khung lương tuần $100 (đuôi phải Pareto), quy đổi năm = tuần × 52 (chênh lệch ~1% so với trung vị gốc).',
-    legalPage: 'PayGauge — Công cụ tính lương và thuế miễn phí, ưu tiên quyền riêng tư, dựa trên dữ liệu công khai chính thức.',
+      'Nguồn: Cục Thống kê Úc (ABS) 6337.0 Employee Earnings (tháng 8/2025, người lao động Úc; nội suy tuyến tính từng đoạn theo khung lương tuần $100 với đuôi phải Pareto, quy đổi năm = tuần × 52; chênh lệch ~1% so với trung vị gốc), chỉ mang tính tham khảo.',
+    legalPage: 'Công cụ tính lương và thuế miễn phí, ưu tiên quyền riêng tư, dựa trên dữ liệu công khai chính thức.',
     twSalary:
-      'Nguồn: bảng công khai chính thức của Cục bảo hiểm lao động (Bộ Lao Động), Sở Bảo hiểm Y tế (Bộ Y tế & Phúc lợi) và Tổng cục Thuế (Bộ Tài chính) Đài Loan (2026–2027 / ROC 115–116; gồm phụ phí BHYT 2,11% và quy tắc khấu trừ 183 ngày; không gồm bảo hiểm tai nạn nghề nghiệp). Chỉ mang tính tham khảo.',
+      'Nguồn: bảng công khai chính thức của Cục bảo hiểm lao động (BLI), Sở Bảo hiểm Y tế (NHIA) và Tổng cục Thuế (MOF) Đài Loan (ROC 115–116 / 2026–2027; gồm phụ phí BHYT 2,11% và quy tắc khấu trừ 183 ngày; không gồm bảo hiểm tai nạn nghề nghiệp; số tiền thực tế theo thông báo chính thức mới nhất), chỉ mang tính tham khảo.',
     twTaxRates:
-      'Nguồn: Tổng cục Thuế (Bộ Tài chính) Đài Loan — bậc thuế và khấu trừ lịch sử (1990–2027 / ROC 79–116), cùng biểu mức đóng của BLI và NHIA (2026–2027 / ROC 115–116). Chỉ mang tính tham khảo.',
+      'Nguồn: Tổng cục Thuế (MOF) ROC (Taiwan) — bậc thuế và khấu trừ lịch sử (ROC 79–116 / 1990–2027) và Quy chuẩn thuế suất khấu trừ các loại thu nhập, Bộ Lao Động (MOL) — thông báo điều chỉnh lương tối thiểu/cơ bản lịch sử (ROC 98–116 / 2009–2027), cùng biểu mức đóng của BLI và NHIA (ROC 115–116 / 2026–2027), chỉ mang tính tham khảo.',
     twInflation:
-      'Nguồn: Tổng cục Thống kê Đài Loan (DGBAS), Hành chính viện — Chỉ số giá tiêu dùng (CPI), tháng 1/1981 – tháng 11/2026 (gốc: 2021 / ROC 110 = 100). Chỉ mang tính tham khảo.',
+      'Nguồn: Tổng cục Thống kê Đài Loan (DGBAS), Hành chính viện — Chỉ số giá tiêu dùng (tháng 1/1981 – tháng 11/2026 / ROC 70–115, gốc: 2021 / ROC 110 = 100), chỉ mang tính tham khảo.',
     twTaxAllocation:
-      'Nguồn: DGBAS, Hành chính viện Đài Loan — Bảng so sánh chi ngân sách theo chức năng (2001–2027 / ROC 90–116; không gồm ngân sách bổ sung, đặc biệt và giai đoạn chuyển tiếp ROC 88 H2/89; năm 2027 là dự toán) và công thức thuế Bộ Tài chính. Chỉ mang tính tham khảo.',
+      'Nguồn: Tổng cục Thống kê Đài Loan (DGBAS), Hành chính viện — Bảng so sánh chi ngân sách theo chức năng (ROC 90–116 / 2001–2027; không gồm ngân sách bổ sung, đặc biệt và giai đoạn chuyển tiếp ROC 88 H2/89; năm 2027 là dự toán) và công thức thuế Tổng cục Thuế (MOF), chỉ mang tính tham khảo.',
     twIncomePercentile:
-      'Nguồn: DGBAS, Hành chính viện Đài Loan — Thống kê trung vị và phân bố tổng lương năm của người lao động năm 2025 (ROC 114). Nội suy tuyến tính từng đoạn theo thập phân vị D1–D9 & tứ phân vị (Q1, Q3) kết hợp đuôi Pareto. Chỉ mang tính tham khảo.',
+      'Nguồn: Tổng cục Thống kê Đài Loan (DGBAS), Hành chính viện — Thống kê trung vị và phân bố tổng lương năm của người lao động năm 2025 (ROC 114; nội suy tuyến tính từng đoạn theo thập phân vị D1–D9 & tứ phân vị Q1, Q3 kết hợp đuôi Pareto), chỉ mang tính tham khảo.',
     legal: Object.freeze({
       about: 'Giới thiệu',
       privacy: 'Quyền riêng tư',

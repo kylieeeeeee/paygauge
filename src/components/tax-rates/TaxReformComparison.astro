@@ -163,9 +163,10 @@ function deltaClass(val: number) {
 
   .tr-reform-table :global(.regime-pill) {
     display: inline-block;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--text-2);
+    white-space: nowrap;
   }
 
   .tr-reform-table :global(.regime-pill.is-fy2627Cut) {
@@ -215,6 +216,14 @@ function deltaClass(val: number) {
       padding: 0 4px;
     }
     .tr-reform-table {
+      font-size: 12.5px;
+    }
+    .tr-reform-table :global(th) {
+      font-size: 11.5px;
+    }
+    .tr-reform-table :global(td),
+    .tr-reform-table :global(.fy-label),
+    .tr-reform-table :global(.regime-pill) {
       font-size: 12.5px;
     }
     .tr-reform-table :global(th),

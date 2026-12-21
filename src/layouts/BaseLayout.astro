@@ -257,6 +257,14 @@ const headLocales = LOCALES.map((l) => ({
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#fbfbfd" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="PayGauge" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalHref} />
@@ -1475,8 +1483,8 @@ const headLocales = LOCALES.map((l) => ({
           padding: 12px 16px 22px;
         }
         html[data-global-landing="true"] footer [data-static-footer] {
-          text-wrap: balance;
-          text-align: center;
+          text-align: left;
+          text-wrap: pretty;
           width: 100%;
         }
       }
@@ -1790,6 +1798,11 @@ const headLocales = LOCALES.map((l) => ({
                 <a href="https://www.mof.gov.tw/" target="_blank" rel="noopener">
                   mof.gov.tw ↗
                 </a>
+                {resolvedFooterMode === 'tw-tax-rates' && (
+                  <a href="https://www.mol.gov.tw/" target="_blank" rel="noopener">
+                    mol.gov.tw ↗
+                  </a>
+                )}
                 <a href="https://www.bli.gov.tw/" target="_blank" rel="noopener">
                   bli.gov.tw ↗
                 </a>

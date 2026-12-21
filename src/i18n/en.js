@@ -58,26 +58,26 @@ export const en = Object.freeze({
   }),
 
   footers: Object.freeze({
-    tax: 'FY {fyDisplay} ATO rates, including LITO, HECS-HELP, MLS & Super caps. Estimate only.',
+    tax: 'Source: Australian Taxation Office (ATO) published rates and thresholds (FY {fyDisplay}; incl. LITO, HECS-HELP, MLS & Super caps), for reference only.',
     inflation:
-      'Source: ABS 6401.0 All Groups CPI (Weighted avg. of 8 capital cities, Series A2325846C, 1948 Q3 – 2026 Q3, base Sep 2025 = 100.0). Reference only.',
+      'Source: Australian Bureau of Statistics (ABS) 6401.0 All Groups CPI (weighted average of 8 capital cities, 1948 Q3 – 2026 Q3, base: Sep 2025 = 100.0, series A2325846C), for reference only.',
     taxRates:
-      'Source: Australian Taxation Office (ATO) published schedules (FY 2020–21 to FY 2026–27, viewing FY {fyDisplay}). Reference only.',
+      'Source: Australian Taxation Office (ATO) published rates and thresholds (FY 2020–21 to FY 2026–27; viewing FY {fyDisplay}), for reference only.',
     taxAllocation:
-      'Source: Australian Federal Budget FY 2026–27 (Budget Paper No. 1, Statement 6, Table 6.3) & ATO statutory tax rates. Allocates personal income tax (optionally incl. 2% Medicare Levy); excludes HECS-HELP.',
+      'Source: Australian Federal Budget (FY 2026–27, Budget Paper No. 1, Statement 6, Table 6.3) and Australian Taxation Office (ATO) published rates (allocates personal income tax, optionally incl. 2% Medicare Levy; excludes HECS-HELP), for reference only.',
     incomePercentile:
-      'Source: ABS 6337.0 Employee Earnings (Aug 2025, Australian employees). Piecewise-linear interpolation across $100 weekly brackets (Pareto right tail), annualised at weekly × 52 (~1% variance vs survey median).',
-    legalPage: 'PayGauge — Free, privacy-first pay & tax calculators built on official public data.',
+      'Source: Australian Bureau of Statistics (ABS) 6337.0 Employee Earnings (Aug 2025, Australian employees; piecewise-linear interpolation across $100 weekly brackets with Pareto right tail, annualised at weekly × 52; ~1% variance vs survey median), for reference only.',
+    legalPage: 'Free, privacy-first pay & tax calculators built on official public data.',
     twSalary:
-      'Source: Official schedules from the Bureau of Labor Insurance (Ministry of Labor), National Health Insurance Administration (Ministry of Health and Welfare), and Taxation Administration (Ministry of Finance) of the ROC (Taiwan) (2026–2027; incl. 2.11% 2nd-gen NHI supplementary premium & 183-day withholding rules; excludes employer occupational accident insurance). Actual amounts follow latest official announcements. Reference only.',
+      'Source: ROC (Taiwan) Bureau of Labor Insurance (BLI), National Health Insurance Administration (NHIA), and Taxation Administration (MOF) official schedules and withholding standards (ROC 115–116 / 2026–2027; incl. 2.11% 2nd-gen NHI supplementary premium & 183-day withholding rules; excludes occupational accident insurance; actual amounts follow latest official announcements), for reference only.',
     twTaxRates:
-      'Source: ROC (Taiwan) Taxation Administration (Ministry of Finance) historical Individual Income Tax brackets and deductions (1990–2027 / ROC 79–116), plus BLI and NHIA official schedules and rates (2026–2027 / ROC 115–116). Reference only.',
+      'Source: ROC (Taiwan) Taxation Administration (MOF) historical Individual Income Tax brackets and deductions (ROC 79–116 / 1990–2027) and Standards of Withholding Rates for Various Incomes, Ministry of Labor (MOL) historical Minimum/Basic Wage adjustment announcements (ROC 98–116 / 2009–2027), plus BLI and NHIA official schedules and rates (ROC 115–116 / 2026–2027), for reference only.',
     twInflation:
-      'Source: Directorate-General of Budget, Accounting and Statistics (DGBAS), Executive Yuan, ROC (Taiwan) — Consumer Price Index (Jan 1981 – Nov 2026 / ROC 70–115, base: 2021 / ROC 110 = 100). Reference only.',
+      'Source: Directorate-General of Budget, Accounting and Statistics (DGBAS), Executive Yuan, ROC (Taiwan) Consumer Price Index (Jan 1981 – Nov 2026 / ROC 70–115, base: 2021 / ROC 110 = 100), for reference only.',
     twTaxAllocation:
-      'Source: DGBAS, Executive Yuan, ROC (Taiwan) — Central Government General Budget Annual Expenditures by Function (2001–2027 / ROC 90–116 calendar-year series; excludes Supplementary & Special Budgets and ROC 88 H2 / 89 transition; 2027 is Budget Bill subject to statutory approval) and MOF Individual Income Tax formula. Reference only.',
+      'Source: Directorate-General of Budget, Accounting and Statistics (DGBAS), Executive Yuan, ROC (Taiwan) Central Government General Budget Annual Expenditures by Function (ROC 90–116 / 2001–2027 calendar-year series; excludes Supplementary & Special Budgets and ROC 88 H2 / 89 transition; 2027 is Budget Bill subject to statutory approval) and Taxation Administration (MOF) Individual Income Tax formula, for reference only.',
     twIncomePercentile:
-      'Source: DGBAS, Executive Yuan, ROC (Taiwan) — 2025 (ROC 114) Median and Distribution of Annual Total Earnings of Industrial and Services Employees. Piecewise-linear interpolation across official D1–D9 deciles and quartiles (Q1, Q3) with Pareto right tail. Reference only.',
+      'Source: Directorate-General of Budget, Accounting and Statistics (DGBAS), Executive Yuan, ROC (Taiwan) 2025 (ROC 114) Median and Distribution of Annual Total Earnings of Industrial and Services Employees (piecewise-linear interpolation across official D1–D9 deciles and quartiles Q1, Q3 with Pareto right tail), for reference only.',
     legal: Object.freeze({
       about: 'About',
       mcp: 'MCP Server',

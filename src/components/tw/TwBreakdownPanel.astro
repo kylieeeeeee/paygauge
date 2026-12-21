@@ -1,5 +1,6 @@
 ---
 import { formatTwd } from '../../lib/tw/tw-tax.js';
+import { getTwGrossSplit } from '../../lib/calculator-ui/salary-split.js';
 
 interface Props {
   initRes: any;
@@ -7,19 +8,9 @@ interface Props {
 }
 
 const { initRes, labels } = Astro.props;
-const gross = initRes.annual.gross;
-const amtNet = Math.max(0, initRes.annual.netPay || 0);
-const amtTax = Math.max(0, initRes.annual.incomeTax || 0);
-const amtIns = Math.max(
-  0,
-  (initRes.annual.laborInsurance || 0) + (initRes.annual.totalNhi || 0)
-);
-const amtPen = Math.max(0, initRes.annual.voluntaryPension || 0);
-const pNet = gross > 0 ? (amtNet / gross) * 100 : 0;
-const pTax = gross > 0 ? (amtTax / gross) * 100 : 0;
-const pIns = gross > 0 ? (amtIns / gross) * 100 : 0;
-const pPen = gross > 0 ? (amtPen / gross) * 100 : 0;
-const hasBarFill = gross > 0 && amtNet + amtTax + amtIns + amtPen > 0;
+const split = getTwGrossSplit(initRes);
+const segByKey = Object.fromEntries(split.segments.map((s) => [s.key, s]));
+const hasBarFill = split.hasFill;
 const marginalPct = `${Number((initRes.marginalTaxRate * 100).toFixed(2))}%`;
 ---
 
@@ -37,46 +28,46 @@ const marginalPct = `${Number((initRes.marginalTaxRate * 100).toFixed(2))}%`;
         <div
           class="bar-net"
           data-tw-out="bar-net"
-          style={`flex-grow:${amtNet > 0 ? pNet.toFixed(4) : '0'};${amtNet > 0 ? '' : 'display:none;'}`}
+          style={`flex-grow:${segByKey.net.amount > 0 ? segByKey.net.pct.toFixed(4) : '0'};${segByKey.net.amount > 0 ? '' : 'display:none;'}`}
         ></div>
         <div
           class="bar-tax"
           data-tw-out="bar-tax"
-          style={`flex-grow:${amtTax > 0 ? pTax.toFixed(4) : '0'};${amtTax > 0 ? '' : 'display:none;'}`}
+          style={`flex-grow:${segByKey.tax.amount > 0 ? segByKey.tax.pct.toFixed(4) : '0'};${segByKey.tax.amount > 0 ? '' : 'display:none;'}`}
         ></div>
         <div
           class="bar-med"
           data-tw-out="bar-ins"
-          style={`flex-grow:${amtIns > 0 ? pIns.toFixed(4) : '0'};${amtIns > 0 ? '' : 'display:none;'}`}
+          style={`flex-grow:${segByKey.ins.amount > 0 ? segByKey.ins.pct.toFixed(4) : '0'};${segByKey.ins.amount > 0 ? '' : 'display:none;'}`}
         ></div>
         <div
           class="bar-super"
           data-tw-out="bar-pen"
-          style={`flex-grow:${amtPen > 0 ? pPen.toFixed(4) : '0'};${amtPen > 0 ? '' : 'display:none;'}`}
+          style={`flex-grow:${segByKey.pen.amount > 0 ? segByKey.pen.pct.toFixed(4) : '0'};${segByKey.pen.amount > 0 ? '' : 'display:none;'}`}
         ></div>
       </div>
     </div>
 
     <div class="bar-legend">
-      <span>
+      <span data-tw-legend="net" style={segByKey.net.amount > 0 ? '' : 'display:none;'}>
         <i class="dot net"></i>
         <span data-tw-i18n="barNet">{labels.barNet}</span>
-        <b data-tw-out="pct-net">{pNet.toFixed(1)}%</b>
+        <b data-tw-out="pct-net">{segByKey.net.pct.toFixed(1)}%</b>
       </span>
-      <span>
+      <span data-tw-legend="tax" style={segByKey.tax.amount > 0 ? '' : 'display:none;'}>
         <i class="dot tax"></i>
         <span data-tw-i18n="barTax">{labels.barTax}</span>
-        <b data-tw-out="pct-tax">{pTax.toFixed(1)}%</b>
+        <b data-tw-out="pct-tax">{segByKey.tax.pct.toFixed(1)}%</b>
       </span>
-      <span>
+      <span data-tw-legend="ins" style={segByKey.ins.amount > 0 ? '' : 'display:none;'}>
         <i class="dot med"></i>
         <span data-tw-i18n="barInsurance">{labels.barInsurance}</span>
-        <b data-tw-out="pct-ins">{pIns.toFixed(1)}%</b>
+        <b data-tw-out="pct-ins">{segByKey.ins.pct.toFixed(1)}%</b>
       </span>
-      <span data-tw-legend="pen" style={pPen > 0 ? '' : 'display:none;'}>
+      <span data-tw-legend="pen" style={segByKey.pen.amount > 0 ? '' : 'display:none;'}>
         <i class="dot super"></i>
         <span data-tw-i18n="barPension">{labels.barPension}</span>
-        <b data-tw-out="pct-pen">{pPen.toFixed(1)}%</b>
+        <b data-tw-out="pct-pen">{segByKey.pen.pct.toFixed(1)}%</b>
       </span>
     </div>
 
@@ -154,20 +145,6 @@ const marginalPct = `${Number((initRes.marginalTaxRate * 100).toFixed(2))}%`;
             <td data-tw-i18n="rowEmployerPension">{labels.rowEmployerPension}</td>
             <td data-tw-out="emp-lp-y">{formatTwd(initRes.annual.employerPension)}</td>
             <td data-tw-out="emp-lp-m">{formatTwd(initRes.monthly.employerPension)}</td>
-          </tr>
-          <tr class="t-super">
-            <td data-tw-i18n="rowEmployerIns">{labels.rowEmployerIns}</td>
-            <td data-tw-out="emp-ins-y">
-              {formatTwd(initRes.annual.employerLaborInsurance + initRes.annual.employerNhi)}
-            </td>
-            <td data-tw-out="emp-ins-m">
-              {formatTwd(initRes.monthly.employerLaborInsurance + initRes.monthly.employerNhi)}
-            </td>
-          </tr>
-          <tr class="t-super">
-            <td data-tw-i18n="rowEmployerTotal">{labels.rowEmployerTotal}</td>
-            <td data-tw-out="emp-tot-y">{formatTwd(initRes.annual.employerTotalCost)}</td>
-            <td data-tw-out="emp-tot-m">{formatTwd(initRes.monthly.employerTotalCost)}</td>
           </tr>
         </tbody>
       </table>

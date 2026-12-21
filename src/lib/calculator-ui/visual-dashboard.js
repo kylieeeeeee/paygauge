@@ -8,6 +8,7 @@ import {
   getMarginalBracketInfo,
   getTotalPackageBreakdown,
 } from '../au-insights.js';
+import { getAuGrossSplit } from './salary-split.js';
 import { formatSuperBandCopy, formatTaxBandCopy } from '../i18n.js';
 import { useTranslations } from '../../i18n/index.js';
 import { updateDonutCenterScale } from './donut-scale.js';
@@ -23,16 +24,7 @@ export function createVisualDashboardController(root) {
 
   const q = (key) => section.querySelector(`[data-dash="${key}"]`);
 
-  const elDonutNet = q('donut-net');
-  const elDonutTax = q('donut-tax');
-  const elDonutSuper = q('donut-super');
   const elTotalPackage = q('total-package');
-  const elValNet = q('val-net');
-  const elPctNet = q('pct-net');
-  const elValTax = q('val-tax');
-  const elPctTax = q('pct-tax');
-  const elValSuper = q('val-super');
-  const elPctSuper = q('pct-super');
 
   const elTaxSegments = q('tax-band-segments');
   const elTaxRange = q('tax-band-range');
@@ -65,43 +57,39 @@ export function createVisualDashboardController(root) {
       residency
     );
 
-    // 1. Sync Donut Chart
-    const nonZeroCount = [pkg.netPay, pkg.totalTax, pkg.totalSuper].filter((v) => v > 0).length;
-    const gap = nonZeroCount > 1 ? 2.5 : 0;
-    const lenNet = (pkg.netPct / 100) * DONUT_C;
-    const lenTax = (pkg.taxPct / 100) * DONUT_C;
-    const lenSuper = (pkg.superPct / 100) * DONUT_C;
+    // 1. Sync Donut Chart (100% nominal gross salary, synced with top split bar)
+    const split = getAuGrossSplit(res);
+    const visibleCount = split.segments.filter((s) => s.amount > 0).length;
+    const gap = visibleCount > 1 ? 2.5 : 0;
+    let runningOffset = 0;
 
-    const dashNet = pkg.netPay > 0 ? Math.max(1, lenNet - gap) : 0;
-    const dashTax = pkg.totalTax > 0 ? Math.max(1, lenTax - gap) : 0;
-    const dashSuper = pkg.totalSuper > 0 ? Math.max(1, lenSuper - gap) : 0;
+    for (const seg of split.segments) {
+      const len = (seg.pct / 100) * DONUT_C;
+      const dash = seg.amount > 0 ? Math.max(1, len - gap) : 0;
+      const show = split.hasFill && seg.amount > 0;
 
-    if (elDonutNet) {
-      elDonutNet.setAttribute('stroke-dasharray', `${dashNet.toFixed(2)} ${DONUT_C.toFixed(2)}`);
-      elDonutNet.setAttribute('stroke-dashoffset', '0');
-    }
-    if (elDonutTax) {
-      elDonutTax.setAttribute('stroke-dasharray', `${dashTax.toFixed(2)} ${DONUT_C.toFixed(2)}`);
-      elDonutTax.setAttribute('stroke-dashoffset', (-lenNet).toFixed(2));
-    }
-    if (elDonutSuper) {
-      elDonutSuper.setAttribute(
-        'stroke-dasharray',
-        `${dashSuper.toFixed(2)} ${DONUT_C.toFixed(2)}`
-      );
-      elDonutSuper.setAttribute('stroke-dashoffset', (-(lenNet + lenTax)).toFixed(2));
+      const elSeg = q(`donut-${seg.key}`);
+      if (elSeg) {
+        elSeg.setAttribute('stroke-dasharray', `${dash.toFixed(2)} ${DONUT_C.toFixed(2)}`);
+        elSeg.setAttribute('stroke-dashoffset', (-runningOffset).toFixed(2));
+      }
+
+      const elLeg = section.querySelector(`[data-dash-legend="${seg.key}"]`);
+      if (elLeg) elLeg.style.display = show ? '' : 'none';
+
+      const elVal = q(`val-${seg.key}`);
+      if (elVal) elVal.textContent = formatAud(seg.amount);
+
+      const elPct = q(`pct-${seg.key}`);
+      if (elPct) elPct.textContent = `${show ? seg.pct.toFixed(1) : '0.0'}%`;
+
+      runningOffset += len;
     }
 
     if (elTotalPackage) {
-      elTotalPackage.textContent = formatAud(pkg.totalPackage);
+      elTotalPackage.textContent = formatAud(split.gross);
       updateDonutCenterScale(elTotalPackage);
     }
-    if (elValNet) elValNet.textContent = formatAud(pkg.netPay);
-    if (elPctNet) elPctNet.textContent = `${pkg.netPct.toFixed(1)}%`;
-    if (elValTax) elValTax.textContent = formatAud(pkg.totalTax);
-    if (elPctTax) elPctTax.textContent = `${pkg.taxPct.toFixed(1)}%`;
-    if (elValSuper) elValSuper.textContent = formatAud(pkg.totalSuper);
-    if (elPctSuper) elPctSuper.textContent = `${pkg.superPct.toFixed(1)}%`;
 
     // 3. Sync Tax Band
     const taxCopy = formatTaxBandCopy(lang, bracketInfo);

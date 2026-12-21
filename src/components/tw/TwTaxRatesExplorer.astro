@@ -11,6 +11,11 @@ import {
   getTwTaxReformTimelineComparison,
 } from '../../lib/tw/tw-historical-tax-data.js';
 import {
+  formatTwNonResHistoryYear,
+  formatTwThresholdTwd,
+  getTwNonResWithholdingHistoryRows,
+} from '../../lib/tw/tw-nonres-withholding-history.js';
+import {
   buildTwTaxRatesStepChartGeometry,
   normalizeTwTaxRatesYear,
 } from '../../lib/tw/tw-insights.js';
@@ -80,6 +85,20 @@ const initTimeline = getTwTaxReformTimelineComparison({
   annualSalary: initialSalary,
   selectedYear: activeYear,
 });
+const initNonResHistory = getTwNonResWithholdingHistoryRows(activeYear);
+
+const CHANGE_KEY_MAP: Record<string, string> = {
+  minWageRaise: 'nrHistChangeMinWageRaise',
+  firstMinWage: 'nrHistChangeFirstMinWage',
+  basicWageRaiseLaw: 'nrHistChangeBasicWageRaiseLaw',
+  basicWageRaise: 'nrHistChangeBasicWageRaise',
+  midYear2015: 'nrHistChangeMidYear2015',
+  midYear2014: 'nrHistChangeMidYear2014',
+  midYear2013: 'nrHistChangeMidYear2013',
+  rateCut20to18: 'nrHistChangeRateCut20to18',
+  tier6Added: 'nrHistChangeTier6Added',
+  noThreshold: 'nrHistChangeNoThreshold',
+};
 
 function formatMilestoneYear(m: (typeof initTimeline.rows)[number], locale: string) {
   if (locale === 'zh-TW') return `${m.year} (民國 ${m.rocYear})`;
@@ -103,6 +122,21 @@ const resNonResParts = splitResLabel(tr.optNonResident);
   data-year={activeYear}
   data-residency="resident"
 >
+  <script is:inline>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var qRes = params.get('residency');
+        if (qRes === 'nonResident' || qRes === 'non_resident') {
+          var qYear = params.get('year');
+          var isValidYear = !qYear || qYear === '2026' || qYear === '2027';
+          if (isValidYear && document.currentScript && document.currentScript.parentElement) {
+            document.currentScript.parentElement.setAttribute('data-residency', 'nonResident');
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
   <!-- Top 2-Way Residency Capsule Segmented Tabs (unified .pg-seg-tabs) -->
   <div
     class="pg-seg-tabs tr-res-tabs"
@@ -544,6 +578,65 @@ const resNonResParts = splitResLabel(tr.optNonResident);
       </table>
     </div>
   </section>
+
+  <!-- Non-resident Salary Withholding Rate & 1.5x Threshold History (2009–2027), static read-only table -->
+  <section class="card tr-reform-card" data-twtr="nonres-history-card">
+    <div class="tr-reform-head">
+      <h2 class="tr-section-title" data-twtr-i18n="nrHistTitle">{tr.nrHistTitle}</h2>
+    </div>
+
+    <div class="table-scroll">
+      <table class="tr-reform-table">
+        <thead>
+          <tr>
+            <th data-twtr-i18n="nrHistColYear">{tr.nrHistColYear}</th>
+            <th data-twtr-i18n="nrHistColChange">{tr.nrHistColChange}</th>
+            <th class="t-right" data-twtr-i18n="nrHistColMinWage">{tr.nrHistColMinWage}</th>
+            <th class="t-right" data-twtr-i18n="nrHistColThreshold">{tr.nrHistColThreshold}</th>
+            <th class="t-right" data-twtr-i18n="nrHistColRateBelow">{tr.nrHistColRateBelow}</th>
+            <th class="t-right" data-twtr-i18n="nrHistColRateAbove">{tr.nrHistColRateAbove}</th>
+          </tr>
+        </thead>
+        <tbody data-twtr="nonres-history-tbody">
+          {initNonResHistory.map((r) => {
+            const labelKey = CHANGE_KEY_MAP[r.changeKey] || r.changeKey;
+            const changeLabel = (tr as Record<string, string>)[labelKey] || r.changeKey;
+            const pillCls = r.isMilestone && r.milestoneVariant
+              ? `regime-pill is-${r.milestoneVariant}`
+              : 'regime-pill';
+            return (
+              <tr
+                class={r.isSelected ? 'is-selected' : ''}
+                data-nonres-year={r.id}
+              >
+                <td class="t-fy">
+                  <span class="fy-label">{formatTwNonResHistoryYear(r, lang)}</span>
+                </td>
+                <td>
+                  <span class={pillCls}>{changeLabel}</span>
+                </td>
+                <td class={r.minWage === null ? 't-right t-muted' : 't-right t-num'}>
+                  {r.minWage === null ? '—' : formatTwd(r.minWage)}
+                </td>
+                <td class={r.thresholdExact === null ? 't-right t-muted' : 't-right t-num t-strong'}>
+                  {formatTwThresholdTwd(r.thresholdExact, { hasHalf: r.hasHalfTwd })}
+                </td>
+                <td class={r.rateBelow === null ? 't-right t-muted' : 't-right t-num'}>
+                  {r.rateBelow === null ? '—' : `${Math.round(r.rateBelow * 100)}%`}
+                </td>
+                <td class="t-right t-num t-strong">{`${Math.round(r.rateAbove * 100)}%`}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tr-reform-notes">
+      <p class="tr-historical-note" data-twtr-i18n="nrHistNote1">{tr.nrHistNote1}</p>
+      <p class="tr-historical-note" data-twtr-i18n="nrHistNote2">{tr.nrHistNote2}</p>
+    </div>
+  </section>
 </div>
 
 <script>
@@ -556,6 +649,14 @@ const resNonResParts = splitResLabel(tr.optNonResident);
     display: flex;
     flex-direction: column;
     gap: 14px;
+  }
+
+  .tr-workspace[data-residency="nonResident"] [data-twtr="reform-card"] {
+    display: none;
+  }
+
+  .tr-workspace:not([data-residency="nonResident"]) [data-twtr="nonres-history-card"] {
+    display: none;
   }
 
   /* Primary 2-Column Bento */
@@ -1213,9 +1314,21 @@ const resNonResParts = splitResLabel(tr.optNonResident);
     color: var(--accent);
   }
 
+  .tr-reform-notes {
+    margin-top: -6px;
+  }
+
+  .tr-reform-notes .tr-historical-note {
+    margin-top: 0;
+  }
+
+  .tr-reform-notes .tr-historical-note + .tr-historical-note {
+    margin-top: 6px;
+  }
+
   .tr-reform-table :global(.regime-pill) {
     display: inline-block;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--text-2);
     white-space: nowrap;
@@ -1322,6 +1435,14 @@ const resNonResParts = splitResLabel(tr.optNonResident);
       padding: 0 4px;
     }
     .tr-reform-table {
+      font-size: 12.5px;
+    }
+    .tr-reform-table :global(th) {
+      font-size: 11.5px;
+    }
+    .tr-reform-table :global(td),
+    .tr-reform-table :global(.fy-label),
+    .tr-reform-table :global(.regime-pill) {
       font-size: 12.5px;
     }
     .tr-reform-table :global(th),

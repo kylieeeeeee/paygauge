@@ -26,6 +26,7 @@ import {
 } from '../format-number-input.js';
 import { commitTwRecentSalary, renderTwRecentSalaryChips } from './tw-recent-salaries.js';
 import { createTwVisualDashboardController } from './tw-visual-dashboard.js';
+import { getTwGrossSplit } from '../calculator-ui/salary-split.js';
 import { createTwTaxBracketCardController } from './tw-tax-bracket-card.js';
 import {
   updateTwIncomePercentilePreviewCard,
@@ -92,7 +93,6 @@ function initSingleTwCalculator(root) {
   const elBarTax = root.querySelector('[data-tw-out="bar-tax"]');
   const elBarIns = root.querySelector('[data-tw-out="bar-ins"]');
   const elBarPen = root.querySelector('[data-tw-out="bar-pen"]');
-  const elLegendPen = root.querySelector('[data-tw-legend="pen"]');
   const elRowVol = root.querySelector('[data-tw-row="vol"]');
   const elRowSuppNhi = root.querySelector('[data-tw-row="supp-nhi"]');
   const elTaxCard = root.querySelector('[data-tw-tax-card]');
@@ -286,8 +286,12 @@ function initSingleTwCalculator(root) {
 
   function update() {
     const labels = getTwCalcLabels(currentLang);
-    const rawAmount = parseFormattedNumber(elAmount?.value);
     const guaranteedMonths = Math.max(1, Number(elGuaranteedMonths?.value) || 12);
+    const effectiveInput = payPeriodAnchor.getEffectiveInput({
+      mode,
+      currentAmount: parseFormattedNumber(elAmount?.value),
+      conversionKey: buildTwConversionKey({ guaranteedMonths }),
+    });
     const extraBonus = parseFormattedNumber(elExtraBonus?.value);
     const includeEmploymentInsurance = elIncludeEi ? elIncludeEi.checked : true;
     const laborPensionEligible = elLpEligible ? elLpEligible.checked : true;
@@ -295,9 +299,9 @@ function initSingleTwCalculator(root) {
 
     const res = calculateTwSalary({
       year,
-      inputMode: mode,
-      monthlySalary: mode === 'monthly' ? rawAmount : undefined,
-      annualSalary: mode === 'annual' ? rawAmount : undefined,
+      inputMode: effectiveInput.mode,
+      monthlySalary: effectiveInput.mode === 'monthly' ? effectiveInput.amount : undefined,
+      annualSalary: effectiveInput.mode === 'annual' ? effectiveInput.amount : undefined,
       guaranteedMonths,
       extraBonus,
       residency,
@@ -360,64 +364,30 @@ function initSingleTwCalculator(root) {
     setOut('eff-rate', `${res.effectiveTaxRate}%`);
     setOut('marginal-rate', `${formatTwRatePct(res.marginalTaxRate)}%`);
 
-    const gross = res.annual.gross;
-    if (gross > 0) {
-      const pNet = Math.max(0, (res.annual.netPay / gross) * 100);
-      const pTax = Math.max(0, (res.annual.incomeTax / gross) * 100);
-      const pIns = Math.max(0, ((res.annual.laborInsurance + res.annual.totalNhi) / gross) * 100);
-      const pPen = Math.max(0, (res.annual.voluntaryPension / gross) * 100);
-      const hasBarFill = pNet + pTax + pIns + pPen > 0;
-      if (elBarFill) {
-        elBarFill.style.display = hasBarFill ? '' : 'none';
-        elBarFill.style.width = hasBarFill ? '100%' : '0%';
+    const split = getTwGrossSplit(res);
+    const hasBarFill = split.hasFill;
+    if (elBarFill) {
+      elBarFill.style.display = hasBarFill ? '' : 'none';
+      elBarFill.style.width = hasBarFill ? '100%' : '0%';
+    }
+    const barElMap = {
+      net: elBarNet,
+      tax: elBarTax,
+      ins: elBarIns,
+      pen: elBarPen,
+    };
+    for (const seg of split.segments) {
+      const show = hasBarFill && seg.amount > 0;
+      const barEl = barElMap[seg.key];
+      const legEl = root.querySelector(`[data-tw-legend="${seg.key}"]`);
+      if (barEl) {
+        barEl.style.display = show ? '' : 'none';
+        barEl.style.flexGrow = show ? seg.pct.toFixed(4) : '0';
       }
-      if (elBarNet) {
-        elBarNet.style.display = pNet > 0 ? '' : 'none';
-        elBarNet.style.flexGrow = pNet > 0 ? pNet.toFixed(4) : '0';
+      if (legEl) {
+        legEl.style.display = show ? '' : 'none';
       }
-      if (elBarTax) {
-        elBarTax.style.display = pTax > 0 ? '' : 'none';
-        elBarTax.style.flexGrow = pTax > 0 ? pTax.toFixed(4) : '0';
-      }
-      if (elBarIns) {
-        elBarIns.style.display = pIns > 0 ? '' : 'none';
-        elBarIns.style.flexGrow = pIns > 0 ? pIns.toFixed(4) : '0';
-      }
-      if (elBarPen) {
-        elBarPen.style.display = pPen > 0 ? '' : 'none';
-        elBarPen.style.flexGrow = pPen > 0 ? pPen.toFixed(4) : '0';
-      }
-      if (elLegendPen) elLegendPen.style.display = pPen > 0 ? '' : 'none';
-      setOut('pct-net', `${pNet.toFixed(1)}%`);
-      setOut('pct-tax', `${pTax.toFixed(1)}%`);
-      setOut('pct-ins', `${pIns.toFixed(1)}%`);
-      setOut('pct-pen', `${pPen.toFixed(1)}%`);
-    } else {
-      if (elBarFill) {
-        elBarFill.style.display = 'none';
-        elBarFill.style.width = '0%';
-      }
-      if (elBarNet) {
-        elBarNet.style.display = 'none';
-        elBarNet.style.flexGrow = '0';
-      }
-      if (elBarTax) {
-        elBarTax.style.display = 'none';
-        elBarTax.style.flexGrow = '0';
-      }
-      if (elBarIns) {
-        elBarIns.style.display = 'none';
-        elBarIns.style.flexGrow = '0';
-      }
-      if (elBarPen) {
-        elBarPen.style.display = 'none';
-        elBarPen.style.flexGrow = '0';
-      }
-      if (elLegendPen) elLegendPen.style.display = 'none';
-      setOut('pct-net', '0%');
-      setOut('pct-tax', '0%');
-      setOut('pct-ins', '0%');
-      setOut('pct-pen', '0%');
+      setOut(`pct-${seg.key}`, `${show ? seg.pct.toFixed(1) : '0.0'}%`);
     }
 
     // Breakdown table rows
@@ -439,10 +409,6 @@ function initSingleTwCalculator(root) {
     setOut('net-m', formatTwd(res.monthly.netPay));
     setOut('emp-lp-y', formatTwd(res.annual.employerPension));
     setOut('emp-lp-m', formatTwd(res.monthly.employerPension));
-    setOut('emp-ins-y', formatTwd(res.annual.employerLaborInsurance + res.annual.employerNhi));
-    setOut('emp-ins-m', formatTwd(res.monthly.employerLaborInsurance + res.monthly.employerNhi));
-    setOut('emp-tot-y', formatTwd(res.annual.employerTotalCost));
-    setOut('emp-tot-m', formatTwd(res.monthly.employerTotalCost));
 
     // Layer 2: Visual Dashboard (Donut + Labor Pension Cap Band)
     dashboard.update({ res });

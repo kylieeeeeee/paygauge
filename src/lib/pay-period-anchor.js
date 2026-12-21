@@ -140,5 +140,41 @@ export function createPayPeriodAnchor() {
 
       return convert({ fromMode, toMode, amount: safeCurrent });
     },
+
+    /**
+     * Resolve the effective calculation input `{ mode, amount, isAnchored }`.
+     * When the stored anchor shares the active `conversionKey`, calculations
+     * keep using the exact unrounded original anchor amount so switching pay
+     * periods causes zero jump in downstream figures. Once the user edits the
+     * input, picks a quick/recent chip, or changes any conversion factor
+     * (which calls `set()` or `clear()`), calculations switch to the new value.
+     *
+     * @param {{
+     *   mode: string,
+     *   currentAmount: number,
+     *   conversionKey: string,
+     * }} params
+     * @returns {{ mode: string, amount: number, isAnchored: boolean }}
+     */
+    getEffectiveInput({ mode, currentAmount, conversionKey }) {
+      const safeCurrent = Number.isFinite(Number(currentAmount))
+        ? Math.max(0, Number(currentAmount))
+        : 0;
+      const key = String(conversionKey);
+
+      if (anchor && anchor.conversionKey === key) {
+        return {
+          mode: anchor.mode,
+          amount: anchor.amount,
+          isAnchored: anchor.mode !== mode,
+        };
+      }
+
+      return {
+        mode,
+        amount: safeCurrent,
+        isAnchored: false,
+      };
+    },
   };
 }

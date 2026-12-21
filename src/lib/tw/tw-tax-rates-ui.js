@@ -14,6 +14,11 @@ import {
   getTwTaxReformTimelineComparison,
 } from './tw-historical-tax-data.js';
 import {
+  formatTwNonResHistoryYear,
+  formatTwThresholdTwd,
+  getTwNonResWithholdingHistoryRows,
+} from './tw-nonres-withholding-history.js';
+import {
   DEFAULT_TW_TAX_RATES_SALARY,
   buildTwTaxRatesStepChartGeometry,
   getTwTaxRatesSnapshot,
@@ -41,6 +46,19 @@ import {
 } from '../charts/tax-step-chart-animator.js';
 
 let svgSeq = 0;
+
+const NONRES_CHANGE_KEY_MAP = {
+  minWageRaise: 'nrHistChangeMinWageRaise',
+  firstMinWage: 'nrHistChangeFirstMinWage',
+  basicWageRaiseLaw: 'nrHistChangeBasicWageRaiseLaw',
+  basicWageRaise: 'nrHistChangeBasicWageRaise',
+  midYear2015: 'nrHistChangeMidYear2015',
+  midYear2014: 'nrHistChangeMidYear2014',
+  midYear2013: 'nrHistChangeMidYear2013',
+  rateCut20to18: 'nrHistChangeRateCut20to18',
+  tier6Added: 'nrHistChangeTier6Added',
+  noThreshold: 'nrHistChangeNoThreshold',
+};
 
 function escapeHtml(str) {
   return String(str)
@@ -102,6 +120,8 @@ function initSingleTwTaxRates(root) {
   const elRowIndicator = root.querySelector('[data-twtr="row-indicator"]');
   const elReformCard = root.querySelector('[data-twtr="reform-card"]');
   const elReformTbody = root.querySelector('[data-twtr="reform-tbody"]');
+  const elNonResHistCard = root.querySelector('[data-twtr="nonres-history-card"]');
+  const elNonResHistTbody = root.querySelector('[data-twtr="nonres-history-tbody"]');
   const out = (name) => root.querySelector(`[data-twtr-out="${name}"]`);
 
   attachCurrencyInputFormatting(elSalary);
@@ -544,11 +564,46 @@ function initSingleTwTaxRates(root) {
       }
     }
 
-    // 6 Major Taiwan Tax Reforms Timeline Table (always shown to match AU TaxReformComparison)
+    // 6 Major Taiwan Tax Reforms Timeline Table (resident-only progressive marginal rates)
+    const showReformCard = !app.nonResidentWithholding;
     if (elReformCard) {
-      elReformCard.style.display = '';
+      elReformCard.hidden = !showReformCard;
+      elReformCard.style.display = showReformCard ? '' : 'none';
     }
-    if (elReformTbody) {
+    if (elNonResHistCard) {
+      elNonResHistCard.hidden = showReformCard;
+      elNonResHistCard.style.display = showReformCard ? 'none' : '';
+    }
+    if (elNonResHistTbody && !showReformCard) {
+      const nrRows = getTwNonResWithholdingHistoryRows(snap.year);
+      elNonResHistTbody.innerHTML = nrRows
+        .map((r) => {
+          const labelKey = NONRES_CHANGE_KEY_MAP[r.changeKey] || r.changeKey;
+          const changeLabel = tr[labelKey] || r.changeKey;
+          const yearLabel = formatTwNonResHistoryYear(r, currentLang);
+          const pillCls =
+            r.isMilestone && r.milestoneVariant
+              ? `regime-pill is-${escapeHtml(r.milestoneVariant)}`
+              : 'regime-pill';
+          const rowCls = r.isSelected ? 'is-selected' : '';
+          const minWageText = r.minWage === null ? '—' : formatTwd(r.minWage);
+          const thresholdText = formatTwThresholdTwd(r.thresholdExact, { hasHalf: r.hasHalfTwd });
+          const rateBelowText = r.rateBelow === null ? '—' : `${Math.round(r.rateBelow * 100)}%`;
+          const rateAboveText = `${Math.round(r.rateAbove * 100)}%`;
+          return (
+            `<tr class="${rowCls}" data-nonres-year="${escapeHtml(r.id)}">` +
+            `<td class="t-fy"><span class="fy-label">${escapeHtml(yearLabel)}</span></td>` +
+            `<td><span class="${pillCls}">${escapeHtml(changeLabel)}</span></td>` +
+            `<td class="${r.minWage === null ? 't-right t-muted' : 't-right t-num'}">${escapeHtml(minWageText)}</td>` +
+            `<td class="${r.thresholdExact === null ? 't-right t-muted' : 't-right t-num t-strong'}">${escapeHtml(thresholdText)}</td>` +
+            `<td class="${r.rateBelow === null ? 't-right t-muted' : 't-right t-num'}">${escapeHtml(rateBelowText)}</td>` +
+            `<td class="t-right t-num t-strong">${escapeHtml(rateAboveText)}</td>` +
+            `</tr>`
+          );
+        })
+        .join('');
+    }
+    if (elReformTbody && showReformCard) {
       const timeline = getTwTaxReformTimelineComparison({
         annualSalary: salary,
         selectedYear: snap.year,
