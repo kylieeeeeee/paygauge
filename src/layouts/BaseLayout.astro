@@ -912,7 +912,6 @@ const headLocales = LOCALES.map((l) => ({
         background: var(--pill-active-bg);
         z-index: 0;
         pointer-events: none;
-        view-transition-name: sidebar-active-pill;
       }
 
       .sidebar-link-inner {
@@ -921,26 +920,6 @@ const headLocales = LOCALES.map((l) => ({
         display: flex;
         align-items: center;
         gap: 10px;
-      }
-
-      .sidebar-link-salary {
-        view-transition-name: sidebar-label-salary;
-      }
-
-      .sidebar-link-inflation {
-        view-transition-name: sidebar-label-inflation;
-      }
-
-      .sidebar-link-tax-rates {
-        view-transition-name: sidebar-label-tax-rates;
-      }
-
-      .sidebar-link-tax-allocation {
-        view-transition-name: sidebar-label-tax-allocation;
-      }
-
-      .sidebar-link-income-percentile {
-        view-transition-name: sidebar-label-income-percentile;
       }
 
       .sidebar-icon {
@@ -1025,29 +1004,6 @@ const headLocales = LOCALES.map((l) => ({
         animation-duration: 0.18s;
       }
 
-      ::view-transition-group(sidebar-active-pill) {
-        z-index: 100;
-        animation-duration: 0.24s;
-        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-      }
-
-      ::view-transition-old(sidebar-active-pill),
-      ::view-transition-new(sidebar-active-pill) {
-        width: 100%;
-        height: 100%;
-        animation: none;
-        mix-blend-mode: normal;
-      }
-
-      ::view-transition-group(sidebar-label-salary),
-      ::view-transition-group(sidebar-label-inflation),
-      ::view-transition-group(sidebar-label-tax-rates),
-      ::view-transition-group(sidebar-label-tax-allocation),
-      ::view-transition-group(sidebar-label-income-percentile) {
-        z-index: 101;
-        animation-duration: 0.2s;
-      }
-
       ::view-transition {
         background: var(--bg);
       }
@@ -1093,10 +1049,6 @@ const headLocales = LOCALES.map((l) => ({
             transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
             background 0.2s ease,
             visibility 0s linear 0.24s;
-        }
-        .sidebar-active-bg,
-        .sidebar-link-inner {
-          view-transition-name: none;
         }
         html[data-drawer="open"] .app-sidebar {
           transform: translateX(0);
