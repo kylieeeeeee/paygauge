@@ -34,10 +34,7 @@ import {
   getTaxRatesLabels,
 } from '../au/tax-rates-i18n.js';
 
-import {
-  createDualCurveStepChartAnimator,
-  easeOutCubic,
-} from '../charts/tax-step-chart-animator.js';
+import { createDualCurveStepChartAnimator } from '../charts/tax-step-chart-animator.js';
 
 let svgSeq = 0;
 
@@ -176,9 +173,6 @@ function initSingleExplorer(root) {
   const resBtns = [...root.querySelectorAll('[data-tr-res]')];
   const elSalary = root.querySelector('[data-tr="salary"]');
   const elRecentRow = root.querySelector('[data-el="recent-row"]');
-  const elSlider = root.querySelector('[data-tr="slider"]');
-  const elSliderVal = root.querySelector('[data-tr="slider-value"]');
-  const elSliderTicks = root.querySelector('[data-tr="slider-ticks"]');
   const elSvg = root.querySelector('[data-tr="svg"]');
   const elBracketsTbody = root.querySelector('[data-tr="brackets-tbody"]');
   const elRowIndicator = root.querySelector('[data-tr="row-indicator"]');
@@ -256,10 +250,6 @@ function initSingleExplorer(root) {
     },
   });
 
-  function cancelDomainAnim() {
-    chartAnimator.cancelDomainAnim();
-  }
-
   function renderChart(chart, { instant = false } = {}) {
     chartAnimator.render(chart, {
       instant,
@@ -309,131 +299,14 @@ function initSingleExplorer(root) {
     }
   }
 
-  // Slider animation state (exact match to VisualDashboard 60fps tween & recoil)
-  let currentSliderMax = Number(elSlider?.max) || 300000;
-  let currentSliderVisualVal = Number(elSlider?.value) || 0;
-  let currentSliderVisualMax = currentSliderMax;
-  let sliderAnimFrame = null;
-
-  function syncSliderTicks(maxVal) {
-    if (!elSliderTicks) return;
-    const spans = elSliderTicks.querySelectorAll('span');
-    if (spans.length === 4) {
-      spans[0].textContent = '$0';
-      spans[1].textContent = `$${Math.round(maxVal / 3 / 1000)}k`;
-      spans[2].textContent = `$${Math.round((maxVal * 2) / 3 / 1000)}k`;
-      spans[3].textContent = `$${Math.round(maxVal / 1000)}k`;
-    }
-  }
-
-  function cancelSliderAnim() {
-    if (sliderAnimFrame !== null) {
-      cancelAnimationFrame(sliderAnimFrame);
-      sliderAnimFrame = null;
-    }
-    if (elSlider) {
-      elSlider.max = String(currentSliderMax);
-      elSlider.step = '1000';
-      currentSliderVisualMax = currentSliderMax;
-    }
-  }
-
-  function applySliderVisual(val, maxVal) {
-    if (!elSlider) return;
-    const safeMax = Math.max(1000, maxVal);
-    const clamped = Math.min(safeMax, Math.max(0, val));
-    elSlider.max = String(safeMax);
-    elSlider.value = String(clamped);
-    const pct = Math.min(100, (clamped / safeMax) * 100);
-    elSlider.style.setProperty('--range-pct', `${pct.toFixed(2)}%`);
-    currentSliderVisualVal = clamped;
-    currentSliderVisualMax = safeMax;
-  }
-
-  function animateSliderTo(targetVal, targetMax, durationMs = 320) {
-    if (!elSlider) return;
-    if (sliderAnimFrame !== null) {
-      cancelAnimationFrame(sliderAnimFrame);
-      sliderAnimFrame = null;
-    }
-
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-
-    const fromVal = currentSliderVisualVal;
-    const fromMax = currentSliderVisualMax;
-
-    if (
-      prefersReduced ||
-      (Math.abs(targetVal - fromVal) < 1 && Math.abs(targetMax - fromMax) < 1)
-    ) {
-      elSlider.step = '1000';
-      applySliderVisual(targetVal, targetMax);
-      syncSliderTicks(targetMax);
-      return;
-    }
-
-    elSlider.step = 'any';
-    const startTime = performance.now();
-
-    function tick(now) {
-      const t = Math.min(1, (now - startTime) / durationMs);
-      const eased = easeOutCubic(t);
-      const v = fromVal + (targetVal - fromVal) * eased;
-      const m = fromMax + (targetMax - fromMax) * eased;
-
-      applySliderVisual(v, m);
-      syncSliderTicks(Math.round(m / 1000) * 1000);
-
-      if (t < 1) {
-        sliderAnimFrame = requestAnimationFrame(tick);
-      } else {
-        sliderAnimFrame = null;
-        elSlider.step = '1000';
-        applySliderVisual(targetVal, targetMax);
-        syncSliderTicks(targetMax);
-      }
-    }
-
-    sliderAnimFrame = requestAnimationFrame(tick);
-  }
-
-  function syncSliderUi(salary, { isDragging = false } = {}) {
-    const safeVal = Math.max(0, Math.round(salary || 0));
-    if (elSliderVal) elSliderVal.textContent = formatAud(safeVal);
-    if (!elSlider || isDragging) return;
-
-    const neededMax = Math.max(300000, Math.ceil((safeVal * 1.1) / 50000) * 50000);
-    const maxChanged = neededMax !== currentSliderMax;
-    currentSliderMax = neededMax;
-    const clampedTarget = Math.min(currentSliderMax, safeVal);
-
-    if (maxChanged || Math.abs(clampedTarget - currentSliderVisualVal) > 5000) {
-      animateSliderTo(clampedTarget, currentSliderMax, maxChanged ? 320 : 240);
-    } else {
-      cancelSliderAnim();
-      applySliderVisual(clampedTarget, currentSliderMax);
-      syncSliderTicks(currentSliderMax);
-    }
-  }
-
-  function update({ isSliderDragging = false } = {}) {
+  function update({ instant = false } = {}) {
     const labels = getTaxRatesLabels(lang);
     const salary = parseFormattedNumber(elSalary?.value);
-    syncSliderUi(salary, { isDragging: isSliderDragging });
-    // Keep chart X-axis locked during active slider drag so releasing recoils smoothly in sync with the slider
-    const currentVisualXMax = chartAnimator.getCurrentVisualXMax();
-    const dragXMaxOverride =
-      isSliderDragging && currentVisualXMax !== null && salary <= currentVisualXMax
-        ? currentVisualXMax
-        : null;
     const isCompact = isCompactChartViewport();
     const chart = buildTaxRatesStepChartGeometry({
       salary,
       financialYear,
       residency,
-      xMaxOverride: dragXMaxOverride,
       compact: isCompact,
     });
     const snap = chart.snapshot;
@@ -469,7 +342,7 @@ function initSingleExplorer(root) {
     );
 
     // Pure SVG Chart
-    renderChart(chart, { instant: isSliderDragging });
+    renderChart(chart, { instant });
 
     // Income Tax Brackets Table (reuse rows for smooth sliding highlight animation)
     if (elBracketsTbody) {
@@ -621,28 +494,6 @@ function initSingleExplorer(root) {
     elSalary.addEventListener('change', () => update());
   }
 
-  if (elSlider) {
-    elSlider.addEventListener('pointerdown', () => {
-      cancelSliderAnim();
-      cancelDomainAnim();
-    });
-    elSlider.addEventListener('input', () => {
-      cancelSliderAnim();
-      const val = Math.max(0, Number(elSlider.value) || 0);
-      const pct = currentSliderMax > 0 ? Math.min(100, (val / currentSliderMax) * 100) : 0;
-      elSlider.style.setProperty('--range-pct', `${pct.toFixed(2)}%`);
-      currentSliderVisualVal = val;
-      currentSliderVisualMax = currentSliderMax;
-      if (elSliderVal) elSliderVal.textContent = formatAud(val);
-      if (elSalary) setFormattedInputValue(elSalary, val);
-      update({ isSliderDragging: true });
-    });
-    elSlider.addEventListener('change', () => {
-      recentSalaries.commit(elSlider.value);
-      update({ isSliderDragging: false });
-    });
-  }
-
   window.addEventListener('resize', () => syncRowIndicator({ instant: true }));
 
   window.addEventListener('paygauge:langchange', (e) => {
@@ -657,7 +508,7 @@ function initSingleExplorer(root) {
   }
   update();
 
-  bindResponsiveChartRedraw(elSvg?.parentElement || elSvg, () => update({ isSliderDragging: true }));
+  bindResponsiveChartRedraw(elSvg?.parentElement || elSvg, () => update({ instant: true }));
 }
 
 export function initTaxRatesExplorers() {

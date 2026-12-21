@@ -32,6 +32,11 @@ import { createTaxAllocationPreviewCardController } from './tax-allocation-previ
 import { createIncomePercentilePreviewCardController } from './income-percentile-preview-card.js';
 import { createTaxCliffRadarController } from './tax-cliff-radar-card.js';
 import { bindResponsiveChartRedraw } from '../charts/responsive-chart-observer.js';
+import {
+  buildAuConversionKey,
+  convertAuPayPeriodAmount,
+  createPayPeriodAnchor,
+} from '../pay-period-anchor.js';
 
 function initSingleCalculator(root) {
   if (root.dataset.calcInitialized === 'true') return;
@@ -116,23 +121,25 @@ function initSingleCalculator(root) {
   const incomePctCard = createIncomePercentilePreviewCardController(root);
   const radarCard = createTaxCliffRadarController(root);
 
-  const dashboard = createVisualDashboardController(root, {
-    onSliderInput(val) {
-      if (mode !== 'annual') {
-        switchMode('annual', { preserveAmount: true, silent: true });
-      }
-      if (elAmount) {
-        setFormattedInputValue(elAmount, val);
-      }
-      update({ isSliderDragging: true });
-    },
-    onSliderCommit(val) {
-      if (val > 0) {
-        commitRecent('annual', val);
-      }
-      update({ isSliderDragging: false });
-    },
-  });
+  const dashboard = createVisualDashboardController(root);
+  const payPeriodAnchor = createPayPeriodAnchor();
+
+  function getAuAnchorFactors() {
+    return {
+      hoursPerWeek: Math.max(1, Number(elHours?.value) || 38),
+      casualLoading: Boolean(elCasual?.checked),
+      includesSuper: Boolean(elIncSuper?.checked),
+    };
+  }
+
+  function syncAnchorFromInput() {
+    if (!elAmount) return;
+    payPeriodAnchor.set(
+      mode,
+      parseFormattedNumber(elAmount.value),
+      buildAuConversionKey(getAuAnchorFactors())
+    );
+  }
 
   function getSalaryRouteAmount() {
     const m = window.location.pathname.match(/\/salary\/(\d+)-after-tax-australia/);
@@ -146,6 +153,7 @@ function initSingleCalculator(root) {
 
   function switchMode(nextMode, { preserveAmount = false, silent = false } = {}) {
     if (nextMode === mode) return;
+    const prevMode = mode;
     if (!silent) flushPendingRecord(mode);
     mode = nextMode;
     const modeSeg = root.querySelector('[data-el="mode-seg"]');
@@ -168,9 +176,22 @@ function initSingleCalculator(root) {
           : useTranslations(currentLang).t('calculator.advUnitYear');
     }
     if (!preserveAmount && elAmount) {
-      const currentNum = parseFormattedNumber(elAmount.value);
-      if (mode === 'hourly' && currentNum > 500) setFormattedInputValue(elAmount, 26);
-      if (mode === 'annual' && currentNum < 500) setFormattedInputValue(elAmount, 80000);
+      const factors = getAuAnchorFactors();
+      const nextAmount = payPeriodAnchor.resolveSwitch({
+        fromMode: prevMode,
+        toMode: mode,
+        currentAmount: parseFormattedNumber(elAmount.value),
+        conversionKey: buildAuConversionKey(factors),
+        convert: ({ fromMode, toMode, amount }) =>
+          convertAuPayPeriodAmount({
+            fromMode,
+            toMode,
+            amount,
+            hoursPerWeek: factors.hoursPerWeek,
+            casualLoading: factors.casualLoading,
+          }),
+      });
+      setFormattedInputValue(elAmount, nextAmount);
     }
     renderRecent();
     if (!silent) update();
@@ -259,7 +280,10 @@ function initSingleCalculator(root) {
     renderRecentSalaryChips(elRecentRow, mode, (val) => {
       clearTimeout(recordTimer);
       hasUserEdited = false;
-      if (elAmount) setFormattedInputValue(elAmount, val);
+      if (elAmount) {
+        setFormattedInputValue(elAmount, val);
+        syncAnchorFromInput();
+      }
       update();
     });
   }
@@ -277,7 +301,7 @@ function initSingleCalculator(root) {
     if (elAmount) commitRecent(targetMode, elAmount.value);
   }
 
-  function update({ isSliderDragging = false } = {}) {
+  function update() {
     const table = getTaxTable(financialYear);
     const hasPrivateCover = elPrivateCover ? elPrivateCover.checked : true;
     const noSuperGuarantee = Boolean(elNoSuper?.checked);
@@ -514,16 +538,12 @@ function initSingleCalculator(root) {
       res,
     });
 
-    // Layer 2: Visual Dashboard (slider mirrors annual input directly when in annual mode)
-    const sliderValue =
-      mode === 'annual' ? parseFormattedNumber(elAmount?.value) : res.annual.gross;
+    // Layer 2: Visual Dashboard (Donut + Superannuation Cap Band)
     dashboard.update({
       lang: currentLang,
       financialYear,
       residency,
       res,
-      sliderValue,
-      isSliderDragging,
     });
 
     // Layer 3: Income Tax, Inflation, Tax Allocation & Income Percentile Bento Cards
@@ -621,6 +641,7 @@ function initSingleCalculator(root) {
   if (elAmount) {
     elAmount.addEventListener('input', () => {
       hasUserEdited = true;
+      syncAnchorFromInput();
       update();
       clearTimeout(recordTimer);
       const currentMode = mode;
@@ -630,6 +651,7 @@ function initSingleCalculator(root) {
     });
 
     elAmount.addEventListener('change', () => {
+      syncAnchorFromInput();
       update();
       flushPendingRecord(mode);
     });
@@ -898,10 +920,18 @@ function initSingleCalculator(root) {
     });
   }
 
+  [elHours, elCasual, elIncSuper].filter(Boolean).forEach((el) => {
+    el.addEventListener('input', () => {
+      payPeriodAnchor.clear();
+      update();
+    });
+    el.addEventListener('change', () => {
+      payPeriodAnchor.clear();
+      update();
+    });
+  });
+
   [
-    elHours,
-    elCasual,
-    elIncSuper,
     elMedExempt,
     elHasHelp,
     elPrivateCover,
@@ -959,6 +989,7 @@ function initSingleCalculator(root) {
   }
 
   applyUrlParams();
+  syncAnchorFromInput();
   renderRecent();
   update();
 

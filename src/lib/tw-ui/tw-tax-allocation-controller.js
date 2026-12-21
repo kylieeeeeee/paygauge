@@ -167,9 +167,6 @@ function initTwTaxAllocationTool(root) {
   const chartSvg = root.querySelector('[data-ta="chart-svg"]');
   const mobileBarsEl = root.querySelector('[data-ta="mobile-bars"]');
   const tableStackEl = root.querySelector('[data-ta="table-stack"]');
-  const sliderEl = root.querySelector('[data-ta="slider"]');
-  const sliderValEl = root.querySelector('[data-ta="slider-value"]');
-  const sliderTicksEl = root.querySelector('[data-ta="slider-ticks"]');
   const zeroTaxBanner = root.querySelector('[data-ta="zero-tax-banner"]');
   const stageBadgeEl = root.querySelector('[data-ta="stage-badge"]');
   const tbodyEl = root.querySelector('[data-ta="tbody"]');
@@ -201,27 +198,6 @@ function initTwTaxAllocationTool(root) {
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-selected', active ? 'true' : 'false');
     });
-  }
-
-  function syncSlider(annualGross) {
-    if (!sliderEl) return;
-    const sliderMax = Math.max(3000000, Math.ceil((annualGross * 1.1) / 500000) * 500000);
-    const val = Math.min(sliderMax, Math.max(0, Math.round(annualGross)));
-    const pct = sliderMax > 0 ? Math.min(100, (val / sliderMax) * 100) : 0;
-    sliderEl.max = String(sliderMax);
-    sliderEl.value = String(val);
-    sliderEl.style.setProperty('--range-pct', `${pct.toFixed(2)}%`);
-    if (sliderValEl) sliderValEl.textContent = formatTwdWhole(val);
-    if (sliderTicksEl) {
-      const t1 = Math.round(sliderMax / 3 / 10000);
-      const t2 = Math.round((sliderMax * 2) / 3 / 10000);
-      const t3 = Math.round(sliderMax / 10000);
-      sliderTicksEl.innerHTML =
-        `<span>$0</span>` +
-        `<span>$${(t1 / 100).toFixed(1)}M</span>` +
-        `<span>$${(t2 / 100).toFixed(1)}M</span>` +
-        `<span>$${(t3 / 100).toFixed(1)}M</span>`;
-    }
   }
 
   function renderTable(allocation, labels) {
@@ -261,7 +237,7 @@ function initTwTaxAllocationTool(root) {
     }
   }
 
-  function updateAll({ fromSlider = false } = {}) {
+  function updateAll() {
     const labels = getTwTaxAllocationLabels(lang);
     const inputAmount = Math.max(0, parseFormattedNumber(salaryInput?.value));
 
@@ -295,10 +271,6 @@ function initTwTaxAllocationTool(root) {
     const chart = buildTwTaxAllocationBarChartGeometry(alloc, lang);
     renderBarChartSvg(chartSvg, mobileBarsEl, chart);
     renderTable(alloc, labels);
-
-    if (!fromSlider) {
-      syncSlider(snap.annualGross);
-    }
   }
 
   function applyUrlParams() {
@@ -381,21 +353,6 @@ function initTwTaxAllocationTool(root) {
   if (salaryInput) {
     salaryInput.addEventListener('input', () => updateAll());
     salaryInput.addEventListener('change', () => updateAll());
-  }
-
-  if (sliderEl) {
-    sliderEl.addEventListener('input', () => {
-      const annualVal = Number(sliderEl.value) || 0;
-      const sliderMax = Number(sliderEl.max) || 3000000;
-      const pct = sliderMax > 0 ? Math.min(100, (annualVal / sliderMax) * 100) : 0;
-      sliderEl.style.setProperty('--range-pct', `${pct.toFixed(2)}%`);
-      if (sliderValEl) sliderValEl.textContent = formatTwdWhole(annualVal);
-
-      if (salaryInput) {
-        setFormattedInputValue(salaryInput, Math.round(annualVal));
-      }
-      updateAll({ fromSlider: true });
-    });
   }
 
   window.addEventListener('paygauge:langchange', (e) => {

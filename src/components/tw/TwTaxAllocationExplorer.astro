@@ -47,10 +47,6 @@ const initSnap = computeTwTaxAllocationSnapshot({
 const initAlloc = initSnap.allocation;
 const initChart = buildTwTaxAllocationBarChartGeometry(initAlloc, lang);
 
-const sliderMax = Math.max(3000000, Math.ceil((initSnap.annualGross * 1.1) / 500000) * 500000);
-const sliderVal = Math.min(sliderMax, Math.max(0, Math.round(initSnap.annualGross)));
-const sliderPct = sliderMax > 0 ? Math.min(100, (sliderVal / sliderMax) * 100) : 0;
-
 const initStageLabel = getTwBudgetStageLabel(initAlloc.budgetStage, lang);
 const quickSalaryPresets = [
   { value: 500000, label: '$500k' },
@@ -250,36 +246,6 @@ const resNonResParts = splitResLabel(labels.optNonResident);
             </div>
           );
         })}
-      </div>
-    </div>
-
-    <div class="pg-slider-bar">
-      <div class="pg-slider-top">
-        <div class="pg-slider-heading">
-          <label class="pg-slider-title" for="tw-ta-chart-slider" data-ta-i18n="sliderLabel">
-            {labels.sliderLabel}
-          </label>
-        </div>
-        <div class="pg-slider-readout" data-ta="slider-value">{formatTwdWhole(sliderVal)}</div>
-      </div>
-      <div class="pg-slider-track-wrap">
-        <input
-          id="tw-ta-chart-slider"
-          class="pg-range"
-          type="range"
-          min="0"
-          max={sliderMax}
-          step="10000"
-          value={sliderVal}
-          style={`--range-pct: ${sliderPct.toFixed(2)}%;`}
-          data-ta="slider"
-        />
-        <div class="pg-slider-ticks" data-ta="slider-ticks">
-          <span>$0</span>
-          <span>${(sliderMax / 3 / 1000000).toFixed(1)}M</span>
-          <span>${((sliderMax * 2) / 3 / 1000000).toFixed(1)}M</span>
-          <span>${(sliderMax / 1000000).toFixed(1)}M</span>
-        </div>
       </div>
     </div>
   </section>
@@ -679,73 +645,6 @@ const resNonResParts = splitResLabel(labels.optNonResident);
     font-variant-numeric: tabular-nums;
   }
 
-  .pg-slider-bar {
-    padding-top: 12px;
-    border-top: 1px solid var(--divider);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .pg-slider-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-  }
-
-  .pg-slider-title {
-    font-size: 13.5px;
-    font-weight: 600;
-    color: var(--text);
-  }
-
-  .pg-slider-readout {
-    font-family: 'Inter', -apple-system, sans-serif;
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    color: var(--text);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .pg-range {
-    width: 100%;
-    height: 6px;
-    border-radius: 999px;
-    appearance: none;
-    background: linear-gradient(
-      to right,
-      var(--accent) 0%,
-      var(--accent) var(--range-pct, 40%),
-      var(--surface-2) var(--range-pct, 40%),
-      var(--surface-2) 100%
-    );
-    outline: none;
-    cursor: pointer;
-  }
-
-  .pg-range::-webkit-slider-thumb {
-    appearance: none;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: var(--accent);
-    border: 2px solid var(--surface);
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
-  }
-
-  .pg-slider-ticks {
-    display: flex;
-    justify-content: space-between;
-    font-family: 'Inter', -apple-system, sans-serif;
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--text-3);
-    font-variant-numeric: tabular-nums;
-    margin-top: 8px;
-  }
-
   /* 9-Function Table Card (1:1 AU TaxAllocationExplorer styles) */
   .table-card {
     padding: 20px 24px 18px;
@@ -1017,9 +916,6 @@ const resNonResParts = splitResLabel(labels.optNonResident);
       height: 100%;
       border-radius: 9999px;
       transition: width 0.2s ease-out;
-    }
-    .pg-slider-bar {
-      padding-top: 10px;
     }
 
     /* Item 7: Minimalist hairline mobile list for expenditure breakdown (zero gray blocks) */

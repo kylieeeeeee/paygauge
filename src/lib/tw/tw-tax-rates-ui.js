@@ -16,7 +16,6 @@ import {
 import {
   DEFAULT_TW_TAX_RATES_SALARY,
   buildTwTaxRatesStepChartGeometry,
-  getTwSliderMaxForSalary,
   getTwTaxRatesSnapshot,
   isTwFullSocialInsuranceYear,
   normalizeTwResidency,
@@ -25,7 +24,6 @@ import {
 import {
   formatSignedTwd,
   formatTwBracketRange,
-  formatTwCompactTwd,
   formatTwRuleCardsCopy,
   formatTwYearOption,
   getTwTaxRatesLabels,
@@ -39,7 +37,6 @@ import {
 } from '../format-number-input.js';
 import {
   createDualCurveStepChartAnimator,
-  easeOutCubic,
   prefersReducedMotion,
 } from '../charts/tax-step-chart-animator.js';
 
@@ -98,9 +95,6 @@ function initSingleTwTaxRates(root) {
   const elYearMenu = elYearDropdown?.querySelector('[data-pg-menu]');
   const elSalary = root.querySelector('[data-twtr="salary"]');
   const elQuickRow = root.querySelector('[data-twtr="quick-row"]');
-  const elSlider = root.querySelector('[data-twtr="slider"]');
-  const elSliderVal = root.querySelector('[data-twtr="slider-value"]');
-  const elSliderTicks = root.querySelector('[data-twtr="slider-ticks"]');
   const elSvg = root.querySelector('[data-twtr="svg"]');
   const elChartSection = root.querySelector('[data-twtr="chart-section"]');
   const elRulesGrid = root.querySelector('[data-twtr="rules-grid"]');
@@ -138,110 +132,6 @@ function initSingleTwTaxRates(root) {
       return `${chart.userSalaryCompact} (${snap.marginalPct}% / ${snap.effectiveIncomeTaxRate.toFixed(1)}%)`;
     },
   });
-
-  // Smooth 60fps slider animation state (matching AU TaxRatesExplorer 1:1)
-  let currentSliderMax = Number(elSlider?.max) || 6500000;
-  let currentSliderVisualVal = Number(elSlider?.value) || 0;
-  let currentSliderVisualMax = currentSliderMax;
-  let sliderAnimFrame = null;
-
-  function syncSliderTicks(maxVal) {
-    if (!elSliderTicks) return;
-    const spans = elSliderTicks.querySelectorAll('span');
-    if (spans.length === 4) {
-      spans[0].textContent = '$0';
-      spans[1].textContent = formatTwCompactTwd(Math.round(maxVal / 3));
-      spans[2].textContent = formatTwCompactTwd(Math.round((maxVal * 2) / 3));
-      spans[3].textContent = formatTwCompactTwd(Math.round(maxVal));
-    }
-  }
-
-  function cancelSliderAnim() {
-    if (sliderAnimFrame !== null) {
-      cancelAnimationFrame(sliderAnimFrame);
-      sliderAnimFrame = null;
-    }
-    if (elSlider) {
-      elSlider.max = String(currentSliderMax);
-      elSlider.step = residency === 'nonResident' ? '10000' : '20000';
-      currentSliderVisualMax = currentSliderMax;
-    }
-  }
-
-  function applySliderVisual(val, maxVal) {
-    if (!elSlider) return;
-    const safeMax = Math.max(10000, maxVal);
-    const clamped = Math.min(safeMax, Math.max(0, val));
-    elSlider.max = String(safeMax);
-    elSlider.value = String(clamped);
-    const pct = Math.min(100, (clamped / safeMax) * 100);
-    elSlider.style.setProperty('--range-pct', `${pct.toFixed(2)}%`);
-    currentSliderVisualVal = clamped;
-    currentSliderVisualMax = safeMax;
-  }
-
-  function animateSliderTo(targetVal, targetMax, durationMs = 320) {
-    if (!elSlider) return;
-    if (sliderAnimFrame !== null) {
-      cancelAnimationFrame(sliderAnimFrame);
-      sliderAnimFrame = null;
-    }
-
-    const fromVal = currentSliderVisualVal;
-    const fromMax = currentSliderVisualMax;
-    const stepStr = residency === 'nonResident' ? '10000' : '20000';
-
-    if (
-      prefersReducedMotion() ||
-      (Math.abs(targetVal - fromVal) < 1 && Math.abs(targetMax - fromMax) < 1)
-    ) {
-      elSlider.step = stepStr;
-      applySliderVisual(targetVal, targetMax);
-      syncSliderTicks(targetMax);
-      return;
-    }
-
-    elSlider.step = 'any';
-    const startTime = performance.now();
-    function tick(now) {
-      const t = Math.min(1, (now - startTime) / durationMs);
-      const eased = easeOutCubic(t);
-      const v = fromVal + (targetVal - fromVal) * eased;
-      const m = fromMax + (targetMax - fromMax) * eased;
-
-      applySliderVisual(v, m);
-      syncSliderTicks(Math.round(m / 10000) * 10000);
-
-      if (t < 1) {
-        sliderAnimFrame = requestAnimationFrame(tick);
-      } else {
-        sliderAnimFrame = null;
-        elSlider.step = stepStr;
-        applySliderVisual(targetVal, targetMax);
-        syncSliderTicks(targetMax);
-      }
-    }
-    sliderAnimFrame = requestAnimationFrame(tick);
-  }
-
-  function syncSliderUi(salary, defaultDomain, { isDragging = false } = {}) {
-    const safeVal = Math.max(0, Math.round(salary || 0));
-    if (elSliderVal) elSliderVal.textContent = formatTwd(safeVal);
-    if (!elSlider || isDragging) return;
-
-    const neededMax = getTwSliderMaxForSalary(safeVal, defaultDomain);
-    const maxChanged = neededMax !== currentSliderMax;
-    currentSliderMax = neededMax;
-    const clampedTarget = Math.min(currentSliderMax, safeVal);
-
-    if (maxChanged || Math.abs(clampedTarget - currentSliderVisualVal) > 40000) {
-      animateSliderTo(clampedTarget, currentSliderMax, maxChanged ? 320 : 240);
-    } else {
-      cancelSliderAnim();
-      applySliderVisual(clampedTarget, currentSliderMax);
-      syncSliderTicks(currentSliderMax);
-    }
-  }
 
   // Brackets table sliding row indicator state
   let lastBracketsTableKey = '';
@@ -356,7 +246,7 @@ function initSingleTwTaxRates(root) {
     syncYearDropdownUi();
   }
 
-  function render({ isSliderDragging = false, syncUrl = false } = {}) {
+  function render({ instant = false, syncUrl = false } = {}) {
     const tr = getTwTaxRatesLabels(currentLang);
     const salary = parseFormattedNumber(elSalary?.value);
 
@@ -377,24 +267,15 @@ function initSingleTwTaxRates(root) {
       });
     }
 
-    const currentVisualXMax = chartAnimator.getCurrentVisualXMax();
-    const dragXMaxOverride =
-      isSliderDragging && currentVisualXMax !== null && salary <= currentVisualXMax
-        ? currentVisualXMax
-        : null;
-
     const isCompact = isCompactChartViewport();
     const chart = buildTwTaxRatesStepChartGeometry({
       salary,
       year,
       residency,
-      xMaxOverride: dragXMaxOverride,
       compact: isCompact,
     });
     const snap = chart.snapshot;
     const app = snap.applicable;
-
-    syncSliderUi(salary, chart.defaultDomain, { isDragging: isSliderDragging });
 
     const setText = (k, v) => {
       const el = out(k);
@@ -418,7 +299,7 @@ function initSingleTwTaxRates(root) {
       app.nonResidentWithholding ? tr.colRateNonRes : tr.chartLegendMarginal
     );
     chartAnimator.render(chart, {
-      instant: isSliderDragging,
+      instant,
       context: { year: snap.year, residency: snap.residency },
     });
 
@@ -773,29 +654,6 @@ function initSingleTwTaxRates(root) {
   elSalary?.addEventListener('input', () => render());
   elSalary?.addEventListener('change', () => render({ syncUrl: true }));
 
-  if (elSlider) {
-    elSlider.addEventListener('pointerdown', () => {
-      cancelSliderAnim();
-      chartAnimator.cancelDomainAnim();
-    });
-    elSlider.addEventListener('input', () => {
-      cancelSliderAnim();
-      const val = Math.max(0, Number(elSlider.value) || 0);
-      const pct = currentSliderMax > 0 ? Math.min(100, (val / currentSliderMax) * 100) : 0;
-      elSlider.style.setProperty('--range-pct', `${pct.toFixed(2)}%`);
-      currentSliderVisualVal = val;
-      currentSliderVisualMax = currentSliderMax;
-      if (elSliderVal) elSliderVal.textContent = formatTwd(val);
-      if (elSalary) setFormattedInputValue(elSalary, val);
-      render({ isSliderDragging: true });
-    });
-    elSlider.addEventListener('change', () => {
-      const val = Math.max(0, Number(elSlider.value) || 0);
-      setFormattedInputValue(elSalary, val);
-      render({ isSliderDragging: false, syncUrl: true });
-    });
-  }
-
   window.addEventListener('resize', () => syncRowIndicator({ instant: true }));
 
   window.addEventListener('paygauge:langchange', (e) => {
@@ -810,7 +668,7 @@ function initSingleTwTaxRates(root) {
   syncYearDropdownUi();
   render();
 
-  bindResponsiveChartRedraw(elSvg?.parentElement || elSvg, () => render({ isSliderDragging: true }));
+  bindResponsiveChartRedraw(elSvg?.parentElement || elSvg, () => render({ instant: true }));
 }
 
 export function initTwTaxRatesExplorers() {

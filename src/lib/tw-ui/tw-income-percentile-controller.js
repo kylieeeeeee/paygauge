@@ -96,9 +96,6 @@ function initTwIncomePercentileTool(root) {
   const salaryInput = root.querySelector('[data-ip="salary"]');
   const quickBtns = [...root.querySelectorAll('[data-ip-quick]')];
   const chartSvg = root.querySelector('[data-ip="chart-svg"]');
-  const sliderEl = root.querySelector('[data-ip="slider"]');
-  const sliderValEl = root.querySelector('[data-ip-out="sliderVal"]');
-  const sliderTicksEl = root.querySelector('[data-ip="slider-ticks"]');
   const tbodyEl = root.querySelector('[data-ip="milestones-tbody"]');
 
   attachCurrencyInputFormatting(salaryInput);
@@ -119,32 +116,6 @@ function initTwIncomePercentileTool(root) {
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-selected', active ? 'true' : 'false');
     });
-  }
-
-  function syncSlider(annualSalary) {
-    if (!sliderEl) return;
-    const sliderMax = Math.max(3000000, Math.ceil((annualSalary * 1.1) / 500000) * 500000);
-    const val = Math.min(sliderMax, Math.max(0, Math.round(annualSalary)));
-    const pct = sliderMax > 0 ? Math.min(100, (val / sliderMax) * 100) : 0;
-    sliderEl.max = String(sliderMax);
-    sliderEl.value = String(val);
-    sliderEl.style.setProperty('--range-pct', `${pct.toFixed(2)}%`);
-    if (sliderValEl) sliderValEl.textContent = formatTwdWhole(val);
-    if (sliderTicksEl) {
-      const fmtTick = (v) => {
-        if (v <= 0) return '$0';
-        if (v >= 1_000_000) {
-          const rounded = Math.round((v / 1_000_000) * 10) / 10;
-          return `$${Number.isInteger(rounded) ? rounded : rounded.toFixed(1)}M`;
-        }
-        return `$${Math.round(v / 1000)}k`;
-      };
-      sliderTicksEl.innerHTML =
-        `<span>$0</span>` +
-        `<span>${fmtTick(sliderMax / 3)}</span>` +
-        `<span>${fmtTick((sliderMax * 2) / 3)}</span>` +
-        `<span>${fmtTick(sliderMax)}</span>`;
-    }
   }
 
   function renderMilestonesTable(res, labels) {
@@ -169,7 +140,7 @@ function initTwIncomePercentileTool(root) {
     }).join('');
   }
 
-  function updateAll({ fromSlider = false } = {}) {
+  function updateAll() {
     const labels = getTwIncomePercentileLabels(lang);
     const annualSalary = Math.max(0, parseFormattedNumber(salaryInput?.value));
 
@@ -200,10 +171,6 @@ function initTwIncomePercentileTool(root) {
 
     renderDistributionSvg(chartSvg, chart, gradId, clipId);
     renderMilestonesTable(res, labels);
-
-    if (!fromSlider) {
-      syncSlider(res.annualSalary);
-    }
   }
 
   function applyUrlParams() {
@@ -277,18 +244,6 @@ function initTwIncomePercentileTool(root) {
       updateAll();
     });
   });
-
-  if (sliderEl) {
-    sliderEl.addEventListener('input', () => {
-      const annualVal = Number(sliderEl.value) || 0;
-      const sliderMax = Number(sliderEl.max) || 3000000;
-      const pct = sliderMax > 0 ? Math.min(100, (annualVal / sliderMax) * 100) : 0;
-      sliderEl.style.setProperty('--range-pct', `${pct.toFixed(2)}%`);
-      if (sliderValEl) sliderValEl.textContent = formatTwdWhole(annualVal);
-      if (salaryInput) setFormattedInputValue(salaryInput, Math.round(annualVal));
-      updateAll({ fromSlider: true });
-    });
-  }
 
   window.addEventListener('paygauge:langchange', (e) => {
     if (e?.detail?.lang) applyLanguage(e.detail.lang);

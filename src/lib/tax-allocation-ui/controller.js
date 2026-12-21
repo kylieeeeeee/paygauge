@@ -31,10 +31,6 @@ import { buildTaxAllocationBarChartGeometry } from '../au/tax-allocation-charts.
 
 const VALID_RESIDENCIES = new Set(['resident', 'whm', 'non_resident']);
 
-function easeOutCubic(t) {
-  return 1 - (1 - t) ** 3;
-}
-
 function escapeHtml(str) {
   return String(str)
     .replace(/&/g, '&amp;')
@@ -137,9 +133,6 @@ function initSingleExplorer(root) {
   const resTabs = root.querySelector('[data-ta-res-tabs]');
   const resBtns = [...root.querySelectorAll('[data-ta-res]')];
   const elSalary = root.querySelector('[data-ta="salary"]');
-  const elSlider = root.querySelector('[data-ta="slider"]');
-  const elSliderVal = root.querySelector('[data-ta="slider-value"]');
-  const elSliderTicks = root.querySelector('[data-ta="slider-ticks"]');
   const elMedicareWrap = root.querySelector('[data-ta="medicare-wrap"]');
   const elMedicareToggle = root.querySelector('[data-ta="includeMedicare"]');
   const elHeroKicker = root.querySelector('[data-ta-out="heroKicker"]');
@@ -164,10 +157,6 @@ function initSingleExplorer(root) {
   const elToggleExpandText = root.querySelector('[data-ta="toggle-expand-text"]');
 
   let isTableExpanded = false;
-  let currentSliderMax = elSlider ? Number(elSlider.max) || 300000 : 300000;
-  let currentSliderVisualVal = elSlider ? Number(elSlider.value) || DEFAULT_TAX_ALLOCATION_SALARY : DEFAULT_TAX_ALLOCATION_SALARY;
-  let currentSliderVisualMax = currentSliderMax;
-  let sliderAnimFrame = null;
 
   if (elSalary) {
     attachCurrencyInputFormatting(elSalary);
@@ -347,109 +336,7 @@ function initSingleExplorer(root) {
     syncExpandUi(labels);
   }
 
-  function syncSliderTicks(maxVal) {
-    if (!elSliderTicks) return;
-    const safeMax = Math.max(300000, maxVal);
-    elSliderTicks.innerHTML =
-      `<span>$0</span>` +
-      `<span>$${Math.round(safeMax / 3 / 1000)}k</span>` +
-      `<span>$${Math.round((safeMax * 2) / 3 / 1000)}k</span>` +
-      `<span>$${Math.round(safeMax / 1000)}k</span>`;
-  }
-
-  function cancelSliderAnim() {
-    if (sliderAnimFrame !== null) {
-      cancelAnimationFrame(sliderAnimFrame);
-      sliderAnimFrame = null;
-    }
-    if (elSlider) {
-      elSlider.max = String(currentSliderMax);
-      elSlider.step = '1000';
-      currentSliderVisualMax = currentSliderMax;
-    }
-  }
-
-  function applySliderVisual(val, maxVal) {
-    if (!elSlider) return;
-    const safeMax = Math.max(1000, maxVal);
-    const clamped = Math.min(safeMax, Math.max(0, val));
-    elSlider.max = String(safeMax);
-    elSlider.value = String(clamped);
-    const pct = Math.min(100, (clamped / safeMax) * 100);
-    elSlider.style.setProperty('--range-pct', `${pct.toFixed(2)}%`);
-    currentSliderVisualVal = clamped;
-    currentSliderVisualMax = safeMax;
-  }
-
-  function animateSliderTo(targetVal, targetMax, durationMs = 320) {
-    if (!elSlider) return;
-    if (sliderAnimFrame !== null) {
-      cancelAnimationFrame(sliderAnimFrame);
-      sliderAnimFrame = null;
-    }
-
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-
-    const fromVal = currentSliderVisualVal;
-    const fromMax = currentSliderVisualMax;
-
-    if (
-      prefersReduced ||
-      (Math.abs(targetVal - fromVal) < 1 && Math.abs(targetMax - fromMax) < 1)
-    ) {
-      elSlider.step = '1000';
-      applySliderVisual(targetVal, targetMax);
-      syncSliderTicks(targetMax);
-      return;
-    }
-
-    elSlider.step = 'any';
-    const startTime = performance.now();
-
-    function tick(now) {
-      const t = Math.min(1, (now - startTime) / durationMs);
-      const eased = easeOutCubic(t);
-      const v = fromVal + (targetVal - fromVal) * eased;
-      const m = fromMax + (targetMax - fromMax) * eased;
-
-      applySliderVisual(v, m);
-      syncSliderTicks(Math.round(m / 1000) * 1000);
-
-      if (t < 1) {
-        sliderAnimFrame = requestAnimationFrame(tick);
-      } else {
-        sliderAnimFrame = null;
-        elSlider.step = '1000';
-        applySliderVisual(targetVal, targetMax);
-        syncSliderTicks(targetMax);
-      }
-    }
-
-    sliderAnimFrame = requestAnimationFrame(tick);
-  }
-
-  function syncSlider(salary, { fromSlider = false, instant = false } = {}) {
-    const safeVal = Math.max(0, Math.round(salary || 0));
-    if (elSliderVal) elSliderVal.textContent = formatAudWhole(safeVal);
-    if (!elSlider || fromSlider) return;
-
-    const neededMax = Math.max(300000, Math.ceil((safeVal * 1.1) / 50000) * 50000);
-    const maxChanged = neededMax !== currentSliderMax;
-    currentSliderMax = neededMax;
-    const clampedTarget = Math.min(currentSliderMax, safeVal);
-
-    if (!instant && (maxChanged || Math.abs(clampedTarget - currentSliderVisualVal) > 5000)) {
-      animateSliderTo(clampedTarget, currentSliderMax, maxChanged ? 320 : 240);
-    } else {
-      cancelSliderAnim();
-      applySliderVisual(clampedTarget, currentSliderMax);
-      syncSliderTicks(currentSliderMax);
-    }
-  }
-
-  function update({ fromSlider = false, instant = false } = {}) {
+  function update() {
     const labels = getTaxAllocationLabels(lang);
     const rawSalary = elSalary ? parseFormattedNumber(elSalary.value) : DEFAULT_TAX_ALLOCATION_SALARY;
     const salary = Number.isFinite(rawSalary) ? Math.max(0, rawSalary) : 0;
@@ -488,7 +375,6 @@ function initSingleExplorer(root) {
     if (elStatDaily) elStatDaily.textContent = formatAud2(allocation.totals.daily);
     if (elStatEffectiveRate) elStatEffectiveRate.textContent = `${effectivePct}%`;
 
-    syncSlider(salary, { fromSlider, instant });
     renderChart(allocation);
     renderTable(allocation, labels);
 
@@ -563,21 +449,6 @@ function initSingleExplorer(root) {
     elSalary.addEventListener('change', () => update());
   }
 
-  if (elSlider) {
-    elSlider.addEventListener('pointerdown', cancelSliderAnim);
-    elSlider.addEventListener('input', () => {
-      cancelSliderAnim();
-      const val = Math.max(0, Number(elSlider.value) || 0);
-      applySliderVisual(val, currentSliderMax);
-      if (elSalary) setFormattedInputValue(elSalary, val);
-      update({ fromSlider: true });
-    });
-    elSlider.addEventListener('change', () => {
-      recentSalaries.commit(elSlider.value);
-      update();
-    });
-  }
-
   if (elToggleExpand) {
     elToggleExpand.addEventListener('click', () => {
       isTableExpanded = !isTableExpanded;
@@ -609,9 +480,9 @@ function initSingleExplorer(root) {
   if (elSalary && elSalary.value.trim() === '') {
     setFormattedInputValue(elSalary, DEFAULT_TAX_ALLOCATION_SALARY);
   }
-  update({ instant: true });
+  update();
 
-  bindResponsiveChartRedraw(elChartSvg?.parentElement || elChartSvg, () => update({ instant: true }));
+  bindResponsiveChartRedraw(elChartSvg?.parentElement || elChartSvg, () => update());
 }
 
 export function initTaxAllocationExplorers() {

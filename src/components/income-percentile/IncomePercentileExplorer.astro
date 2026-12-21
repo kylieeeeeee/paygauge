@@ -1,7 +1,6 @@
 ---
 import { MILESTONE_PERCENTILES } from '../../lib/au/income-percentile.js';
 import { buildIncomeDistributionChartGeometry } from '../../lib/au/income-percentile-charts.js';
-import { formatAud } from '../../lib/au-tax.js';
 import { formatNumberWithCommas } from '../../lib/format-number-input.js';
 import {
   DEFAULT_INCOME_PERCENTILE_SALARY,
@@ -33,9 +32,6 @@ const initRes = initChart.result;
 
 const gradId = `inc-dist-grad-${lang}`;
 const clipId = `inc-dist-clip-${lang}`;
-const sliderMax = Math.max(300000, Math.ceil((initRes.annualIncome * 1.1) / 50000) * 50000);
-const sliderVal = Math.min(sliderMax, Math.max(0, Math.round(initRes.annualIncome)));
-const sliderPct = sliderMax > 0 ? Math.min(100, (sliderVal / sliderMax) * 100) : 0;
 
 const baseCalcHref = lang === 'zh-TW' ? '/zh-tw' : '/';
 const initBackHref = `${baseCalcHref}?salary=${Math.round(initRes.annualIncome)}`;
@@ -158,7 +154,7 @@ const initBackHref = `${baseCalcHref}?salary=${Math.round(initRes.annualIncome)}
     </div>
   </div>
 
-  <!-- Full-Width Pure Inline SVG Distribution Curve Card + Unified Salary Slider -->
+  <!-- Full-Width Pure Inline SVG Distribution Curve Card -->
   <section class="card ip-chart-card">
     <div class="ip-chart-header">
       <h2 class="ip-chart-title" data-ip-i18n="chartTitle">{labels.chartTitle}</h2>
@@ -278,39 +274,6 @@ const initBackHref = `${baseCalcHref}?salary=${Math.round(initRes.annualIncome)}
           </text>
         ))}
       </svg>
-    </div>
-
-    <!-- Integrated salary slider matching TaxStepChartCard & VisualDashboard -->
-    <div class="pg-slider-bar">
-      <div class="pg-slider-top">
-        <div class="pg-slider-heading">
-          <label class="pg-slider-title" for="ip-salary-slider" data-ip-i18n="sliderLabel">
-            {labels.sliderLabel}
-          </label>
-        </div>
-        <div class="pg-slider-readout" data-ip-out="sliderVal">
-          {formatAud(sliderVal)}
-        </div>
-      </div>
-      <div class="pg-slider-track-wrap">
-        <input
-          id="ip-salary-slider"
-          class="pg-range"
-          type="range"
-          min="0"
-          max={sliderMax}
-          step="1000"
-          value={sliderVal}
-          style={`--range-pct: ${sliderPct.toFixed(2)}%;`}
-          data-ip="slider"
-        />
-        <div class="pg-slider-ticks" data-ip="slider-ticks">
-          <span>$0</span>
-          <span>${Math.round(sliderMax / 3 / 1000)}k</span>
-          <span>${Math.round((sliderMax * 2) / 3 / 1000)}k</span>
-          <span>${Math.round(sliderMax / 1000)}k</span>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -776,102 +739,6 @@ const initBackHref = `${baseCalcHref}?salary=${Math.round(initRes.annualIncome)}
   }
 
   /* Unified Salary Slider (exact match to TaxStepChartCard & VisualDashboard) */
-  .pg-slider-bar {
-    padding-top: 14px;
-    border-top: 1px solid var(--divider);
-  }
-
-  .pg-slider-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
-    margin-bottom: 12px;
-  }
-
-  .pg-slider-heading {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-  }
-
-  .pg-slider-title {
-    font-size: 13.5px;
-    font-weight: 600;
-    color: var(--text);
-  }
-
-  .pg-slider-readout {
-    font-family: 'Inter', -apple-system, sans-serif;
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    color: var(--text);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .pg-range {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 100%;
-    height: 6px;
-    border-radius: 999px;
-    background: linear-gradient(
-      to right,
-      var(--accent) 0%,
-      var(--accent) var(--range-pct, 26.67%),
-      var(--surface-2) var(--range-pct, 26.67%),
-      var(--surface-2) 100%
-    );
-    outline: none;
-    cursor: pointer;
-  }
-
-  .pg-range::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: var(--pill-active-bg);
-    border: 2px solid var(--surface);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
-    cursor: grab;
-    transition: transform 0.14s ease;
-  }
-
-  .pg-range::-webkit-slider-thumb:hover {
-    transform: scale(1.1);
-  }
-
-  .pg-range::-webkit-slider-thumb:active {
-    cursor: grabbing;
-    transform: scale(1.15);
-  }
-
-  .pg-range::-moz-range-thumb {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: var(--pill-active-bg);
-    border: 2px solid var(--surface);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
-    cursor: grab;
-    transition: transform 0.14s ease;
-  }
-
-  .pg-slider-ticks {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 8px;
-    font-family: 'Inter', -apple-system, sans-serif;
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--text-3);
-    font-variant-numeric: tabular-nums;
-  }
-
   /* Milestones Table Card */
   .table-card {
     padding: 20px 24px 18px;
@@ -1055,9 +922,6 @@ const initBackHref = `${baseCalcHref}?salary=${Math.round(initRes.annualIncome)}
     }
     .ip-chart-card {
       gap: 8px;
-    }
-    .pg-slider-bar {
-      padding-top: 10px;
     }
     .big-input-wrap {
       padding: 9px 12px;

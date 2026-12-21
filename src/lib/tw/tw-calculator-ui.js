@@ -33,6 +33,11 @@ import {
   updateTwTaxAllocationPreviewCard,
 } from '../tw-ui/tw-bento-previews.js';
 import { bindResponsiveChartRedraw } from '../charts/responsive-chart-observer.js';
+import {
+  buildTwConversionKey,
+  convertTwPayPeriodAmount,
+  createPayPeriodAnchor,
+} from '../pay-period-anchor.js';
 
 function initSingleTwCalculator(root) {
   if (root.dataset.twCalcInitialized === 'true') return;
@@ -99,23 +104,21 @@ function initSingleTwCalculator(root) {
 
   const taxCard = createTwTaxBracketCardController(root);
 
-  const dashboard = createTwVisualDashboardController(root, {
-    onSliderInput(annualVal) {
-      if (mode !== 'annual') {
-        switchMode('annual', { preserveAmount: true, silent: true });
-      }
-      if (elAmount) {
-        setFormattedInputValue(elAmount, annualVal);
-      }
-      update({ isSliderDragging: true });
-    },
-    onSliderCommit(annualVal) {
-      if (annualVal > 0) {
-        commitRecent('annual', annualVal);
-      }
-      update({ isSliderDragging: false });
-    },
-  });
+  const dashboard = createTwVisualDashboardController(root);
+  const payPeriodAnchor = createPayPeriodAnchor();
+
+  function getTwGuaranteedMonths() {
+    return Math.max(1, Number(elGuaranteedMonths?.value) || 12);
+  }
+
+  function syncAnchorFromInput() {
+    if (!elAmount) return;
+    payPeriodAnchor.set(
+      mode,
+      parseFormattedNumber(elAmount.value),
+      buildTwConversionKey({ guaranteedMonths: getTwGuaranteedMonths() })
+    );
+  }
 
   const setOut = (key, val) => {
     const node = root.querySelector(`[data-tw-out="${key}"]`);
@@ -133,7 +136,10 @@ function initSingleTwCalculator(root) {
     renderTwRecentSalaryChips(elRecentRow, mode, (val) => {
       clearTimeout(recordTimer);
       hasUserEdited = false;
-      if (elAmount) setFormattedInputValue(elAmount, val);
+      if (elAmount) {
+        setFormattedInputValue(elAmount, val);
+        syncAnchorFromInput();
+      }
       update();
     });
   }
@@ -187,6 +193,7 @@ function initSingleTwCalculator(root) {
 
   function switchMode(nextMode, { preserveAmount = false, silent = false } = {}) {
     if (nextMode === mode) return;
+    const prevMode = mode;
     if (!silent) flushPendingRecord(mode);
     mode = nextMode;
     root.setAttribute('data-mode', mode);
@@ -206,13 +213,16 @@ function initSingleTwCalculator(root) {
     }
 
     if (!preserveAmount && elAmount) {
-      const gm = Math.max(1, Number(elGuaranteedMonths?.value) || 12);
-      const currentNum = parseFormattedNumber(elAmount.value);
-      if (mode === 'annual' && currentNum > 0 && currentNum < 300000) {
-        setFormattedInputValue(elAmount, Math.round(currentNum * gm));
-      } else if (mode === 'monthly' && currentNum >= 300000) {
-        setFormattedInputValue(elAmount, Math.round(currentNum / gm));
-      }
+      const gm = getTwGuaranteedMonths();
+      const nextAmount = payPeriodAnchor.resolveSwitch({
+        fromMode: prevMode,
+        toMode: mode,
+        currentAmount: parseFormattedNumber(elAmount.value),
+        conversionKey: buildTwConversionKey({ guaranteedMonths: gm }),
+        convert: ({ fromMode, toMode, amount }) =>
+          convertTwPayPeriodAmount({ fromMode, toMode, amount, guaranteedMonths: gm }),
+      });
+      setFormattedInputValue(elAmount, nextAmount);
     }
 
     renderRecent();
@@ -224,7 +234,6 @@ function initSingleTwCalculator(root) {
       const val = Number(btn.getAttribute('data-vol-rate'));
       btn.classList.toggle('active', val === voluntaryRate);
     });
-    setOut('vol-rate-label', `${voluntaryRate}%`);
   }
 
   function syncDependentsUi() {
@@ -275,7 +284,7 @@ function initSingleTwCalculator(root) {
     update();
   }
 
-  function update({ isSliderDragging = false } = {}) {
+  function update() {
     const labels = getTwCalcLabels(currentLang);
     const rawAmount = parseFormattedNumber(elAmount?.value);
     const guaranteedMonths = Math.max(1, Number(elGuaranteedMonths?.value) || 12);
@@ -435,12 +444,8 @@ function initSingleTwCalculator(root) {
     setOut('emp-tot-y', formatTwd(res.annual.employerTotalCost));
     setOut('emp-tot-m', formatTwd(res.monthly.employerTotalCost));
 
-    // Layer 2: Visual Dashboard (Slider + Donut + Labor Pension Cap Band)
-    dashboard.update({
-      res,
-      sliderValue: res.annual.gross,
-      isSliderDragging,
-    });
+    // Layer 2: Visual Dashboard (Donut + Labor Pension Cap Band)
+    dashboard.update({ res });
 
     // Layer 3 Card 1: Marginal Tax Brackets Step Chart (gated by applicable.progressiveTaxBrackets)
     if (elTaxCard) {
@@ -619,11 +624,13 @@ function initSingleTwCalculator(root) {
   if (elAmount) {
     elAmount.addEventListener('input', () => {
       hasUserEdited = true;
+      syncAnchorFromInput();
       clearTimeout(recordTimer);
       recordTimer = setTimeout(() => flushPendingRecord(mode), 1200);
       update();
     });
     elAmount.addEventListener('change', () => {
+      syncAnchorFromInput();
       flushPendingRecord(mode);
       update();
     });
@@ -633,7 +640,14 @@ function initSingleTwCalculator(root) {
     });
   }
 
-  elGuaranteedMonths?.addEventListener('input', () => update());
+  elGuaranteedMonths?.addEventListener('input', () => {
+    payPeriodAnchor.clear();
+    update();
+  });
+  elGuaranteedMonths?.addEventListener('change', () => {
+    payPeriodAnchor.clear();
+    update();
+  });
   elExtraBonus?.addEventListener('input', () => update());
   elExtraDeductions?.addEventListener('input', () => update());
   elIncludeEi?.addEventListener('change', () => {
@@ -791,6 +805,7 @@ function initSingleTwCalculator(root) {
   if (elAmount && elAmount.value.trim() === '') {
     setFormattedInputValue(elAmount, DEFAULT_TW_MONTHLY_SALARY);
   }
+  syncAnchorFromInput();
   renderRecent();
   update();
 

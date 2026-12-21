@@ -52,8 +52,6 @@ const initRes = calculateAuSalary({
 });
 
 const labels = getCalculatorLabels(lang, superPct);
-const initialAnnualForSlider =
-  initialMode === 'annual' ? initialAmount : Math.round(initRes.annual.gross);
 
 function splitResLabel(text: string) {
   const m = String(text || '').match(/^(.*?)\s*([（(][^）)]+[）)]|\b417\/462\b)\s*$/);
@@ -275,13 +273,12 @@ const resNonResParts = splitResLabel(labels.optNonRes);
   <!-- Tax Cliff Radar: MLS cliff, marginal bracket jump & Super sweet-spot insights -->
   <TaxCliffRadarCard labels={labels} />
 
-  <!-- Layer 2: Personalized Visual Dashboard (Slider, Donut, Tax Band, Super Band) -->
+  <!-- Layer 2: Personalized Visual Dashboard (Donut, Super Band) -->
   <VisualDashboard
     lang={lang}
     financialYear={activeFinancialYear}
     residency={initialResidency}
     initRes={initRes}
-    initialAnnualInput={initialAnnualForSlider}
     labels={labels}
   />
 

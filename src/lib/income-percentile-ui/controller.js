@@ -80,9 +80,6 @@ function initSingleExplorer(root) {
   const basisTabs = root.querySelector('[data-ip-basis-tabs]');
   const basisBtns = [...root.querySelectorAll('[data-ip-basis]')];
   const elSalary = root.querySelector('[data-ip="salary"]');
-  const elSlider = root.querySelector('[data-ip="slider"]');
-  const elSliderVal = root.querySelector('[data-ip-out="sliderVal"]');
-  const elSliderTicks = root.querySelector('[data-ip="slider-ticks"]');
   const elHeroKicker = root.querySelector('[data-ip-out="heroKicker"]');
   const elHeroPct = root.querySelector('[data-ip-out="heroPercentile"]');
   const elStatBracket = root.querySelector('[data-ip-out="statBracket"]');
@@ -92,13 +89,6 @@ function initSingleExplorer(root) {
   const elMilestonesBody = root.querySelector('[data-ip="milestones-body"]');
   const elRowIndicator = root.querySelector('[data-ip="row-indicator"]');
   const elBackCta = root.querySelector('[data-ip="back-cta"]');
-
-  let currentSliderMax = elSlider ? Number(elSlider.max) || 300000 : 300000;
-  let currentSliderVisualVal = elSlider
-    ? Number(elSlider.value) || DEFAULT_INCOME_PERCENTILE_SALARY
-    : DEFAULT_INCOME_PERCENTILE_SALARY;
-  let currentSliderVisualMax = currentSliderMax;
-  let sliderAnimFrame = null;
 
   // SVG chart scaffold & marker animation state
   let lastChartBasisKey = '';
@@ -368,109 +358,7 @@ function initSingleExplorer(root) {
     syncRowIndicator({ instant: needsRebuild });
   }
 
-  function syncSliderTicks(maxVal) {
-    if (!elSliderTicks) return;
-    const safeMax = Math.max(300000, maxVal);
-    elSliderTicks.innerHTML =
-      `<span>$0</span>` +
-      `<span>$${Math.round(safeMax / 3 / 1000)}k</span>` +
-      `<span>$${Math.round((safeMax * 2) / 3 / 1000)}k</span>` +
-      `<span>$${Math.round(safeMax / 1000)}k</span>`;
-  }
-
-  function cancelSliderAnim() {
-    if (sliderAnimFrame !== null) {
-      cancelAnimationFrame(sliderAnimFrame);
-      sliderAnimFrame = null;
-    }
-    if (elSlider) {
-      elSlider.max = String(currentSliderMax);
-      elSlider.step = '1000';
-      currentSliderVisualMax = currentSliderMax;
-    }
-  }
-
-  function applySliderVisual(val, maxVal) {
-    if (!elSlider) return;
-    const safeMax = Math.max(1000, maxVal);
-    const clamped = Math.min(safeMax, Math.max(0, val));
-    elSlider.max = String(safeMax);
-    elSlider.value = String(clamped);
-    const pct = Math.min(100, (clamped / safeMax) * 100);
-    elSlider.style.setProperty('--range-pct', `${pct.toFixed(2)}%`);
-    currentSliderVisualVal = clamped;
-    currentSliderVisualMax = safeMax;
-  }
-
-  function animateSliderTo(targetVal, targetMax, durationMs = 320) {
-    if (!elSlider) return;
-    if (sliderAnimFrame !== null) {
-      cancelAnimationFrame(sliderAnimFrame);
-      sliderAnimFrame = null;
-    }
-
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-
-    const fromVal = currentSliderVisualVal;
-    const fromMax = currentSliderVisualMax;
-
-    if (
-      prefersReduced ||
-      (Math.abs(targetVal - fromVal) < 1 && Math.abs(targetMax - fromMax) < 1)
-    ) {
-      elSlider.step = '1000';
-      applySliderVisual(targetVal, targetMax);
-      syncSliderTicks(targetMax);
-      return;
-    }
-
-    elSlider.step = 'any';
-    const startTime = performance.now();
-
-    function tick(now) {
-      const t = Math.min(1, (now - startTime) / durationMs);
-      const eased = easeOutCubic(t);
-      const v = fromVal + (targetVal - fromVal) * eased;
-      const m = fromMax + (targetMax - fromMax) * eased;
-
-      applySliderVisual(v, m);
-      syncSliderTicks(Math.round(m / 1000) * 1000);
-
-      if (t < 1) {
-        sliderAnimFrame = requestAnimationFrame(tick);
-      } else {
-        sliderAnimFrame = null;
-        elSlider.step = '1000';
-        applySliderVisual(targetVal, targetMax);
-        syncSliderTicks(targetMax);
-      }
-    }
-
-    sliderAnimFrame = requestAnimationFrame(tick);
-  }
-
-  function syncSlider(salary, { fromSlider = false, instant = false } = {}) {
-    const safeVal = Math.max(0, Math.round(salary || 0));
-    if (elSliderVal) elSliderVal.textContent = formatAudWhole(safeVal);
-    if (!elSlider || fromSlider) return;
-
-    const neededMax = Math.max(300000, Math.ceil((safeVal * 1.1) / 50000) * 50000);
-    const maxChanged = neededMax !== currentSliderMax;
-    currentSliderMax = neededMax;
-    const clampedTarget = Math.min(currentSliderMax, safeVal);
-
-    if (!instant && (maxChanged || Math.abs(clampedTarget - currentSliderVisualVal) > 5000)) {
-      animateSliderTo(clampedTarget, currentSliderMax, maxChanged ? 320 : 240);
-    } else {
-      cancelSliderAnim();
-      applySliderVisual(clampedTarget, currentSliderMax);
-      syncSliderTicks(currentSliderMax);
-    }
-  }
-
-  function update({ fromSlider = false, instant = false } = {}) {
+  function update({ instant = false } = {}) {
     const labels = getIncomePercentileLabels(lang);
     const rawSalary = elSalary
       ? parseFormattedNumber(elSalary.value)
@@ -501,8 +389,7 @@ function initSingleExplorer(root) {
       elStatVsMean.className = res.vsMean.difference >= 0 ? 'is-accent' : 'is-danger';
     }
 
-    syncSlider(salary, { fromSlider, instant });
-    renderChart(chart, { instant: fromSlider || instant });
+    renderChart(chart, { instant });
     renderMilestones(res, labels);
 
     if (elBackCta) {
@@ -553,21 +440,6 @@ function initSingleExplorer(root) {
   if (elSalary) {
     elSalary.addEventListener('input', () => update());
     elSalary.addEventListener('change', () => update());
-  }
-
-  if (elSlider) {
-    elSlider.addEventListener('pointerdown', cancelSliderAnim);
-    elSlider.addEventListener('input', () => {
-      cancelSliderAnim();
-      const val = Math.max(0, Number(elSlider.value) || 0);
-      applySliderVisual(val, currentSliderMax);
-      if (elSalary) setFormattedInputValue(elSalary, val);
-      update({ fromSlider: true });
-    });
-    elSlider.addEventListener('change', () => {
-      recentSalaries.commit(elSlider.value);
-      update();
-    });
   }
 
   root.querySelectorAll('[data-ip-pct-chip]').forEach((chip) => {

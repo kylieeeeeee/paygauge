@@ -12,7 +12,6 @@ import {
 } from '../../lib/tw/tw-historical-tax-data.js';
 import {
   buildTwTaxRatesStepChartGeometry,
-  getTwSliderMaxForSalary,
   normalizeTwTaxRatesYear,
 } from '../../lib/tw/tw-insights.js';
 import {
@@ -63,9 +62,6 @@ const lpSched = table.laborPension;
 
 const gradId = `tw-tr-step-grad-ssr-${lang}`;
 const clipId = `tw-tr-step-clip-ssr-${lang}`;
-const sliderMax = getTwSliderMaxForSalary(snap.salary, initChart.defaultDomain);
-const sliderVal = Math.min(sliderMax, Math.max(0, Math.round(snap.salary)));
-const sliderPct = sliderMax > 0 ? Math.min(100, (sliderVal / sliderMax) * 100) : 0;
 
 const zeroFloor =
   taxSched.exemption.general +
@@ -341,36 +337,6 @@ const resNonResParts = splitResLabel(tr.optNonResident);
           </text>
         ))}
       </svg>
-    </div>
-
-    <div class="tr-slider-bar">
-      <div class="tr-slider-top">
-        <div class="tr-slider-heading">
-          <label class="tr-slider-title" for="twtr-chart-slider" data-twtr-i18n="sliderLabel">
-            {tr.sliderLabel}
-          </label>
-        </div>
-        <div class="tr-slider-readout" data-twtr="slider-value">{formatTwd(sliderVal)}</div>
-      </div>
-      <div class="tr-slider-track-wrap">
-        <input
-          id="twtr-chart-slider"
-          class="tr-range"
-          type="range"
-          min="0"
-          max={sliderMax}
-          step="20000"
-          value={sliderVal}
-          style={`--range-pct: ${sliderPct.toFixed(2)}%;`}
-          data-twtr="slider"
-        />
-        <div class="tr-slider-ticks" data-twtr="slider-ticks">
-          <span>$0</span>
-          <span>{formatTwCompactTwd(Math.round(sliderMax / 3))}</span>
-          <span>{formatTwCompactTwd(Math.round((sliderMax * 2) / 3))}</span>
-          <span>{formatTwCompactTwd(sliderMax)}</span>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -919,89 +885,6 @@ const resNonResParts = splitResLabel(tr.optNonResident);
     font-size: 10.5px;
     font-weight: 700;
     fill: var(--text);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .tr-slider-bar {
-    padding-top: 14px;
-    border-top: 1px solid var(--divider);
-  }
-
-  .tr-slider-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
-    margin-bottom: 12px;
-  }
-
-  .tr-slider-title {
-    font-size: 13.5px;
-    font-weight: 600;
-    color: var(--text);
-  }
-
-  .tr-slider-readout {
-    font-family: 'Inter', -apple-system, sans-serif;
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    color: var(--text);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .tr-range {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 100%;
-    height: 6px;
-    border-radius: 999px;
-    background: linear-gradient(
-      to right,
-      var(--accent) 0%,
-      var(--accent) var(--range-pct, 15%),
-      var(--surface-2) var(--range-pct, 15%),
-      var(--surface-2) 100%
-    );
-    outline: none;
-    cursor: pointer;
-  }
-
-  .tr-range::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: var(--pill-active-bg);
-    border: 2px solid var(--surface);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
-    cursor: grab;
-    transition: transform 0.14s ease;
-  }
-
-  .tr-range::-webkit-slider-thumb:hover { transform: scale(1.1); }
-  .tr-range::-webkit-slider-thumb:active { cursor: grabbing; transform: scale(1.15); }
-  .tr-range::-moz-range-thumb {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: var(--pill-active-bg);
-    border: 2px solid var(--surface);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
-    cursor: grab;
-    transition: transform 0.14s ease;
-  }
-
-  .tr-slider-ticks {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 8px;
-    font-family: 'Inter', -apple-system, sans-serif;
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--text-3);
     font-variant-numeric: tabular-nums;
   }
 

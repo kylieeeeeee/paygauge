@@ -1,11 +1,6 @@
 ---
 import { formatTwd } from '../../lib/tw/tw-tax.js';
-import {
-  TW_CALC_SLIDER_DEFAULT_MAX,
-  formatCompactTwd,
-  getTwSliderMaxForSalary,
-  getTwTotalPackageBreakdown,
-} from '../../lib/tw/tw-insights.js';
+import { getTwTotalPackageBreakdown } from '../../lib/tw/tw-insights.js';
 
 interface Props {
   initRes: any;
@@ -15,11 +10,6 @@ interface Props {
 const { initRes, labels } = Astro.props;
 const pkg = getTwTotalPackageBreakdown(initRes);
 const pensionFillPct = Math.min(100, Math.max(0, pkg.employerPctOfCap + pkg.voluntaryPctOfCap));
-
-const initialAnnual = Math.round(initRes.annual.gross);
-const sliderMax = getTwSliderMaxForSalary(initialAnnual, TW_CALC_SLIDER_DEFAULT_MAX);
-const sliderVal = Math.min(sliderMax, Math.max(0, initialAnnual));
-const sliderPct = sliderMax > 0 ? Math.min(100, (sliderVal / sliderMax) * 100) : 0;
 
 // Donut geometry (r = 72 — exact match to AU VisualDashboard.astro)
 const R = 72;
@@ -35,38 +25,6 @@ const dashPen = pkg.totalPension > 0 ? Math.max(1, lenPen - gap) : 0;
 ---
 
 <section class="visual-dashboard" data-dashboard aria-label={labels.dashEyebrow}>
-  <!-- Adjust Salary Slider Bar (exact AU layout & 60fps recoil animation) -->
-  <div class="card slider-card">
-    <div class="slider-top">
-      <div class="slider-heading">
-        <label class="slider-title" for="tw-salary-slider" data-tw-i18n="sliderLabel">
-          {labels.sliderLabel}
-        </label>
-      </div>
-      <div class="slider-readout" data-dash="slider-value">{formatTwd(sliderVal)}</div>
-    </div>
-
-    <div class="slider-track-wrap">
-      <input
-        id="tw-salary-slider"
-        class="salary-range"
-        type="range"
-        min="0"
-        max={sliderMax}
-        step="10000"
-        value={sliderVal}
-        style={`--range-pct: ${sliderPct.toFixed(2)}%;`}
-        data-dash="slider"
-      />
-      <div class="slider-ticks" data-dash="slider-ticks">
-        <span>$0</span>
-        <span>{formatCompactTwd(Math.round(sliderMax / 3))}</span>
-        <span>{formatCompactTwd(Math.round((sliderMax * 2) / 3))}</span>
-        <span>{formatCompactTwd(sliderMax)}</span>
-      </div>
-    </div>
-  </div>
-
   <!-- Donut + Labor Pension Cap Band 2-column grid (50/50 exact AU VisualDashboard) -->
   <div class="dash-grid">
     <!-- Left: Total Package Split Donut Chart -->
@@ -256,103 +214,6 @@ const dashPen = pkg.totalPension > 0 ? Math.max(1, lenPen - gap) : 0;
     border-radius: 8px;
     padding: 22px 24px;
     min-width: 0;
-  }
-
-  /* Slider Card */
-  .slider-card {
-    padding: 18px 24px 16px;
-  }
-
-  .slider-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
-    margin-bottom: 12px;
-  }
-
-  .slider-heading {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  .slider-title {
-    font-size: 13.5px;
-    font-weight: 600;
-    color: var(--text);
-  }
-
-  .slider-readout {
-    font-family: 'Inter', -apple-system, sans-serif;
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    color: var(--text);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .salary-range {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 100%;
-    height: 6px;
-    border-radius: 999px;
-    background: linear-gradient(
-      to right,
-      var(--accent) 0%,
-      var(--accent) var(--range-pct, 24%),
-      var(--surface-2) var(--range-pct, 24%),
-      var(--surface-2) 100%
-    );
-    outline: none;
-    cursor: pointer;
-  }
-
-  .salary-range::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: var(--pill-active-bg);
-    border: 2px solid var(--surface);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
-    cursor: grab;
-    transition: transform 0.14s ease;
-  }
-
-  .salary-range::-webkit-slider-thumb:hover {
-    transform: scale(1.1);
-  }
-
-  .salary-range::-webkit-slider-thumb:active {
-    cursor: grabbing;
-    transform: scale(1.15);
-  }
-
-  .salary-range::-moz-range-thumb {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: var(--pill-active-bg);
-    border: 2px solid var(--surface);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
-    cursor: grab;
-    transition: transform 0.14s ease;
-  }
-
-  .slider-ticks {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 8px;
-    font-family: 'Inter', -apple-system, sans-serif;
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--text-3);
-    font-variant-numeric: tabular-nums;
   }
 
   /* 2-col Dashboard Grid — exact 50/50 symmetry with Layer 3 Bento grid */
@@ -645,7 +506,7 @@ const dashPen = pkg.totalPension > 0 ? Math.max(1, lenPen - gap) : 0;
   .super-mini-box {
     background: var(--surface-2);
     border-radius: 6px;
-    padding: 15px 15px;
+    padding: 14px 15px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -658,6 +519,8 @@ const dashPen = pkg.totalPension > 0 ? Math.max(1, lenPen - gap) : 0;
     font-weight: 500;
     color: var(--text-2);
     white-space: nowrap;
+    margin: 0;
+    line-height: 1.25;
   }
 
   .super-mini-grid.is-three-col .super-mini-box {
@@ -699,6 +562,8 @@ const dashPen = pkg.totalPension > 0 ? Math.max(1, lenPen - gap) : 0;
     color: var(--text);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+    margin: 0;
+    line-height: 1.2;
   }
 
   @media (max-width: 767px) {

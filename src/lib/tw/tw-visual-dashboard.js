@@ -1,32 +1,21 @@
 // src/lib/tw/tw-visual-dashboard.js
 // Cloned 1:1 from src/lib/calculator-ui/visual-dashboard.js for Taiwan (/tw):
-// Manages Layer 2 Adjust Salary Slider (60fps recoil/scale animation),
-// Total Package Split Donut SVG, and Labor Pension Cap Band.
+// Manages Layer 2 Total Package Split Donut SVG and Labor Pension Cap Band.
 
 import { formatTwd } from './tw-tax.js';
-import {
-  TW_CALC_SLIDER_DEFAULT_MAX,
-  formatCompactTwd,
-  getTwSliderMaxForSalary,
-  getTwTotalPackageBreakdown,
-} from './tw-insights.js';
+import { getTwTotalPackageBreakdown } from './tw-insights.js';
 import { updateDonutCenterScale } from '../calculator-ui/donut-scale.js';
 
 const DONUT_R = 72;
 const DONUT_C = 2 * Math.PI * DONUT_R;
-const SLIDER_STEP = 10000;
 
-export function createTwVisualDashboardController(root, { onSliderInput, onSliderCommit }) {
+export function createTwVisualDashboardController(root) {
   const section = root.querySelector('[data-dashboard]');
   if (!section) {
     return { update() {} };
   }
 
   const q = (key) => section.querySelector(`[data-dash="${key}"]`);
-
-  const elSlider = q('slider');
-  const elSliderVal = q('slider-value');
-  const elSliderTicks = q('slider-ticks');
 
   const elDonutNet = q('donut-net');
   const elDonutTax = q('donut-tax');
@@ -51,139 +40,10 @@ export function createTwVisualDashboardController(root, { onSliderInput, onSlide
   const elSuperSacVal = q('super-sac-val');
   const elSuperRemVal = q('super-rem-val');
 
-  let currentSliderMax = Number(elSlider?.max) || TW_CALC_SLIDER_DEFAULT_MAX;
-  let currentVisualVal = Number(elSlider?.value) || 0;
-  let currentVisualMax = currentSliderMax;
-  let sliderAnimFrame = null;
-
-  function syncSliderTicks(maxVal) {
-    if (!elSliderTicks) return;
-    const spans = elSliderTicks.querySelectorAll('span');
-    if (spans.length === 4) {
-      spans[0].textContent = '$0';
-      spans[1].textContent = formatCompactTwd(Math.round(maxVal / 3 / 10000) * 10000);
-      spans[2].textContent = formatCompactTwd(Math.round((maxVal * 2) / 3 / 10000) * 10000);
-      spans[3].textContent = formatCompactTwd(Math.round(maxVal / 10000) * 10000);
-    }
-  }
-
-  function cancelSliderAnim() {
-    if (sliderAnimFrame !== null) {
-      cancelAnimationFrame(sliderAnimFrame);
-      sliderAnimFrame = null;
-    }
-    if (elSlider) {
-      elSlider.max = String(currentSliderMax);
-      elSlider.step = String(SLIDER_STEP);
-      currentVisualMax = currentSliderMax;
-    }
-  }
-
-  function applySliderVisual(val, maxVal) {
-    if (!elSlider) return;
-    const safeMax = Math.max(SLIDER_STEP, maxVal);
-    const clamped = Math.min(safeMax, Math.max(0, val));
-    elSlider.max = String(safeMax);
-    elSlider.value = String(clamped);
-    const pct = Math.min(100, (clamped / safeMax) * 100);
-    elSlider.style.setProperty('--range-pct', `${pct.toFixed(2)}%`);
-    currentVisualVal = clamped;
-    currentVisualMax = safeMax;
-  }
-
-  function animateSliderTo(targetVal, targetMax, durationMs = 320) {
-    if (!elSlider) return;
-    if (sliderAnimFrame !== null) {
-      cancelAnimationFrame(sliderAnimFrame);
-      sliderAnimFrame = null;
-    }
-
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-
-    const fromVal = currentVisualVal;
-    const fromMax = currentVisualMax;
-
-    if (
-      prefersReduced ||
-      (Math.abs(targetVal - fromVal) < 1 && Math.abs(targetMax - fromMax) < 1)
-    ) {
-      elSlider.step = String(SLIDER_STEP);
-      applySliderVisual(targetVal, targetMax);
-      syncSliderTicks(targetMax);
-      return;
-    }
-
-    elSlider.step = 'any';
-    const startTime = performance.now();
-
-    function tick(now) {
-      const t = Math.min(1, (now - startTime) / durationMs);
-      const eased = 1 - (1 - t) ** 3;
-      const v = fromVal + (targetVal - fromVal) * eased;
-      const m = fromMax + (targetMax - fromMax) * eased;
-
-      applySliderVisual(v, m);
-      syncSliderTicks(Math.round(m / 10000) * 10000);
-
-      if (t < 1) {
-        sliderAnimFrame = requestAnimationFrame(tick);
-      } else {
-        sliderAnimFrame = null;
-        elSlider.step = String(SLIDER_STEP);
-        applySliderVisual(targetVal, targetMax);
-        syncSliderTicks(targetMax);
-      }
-    }
-
-    sliderAnimFrame = requestAnimationFrame(tick);
-  }
-
-  if (elSlider) {
-    elSlider.addEventListener('pointerdown', cancelSliderAnim);
-    elSlider.addEventListener('input', () => {
-      cancelSliderAnim();
-      const val = Number(elSlider.value) || 0;
-      const pct = currentSliderMax > 0 ? Math.min(100, (val / currentSliderMax) * 100) : 0;
-      elSlider.style.setProperty('--range-pct', `${pct.toFixed(2)}%`);
-      currentVisualVal = val;
-      currentVisualMax = currentSliderMax;
-      if (elSliderVal) elSliderVal.textContent = formatTwd(val);
-      onSliderInput?.(val);
-    });
-
-    elSlider.addEventListener('change', () => {
-      const val = Number(elSlider.value) || 0;
-      onSliderCommit?.(val);
-    });
-  }
-
-  function update({ res, sliderValue, isSliderDragging = false }) {
+  function update({ res }) {
     const pkg = getTwTotalPackageBreakdown(res);
 
-    // 1. Sync Slider (exact AU smooth recoil/scale animation when range expands or contracts)
-    const safeVal = Math.max(0, Math.round(sliderValue));
-    const neededMax = getTwSliderMaxForSalary(safeVal, TW_CALC_SLIDER_DEFAULT_MAX);
-    if (!isSliderDragging) {
-      const maxChanged = neededMax !== currentSliderMax;
-      currentSliderMax = neededMax;
-      const clampedTarget = Math.min(currentSliderMax, safeVal);
-      if (elSlider) {
-        if (maxChanged || Math.abs(clampedTarget - currentVisualVal) > 25000) {
-          animateSliderTo(clampedTarget, currentSliderMax, maxChanged ? 320 : 240);
-        } else {
-          cancelSliderAnim();
-          applySliderVisual(clampedTarget, currentSliderMax);
-          syncSliderTicks(currentSliderMax);
-        }
-      }
-    }
-    if (elSliderVal) {
-      elSliderVal.textContent = formatTwd(safeVal);
-    }
-
-    // 2. Sync Donut Chart
+    // 1. Sync Donut Chart
     const nonZeroCount = [pkg.netPay, pkg.totalTaxAndInsurance, pkg.totalPension].filter(
       (v) => v > 0
     ).length;

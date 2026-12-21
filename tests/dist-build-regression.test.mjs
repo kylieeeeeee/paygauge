@@ -137,6 +137,8 @@ describe('Build output static HTML regression checks (dist/)', () => {
       assert.ok(!html.includes('hero-currency-pill'), `${rel} must not render Hero KPI currency pill`);
       assert.ok(!html.includes('hero-currency-meta'), `${rel} must not render hero-currency-meta`);
       assert.ok(!html.includes('data-ta="stage-badge"'), `${rel} must not render orange budget stage-badge`);
+      assert.ok(!html.includes('type="range"'), `${rel} must not render salary range slider`);
+      assert.ok(!html.includes('vol-rate-label'), `${rel} must not render redundant vol-rate-label`);
       assert.ok(!html.includes('data-topbar-currency'), `${rel} must not render duplicate standalone topbar currency label`);
       assert.ok(html.includes('class="top-dd-opt-code">TWD<'), `${rel} must keep TWD currency code inside country dropdown`);
 
@@ -185,6 +187,7 @@ describe('Build output static HTML regression checks (dist/)', () => {
       assert.ok(!html.includes('>undefined<'), `${rel} contains >undefined<`);
       assert.ok(!html.includes('hero-currency-pill'), `${rel} must not render Hero KPI currency pill`);
       assert.ok(!html.includes('hero-currency-meta'), `${rel} must not render hero-currency-meta`);
+      assert.ok(!html.includes('type="range"'), `${rel} must not render salary range slider`);
       assert.ok(!html.includes('data-topbar-currency'), `${rel} must not render duplicate standalone topbar currency label`);
       assert.ok(html.includes('class="top-dd-opt-code">AUD<'), `${rel} must keep AUD currency code inside country dropdown`);
       assert.ok(title.endsWith(' | PayGauge'), `${rel} title must end with " | PayGauge", got "${title}"`);
