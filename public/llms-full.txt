@@ -121,16 +121,36 @@
 - **2026 (ROC 115)**: Minimum Wage NT$29,500 → 1.5× threshold **NT$44,250/mo** (NT$531,000/yr).
 - **2027 (ROC 116)**: Minimum Wage NT$30,900 → 1.5× threshold **NT$46,350/mo** (NT$556,200/yr).
 
-### 2.3 Labor Insurance, National Health Insurance (NHI) & Labor Pension (2026–2027)
+### 2.3 Labor Insurance, National Health Insurance (NHI) & Labor Pension (2013–2027 / ROC 102–116)
 
+- **Coverage**: **15 consecutive years** (2013–2027 / ROC 102–116). Years 1990–2012 remain pure Individual Income Tax schedules.
 - **Labor Insurance (BLI, Ministry of Labor)**:
   - 2026 (ROC 115): Ordinary 11.5% + Employment Insurance 1% = **12.5%**; Employee 20% / Employer 70% / Gov 10%; Monthly Insured Salary Cap: **NT$45,800**.
   - 2027 (ROC 116): Ordinary 12.0% + Employment Insurance 1% = **13.0%**; Employee 20% / Employer 70% / Gov 10%; Monthly Insured Salary Cap: **NT$45,800**.
 - **National Health Insurance (NHIA, Category 1 Employed Workers)**:
-  - Standard Premium Rate: **5.17%** (Employee 30% / Employer 60% / Gov 10%; Dependents capped at **3**); Monthly Salary Basis Cap: **NT$313,000**.
-  - 2nd-Gen Supplementary Premium: **2.11%** on cumulative annual bonuses exceeding **4×** monthly Salary Basis (single payment cap NT$10,000,000).
+  - Standard Premium Rate (2026 baseline, provisionally applied to 2027): **5.17%** (Employee 30% / Employer 60% / Gov 10%; Dependents capped at **3**); Monthly Salary Basis Cap: **NT$313,000**.
+  - 2nd-Gen Supplementary Premium: **2.11%** (2021–2027; 2.00% in 2013–2015, 1.91% in 2016–2020) on cumulative annual bonuses exceeding **4×** monthly Salary Basis (single payment cap NT$10,000,000).
 - **Labor Pension (New System, BLI)**:
   - Employer mandatory minimum: **6%**; Employee voluntary contribution: **0%–6%** (tax-exempt for eligible residents); Monthly Insured Wage Cap: **NT$150,000**.
+
+#### Historical Social Insurance Evolution (2013–2027 / ROC 102–116)
+| Year | ROC | Min. Wage | LI Rate (w/ EI) | LI Cap | NHI Rate | 2nd-Gen NHI | NHI Cap | LP Cap |
+| :---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2013 | 102 | NT$19,047 | 9.0% | NT$43,900 | 4.91% | 2% | NT$182,000 | NT$150,000 |
+| 2014 | 103 | NT$19,273 | 9.5% | NT$43,900 | 4.91% | 2% | NT$182,000 | NT$150,000 |
+| 2015 | 104 | NT$20,008 | 10.0% | NT$43,900 | 4.91% | 2% | NT$182,000 | NT$150,000 |
+| 2016 | 105 | NT$20,008 | 10.0% | NT$45,800 | 4.69% | 1.91% | NT$182,000 | NT$150,000 |
+| 2017 | 106 | NT$21,009 | 10.5% | NT$45,800 | 4.69% | 1.91% | NT$182,000 | NT$150,000 |
+| 2018 | 107 | NT$22,000 | 10.5% | NT$45,800 | 4.69% | 1.91% | NT$182,000 | NT$150,000 |
+| 2019 | 108 | NT$23,100 | 11.0% | NT$45,800 | 4.69% | 1.91% | NT$182,000 | NT$150,000 |
+| 2020 | 109 | NT$23,800 | 11.0% | NT$45,800 | 4.69% | 1.91% | NT$182,000 | NT$150,000 |
+| 2021 | 110 | NT$24,000 | 11.5% | NT$45,800 | 5.17% | 2.11% | NT$182,000 | NT$150,000 |
+| 2022 | 111 | NT$25,250 | 11.5% | NT$45,800 | 5.17% | 2.11% | NT$219,500 | NT$150,000 |
+| 2023 | 112 | NT$26,400 | 12.0% | NT$45,800 | 5.17% | 2.11% | NT$219,500 | NT$150,000 |
+| 2024 | 113 | NT$27,470 | 12.0% | NT$45,800 | 5.17% | 2.11% | NT$219,500 | NT$150,000 |
+| 2025 | 114 | NT$28,590 | 12.5% | NT$45,800 | 5.17% | 2.11% | NT$313,000 | NT$150,000 |
+| 2026 | 115 | NT$29,500 | 12.5% | NT$45,800 | 5.17% | 2.11% | NT$313,000 | NT$150,000 |
+| 2027 | 116 | NT$30,900 | 13.0% | NT$45,800 | 5.17% | 2.11% | NT$313,000 | NT$150,000 |
 
 ### 2.4 Consumer Price Index (DGBAS)
 
@@ -255,10 +275,10 @@
 
 ### `calculate_tw_salary`
 - **Title**: ROC (Taiwan) Salary, Social Insurance & Income Tax Calculator
-- **Description**: Calculate ROC (Taiwan) 2026–2027 (ROC 115–116) monthly and annual take-home pay, Labor Insurance (with/without 1% Employment Insurance), National Health Insurance (NHI, 0–3 dependents), 2nd-Gen Supplementary NHI Premium (2.11% over 4x monthly Salary Basis), Labor Pension (6% employer + 0–6% voluntary tax-exempt contribution), Individual Income Tax (5%–40% progressive brackets for residents >=183 days), and 183-day non-resident 6%/18% Tax Withheld at Source. Data sources: Official MOF, BLI, and NHIA schedules.
+- **Description**: Calculate ROC (Taiwan) 2013–2027 (ROC 102–116) monthly and annual take-home pay, Labor Insurance (with/without 1% Employment Insurance), National Health Insurance (NHI, 0–3 dependents), 2nd-Gen Supplementary NHI Premium (2.00% / 1.91% / 2.11% over 4x monthly Salary Basis), Labor Pension (6% employer + 0–6% voluntary tax-exempt contribution), Individual Income Tax (progressive brackets incl. 45% tier in 2015–2017 for residents >=183 days), and 183-day non-resident 6%/18% Tax Withheld at Source. Data sources: Official MOF, BLI, and NHIA schedules.
 - **Parameters**:
   - `amount` *(required)*: Gross salary in TWD. Interpreted as monthly base salary when inputMode="monthly" (default), or annual salary when inputMode="annual".
-  - `year` (default: `"2027"`): ROC (Taiwan) tax year: "2026" (ROC 115) or "2027" (ROC 116). Defaults to "2027".
+  - `year` (default: `"2027"`): ROC (Taiwan) tax year from 2013 to 2027 (ROC 102–116). Defaults to "2027".
   - `inputMode` (default: `"monthly"`): Input pay basis: "monthly" (default) or "annual".
   - `guaranteedMonths` (default: `12`): Guaranteed pay months per year (e.g. 12, 13, 14). Defaults to 12.
   - `extraBonus` (default: `0`): Additional non-guaranteed annual bonus in TWD (combined with guaranteed bonus for 2.11% Supplementary NHI over 4x monthly Salary Basis).
@@ -308,7 +328,7 @@
 
 ### `get_tw_tax_rates`
 - **Title**: ROC (Taiwan) Historical Tax Rates & Social Insurance Schedules
-- **Description**: Retrieve ROC (Taiwan) Individual Income Tax progressive brackets, exemptions, and deductions for any year from 1990 to 2027 (ROC 79–116), 183-day non-resident salary withholding thresholds & rates (1990–2027), and 2026–2027 Labor Insurance, National Health Insurance (including 2.11% Supplementary Premium), and Labor Pension statutory rates and caps. Data sources: Official MOF, BLI, and NHIA schedules.
+- **Description**: Retrieve ROC (Taiwan) Individual Income Tax progressive brackets, exemptions, and deductions for any year from 1990 to 2027 (ROC 79–116), 183-day non-resident salary withholding thresholds & rates (1990–2027), and 2013–2027 (ROC 102–116) Labor Insurance, National Health Insurance (including Supplementary Premium), and Labor Pension statutory rates and caps (null for 1990–2012). Data sources: Official MOF, BLI, and NHIA schedules.
 - **Parameters**:
   - `year` (default: `"2027"`): Tax year from 1990 to 2027 (or ROC 79–116, or "latest"). Defaults to "2027".
   - `includeNonResidentHistory` (default: `false`): Set true to include the full 19-row historical non-resident 1.5x Minimum Wage withholding table (pre-2009 to 2027).

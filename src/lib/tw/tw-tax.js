@@ -1,6 +1,7 @@
 // src/lib/tw/tw-tax.js
 import {
   DEFAULT_TW_TAX_YEAR,
+  HISTORICAL_TW_SOCIAL_SOURCES,
   INCOME_TAX_SCHEDULES,
   LABOR_INSURANCE_SCHEDULES,
   LABOR_PENSION_SCHEDULES,
@@ -10,16 +11,22 @@ import {
   MINIMUM_WAGES,
   NHI_SCHEDULES,
   SUPPORTED_TW_TAX_YEARS,
+  TW_SALARY_YEARS,
+  TW_SOCIAL_INSURANCE_YEARS,
   TW_SOURCES,
   TW_TAX_TABLES,
   getTwTaxTable,
   normalizeTwTaxYear,
 } from './tw-tax-tables.js';
+import { TW_HISTORICAL_TAX_SCHEDULES } from './tw-historical-tax-data.js';
 
 export {
   DEFAULT_TW_TAX_YEAR,
   LATEST_COMPLETE_TW_TAX_YEAR,
   SUPPORTED_TW_TAX_YEARS,
+  TW_SALARY_YEARS,
+  TW_SOCIAL_INSURANCE_YEARS,
+  HISTORICAL_TW_SOCIAL_SOURCES,
   TW_SOURCES,
   TW_TAX_TABLES,
   LABOR_INSURANCE_SCHEDULES,
@@ -155,13 +162,23 @@ export function resolveNhiSchedule(table) {
 }
 
 /**
- * Resolve Individual Income Tax schedule for a given year table, falling back
- * to LATEST_INCOME_TAX_YEAR when the requested year's tax brackets are pending.
+ * Resolve Individual Income Tax schedule for a given year table.
+ * - Uses `table.incomeTax` for 2026–2027 (official finalized).
+ * - Reuses `TW_HISTORICAL_TAX_SCHEDULES` for 2013–2025 (Single Source of Truth, zero cycle).
+ * - Falls back to `LATEST_INCOME_TAX_YEAR` only if neither exists.
  */
 export function resolveIncomeTaxSchedule(table) {
   if (table.incomeTax) {
     return {
       schedule: table.incomeTax,
+      isProvisionalFallback: false,
+      sourceYear: table.year,
+    };
+  }
+  const historical = TW_HISTORICAL_TAX_SCHEDULES[table.year];
+  if (historical) {
+    return {
+      schedule: historical,
       isProvisionalFallback: false,
       sourceYear: table.year,
     };
@@ -172,6 +189,87 @@ export function resolveIncomeTaxSchedule(table) {
     isProvisionalFallback: true,
     sourceYear: fallbackYear,
   };
+}
+
+/**
+ * Retrieve a unified social insurance & labor pension summary for `/tw/tax-rates`
+ * and `/api/mcp`. Returns complete metadata for 2013–2027 (ROC 102–116),
+ * and `null` for 1990–2012 (pure Individual Income Tax historical range).
+ *
+ * @param {string | number} [year]
+ */
+export function getTwSocialInsuranceSummary(year = DEFAULT_TW_TAX_YEAR) {
+  const normalized = normalizeTwTaxYear(year);
+  const table = TW_TAX_TABLES[normalized];
+  if (!table) {
+    return null;
+  }
+
+  const li = table.laborInsurance;
+  const lp = table.laborPension;
+  const nhiInfo = resolveNhiSchedule(table);
+  const nhi = nhiInfo.schedule;
+  const histSrc = HISTORICAL_TW_SOCIAL_SOURCES[normalized] ?? null;
+
+  const liSourceFile =
+    histSrc?.laborInsurance?.file ??
+    (normalized === '2027'
+      ? TW_SOURCES.laborInsurance2027.files[0]
+      : TW_SOURCES.laborInsurance2026.files[0]);
+  const nhiSourceFile =
+    histSrc?.nhi?.file ?? TW_SOURCES.nhi2026.files[0];
+  const lpSourceFile =
+    histSrc?.laborPension?.file ??
+    (normalized === '2027'
+      ? TW_SOURCES.laborPension2027.files[0]
+      : TW_SOURCES.laborPension2026.files[0]);
+
+  return Object.freeze({
+    year: table.year,
+    rocYear: table.rocYear,
+    minimumWage: table.minimumWage,
+    laborInsurance: Object.freeze({
+      effectiveDate: li.effectiveDate,
+      combinedRate: li.combinedRate,
+      ordinaryRate: li.ordinaryRate,
+      employmentInsuranceRate: li.employmentInsuranceRate,
+      employeeShareRatio: li.employeeShareRatio,
+      employerShareRatio: li.employerShareRatio,
+      governmentShareRatio: li.governmentShareRatio,
+      minInsuredSalary: li.tiers[0].insuredSalary,
+      maxInsuredSalary: li.maxInsuredSalary,
+      tierCount: li.tiers.length,
+      sourceFile: liSourceFile,
+    }),
+    nhi: Object.freeze({
+      effectiveDate: nhi.effectiveDate,
+      rate: nhi.rate,
+      supplementaryRate: nhi.supplementary.rate,
+      supplementaryBonusMultiplier: nhi.supplementary.bonusMultiplier,
+      supplementarySinglePaymentCap: nhi.supplementary.singlePaymentCap,
+      employerAvgDependentsFactor: nhi.employerAvgDependentsFactor,
+      avgDependents: round2(nhi.employerAvgDependentsFactor - 1),
+      maxCountedDependents: nhi.maxCountedDependents,
+      minInsuredAmount: nhi.tiers[0].insuredAmount,
+      maxInsuredAmount: nhi.maxInsuredAmount,
+      tierCount: nhi.tiers.length,
+      isProvisionalFallback: nhiInfo.isProvisionalFallback,
+      sourceYear: nhiInfo.sourceYear,
+      carriedOverFromYear: nhi.carriedOverFromYear ?? null,
+      sourceFile: nhiSourceFile,
+    }),
+    laborPension: Object.freeze({
+      effectiveDate: lp.effectiveDate,
+      employerRate: lp.employerRate,
+      voluntaryRateMax: lp.voluntaryRateMax,
+      annualVoluntaryCap: Math.round(lp.maxInsuredWage * lp.voluntaryRateMax * 12),
+      minInsuredWage: lp.tiers[0].insuredWage,
+      maxInsuredWage: lp.maxInsuredWage,
+      tierCount: lp.tiers.length,
+      carriedOverFromYear: lp.carriedOverFromYear ?? null,
+      sourceFile: lpSourceFile,
+    }),
+  });
 }
 
 /**
@@ -566,7 +664,7 @@ export function calculateNonResidentIncomeTax(
  * Core Taiwan Salary, Social Insurance (勞保 / 健保 / 勞退), and Income Tax calculator.
  *
  * @param {object} [input]
- * @param {string | number} [input.year] - Tax year ('2027' | '2026' or ROC '116' | '115'); defaults to latest included year
+ * @param {string | number} [input.year] - Tax year ('2013'..'2027' or ROC '102'..'116'); defaults to latest included year
  * @param {'monthly' | 'annual'} [input.inputMode='monthly']
  * @param {number} [input.monthlySalary]
  * @param {number} [input.annualSalary]

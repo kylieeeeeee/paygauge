@@ -241,7 +241,7 @@ describe('TW non-resident salary withholding history dataset (2009–2027)', () 
         assert.equal(chart.stepSegments[1].rate, Number(yr) === 2009 ? 0.2 : 0.18);
       }
 
-      if (Number(yr) <= 2025) {
+      if (Number(yr) <= 2012) {
         assert.equal(snap.isHistoricalOnly, true);
         assert.equal(snap.applicable.laborInsurance, false);
         assert.equal(snap.applicable.nhiStandard, false);

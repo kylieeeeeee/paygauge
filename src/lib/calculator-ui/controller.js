@@ -687,12 +687,6 @@ function initSingleCalculator(root) {
       elCustomSuper.value = formatRatePct(getTaxTable(financialYear).superRate);
     }
     update();
-
-    if (elHeroNet) {
-      elHeroNet.classList.remove('is-fy-flash');
-      void elHeroNet.offsetWidth;
-      elHeroNet.classList.add('is-fy-flash');
-    }
   }
 
   if (elFyDropdown && elFyTrigger && elFyMenu) {

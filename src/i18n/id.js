@@ -71,9 +71,9 @@ export const id = Object.freeze({
       'Sumber: Australian Bureau of Statistics (ABS) 6337.0 Employee Earnings (Agustus 2025, pekerja di Australia; interpolasi linear bertahap per rentang mingguan $100 dengan ekor kanan Pareto, disetahunkan mingguan × 52; selisih ~1% dari median survei), hanya untuk referensi.',
     legalPage: 'Kalkulator gaji dan pajak gratis yang mengutamakan privasi, berbasis data publik resmi.',
     twSalary:
-      'Sumber: tabel resmi Biro Asuransi Tenaga Kerja (BLI), Badan Asuransi Kesehatan Nasional (NHIA), dan Administrasi Perpajakan (MOF) Taiwan (ROC 115–116 / 2026–2027; termasuk premi tambahan NHI 2,11% & aturan pajak 183 hari; tidak termasuk asuransi kecelakaan kerja; jumlah aktual mengikuti pengumuman resmi terbaru), hanya untuk referensi.',
+      'Sumber: tabel resmi Biro Asuransi Tenaga Kerja (BLI), Badan Asuransi Kesehatan Nasional (NHIA), dan Administrasi Perpajakan (MOF) Taiwan (ROC 102–116 / 2013–2027; termasuk premi tambahan NHI & aturan pajak 183 hari; tidak termasuk asuransi kecelakaan kerja; jadwal NHI 2027 sementara mengikuti standar 2026; jumlah aktual mengikuti pengumuman resmi terbaru), hanya untuk referensi.',
     twTaxRates:
-      'Sumber: Administrasi Perpajakan (MOF) ROC (Taiwan) — lapisan tarif dan potongan pajak historis (ROC 79–116 / 1990–2027) serta Standar Tarif Pemotongan Berbagai Penghasilan, Kementerian Tenaga Kerja (MOL) — pengumuman penyesuaian upah minimum/gaji pokok historis (ROC 98–116 / 2009–2027), dan tabel resmi BLI serta NHIA (ROC 115–116 / 2026–2027), hanya untuk referensi.',
+      'Sumber: Administrasi Perpajakan (MOF) ROC (Taiwan) — lapisan tarif dan potongan pajak historis (ROC 79–116 / 1990–2027) serta Standar Tarif Pemotongan Berbagai Penghasilan, Kementerian Tenaga Kerja (MOL) — pengumuman penyesuaian upah minimum/gaji pokok historis (ROC 98–116 / 2009–2027), dan tabel resmi BLI serta NHIA (ROC 102–116 / 2013–2027), hanya untuk referensi.',
     twInflation:
       'Sumber: Direktorat Jenderal Anggaran, Akuntansi, dan Statistik (DGBAS), Yuan Eksekutif Taiwan — Indeks Harga Konsumen (Jan 1981 – Nov 2026 / ROC 70–115, basis: 2021 / ROC 110 = 100), hanya untuk referensi.',
     twTaxAllocation:
@@ -508,7 +508,7 @@ export const id = Object.freeze({
         'Seluruh perhitungan gaji tahunan, upah per jam, dana pensiun, tarif pajak, inflasi, dan persentil pendapatan di situs web dijalankan di browser Anda menggunakan JavaScript sisi klien. PayGauge tidak memiliki akun pengguna maupun basis data yang mengumpulkan atau menyimpan angka gaji Anda. Dua pengecualian teknis berlaku: (1) tautan berbagi atau tautan langsung yang memuat parameter kueri (seperti ?salary=..., ?year=..., atau ?residency=...) dikirim melalui permintaan HTTP standar dan dapat tercatat di log akses dasar platform hosting atau alat analitik jika diaktifkan di masa mendatang; dan (2) saat asisten AI eksternal memanggil Remote MCP Server (/api/mcp), parameter dikirim melalui HTTPS ke endpoint stateless untuk perhitungan langsung di memori, tanpa penulisan ke basis data maupun pencatatan input (infrastruktur hosting tetap dapat memproses metadata permintaan standar).',
       storageTitle: 'Penyimpanan Browser (localStorage & sessionStorage)',
       storageBody:
-        'PayGauge tidak menggunakan cookie pelacakan pihak pertama maupun IndexedDB. Kami hanya memakai penyimpanan browser untuk status tampilan dan kenyamanan lokal: (1) localStorage hanya digunakan untuk mengingat preferensi tema terang/gelap, bahasa tampilan, status ciutkan bilah samping, serta pintasan perhitungan terbaru di perangkat Anda; dan (2) sessionStorage hanya digunakan untuk menyimpan sementara posisi gulir saat berpindah negara dalam modul yang sama, lalu langsung dihapus setelah dibaca. Anda dapat menghapus data ini kapan saja melalui pengaturan browser.',
+        'PayGauge tidak menggunakan cookie pelacakan pihak pertama maupun IndexedDB. Kami hanya memakai penyimpanan browser untuk status tampilan dan kenyamanan lokal: (1) localStorage hanya digunakan untuk mengingat preferensi tema terang/gelap, bahasa tampilan, status ciutkan bilah samping, serta pintasan perhitungan terbaru di perangkat Anda; dan (2) sessionStorage hanya digunakan untuk menyimpan sementara posisi gulir saat berpindah negara dalam modul yang sama (langsung dihapus setelah dibaca), serta mengingat halaman alat terakhir yang dibuka pada tab saat ini agar tombol kembali di halaman informasi mengarahkan Anda ke sana. Anda dapat menghapus data ini kapan saja melalui pengaturan browser.',
       adsAnalyticsTitle: 'Cookie Pihak Ketiga, Analitik & Iklan',
       adsAnalyticsBody:
         'Saat ini PayGauge belum memasang atau mengaktifkan Google Analytics, Google AdSense, Vercel Analytics, maupun skrip pelacakan atau periklanan pihak ketiga lainnya. Jika di masa mendatang kami mengaktifkan layanan seperti Google Analytics atau Google AdSense untuk mendukung operasional gratis dan memahami tren kunjungan agregat, vendor pihak ketiga termasuk Google dapat menggunakan cookie atau pengenal serupa untuk mengukur lalu lintas agregat dan menayangkan iklan berdasarkan kunjungan sebelumnya.',
@@ -599,11 +599,11 @@ export const id = Object.freeze({
     toolAllocationDesc: 'Ke mana pajak federal Anda dipakai, di 14 bidang.',
     toolPercentileDesc: 'Peringkat gaji Anda di antara karyawan Australia.',
     toolInsightsDesc: 'Ambang MLS, lapisan pajak berikutnya, sisa batas Super.',
-    toolTwSalaryDesc: 'Gaji bersih 2026–2027, Asuransi Tenaga Kerja, NHI, premi tambahan 2.11%, dana pensiun (0–6%), dan pajak penghasilan menyeluruh (termasuk non-penduduk <183 hari).',
+    toolTwSalaryDesc: 'Gaji bersih 2013–2027, Asuransi Tenaga Kerja, NHI, premi tambahan, dana pensiun (0–6%), dan pajak penghasilan menyeluruh (termasuk non-penduduk <183 hari).',
     toolTwInflationDesc: 'Konversi daya beli antar periode dan pemeriksaan upah riil (DGBAS CPI).',
     toolTwAllocationDesc: 'Alokasi pajak penghasilan ke 9 fungsi Anggaran Umum Pemerintah Pusat (2001–2027).',
     toolTwPercentileDesc: 'Peringkat persentil gaji tahunan di antara karyawan Taiwan (DGBAS 2025).',
-    toolTwTaxRatesDesc: 'Lapisan tarif & potongan pajak 1990–2027, ambang pemotongan 6%/18% non-penduduk, serta batas asuransi sosial 2026–2027.',
+    toolTwTaxRatesDesc: 'Lapisan tarif & potongan pajak 1990–2027, ambang pemotongan 6%/18% non-penduduk, serta batas asuransi sosial 2013–2027.',
     promptsTitle: 'Coba tanyakan',
     prompt1: 'Dengan gaji $120,000, berapa gaji bersih yang saya terima setelah pajak?',
     prompt2: 'Gaji saya naik dari $80,000 di 2021 ke $100,000 sekarang — apakah mengalahkan inflasi?',

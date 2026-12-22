@@ -24,6 +24,7 @@ import {
   calculateSupplementaryNhi,
   calculateTwSalary,
   formatTwd,
+  getTwSocialInsuranceSummary,
   getTwTaxTable,
 } from './tw-tax.js';
 
@@ -53,10 +54,14 @@ function parseSalaryRange(rangeText) {
 }
 
 describe('Taiwan tax & social insurance tables metadata & year lookup', () => {
-  it('supports 2027 (116年) and 2026 (115年) via both Western and ROC year keys', () => {
+  it('supports 2013–2027 (102–116年, 15 years) via both Western and ROC year keys', () => {
     assert.equal(DEFAULT_TW_TAX_YEAR, '2027');
     assert.equal(LATEST_COMPLETE_TW_TAX_YEAR, '2026');
-    assert.deepEqual(SUPPORTED_TW_TAX_YEARS, ['2027', '2026']);
+    assert.deepEqual(SUPPORTED_TW_TAX_YEARS, [
+      '2027', '2026', '2025', '2024', '2023',
+      '2022', '2021', '2020', '2019', '2018',
+      '2017', '2016', '2015', '2014', '2013',
+    ]);
 
     assert.equal(getTwTaxTable('2027'), TW_TAX_TABLES['2027']);
     assert.equal(getTwTaxTable(2027), TW_TAX_TABLES['2027']);
@@ -68,7 +73,15 @@ describe('Taiwan tax & social insurance tables metadata & year lookup', () => {
     assert.equal(getTwTaxTable('115'), TW_TAX_TABLES['2026']);
     assert.equal(getTwTaxTable(115), TW_TAX_TABLES['2026']);
 
-    assert.throws(() => getTwTaxTable('2020'), /Unsupported Taiwan tax year/);
+    assert.equal(getTwTaxTable('2013'), TW_TAX_TABLES['2013']);
+    assert.equal(getTwTaxTable(102), TW_TAX_TABLES['2013']);
+    assert.equal(getTwTaxTable('2016'), TW_TAX_TABLES['2016']);
+    assert.equal(getTwTaxTable(105), TW_TAX_TABLES['2016']);
+    assert.equal(getTwTaxTable('2025'), TW_TAX_TABLES['2025']);
+    assert.equal(getTwTaxTable(114), TW_TAX_TABLES['2025']);
+
+    assert.throws(() => getTwTaxTable('2012'), /Unsupported Taiwan tax year/);
+    assert.throws(() => getTwTaxTable('1990'), /Unsupported Taiwan tax year/);
   });
 
   it('marks 2027 NHI as provisional 2026 fallback and 2027 Income Tax as official finalized', () => {
@@ -480,5 +493,154 @@ describe('Input modes, edge cases & 5 benchmark scenarios', () => {
     // Resident: 1,080,000 - 464,000 = 616,000 -> 616,000 * 12% - 42,700 = 31,220
     assert.equal(eRes.annual.incomeTax, 31220);
     assert.equal(eNonRes.annual.incomeTax - eRes.annual.incomeTax, 163180);
+  });
+});
+
+describe('2013–2025 Historical Social Insurance & 15-Year Engine (ROC 102–116)', () => {
+  it('verifies tier continuity, strict monotonicity, and zero duplicates for all 15 years', () => {
+    assert.equal(SUPPORTED_TW_TAX_YEARS.length, 15);
+
+    const checkContiguous = (tiers, valueKey, label) => {
+      assert.ok(tiers.length > 0, `${label} must be non-empty`);
+      for (let i = 0; i < tiers.length; i++) {
+        const t = tiers[i];
+        assert.equal(t.grade, i + 1, `${label} grade sequence mismatch at index ${i}`);
+        if (i === 0) {
+          assert.equal(t.min, 0, `${label} first tier min must be 0`);
+        } else {
+          const prev = tiers[i - 1];
+          assert.equal(t.min, prev.max + 1, `${label} gap/overlap at grade ${t.grade}`);
+          assert.ok(
+            t[valueKey] > prev[valueKey],
+            `${label} ${valueKey} not strictly ascending at grade ${t.grade}`
+          );
+        }
+        if (i === tiers.length - 1) {
+          assert.equal(t.max, null, `${label} top tier max must be null`);
+        } else {
+          assert.ok(t.max >= t.min, `${label} invalid max < min at grade ${t.grade}`);
+        }
+      }
+    };
+
+    for (const yr of SUPPORTED_TW_TAX_YEARS) {
+      const table = getTwTaxTable(yr);
+      checkContiguous(table.laborInsurance.tiers, 'insuredSalary', `LI ${yr}`);
+      checkContiguous(table.laborPension.tiers, 'insuredWage', `LP ${yr}`);
+      const nhi = yr === '2027' ? NHI_SCHEDULES['2026'] : table.nhi;
+      assert.ok(nhi, `NHI schedule missing for ${yr}`);
+      checkContiguous(nhi.tiers, 'insuredAmount', `NHI ${yr}`);
+      assert.equal(table.laborPension.maxInsuredWage, 150000, `LP cap must be 150,000 in ${yr}`);
+    }
+  });
+
+  it('matches key historical milestones (2013, 2016, 2021, 2025) and 2015–2017 45% tax regime', () => {
+    const s2013 = getTwSocialInsuranceSummary('2013');
+    assert.equal(s2013.minimumWage, 19047);
+    assert.equal(s2013.laborInsurance.effectiveDate, '2013-07-01');
+    assert.equal(s2013.laborInsurance.combinedRate, 0.09);
+    assert.equal(s2013.laborInsurance.ordinaryRate, 0.08);
+    assert.equal(s2013.laborInsurance.maxInsuredSalary, 43900);
+    assert.equal(s2013.laborInsurance.tierCount, 20);
+    assert.equal(s2013.nhi.rate, 0.0491);
+    assert.equal(s2013.nhi.supplementaryRate, 0.02);
+    assert.equal(s2013.nhi.avgDependents, 0.7);
+    assert.equal(s2013.nhi.maxInsuredAmount, 182000);
+    assert.equal(s2013.nhi.tierCount, 53);
+
+    const s2016 = getTwSocialInsuranceSummary('2016');
+    assert.equal(s2016.laborInsurance.effectiveDate, '2016-05-01');
+    assert.equal(s2016.laborInsurance.combinedRate, 0.1);
+    assert.equal(s2016.laborInsurance.maxInsuredSalary, 45800);
+    assert.equal(s2016.laborInsurance.tierCount, 20);
+    assert.equal(s2016.nhi.rate, 0.0469);
+    assert.equal(s2016.nhi.supplementaryRate, 0.0191);
+    assert.equal(s2016.nhi.avgDependents, 0.61);
+    assert.equal(s2016.nhi.effectiveDate, '2015-07-01');
+    assert.equal(s2016.nhi.carriedOverFromYear, '2015');
+    assert.equal(s2016.laborPension.effectiveDate, '2015-07-01');
+    assert.equal(s2016.laborPension.carriedOverFromYear, '2015');
+
+    const rich2016 = calculateTwSalary({ year: '2016', monthlySalary: 1000000, guaranteedMonths: 12 });
+    assert.equal(rich2016.marginalTaxRate, 0.45);
+    assert.equal(rich2016.tax.bracketLevel, 6);
+
+    const rich2015 = calculateTwSalary({ year: '2015', monthlySalary: 1000000, guaranteedMonths: 12 });
+    assert.equal(rich2015.marginalTaxRate, 0.45);
+    const rich2017 = calculateTwSalary({ year: '2017', monthlySalary: 1000000, guaranteedMonths: 12 });
+    assert.equal(rich2017.marginalTaxRate, 0.45);
+
+    const s2021 = getTwSocialInsuranceSummary('2021');
+    assert.equal(s2021.laborInsurance.combinedRate, 0.115);
+    assert.equal(s2021.nhi.rate, 0.0517);
+    assert.equal(s2021.nhi.supplementaryRate, 0.0211);
+    assert.equal(s2021.nhi.avgDependents, 0.58);
+
+    const s2023 = getTwSocialInsuranceSummary('2023');
+    assert.equal(s2023.laborPension.carriedOverFromYear, '2022');
+    assert.equal(s2023.laborPension.effectiveDate, '2022-01-01');
+
+    const s2025 = getTwSocialInsuranceSummary('2025');
+    assert.equal(s2025.minimumWage, 28590);
+    assert.equal(s2025.laborInsurance.combinedRate, 0.125);
+    assert.equal(s2025.nhi.rate, 0.0517);
+    assert.equal(s2025.nhi.maxInsuredAmount, 313000);
+    assert.equal(s2025.nhi.tierCount, 59);
+    assert.equal(s2025.nhi.avgDependents, 0.56);
+
+    // Pre-2013 pure income tax years return null
+    assert.equal(getTwSocialInsuranceSummary('2012'), null);
+    assert.equal(getTwSocialInsuranceSummary('1990'), null);
+  });
+
+  it('satisfies conservation, non-negativity, and zero invalid values across 15 years matrix', () => {
+    const salaries = [20000, 60000, 150000, 1000000];
+    const residencies = ['resident', 'nonResident'];
+    const volRates = [0, 6];
+    const deps = [0, 3];
+    let count = 0;
+
+    for (const year of SUPPORTED_TW_TAX_YEARS) {
+      for (const monthlySalary of salaries) {
+        for (const residency of residencies) {
+          for (const voluntaryPensionRate of volRates) {
+            for (const nhiDependents of deps) {
+              count++;
+              const res = calculateTwSalary({
+                year,
+                monthlySalary,
+                guaranteedMonths: 14,
+                residency,
+                laborPensionEligible: residency === 'resident',
+                voluntaryPensionRate,
+                nhiDependents,
+              });
+              const tag = `${year}|m=${monthlySalary}|${residency}|vol=${voluntaryPensionRate}|dep=${nhiDependents}`;
+              assert.ok(Number.isFinite(res.annual.netPay), `netPay finite: ${tag}`);
+              assert.ok(res.annual.incomeTax >= 0, `incomeTax >= 0: ${tag}`);
+              assert.ok(res.annual.laborInsurance >= 0, `LI >= 0: ${tag}`);
+              assert.ok(res.annual.nhi >= 0, `NHI >= 0: ${tag}`);
+              assert.ok(res.annual.supplementaryNhi >= 0, `suppNHI >= 0: ${tag}`);
+              assert.ok(res.annual.voluntaryPension >= 0, `volP >= 0: ${tag}`);
+              assert.ok(res.annual.voluntaryPension <= 108000, `volP <= 108000: ${tag}`);
+
+              const expectedNet =
+                res.annual.gross -
+                res.annual.laborInsurance -
+                res.annual.nhi -
+                res.annual.supplementaryNhi -
+                res.annual.voluntaryPension -
+                res.annual.incomeTax;
+              assert.ok(
+                Math.abs(expectedNet - res.annual.netPay) <= 1,
+                `conservation failed (${tag}): ${expectedNet} vs ${res.annual.netPay}`
+              );
+            }
+          }
+        }
+      }
+    }
+
+    assert.equal(count, 15 * 4 * 2 * 2 * 2);
   });
 });

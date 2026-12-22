@@ -38,8 +38,10 @@ import {
   LABOR_PENSION_SCHEDULES,
   MINIMUM_WAGES,
   NHI_SCHEDULES,
+  TW_SALARY_YEARS,
   TW_TAX_TABLES,
   calculateTwSalary,
+  getTwSocialInsuranceSummary,
 } from '../src/lib/tw/tw-tax.js';
 import {
   TW_CPI_METADATA,
@@ -268,16 +270,28 @@ ${formatTwBracketsTable(twIncome2027.brackets)}
 - **2026 (ROC 115)**: Minimum Wage ${fmtTwd(MINIMUM_WAGES['2026'])} → 1.5× threshold **${fmtTwd(twNonRes2026.monthlyThreshold)}/mo** (${fmtTwd(twNonRes2026.annualThreshold)}/yr).
 - **2027 (ROC 116)**: Minimum Wage ${fmtTwd(MINIMUM_WAGES['2027'])} → 1.5× threshold **${fmtTwd(twNonRes2027.monthlyThreshold)}/mo** (${fmtTwd(twNonRes2027.annualThreshold)}/yr).
 
-### 2.3 Labor Insurance, National Health Insurance (NHI) & Labor Pension (2026–2027)
+### 2.3 Labor Insurance, National Health Insurance (NHI) & Labor Pension (2013–2027 / ROC 102–116)
 
+- **Coverage**: **15 consecutive years** (${TW_SALARY_YEARS[TW_SALARY_YEARS.length - 1]}–${TW_SALARY_YEARS[0]} / ROC ${Number(TW_SALARY_YEARS[TW_SALARY_YEARS.length - 1]) - 1911}–${Number(TW_SALARY_YEARS[0]) - 1911}). Years 1990–2012 remain pure Individual Income Tax schedules.
 - **Labor Insurance (BLI, Ministry of Labor)**:
   - 2026 (ROC 115): Ordinary ${fmtPct(twLi2026.ordinaryRate, 1)} + Employment Insurance ${fmtPct(twLi2026.employmentInsuranceRate, 0)} = **${fmtPct(twLi2026.combinedRate, 1)}**; Employee 20% / Employer 70% / Gov 10%; Monthly Insured Salary Cap: **${fmtTwd(twLi2026.maxInsuredSalary)}**.
   - 2027 (ROC 116): Ordinary ${fmtPct(twLi2027.ordinaryRate, 1)} + Employment Insurance ${fmtPct(twLi2027.employmentInsuranceRate, 0)} = **${fmtPct(twLi2027.combinedRate, 1)}**; Employee 20% / Employer 70% / Gov 10%; Monthly Insured Salary Cap: **${fmtTwd(twLi2027.maxInsuredSalary)}**.
 - **National Health Insurance (NHIA, Category 1 Employed Workers)**:
-  - Standard Premium Rate: **${fmtPct(twNhi2026.rate, 2)}** (Employee 30% / Employer 60% / Gov 10%; Dependents capped at **${twNhi2026.maxCountedDependents}**); Monthly Salary Basis Cap: **${fmtTwd(twNhi2026.maxInsuredAmount)}**.
-  - 2nd-Gen Supplementary Premium: **${fmtPct(twNhi2026.supplementary.rate, 2)}** on cumulative annual bonuses exceeding **${twNhi2026.supplementary.bonusMultiplier}×** monthly Salary Basis (single payment cap ${fmtTwd(twNhi2026.supplementary.singlePaymentCap)}).
+  - Standard Premium Rate (2026 baseline, provisionally applied to 2027): **${fmtPct(twNhi2026.rate, 2)}** (Employee 30% / Employer 60% / Gov 10%; Dependents capped at **${twNhi2026.maxCountedDependents}**); Monthly Salary Basis Cap: **${fmtTwd(twNhi2026.maxInsuredAmount)}**.
+  - 2nd-Gen Supplementary Premium: **${fmtPct(twNhi2026.supplementary.rate, 2)}** (2021–2027; 2.00% in 2013–2015, 1.91% in 2016–2020) on cumulative annual bonuses exceeding **${twNhi2026.supplementary.bonusMultiplier}×** monthly Salary Basis (single payment cap ${fmtTwd(twNhi2026.supplementary.singlePaymentCap)}).
 - **Labor Pension (New System, BLI)**:
   - Employer mandatory minimum: **${fmtPct(twLp2027.employerRate, 0)}**; Employee voluntary contribution: **0%–${fmtPct(twLp2027.voluntaryRateMax, 0)}** (tax-exempt for eligible residents); Monthly Insured Wage Cap: **${fmtTwd(twLp2027.maxMonthlyInsuredWage)}**.
+
+#### Historical Social Insurance Evolution (2013–2027 / ROC 102–116)
+| Year | ROC | Min. Wage | LI Rate (w/ EI) | LI Cap | NHI Rate | 2nd-Gen NHI | NHI Cap | LP Cap |
+| :---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+${[...TW_SALARY_YEARS]
+  .reverse()
+  .map((yr) => {
+    const si = getTwSocialInsuranceSummary(yr);
+    return `| ${yr} | ${si.rocYear} | ${fmtTwd(si.minimumWage)} | ${fmtPct(si.laborInsurance.combinedRate, 1)} | ${fmtTwd(si.laborInsurance.maxInsuredSalary)} | ${fmtPct(si.nhi.rate, 2)} | ${fmtPct(si.nhi.supplementaryRate, 2)} | ${fmtTwd(si.nhi.maxInsuredAmount)} | ${fmtTwd(si.laborPension.maxInsuredWage)} |`;
+  })
+  .join('\n')}
 
 ### 2.4 Consumer Price Index (DGBAS)
 

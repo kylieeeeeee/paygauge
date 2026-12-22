@@ -69,9 +69,9 @@ export const en = Object.freeze({
       'Source: Australian Bureau of Statistics (ABS) 6337.0 Employee Earnings (Aug 2025, Australian employees; piecewise-linear interpolation across $100 weekly brackets with Pareto right tail, annualised at weekly × 52; ~1% variance vs survey median), for reference only.',
     legalPage: 'Free, privacy-first pay & tax calculators built on official public data.',
     twSalary:
-      'Source: ROC (Taiwan) Bureau of Labor Insurance (BLI), National Health Insurance Administration (NHIA), and Taxation Administration (MOF) official schedules and withholding standards (ROC 115–116 / 2026–2027; incl. 2.11% 2nd-gen NHI supplementary premium & 183-day withholding rules; excludes occupational accident insurance; actual amounts follow latest official announcements), for reference only.',
+      'Source: ROC (Taiwan) Bureau of Labor Insurance (BLI), National Health Insurance Administration (NHIA), and Taxation Administration (MOF) official schedules and withholding standards (ROC 102–116 / 2013–2027; incl. 2nd-gen NHI supplementary premium & 183-day withholding rules; excludes occupational accident insurance; 2027 NHI schedule provisionally applies 2026 baseline; actual amounts follow latest official announcements), for reference only.',
     twTaxRates:
-      'Source: ROC (Taiwan) Taxation Administration (MOF) historical Individual Income Tax brackets and deductions (ROC 79–116 / 1990–2027) and Standards of Withholding Rates for Various Incomes, Ministry of Labor (MOL) historical Minimum/Basic Wage adjustment announcements (ROC 98–116 / 2009–2027), plus BLI and NHIA official schedules and rates (ROC 115–116 / 2026–2027), for reference only.',
+      'Source: ROC (Taiwan) Taxation Administration (MOF) historical Individual Income Tax brackets and deductions (ROC 79–116 / 1990–2027) and Standards of Withholding Rates for Various Incomes, Ministry of Labor (MOL) historical Minimum/Basic Wage adjustment announcements (ROC 98–116 / 2009–2027), plus BLI and NHIA official schedules and rates (ROC 102–116 / 2013–2027), for reference only.',
     twInflation:
       'Source: Directorate-General of Budget, Accounting and Statistics (DGBAS), Executive Yuan, ROC (Taiwan) Consumer Price Index (Jan 1981 – Nov 2026 / ROC 70–115, base: 2021 / ROC 110 = 100), for reference only.',
     twTaxAllocation:
@@ -506,7 +506,7 @@ export const en = Object.freeze({
         'All salary, hourly wage, retirement contribution, tax rate, inflation, and income percentile calculators on the website run inside your browser using client-side JavaScript. PayGauge has no user accounts and no database collecting or storing your entered salary figures. Two technical exceptions apply: (1) shared or deep-link URLs containing query parameters (such as ?salary=..., ?year=..., or ?residency=...) are sent in standard HTTP requests and may appear in hosting platform access logs or analytics tools if enabled in the future; and (2) when an external AI assistant calls the Remote MCP Server (/api/mcp), request parameters are transmitted over HTTPS to a stateless endpoint for real-time in-memory computation — our endpoint code writes nothing to a database and logs no input values, though hosting infrastructure may still process standard request metadata.',
       storageTitle: 'Browser Storage (localStorage & sessionStorage)',
       storageBody:
-        'PayGauge uses no first-party tracking cookies or IndexedDB. We use browser storage solely for interface state and local convenience: (1) localStorage is used only to remember your light/dark theme preference, display language, sidebar collapse state, and recent calculation shortcuts on your device; and (2) sessionStorage is used only to temporarily store your scroll position when switching countries within the same module, and is cleared immediately after reading. You can clear this data at any time in your browser settings.',
+        'PayGauge uses no first-party tracking cookies or IndexedDB. We use browser storage solely for interface state and local convenience: (1) localStorage is used only to remember your light/dark theme preference, display language, sidebar collapse state, and recent calculation shortcuts on your device; and (2) sessionStorage is used only to temporarily store your scroll position when switching countries within the same module (cleared immediately after reading), and to remember the last tool page visited during the current tab session so the back button on info pages returns to it. You can clear this data at any time in your browser settings.',
       adsAnalyticsTitle: 'Third-Party Cookies, Analytics & Advertising',
       adsAnalyticsBody:
         'PayGauge does not currently install or enable Google Analytics, Google AdSense, Vercel Analytics, or other third-party tracking or advertising scripts. If we introduce services such as Google Analytics or Google AdSense in the future to support free operations and understand aggregate traffic trends, third-party vendors including Google may use cookies or similar identifiers to measure aggregate traffic and serve ads based on prior visits to this website or other websites.',
@@ -601,11 +601,11 @@ export const en = Object.freeze({
     toolAllocationDesc: 'Where your federal tax goes, across 14 budget areas.',
     toolPercentileDesc: 'Where your salary ranks among Australian employees.',
     toolInsightsDesc: 'MLS cliffs, next tax bracket and super headroom.',
-    toolTwSalaryDesc: '2026–2027 take-home pay, Labor Insurance, NHI, 2.11% Supplementary Premium, 6% Labor Pension and Individual Income Tax (incl. 183-day non-resident).',
+    toolTwSalaryDesc: '2013–2027 take-home pay, Labor Insurance, NHI, Supplementary Premium, 6% Labor Pension and Individual Income Tax (incl. 183-day non-resident).',
     toolTwInflationDesc: 'Cross-period purchasing power and Fisher real wage check (DGBAS CPI).',
     toolTwAllocationDesc: 'Where your Individual Income Tax goes across 9 Central Government General Budget functions (2001–2027).',
     toolTwPercentileDesc: 'Where your annual earnings rank among ROC (Taiwan) employees (DGBAS 2025).',
-    toolTwTaxRatesDesc: '1990–2027 resident Individual Income Tax brackets, non-resident 6%/18% withholding thresholds, and 2026–2027 social insurance caps.',
+    toolTwTaxRatesDesc: '1990–2027 resident Individual Income Tax brackets, non-resident 6%/18% withholding thresholds, and 2013–2027 social insurance caps.',
     promptsTitle: 'Try asking',
     prompt1: 'On a $120,000 salary, how much do I actually take home after tax?',
     prompt2: 'My salary went from $80,000 in 2021 to $100,000 now — did it beat inflation?',

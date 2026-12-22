@@ -30,8 +30,8 @@
 
 ## ROC (Taiwan) Calculators (TWD — `/tw/...` & `/{locale}/tw/...`)
 
-- [ROC (Taiwan) Pay Overview](https://paygauge.app/tw): 2026–2027 (ROC 115–116) take-home pay, Labor Insurance, NHI (0–3 dependents & 2.11% Supplementary Premium), Labor Pension (6% employer + 0–6% voluntary), Individual Income Tax (5%–40%), and 183-day non-resident 6%/18% withholding.
-- [ROC (Taiwan) Tax Rates](https://paygauge.app/tw/tax-rates): 38 years of MOF Individual Income Tax brackets (1990–2027 / ROC 79–116), 183-day non-resident withholding history, and 2026–2027 social insurance statutory caps.
+- [ROC (Taiwan) Pay Overview](https://paygauge.app/tw): 2013–2027 (ROC 102–116) take-home pay, Labor Insurance, NHI (0–3 dependents & Supplementary Premium 2.00%/1.91%/2.11%), Labor Pension (6% employer + 0–6% voluntary), Individual Income Tax (incl. 45% tier in 2015–2017), and 183-day non-resident 6%/18% withholding.
+- [ROC (Taiwan) Tax Rates](https://paygauge.app/tw/tax-rates): 38 years of MOF Individual Income Tax brackets (1990–2027 / ROC 79–116), 183-day non-resident withholding history, and 2013–2027 social insurance statutory caps & rates.
 - [ROC (Taiwan) Inflation & Real Wage](https://paygauge.app/tw/inflation): DGBAS CPI purchasing power converter (Jan 1981 to Nov 2026, base 2021 = 100) and Fisher-equation Real Wage Check.
 - [ROC (Taiwan) Tax Allocation](https://paygauge.app/tw/tax-allocation): Splits Individual Income Tax across all 9 official Central Government General Budget expenditure functions (2001–2027 / ROC 90–116).
 - [ROC (Taiwan) Income Percentile](https://paygauge.app/tw/income-percentile): National employee earnings percentile rank (`all` & `domesticFullTime`) from DGBAS 2025 (ROC 114).
@@ -48,11 +48,11 @@ Endpoint: `https://paygauge.app/api/mcp` · Docs: https://paygauge.app/mcp
 - `analyze_au_tax_insights`: Tax Cliff Radar (MLS cliffs, next marginal bracket jump, optimal super salary sacrifice headroom).
 
 ### ROC (Taiwan) (5 tools)
-- `calculate_tw_salary`: 2026–2027 take-home pay, Labor Insurance, NHI, 2.11% Supplementary Premium, Labor Pension (0–6% voluntary), Individual Income Tax, and 183-day non-resident withholding.
+- `calculate_tw_salary`: 2013–2027 (ROC 102–116) take-home pay, Labor Insurance, NHI, Supplementary Premium (2.00%/1.91%/2.11%), Labor Pension (0–6% voluntary), Individual Income Tax, and 183-day non-resident withholding.
 - `calculate_tw_inflation`: Cross-period purchasing power and Fisher real wage check (DGBAS CPI).
 - `calculate_tw_tax_allocation`: Personal Individual Income Tax split across 9 Central Government General Budget functions (2001–2027).
 - `calculate_tw_income_percentile`: National percentile rank among ROC (Taiwan) employees (DGBAS 2025).
-- `get_tw_tax_rates`: 1990–2027 resident Individual Income Tax brackets & deductions, non-resident 6%/18% withholding thresholds, and 2026–2027 Labor Insurance / NHI / Labor Pension statutory caps.
+- `get_tw_tax_rates`: 1990–2027 resident Individual Income Tax brackets & deductions, non-resident 6%/18% withholding thresholds, and 2013–2027 Labor Insurance / NHI / Labor Pension statutory rates & caps.
 
 ## Official Public Data Sources
 

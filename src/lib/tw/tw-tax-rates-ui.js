@@ -4,7 +4,7 @@
 // 6 major Taiwan tax reform milestones with click-to-jump comparison,
 // and AU-unified 60fps dual-curve SVG step + effective tax rate animations.
 
-import { DEFAULT_TW_TAX_YEAR, formatTwd } from './tw-tax.js';
+import { DEFAULT_TW_TAX_YEAR, formatTwd, getTwSocialInsuranceSummary } from './tw-tax.js';
 import {
   bindResponsiveChartRedraw,
   isCompactChartViewport,
@@ -409,11 +409,39 @@ function initSingleTwTaxRates(root) {
       requestAnimationFrame(() => syncRowIndicator({ instant: needsRebuild }));
     }
 
-    // Year boundary notices (resident provisional NHI / historical scope vs. non-resident 1.5x threshold & no-filing note)
+    const siSummary = getTwSocialInsuranceSummary(snap.year);
+    const hasSocialInsurance = Boolean(siSummary);
+
+    // Year boundary notices (resident provisional NHI / carry-over / historical scope vs. non-resident 1.5x threshold & no-filing note)
     const provEl = out('provisional-note');
     if (provEl) {
       if (!app.nonResidentWithholding && snap.provisionalNoteActive) {
         provEl.textContent = tr.provisionalNote;
+        provEl.style.display = '';
+      } else if (hasSocialInsurance && (siSummary.nhi.carriedOverFromYear || siSummary.laborPension.carriedOverFromYear)) {
+        const carryParts = [];
+        if (siSummary.nhi.carriedOverFromYear) {
+          carryParts.push(
+            currentLang === 'zh-TW'
+              ? `健保分級表沿用 ${siSummary.nhi.carriedOverFromYear} 年（民國 ${Number(siSummary.nhi.carriedOverFromYear) - 1911} 年）版本`
+              : currentLang === 'zh-CN'
+                ? `健保分级表沿用 ${siSummary.nhi.carriedOverFromYear} 年（民国 ${Number(siSummary.nhi.carriedOverFromYear) - 1911} 年）版本`
+                : `NHI schedule carried over from ${siSummary.nhi.carriedOverFromYear}`
+          );
+        }
+        if (siSummary.laborPension.carriedOverFromYear) {
+          carryParts.push(
+            currentLang === 'zh-TW'
+              ? `勞退提繳分級表沿用 ${siSummary.laborPension.carriedOverFromYear} 年（民國 ${Number(siSummary.laborPension.carriedOverFromYear) - 1911} 年）版本`
+              : currentLang === 'zh-CN'
+                ? `劳退提缴分级表沿用 ${siSummary.laborPension.carriedOverFromYear} 年（民国 ${Number(siSummary.laborPension.carriedOverFromYear) - 1911} 年）版本`
+                : `Labor Pension schedule carried over from ${siSummary.laborPension.carriedOverFromYear}`
+          );
+        }
+        const sep = currentLang === 'zh-TW' || currentLang === 'zh-CN' ? '；' : '; ';
+        const prefix = currentLang === 'zh-TW' ? '註：' : currentLang === 'zh-CN' ? '注：' : 'Note: ';
+        const suffix = currentLang === 'zh-TW' || currentLang === 'zh-CN' ? '。' : '.';
+        provEl.textContent = `${prefix}${carryParts.join(sep)}${suffix}`;
         provEl.style.display = '';
       } else {
         provEl.style.display = 'none';
@@ -422,7 +450,7 @@ function initSingleTwTaxRates(root) {
 
     const histNoteEl = out('historical-note');
     if (histNoteEl) {
-      if (!app.nonResidentWithholding && snap.isHistoricalOnly) {
+      if (!app.nonResidentWithholding && !hasSocialInsurance) {
         histNoteEl.textContent = interpolateTw(tr.historicalScopeNote, {
           year: snap.year,
           rocYear: snap.rocYear,
@@ -513,15 +541,14 @@ function initSingleTwTaxRates(root) {
         setText('rule-nr-head', nrCardCopy.headline);
         setText('rule-nr-detail', nrCardCopy.detail);
       }
-    } else if (!snap.isHistoricalOnly && snap.table && snap.nhiSchedule) {
+    } else if (hasSocialInsurance && snap.table && snap.nhiSchedule) {
       const table = snap.table;
-      const liSched = table.laborInsurance;
-      const nhiSched = snap.nhiSchedule;
-      const lpSched = table.laborPension;
       const thStr = formatTwd(table.nonResidentWithholding.threshold);
-      const liLast = liSched.tiers[liSched.tiers.length - 1];
-      const nhiFirst = nhiSched.tiers[0];
-      const nhiLast = nhiSched.tiers[nhiSched.tiers.length - 1];
+      const liInfo = siSummary.laborInsurance;
+      const nhiInfo = siSummary.nhi;
+      const lpInfo = siSummary.laborPension;
+      const nhiRateStr = (nhiInfo.rate * 100).toFixed(2);
+      const suppRateStr = (nhiInfo.supplementaryRate * 100).toFixed(2);
 
       setText('rule-nr-head', thStr);
       setText(
@@ -534,29 +561,33 @@ function initSingleTwTaxRates(root) {
 
       setText(
         'rule-li-head',
-        `${fmtRateNum(liSched.combinedRate)}% / ${fmtRateNum(liSched.ordinaryRate)}%`
+        `${fmtRateNum(liInfo.combinedRate)}% / ${fmtRateNum(liInfo.ordinaryRate)}%`
       );
       setText(
         'rule-li-detail',
         interpolateTw(tr.ruleLiDetail, {
-          withEi: fmtRateNum(liSched.combinedRate),
-          noEi: fmtRateNum(liSched.ordinaryRate),
-          cap: formatTwd(liLast.insuredSalary),
-          tiers: liSched.tiers.length,
+          withEi: fmtRateNum(liInfo.combinedRate),
+          noEi: fmtRateNum(liInfo.ordinaryRate),
+          cap: formatTwd(liInfo.maxInsuredSalary),
+          tiers: liInfo.tierCount,
         })
       );
 
-      setText('rule-nhi-head', '5.17%');
+      setText('rule-nhi-head', `${nhiRateStr}%`);
       setText(
         'rule-nhi-detail',
         interpolateTw(tr.ruleNhiDetail, {
-          floor: formatTwd(nhiFirst.insuredAmount),
-          cap: formatTwd(nhiLast.insuredAmount),
+          rate: nhiRateStr,
+          floor: formatTwd(nhiInfo.minInsuredAmount),
+          cap: formatTwd(nhiInfo.maxInsuredAmount),
         })
       );
 
-      setText('rule-supp-head', '2.11%');
-      setText('rule-supp-detail', tr.ruleSuppNhiDetail);
+      setText('rule-supp-head', `${suppRateStr}%`);
+      setText(
+        'rule-supp-detail',
+        interpolateTw(tr.ruleSuppNhiDetail, { rate: suppRateStr })
+      );
 
       const ruleCardsCopy = formatTwRuleCardsCopy(currentLang, snap);
       const lpCardCopy = ruleCardsCopy.find((c) => c.id === 'lp');
@@ -570,12 +601,12 @@ function initSingleTwTaxRates(root) {
         'rule-lp-detail',
         lpCardCopy
           ? lpCardCopy.detail
-          : interpolateTw(tr.ruleLpDetail, { cap: formatTwd(lpSched.maxMonthlyInsuredWage) })
+          : interpolateTw(tr.ruleLpDetail, { cap: formatTwd(lpInfo.maxInsuredWage) })
       );
     }
 
     if (elRulesGrid) {
-      const cardVisibility = snap.isHistoricalOnly
+      const cardVisibility = !hasSocialInsurance
         ? app.nonResidentWithholding
           ? {
               deductions: false,

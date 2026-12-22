@@ -32,12 +32,10 @@ import {
 } from '../src/lib/au/tax-cliff-radar.js';
 import {
   DEFAULT_TW_TAX_YEAR,
-  LABOR_INSURANCE_SCHEDULES,
-  LABOR_PENSION_SCHEDULES,
-  NHI_SCHEDULES,
   SUPPORTED_TW_TAX_YEARS,
   TW_SOURCES,
   calculateTwSalary,
+  getTwSocialInsuranceSummary,
   normalizeTwTaxYear,
 } from '../src/lib/tw/tw-tax.js';
 import {
@@ -437,7 +435,7 @@ export const TOOLS = Object.freeze([
     name: 'calculate_tw_salary',
     title: 'ROC (Taiwan) Salary, Social Insurance & Income Tax Calculator',
     description:
-      'Calculate ROC (Taiwan) 2026–2027 (ROC 115–116) monthly and annual take-home pay, Labor Insurance (with/without 1% Employment Insurance), National Health Insurance (NHI, 0–3 dependents), 2nd-Gen Supplementary NHI Premium (2.11% over 4x monthly Salary Basis), Labor Pension (6% employer + 0–6% voluntary tax-exempt contribution), Individual Income Tax (5%–40% progressive brackets for residents >=183 days), and 183-day non-resident 6%/18% Tax Withheld at Source. Data sources: Official MOF, BLI, and NHIA schedules.',
+      'Calculate ROC (Taiwan) 2013–2027 (ROC 102–116) monthly and annual take-home pay, Labor Insurance (with/without 1% Employment Insurance), National Health Insurance (NHI, 0–3 dependents), 2nd-Gen Supplementary NHI Premium (2.00% / 1.91% / 2.11% over 4x monthly Salary Basis), Labor Pension (6% employer + 0–6% voluntary tax-exempt contribution), Individual Income Tax (progressive brackets incl. 45% tier in 2015–2017 for residents >=183 days), and 183-day non-resident 6%/18% Tax Withheld at Source. Data sources: Official MOF, BLI, and NHIA schedules.',
     annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: 'object',
@@ -453,7 +451,7 @@ export const TOOLS = Object.freeze([
         year: {
           oneOf: [{ type: 'string' }, { type: 'integer' }],
           default: DEFAULT_TW_TAX_YEAR,
-          description: `ROC (Taiwan) tax year: "2026" (ROC 115) or "2027" (ROC 116). Defaults to "${DEFAULT_TW_TAX_YEAR}".`,
+          description: `ROC (Taiwan) tax year from 2013 to 2027 (ROC 102–116). Defaults to "${DEFAULT_TW_TAX_YEAR}".`,
         },
         inputMode: {
           type: 'string',
@@ -685,7 +683,7 @@ export const TOOLS = Object.freeze([
     name: 'get_tw_tax_rates',
     title: 'ROC (Taiwan) Historical Tax Rates & Social Insurance Schedules',
     description:
-      'Retrieve ROC (Taiwan) Individual Income Tax progressive brackets, exemptions, and deductions for any year from 1990 to 2027 (ROC 79–116), 183-day non-resident salary withholding thresholds & rates (1990–2027), and 2026–2027 Labor Insurance, National Health Insurance (including 2.11% Supplementary Premium), and Labor Pension statutory rates and caps. Data sources: Official MOF, BLI, and NHIA schedules.',
+      'Retrieve ROC (Taiwan) Individual Income Tax progressive brackets, exemptions, and deductions for any year from 1990 to 2027 (ROC 79–116), 183-day non-resident salary withholding thresholds & rates (1990–2027), and 2013–2027 (ROC 102–116) Labor Insurance, National Health Insurance (including Supplementary Premium), and Labor Pension statutory rates and caps (null for 1990–2012). Data sources: Official MOF, BLI, and NHIA schedules.',
     annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: 'object',
@@ -1225,10 +1223,52 @@ function executeGetTwTaxRates(args) {
   const residentSchedule = getHistoricalTwTaxSchedule(yearKey);
   const nonResidentRule = getTwNonResWithholdingRuleForYear(residentSchedule.year);
 
-  const statutoryYear = SUPPORTED_TW_TAX_YEARS.includes(yearKey) ? yearKey : DEFAULT_TW_TAX_YEAR;
-  const li = LABOR_INSURANCE_SCHEDULES[statutoryYear];
-  const lp = LABOR_PENSION_SCHEDULES[statutoryYear];
-  const nhi = NHI_SCHEDULES['2026'];
+  const socialInsurance = getTwSocialInsuranceSummary(yearKey);
+  const socialInsuranceAndPension = socialInsurance
+    ? {
+        statutoryYear: socialInsurance.year,
+        laborInsurance: {
+          effectiveDate: socialInsurance.laborInsurance.effectiveDate,
+          ordinaryRate: socialInsurance.laborInsurance.ordinaryRate,
+          employmentInsuranceRate: socialInsurance.laborInsurance.employmentInsuranceRate,
+          combinedRate: socialInsurance.laborInsurance.combinedRate,
+          employeeShareRatio: socialInsurance.laborInsurance.employeeShareRatio,
+          employerShareRatio: socialInsurance.laborInsurance.employerShareRatio,
+          governmentShareRatio: socialInsurance.laborInsurance.governmentShareRatio,
+          minInsuredSalary: socialInsurance.laborInsurance.minInsuredSalary,
+          maxInsuredSalary: socialInsurance.laborInsurance.maxInsuredSalary,
+          tierCount: socialInsurance.laborInsurance.tierCount,
+        },
+        nhi: {
+          sourceYear: socialInsurance.nhi.sourceYear,
+          effectiveDate: socialInsurance.nhi.effectiveDate,
+          standardRate: socialInsurance.nhi.rate,
+          employeeShareRatio: 0.3,
+          employerShareRatio: 0.6,
+          governmentShareRatio: 0.1,
+          maxCountedDependents: socialInsurance.nhi.maxCountedDependents,
+          minInsuredAmount: socialInsurance.nhi.minInsuredAmount,
+          maxInsuredAmount: socialInsurance.nhi.maxInsuredAmount,
+          tierCount: socialInsurance.nhi.tierCount,
+          supplementaryRate: socialInsurance.nhi.supplementaryRate,
+          supplementaryBonusMultiplier: socialInsurance.nhi.supplementaryBonusMultiplier,
+          supplementarySinglePaymentCap: socialInsurance.nhi.supplementarySinglePaymentCap,
+          isProvisionalFallback: socialInsurance.nhi.isProvisionalFallback,
+          carriedOverFromYear: socialInsurance.nhi.carriedOverFromYear,
+        },
+        laborPension: {
+          effectiveDate: socialInsurance.laborPension.effectiveDate,
+          employerRate: socialInsurance.laborPension.employerRate,
+          voluntaryRateMin: 0,
+          voluntaryRateMax: socialInsurance.laborPension.voluntaryRateMax,
+          annualVoluntaryCap: socialInsurance.laborPension.annualVoluntaryCap,
+          minInsuredWage: socialInsurance.laborPension.minInsuredWage,
+          maxMonthlyInsuredWage: socialInsurance.laborPension.maxInsuredWage,
+          tierCount: socialInsurance.laborPension.tierCount,
+          carriedOverFromYear: socialInsurance.laborPension.carriedOverFromYear,
+        },
+      }
+    : null;
 
   const payload = {
     year: residentSchedule.year,
@@ -1247,40 +1287,8 @@ function executeGetTwTaxRates(args) {
       lowRate: nonResidentRule.lowRate,
       highRate: nonResidentRule.highRate,
     },
-    socialInsuranceAndPension: {
-      statutoryYear,
-      laborInsurance: {
-        effectiveDate: li.effectiveDate,
-        ordinaryRate: li.ordinaryRate,
-        employmentInsuranceRate: li.employmentInsuranceRate,
-        combinedRate: li.combinedRate,
-        employeeShareRatio: li.employeeShareRatio,
-        employerShareRatio: li.employerShareRatio,
-        governmentShareRatio: li.governmentShareRatio,
-        minInsuredSalary: li.tiers[0].insuredSalary,
-        maxInsuredSalary: li.maxInsuredSalary,
-      },
-      nhi: {
-        sourceYear: '2026',
-        standardRate: nhi.rate,
-        employeeShareRatio: nhi.employeeShareRatio,
-        employerShareRatio: nhi.employerShareRatio,
-        governmentShareRatio: nhi.governmentShareRatio,
-        maxCountedDependents: nhi.maxCountedDependents,
-        minInsuredAmount: nhi.tiers[0].insuredAmount,
-        maxInsuredAmount: nhi.maxInsuredAmount,
-        supplementaryRate: nhi.supplementary.rate,
-        supplementaryBonusMultiplier: nhi.supplementary.bonusMultiplier,
-        supplementarySinglePaymentCap: nhi.supplementary.singlePaymentCap,
-      },
-      laborPension: {
-        effectiveDate: lp.effectiveDate,
-        employerRate: lp.employerRate,
-        voluntaryRateMin: lp.voluntaryRateMin,
-        voluntaryRateMax: lp.voluntaryRateMax,
-        maxMonthlyInsuredWage: lp.maxMonthlyInsuredWage,
-      },
-    },
+    socialInsurance,
+    socialInsuranceAndPension,
     sources: {
       historicalIncomeTax: TW_HISTORICAL_TAX_METADATA,
       nonResidentWithholding: TW_NONRES_WITHHOLDING_HISTORY_METADATA,

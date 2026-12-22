@@ -1,7 +1,7 @@
 ---
 import {
   DEFAULT_TW_TAX_YEAR,
-  SUPPORTED_TW_TAX_YEARS,
+  TW_SALARY_YEARS,
   calculateTwSalary,
   formatTwd,
 } from '../../lib/tw/tw-tax.js';
@@ -34,8 +34,8 @@ const {
   initialResidency = 'resident',
 } = Astro.props;
 
-const activeYear = SUPPORTED_TW_TAX_YEARS.includes(initialYear) ? initialYear : DEFAULT_TW_TAX_YEAR;
-const yearOptions = SUPPORTED_TW_TAX_YEARS.map((yr) => ({
+const activeYear = TW_SALARY_YEARS.includes(initialYear) ? initialYear : DEFAULT_TW_TAX_YEAR;
+const yearOptions = TW_SALARY_YEARS.map((yr) => ({
   value: yr,
   label: formatTwYearLabel(yr, lang),
 }));

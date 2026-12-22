@@ -71,9 +71,9 @@ export const vi = Object.freeze({
       'Nguồn: Cục Thống kê Úc (ABS) 6337.0 Employee Earnings (tháng 8/2025, người lao động Úc; nội suy tuyến tính từng đoạn theo khung lương tuần $100 với đuôi phải Pareto, quy đổi năm = tuần × 52; chênh lệch ~1% so với trung vị gốc), chỉ mang tính tham khảo.',
     legalPage: 'Công cụ tính lương và thuế miễn phí, ưu tiên quyền riêng tư, dựa trên dữ liệu công khai chính thức.',
     twSalary:
-      'Nguồn: bảng công khai chính thức của Cục bảo hiểm lao động (BLI), Sở Bảo hiểm Y tế (NHIA) và Tổng cục Thuế (MOF) Đài Loan (ROC 115–116 / 2026–2027; gồm phụ phí BHYT 2,11% và quy tắc khấu trừ 183 ngày; không gồm bảo hiểm tai nạn nghề nghiệp; số tiền thực tế theo thông báo chính thức mới nhất), chỉ mang tính tham khảo.',
+      'Nguồn: bảng công khai chính thức của Cục bảo hiểm lao động (BLI), Sở Bảo hiểm Y tế (NHIA) và Tổng cục Thuế (MOF) Đài Loan (ROC 102–116 / 2013–2027; gồm phụ phí BHYT và quy tắc khấu trừ 183 ngày; không gồm bảo hiểm tai nạn nghề nghiệp; bảng BHYT 2027 tạm áp dụng theo năm 2026; số tiền thực tế theo thông báo chính thức mới nhất), chỉ mang tính tham khảo.',
     twTaxRates:
-      'Nguồn: Tổng cục Thuế (MOF) ROC (Taiwan) — bậc thuế và khấu trừ lịch sử (ROC 79–116 / 1990–2027) và Quy chuẩn thuế suất khấu trừ các loại thu nhập, Bộ Lao Động (MOL) — thông báo điều chỉnh lương tối thiểu/cơ bản lịch sử (ROC 98–116 / 2009–2027), cùng biểu mức đóng của BLI và NHIA (ROC 115–116 / 2026–2027), chỉ mang tính tham khảo.',
+      'Nguồn: Tổng cục Thuế (MOF) ROC (Taiwan) — bậc thuế và khấu trừ lịch sử (ROC 79–116 / 1990–2027) và Quy chuẩn thuế suất khấu trừ các loại thu nhập, Bộ Lao Động (MOL) — thông báo điều chỉnh lương tối thiểu/cơ bản lịch sử (ROC 98–116 / 2009–2027), cùng biểu mức đóng của BLI và NHIA (ROC 102–116 / 2013–2027), chỉ mang tính tham khảo.',
     twInflation:
       'Nguồn: Tổng cục Thống kê Đài Loan (DGBAS), Hành chính viện — Chỉ số giá tiêu dùng (tháng 1/1981 – tháng 11/2026 / ROC 70–115, gốc: 2021 / ROC 110 = 100), chỉ mang tính tham khảo.',
     twTaxAllocation:
@@ -508,7 +508,7 @@ export const vi = Object.freeze({
         'Mọi phép tính lương năm, lương giờ, hưu trí, biểu thuế, lạm phát và phân vị thu nhập trên trang web đều chạy trong trình duyệt của bạn bằng JavaScript phía máy khách. PayGauge không có tài khoản người dùng hay cơ sở dữ liệu thu thập, lưu trữ số liệu lương bạn nhập. Có hai ngoại lệ kỹ thuật cần nêu rõ: (1) liên kết chia sẻ hoặc chuyển hướng có tham số truy vấn (như ?salary=..., ?year=..., ?residency=...) sẽ được gửi trong yêu cầu HTTP tiêu chuẩn và có thể xuất hiện trong nhật ký truy cập cơ bản của nền tảng lưu trữ hoặc công cụ phân tích nếu được bật trong tương lai; và (2) khi trợ lý AI bên ngoài gọi Remote MCP Server (/api/mcp), tham số được truyền qua HTTPS tới điểm cuối phi trạng thái để tính toán trực tiếp trên bộ nhớ, không ghi vào cơ sở dữ liệu hay ghi nhật ký đầu vào (hạ tầng lưu trữ vẫn có thể xử lý siêu dữ liệu yêu cầu thông thường).',
       storageTitle: 'Bộ nhớ trình duyệt (localStorage và sessionStorage)',
       storageBody:
-        'PayGauge không dùng cookie theo dõi bên thứ nhất hay IndexedDB. Chúng tôi chỉ dùng bộ nhớ trình duyệt cho trạng thái giao diện và tiện ích cục bộ: (1) localStorage chỉ dùng để ghi nhớ chế độ sáng/tối, ngôn ngữ hiển thị, trạng thái thu gọn thanh bên và lịch sử phím tắt tính toán gần đây trên thiết bị của bạn; (2) sessionStorage chỉ dùng để tạm lưu vị trí cuộn khi chuyển quốc gia trong cùng một mô-đun và sẽ được xóa ngay sau khi đọc. Bạn có thể xóa dữ liệu này bất cứ lúc nào trong cài đặt trình duyệt.',
+        'PayGauge không dùng cookie theo dõi bên thứ nhất hay IndexedDB. Chúng tôi chỉ dùng bộ nhớ trình duyệt cho trạng thái giao diện và tiện ích cục bộ: (1) localStorage chỉ dùng để ghi nhớ chế độ sáng/tối, ngôn ngữ hiển thị, trạng thái thu gọn thanh bên và lịch sử phím tắt tính toán gần đây trên thiết bị của bạn; (2) sessionStorage chỉ dùng để tạm lưu vị trí cuộn khi chuyển quốc gia trong cùng một mô-đun (xóa ngay sau khi đọc) và ghi nhớ trang công cụ gần nhất trong thẻ hiện tại để nút quay lại trên các trang thông tin đưa bạn về đúng trang đó. Bạn có thể xóa dữ liệu này bất cứ lúc nào trong cài đặt trình duyệt.',
       adsAnalyticsTitle: 'Cookie bên thứ ba, phân tích và quảng cáo',
       adsAnalyticsBody:
         'Hiện tại PayGauge chưa cài đặt hay kích hoạt Google Analytics, Google AdSense, Vercel Analytics hoặc mã theo dõi/quảng cáo bên thứ ba khác. Nếu trong tương lai chúng tôi bật các dịch vụ như Google Analytics hoặc Google AdSense để duy trì vận hành miễn phí và nắm bắt lưu lượng ẩn danh tổng hợp, các nhà cung cấp bên thứ ba gồm Google có thể dùng cookie hoặc mã nhận dạng tương tự để đo lường lưu lượng và hiển thị quảng cáo dựa trên lượt truy cập trước đó.',
@@ -599,11 +599,11 @@ export const vi = Object.freeze({
     toolAllocationDesc: 'Thuế liên bang của bạn được chi vào 14 lĩnh vực nào.',
     toolPercentileDesc: 'Mức lương của bạn xếp hạng thế nào ở Úc.',
     toolInsightsDesc: 'Ngưỡng MLS, bậc thuế tiếp theo, hạn mức Super còn lại.',
-    toolTwSalaryDesc: 'Số tiền thực lĩnh 2026–2027, Bảo hiểm lao động, Bảo hiểm y tế toàn dân (NHI), phí bổ sung 2.11%, Quỹ hưu trí lao động (0–6%) và Thuế thu nhập tổng hợp (gồm người không cư trú <183 ngày).',
+    toolTwSalaryDesc: 'Số tiền thực lĩnh 2013–2027, Bảo hiểm lao động, Bảo hiểm y tế toàn dân (NHI), phí bổ sung, Quỹ hưu trí lao động (0–6%) và Thuế thu nhập tổng hợp (gồm người không cư trú <183 ngày).',
     toolTwInflationDesc: 'Quy đổi sức mua theo thời gian và kiểm tra tiền lương thực tế (CPI DGBAS).',
     toolTwAllocationDesc: 'Phân bổ thuế thu nhập vào 9 lĩnh vực Tổng ngân sách chính quyền trung ương (2001–2027).',
     toolTwPercentileDesc: 'Xếp hạng phân vị tổng lương năm trong nhóm người lao động tại Đài Loan (DGBAS 2025).',
-    toolTwTaxRatesDesc: 'Bậc thuế suất và khấu trừ 1990–2027, ngưỡng khấu trừ 6%/18% người không cư trú và mức trần bảo hiểm 2026–2027.',
+    toolTwTaxRatesDesc: 'Bậc thuế suất và khấu trừ 1990–2027, ngưỡng khấu trừ 6%/18% người không cư trú và mức trần bảo hiểm 2013–2027.',
     promptsTitle: 'Thử hỏi',
     prompt1: 'Với mức lương $120,000, số tiền thực nhận sau thuế là bao nhiêu?',
     prompt2: 'Lương tôi tăng từ $80,000 năm 2021 lên $100,000 hiện tại, có thắng lạm phát không?',

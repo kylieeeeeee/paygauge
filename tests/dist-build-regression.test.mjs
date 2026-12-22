@@ -175,6 +175,12 @@ describe('Build output static HTML regression checks (dist/)', () => {
         assert.ok(!html.includes('data-tw-i18n="rowEmployerTotal"'), `${rel} must not render rowEmployerTotal`);
         assert.ok(html.includes('data-tw-out="emp-lp-y"'), `${rel} must keep employer labor pension 6% row`);
         assert.ok(html.includes('data-dash="donut-ins"'), `${rel} donut must include separate ins segment`);
+        for (let yr = 2013; yr <= 2027; yr++) {
+          assert.ok(
+            html.includes(`data-pg-option="${yr}"`),
+            `${rel} year dropdown must include ${yr} (2013–2027 15-year coverage)`
+          );
+        }
       }
     }
   });

@@ -34,8 +34,22 @@
  *    - 來源：各類所得扣繳率標準 §3 第1項第2款
  */
 
+import {
+  HISTORICAL_LABOR_INSURANCE_SCHEDULES,
+  HISTORICAL_LABOR_PENSION_SCHEDULES,
+  HISTORICAL_MINIMUM_WAGES,
+  HISTORICAL_NHI_SCHEDULES,
+  HISTORICAL_TW_SOCIAL_SOURCES,
+  TW_SOCIAL_INSURANCE_HISTORY_YEARS,
+} from './tw-social-insurance-history.js';
+
 export const DEFAULT_TW_TAX_YEAR = '2027';
 export const LATEST_COMPLETE_TW_TAX_YEAR = '2026';
+
+export {
+  HISTORICAL_TW_SOCIAL_SOURCES,
+  TW_SOCIAL_INSURANCE_HISTORY_YEARS,
+};
 
 export const TW_SOURCES = Object.freeze({
   laborInsurance2026: Object.freeze({
@@ -167,6 +181,7 @@ const LI_TIERS_2027 = Object.freeze([
 ));
 
 export const LABOR_INSURANCE_SCHEDULES = Object.freeze({
+  ...HISTORICAL_LABOR_INSURANCE_SCHEDULES,
   '2027': Object.freeze({
     rocYear: 116,
     effectiveDate: '2027-01-01',
@@ -283,6 +298,7 @@ const LP_TIERS_2027 = freezeList([
 ]);
 
 export const LABOR_PENSION_SCHEDULES = Object.freeze({
+  ...HISTORICAL_LABOR_PENSION_SCHEDULES,
   '2027': Object.freeze({
     rocYear: 116,
     effectiveDate: '2027-01-01',
@@ -386,6 +402,7 @@ const NHI_TIERS_2026 = Object.freeze([
 ));
 
 export const NHI_SCHEDULES = Object.freeze({
+  ...HISTORICAL_NHI_SCHEDULES,
   '2026': Object.freeze({
     rocYear: 115,
     effectiveDate: '2026-01-01',
@@ -452,6 +469,7 @@ export const LATEST_INCOME_TAX_YEAR = '2027';
 // ---------------------------------------------------------------------------
 
 export const MINIMUM_WAGES = Object.freeze({
+  ...HISTORICAL_MINIMUM_WAGES,
   '2027': 30900, // 116 年最低工資（源自 116 年勞保第 1 級與勞退第 26 級）
   '2026': 29500, // 115 年最低工資（源自 115 年勞保第 1 級與健保第 1 級）
 });
@@ -471,7 +489,30 @@ function buildNonResidentWithholding(minimumWage) {
 // Unified Taiwan Tax & Social Insurance Tables keyed by Western Year
 // ---------------------------------------------------------------------------
 
+const HISTORICAL_TAX_TABLES = Object.fromEntries(
+  TW_SOCIAL_INSURANCE_HISTORY_YEARS.map((yr) => [
+    yr,
+    Object.freeze({
+      year: yr,
+      rocYear: Number(yr) - 1911,
+      minimumWage: MINIMUM_WAGES[yr],
+      laborInsurance: LABOR_INSURANCE_SCHEDULES[yr],
+      laborPension: LABOR_PENSION_SCHEDULES[yr],
+      nhi: NHI_SCHEDULES[yr],
+      incomeTax: null, // Resolved via TW_HISTORICAL_TAX_SCHEDULES in tw-tax.js (Single Source of Truth, zero cycle)
+      nonResidentWithholding: buildNonResidentWithholding(MINIMUM_WAGES[yr]),
+      notes: Object.freeze({
+        nhiPendingFallbackYear: null,
+        incomeTaxPendingFallbackYear: null,
+        nhiCarriedOverFromYear: NHI_SCHEDULES[yr].carriedOverFromYear ?? null,
+        laborPensionCarriedOverFromYear: LABOR_PENSION_SCHEDULES[yr].carriedOverFromYear ?? null,
+      }),
+    }),
+  ])
+);
+
 export const TW_TAX_TABLES = Object.freeze({
+  ...HISTORICAL_TAX_TABLES,
   '2027': Object.freeze({
     year: '2027',
     rocYear: 116,
@@ -507,6 +548,9 @@ export const SUPPORTED_TW_TAX_YEARS = Object.freeze(
   Object.keys(TW_TAX_TABLES).sort((a, b) => Number(b) - Number(a))
 );
 
+export const TW_SALARY_YEARS = SUPPORTED_TW_TAX_YEARS;
+export const TW_SOCIAL_INSURANCE_YEARS = SUPPORTED_TW_TAX_YEARS;
+
 /**
  * Normalize a year input accepting Western year ('2026', 2026, '2027', 2027)
  * or ROC year ('115', 115, '116', 116).
@@ -537,7 +581,7 @@ export function getTwTaxTable(year = DEFAULT_TW_TAX_YEAR) {
   const table = TW_TAX_TABLES[normalized];
   if (!table) {
     throw new Error(
-      `Unsupported Taiwan tax year "${year}". Supported: ${SUPPORTED_TW_TAX_YEARS.join(', ')} (or ROC years 115, 116)`
+      `Unsupported Taiwan tax year "${year}". Supported: ${SUPPORTED_TW_TAX_YEARS.join(', ')} (or ROC years 102–116)`
     );
   }
   return table;

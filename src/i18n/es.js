@@ -71,9 +71,9 @@ export const es = Object.freeze({
       'Fuente: Australian Bureau of Statistics (ABS) 6337.0 Employee Earnings (ago 2025, empleados en Australia; interpolación lineal por tramos semanales de $100 con cola derecha Pareto, anualizada a semanal × 52; ~1% de variación frente a la mediana de la encuesta), solo referencia.',
     legalPage: 'Calculadoras gratuitas y privadas de salario e impuestos con datos públicos oficiales.',
     twSalary:
-      'Fuente: tablas oficiales del Buró del Seguro Laboral (BLI), Administración del Seguro Nacional de Salud (NHIA) y Administración Fiscal (MOF) de Taiwán (ROC 115–116 / 2026–2027; incl. cuota complementaria NHI 2.11% y regla de 183 días; excluye seguro de accidentes laborales; los montos reales siguen los últimos anuncios oficiales), solo referencia.',
+      'Fuente: tablas oficiales del Buró del Seguro Laboral (BLI), Administración del Seguro Nacional de Salud (NHIA) y Administración Fiscal (MOF) de Taiwán (ROC 102–116 / 2013–2027; incl. cuota complementaria NHI y regla de 183 días; excluye seguro de accidentes laborales; la tabla NHI 2027 aplica provisionalmente la base 2026; los montos reales siguen los últimos anuncios oficiales), solo referencia.',
     twTaxRates:
-      'Fuente: Administración Fiscal (MOF) de ROC (Taiwan) — tramos y deducciones históricas del impuesto a la renta (ROC 79–116 / 1990–2027) y Normas de Tasas de Retención para Diversos Ingresos, Ministerio de Trabajo (MOL) — ajustes históricos del salario mínimo/básico (ROC 98–116 / 2009–2027), y tablas oficiales de BLI y NHIA (ROC 115–116 / 2026–2027), solo referencia.',
+      'Fuente: Administración Fiscal (MOF) de ROC (Taiwan) — tramos y deducciones históricas del impuesto a la renta (ROC 79–116 / 1990–2027) y Normas de Tasas de Retención para Diversos Ingresos, Ministerio de Trabajo (MOL) — ajustes históricos del salario mínimo/básico (ROC 98–116 / 2009–2027), y tablas oficiales de BLI y NHIA (ROC 102–116 / 2013–2027), solo referencia.',
     twInflation:
       'Fuente: Dirección General de Presupuesto, Contabilidad y Estadísticas (DGBAS), Yuan Ejecutivo de Taiwán — Índice de Precios al Consumidor (ene 1981 – nov 2026 / ROC 70–115, base: 2021 / ROC 110 = 100), solo referencia.',
     twTaxAllocation:
@@ -508,7 +508,7 @@ export const es = Object.freeze({
         'Todos los cálculos de salario anual, pago por hora, aportes de pensión, tasas impositivas, inflación y percentil de ingresos de la web se ejecutan en tu navegador mediante JavaScript del lado del cliente. PayGauge no tiene cuentas de usuario ni base de datos que recopile o almacene tus cifras salariales. Existen dos excepciones técnicas: (1) los enlaces compartidos o directos con parámetros de consulta (como ?salary=..., ?year=... o ?residency=...) se envían en solicitudes HTTP estándar y pueden aparecer en los registros básicos de la plataforma de alojamiento o en herramientas de analítica si se activan en el futuro; y (2) cuando un asistente de IA externo llama al Remote MCP Server (/api/mcp), los parámetros se transmiten por HTTPS a un endpoint sin estado para su cálculo en memoria en tiempo real, sin escritura en base de datos ni registro de entradas (la infraestructura de alojamiento puede procesar metadatos estándar de solicitud).',
       storageTitle: 'Almacenamiento del navegador (localStorage y sessionStorage)',
       storageBody:
-        'PayGauge no utiliza cookies propias de seguimiento ni IndexedDB. Usamos almacenamiento del navegador únicamente para estado de interfaz y comodidad local: (1) localStorage se utiliza solo para recordar tu preferencia de tema claro/oscuro, idioma de visualización, estado de la barra lateral y accesos rápidos de cálculos recientes en tu dispositivo; y (2) sessionStorage se utiliza solo para guardar temporalmente tu posición de desplazamiento al cambiar de país dentro del mismo módulo, y se elimina inmediatamente tras leerla. Puedes borrar estos datos en cualquier momento desde la configuración de tu navegador.',
+        'PayGauge no utiliza cookies propias de seguimiento ni IndexedDB. Usamos almacenamiento del navegador únicamente para estado de interfaz y comodidad local: (1) localStorage se utiliza solo para recordar tu preferencia de tema claro/oscuro, idioma de visualización, estado de la barra lateral y accesos rápidos de cálculos recientes en tu dispositivo; y (2) sessionStorage se utiliza solo para guardar temporalmente tu posición de desplazamiento al cambiar de país dentro del mismo módulo (eliminándose inmediatamente tras leerla), y para recordar la última página de herramienta visitada en la pestaña actual para que el botón de volver en las páginas informativas regrese a ella. Puedes borrar estos datos en cualquier momento desde la configuración de tu navegador.',
       adsAnalyticsTitle: 'Cookies de terceros, analítica y publicidad',
       adsAnalyticsBody:
         'Actualmente PayGauge no instala ni activa Google Analytics, Google AdSense, Vercel Analytics ni otros scripts de seguimiento o publicidad de terceros. Si en el futuro incorporamos servicios como Google Analytics o Google AdSense para mantener el sitio gratuito y comprender el tráfico agregado, proveedores externos incluido Google podrían usar cookies o identificadores similares para medir el tráfico agregado y mostrar anuncios basados en visitas anteriores a este u otros sitios.',
@@ -599,11 +599,11 @@ export const es = Object.freeze({
     toolAllocationDesc: 'A dónde va tu impuesto federal, en 14 áreas.',
     toolPercentileDesc: 'Cómo se compara tu salario con el de otros empleados.',
     toolInsightsDesc: 'Saltos de MLS, siguiente tramo y margen de super.',
-    toolTwSalaryDesc: 'Salario neto 2026–2027, Seguro laboral, NHI, cuota complementaria 2.11%, pensión laboral (0–6%) e impuesto a la renta (incl. no residente <183 días).',
+    toolTwSalaryDesc: 'Salario neto 2013–2027, Seguro laboral, NHI, cuota complementaria, pensión laboral (0–6%) e impuesto a la renta (incl. no residente <183 días).',
     toolTwInflationDesc: 'Poder adquisitivo entre períodos y salario real (IPC de DGBAS).',
     toolTwAllocationDesc: 'Distribución del impuesto a la renta en 9 áreas del Presupuesto General del Gobierno Central (2001–2027).',
     toolTwPercentileDesc: 'Percentil salarial anual entre empleados de Taiwán (DGBAS 2025).',
-    toolTwTaxRatesDesc: 'Tramos y deducciones del impuesto a la renta 1990–2027, retención 6%/18% para no residentes y topes de seguro social 2026–2027.',
+    toolTwTaxRatesDesc: 'Tramos y deducciones del impuesto a la renta 1990–2027, retención 6%/18% para no residentes y topes de seguro social 2013–2027.',
     promptsTitle: 'Prueba a preguntar',
     prompt1: 'Con un salario de $120,000, ¿cuánto cobro neto después de impuestos?',
     prompt2: 'Mi salario pasó de $80,000 en 2021 a $100,000 ahora, ¿le gané a la inflación?',

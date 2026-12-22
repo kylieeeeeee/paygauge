@@ -125,13 +125,6 @@ function initSingleTwCalculator(root) {
     if (node) node.textContent = val;
   };
 
-  function flashHeroFigure() {
-    if (!elHeroNet) return;
-    elHeroNet.classList.remove('is-fy-flash');
-    void elHeroNet.offsetWidth;
-    elHeroNet.classList.add('is-fy-flash');
-  }
-
   function renderRecent() {
     renderTwRecentSalaryChips(elRecentRow, mode, (val) => {
       clearTimeout(recordTimer);
@@ -552,7 +545,6 @@ function initSingleTwCalculator(root) {
         year = normalizeTwTaxYear(nextYr);
         root.setAttribute('data-year', year);
         syncYearDropdownLabels();
-        flashHeroFigure();
         update();
       }
       elYearTrigger.focus();

@@ -219,27 +219,6 @@ const hasBarFill = split.hasFill;
     overflow-wrap: anywhere;
   }
 
-  .hero-figure.is-fy-flash {
-    animation: heroFyFlash 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  @keyframes heroFyFlash {
-    0% {
-      opacity: 0.55;
-      transform: translateY(2px) scale(0.99);
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .hero-figure.is-fy-flash {
-      animation: none;
-    }
-  }
-
   .split-bar {
     display: flex;
     width: 100%;

@@ -1955,6 +1955,8 @@ const headLocales = LOCALES.map((l) => ({
         themeKey: THEME_STORAGE_KEY,
         legacyThemeKey: LEGACY_THEME_STORAGE_KEY,
         langKey: LANG_STORAGE_KEY,
+        isInfoPage,
+        infoPagePaths: legalPages.map((p) => p.basePath),
       }}
     >
       requestAnimationFrame(() => {
@@ -2108,32 +2110,71 @@ const headLocales = LOCALES.map((l) => ({
         });
       });
 
-      // In-memory internal navigation tracker for info pages' back button (zero storage keys)
-      let hasInternalNav = false;
-      let lastInternalHref = '';
-      document.addEventListener('astro:before-preparation', (ev) => {
-        try {
-          const fromUrl = ev?.from ? new URL(ev.from, window.location.origin) : null;
-          if (!fromUrl || fromUrl.origin === window.location.origin) {
-            lastInternalHref = fromUrl ? fromUrl.href : window.location.href;
-            hasInternalNav = true;
-          }
-        } catch {
-          hasInternalNav = true;
+      // Track the last non-info tool page in sessionStorage so footer subpages' back button
+      // always returns to the last tool page instead of another info/legal page.
+      const LAST_TOOL_KEY = 'paygauge-last-tool-href';
+      const infoPathSet = new Set(Array.isArray(infoPagePaths) ? infoPagePaths : ['/about', '/mcp', '/privacy', '/terms']);
+
+      function isInfoPathname(pathname) {
+        if (!pathname) return false;
+        const clean = String(pathname).split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
+        const segments = clean.split('/').filter(Boolean);
+        if (segments.length >= 2 && /^[a-z]{2}(?:-[a-z]{2,4})?$/i.test(segments[0])) {
+          const withoutLocale = '/' + segments.slice(1).join('/');
+          if (infoPathSet.has(withoutLocale)) return true;
         }
+        return infoPathSet.has(clean);
+      }
+
+      function saveLastToolHref(rawHref) {
+        try {
+          const url = new URL(rawHref, window.location.origin);
+          if (url.origin !== window.location.origin) return;
+          if (isInfoPathname(url.pathname)) return;
+          sessionStorage.setItem(LAST_TOOL_KEY, url.pathname + url.search + url.hash);
+        } catch {}
+      }
+
+      function getSavedLastToolHref() {
+        try {
+          const raw = sessionStorage.getItem(LAST_TOOL_KEY);
+          if (!raw) return '';
+          const url = new URL(raw, window.location.origin);
+          if (url.origin !== window.location.origin) return '';
+          if (isInfoPathname(url.pathname)) return '';
+          return url.href;
+        } catch {
+          return '';
+        }
+      }
+
+      if (!isInfoPage) {
+        saveLastToolHref(window.location.href);
+      }
+
+      window.addEventListener('pagehide', () => {
+        if (!isInfoPathname(window.location.pathname)) {
+          saveLastToolHref(window.location.href);
+        }
+      });
+
+      document.addEventListener('astro:before-preparation', (ev) => {
+        if (ev?.from) saveLastToolHref(ev.from);
       });
       document.addEventListener('astro:page-load', () => {
         clearDrawerInstantClose();
-        if (lastInternalHref) hasInternalNav = true;
+        if (!isInfoPathname(window.location.pathname)) {
+          saveLastToolHref(window.location.href);
+        }
       });
 
-      function hasSameOriginReferrer() {
-        if (!document.referrer) return false;
+      function getSameOriginReferrerUrl() {
+        if (!document.referrer) return null;
         try {
           const refUrl = new URL(document.referrer);
-          return refUrl.origin === window.location.origin;
+          return refUrl.origin === window.location.origin ? refUrl : null;
         } catch {
-          return false;
+          return null;
         }
       }
 
@@ -2144,11 +2185,29 @@ const headLocales = LOCALES.map((l) => ({
             btn.getAttribute('data-fallback-href') ||
             document.querySelector('[data-brand-link]')?.getAttribute('href') ||
             '/';
-          if ((hasInternalNav || hasSameOriginReferrer()) && window.history.length > 1) {
-            window.history.back();
-          } else {
-            window.location.assign(fallbackHref);
+          const savedToolHref = getSavedLastToolHref();
+          const refUrl = getSameOriginReferrerUrl();
+          const refIsTool = Boolean(refUrl && !isInfoPathname(refUrl.pathname));
+
+          if (savedToolHref) {
+            if (refIsTool && refUrl.href === savedToolHref && window.history.length > 1) {
+              window.history.back();
+            } else {
+              window.location.assign(savedToolHref);
+            }
+            return;
           }
+
+          if (refIsTool) {
+            if (window.history.length > 1) {
+              window.history.back();
+            } else {
+              window.location.assign(refUrl.href);
+            }
+            return;
+          }
+
+          window.location.assign(fallbackHref);
         });
       });
 

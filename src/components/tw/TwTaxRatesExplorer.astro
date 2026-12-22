@@ -3,6 +3,7 @@ import {
   DEFAULT_TW_TAX_YEAR,
   TW_TAX_TABLES,
   formatTwd,
+  getTwSocialInsuranceSummary,
   resolveIncomeTaxSchedule,
   resolveNhiSchedule,
 } from '../../lib/tw/tw-tax.js';
@@ -76,6 +77,9 @@ const thStr = formatTwd(table.nonResidentWithholding.threshold);
 const liLast = liSched.tiers[liSched.tiers.length - 1];
 const nhiFirst = nhiSched.tiers[0];
 const nhiLast = nhiSched.tiers[nhiSched.tiers.length - 1];
+const siSummary = getTwSocialInsuranceSummary(activeYear);
+const nhiRatePctStr = ((siSummary?.nhi.rate ?? nhiSched.rate) * 100).toFixed(2);
+const suppRatePctStr = ((siSummary?.nhi.supplementaryRate ?? nhiSched.supplementary.rate) * 100).toFixed(2);
 const fmtRate = (d: number) => {
   const p = Math.round(d * 10000) / 100;
   return String(p);
@@ -505,10 +509,11 @@ const resNonResParts = splitResLabel(tr.optNonResident);
       <article class="rule-card" data-rule-card="nhi">
         <div class="rule-top">
           <h3 class="rule-title" data-twtr-i18n="ruleNhiTitle">{tr.ruleNhiTitle}</h3>
-          <div class="rule-headline" data-twtr-out="rule-nhi-head">5.17%</div>
+          <div class="rule-headline" data-twtr-out="rule-nhi-head">{`${nhiRatePctStr}%`}</div>
         </div>
         <p class="rule-detail" data-twtr-out="rule-nhi-detail">
           {interpolateTw(tr.ruleNhiDetail, {
+            rate: nhiRatePctStr,
             floor: formatTwd(nhiFirst.insuredAmount),
             cap: formatTwd(nhiLast.insuredAmount),
           })}
@@ -518,9 +523,11 @@ const resNonResParts = splitResLabel(tr.optNonResident);
       <article class="rule-card is-span-half" data-rule-card="supp-nhi">
         <div class="rule-top">
           <h3 class="rule-title" data-twtr-i18n="ruleSuppNhiTitle">{tr.ruleSuppNhiTitle}</h3>
-          <div class="rule-headline is-muted" data-twtr-out="rule-supp-head">2.11%</div>
+          <div class="rule-headline is-muted" data-twtr-out="rule-supp-head">{`${suppRatePctStr}%`}</div>
         </div>
-        <p class="rule-detail" data-twtr-out="rule-supp-detail">{tr.ruleSuppNhiDetail}</p>
+        <p class="rule-detail" data-twtr-out="rule-supp-detail">
+          {interpolateTw(tr.ruleSuppNhiDetail, { rate: suppRatePctStr })}
+        </p>
       </article>
 
       <article class="rule-card is-span-half" data-rule-card="lp">

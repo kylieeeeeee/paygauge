@@ -129,9 +129,9 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleLiDetail:
       '含 1% 就業保險合計 {withEi}%（不含就保 {noEi}%），勞工 20%・雇主 70%・政府 10%；月投保薪資上限 {cap}（共 {tiers} 級）。',
     trRuleNhiDetail:
-      '第一類受僱者一般保險費率 5.17%（勞工 30%・雇主 60%・政府 10%）；投保金額下限 {floor}、上限 {cap}，眷屬超過 3 口以 3 口計。',
+      '第一類受僱者一般保險費率 {rate}%（勞工 30%・雇主 60%・政府 10%）；投保金額下限 {floor}、上限 {cap}，眷屬超過 3 口以 3 口計。',
     trRuleSuppNhiDetail:
-      '同年度累計獎金超過當月健保投保金額 4 倍之超出部分，計收 2.11% 補充保險費（單次計費上限 $10,000,000）。',
+      '同年度累計獎金超過當月健保投保金額 4 倍之超出部分，計收 {rate}% 補充保險費（單次計費上限 $10,000,000）。',
     trRuleLpDetail:
       '雇主依法另行提撥 6%，勞工可自願提繳 0–6% 免計入年度薪資所得課稅；月提繳工資上限 {cap}（年自提上限 $108,000）。',
     trRulesTitle: '免稅額、勞健保與法定門檻總覽',
@@ -150,7 +150,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trColEmployerLp: '雇主勞退 (6%)',
     trBaselineTag: '基準年',
     trHistoricalScopeNote:
-      '目前檢視 {year}（民國 {rocYear} 年）歷史個人綜合所得稅制。勞保、健保與勞退費率表僅涵蓋 2026–2027 年度，1990–2025 歷史年度聚焦呈現該年度課稅級距、免稅額與扣除額。',
+      '目前檢視 {year}（民國 {rocYear} 年）歷史個人綜合所得稅制。勞保、健保與勞退費率表涵蓋 2013–2027 年度（民國 102–116 年），1990–2012 歷史年度（民國 79–101 年）聚焦呈現該年度課稅級距、免稅額與扣除額。',
     trStatAfterTaxOnly: '稅後所得（不含勞健保）',
     trRuleRegimeTitle: '歷年課稅級距結構',
     trRuleRegimeDetail:
@@ -198,9 +198,9 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRulesTitleNonResHist: '非居住者薪資扣繳規則總覽',
     trAllSalaryRangeLabel: '全額薪資給付（不分門檻）',
     trNonResTableNoteHist:
-      '註：{year}（民國 {rocYear} 年）基本／最低工資 {minW}，1.5 倍扣繳門檻為 {th}／月（扣繳率 {lowRate}% / {highRate}%）。勞保、健保與勞退費率表目前僅涵蓋 2026–2027 年度。',
+      '註：{year}（民國 {rocYear} 年）基本／最低工資 {minW}，1.5 倍扣繳門檻為 {th}／月（扣繳率 {lowRate}% / {highRate}%）。勞保、健保與勞退費率表涵蓋 2013–2027 年度（民國 102–116 年）。',
     trNonResTableNotePre2009:
-      '註：{year}（民國 {rocYear} 年）適用民國 98 年修法前規定，當時尚無 1.5 倍基本工資 6% 低薪分級，薪資給付總額一律扣繳 20%。勞保、健保與勞退費率表目前僅涵蓋 2026–2027 年度。',
+      '註：{year}（民國 {rocYear} 年）適用民國 98 年修法前規定，當時尚無 1.5 倍基本工資 6% 低薪分級，薪資給付總額一律扣繳 20%。勞保、健保與勞退費率表涵蓋 2013–2027 年度（民國 102–116 年）。',
     trRuleNonResHistDetail:
       '在臺未滿 183 天者不適用免稅額與扣除額：單月給付總額在基本／最低工資（{minW}）1.5 倍（{th}）以下扣繳 {lowRate}%，超過則全額扣繳 {highRate}%。',
     trRuleNonResPre2009Detail:
@@ -281,9 +281,9 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleLiDetail:
       '含 1% 就业保险合计 {withEi}%（不含就保 {noEi}%），劳工 20%・雇主 70%・政府 10%；月投保薪资上限 {cap}（共 {tiers} 级）。',
     trRuleNhiDetail:
-      '第一类受雇者一般保险费率 5.17%（劳工 30%・雇主 60%・政府 10%）；投保金额下限 {floor}、上限 {cap}，眷属超过 3 口以 3 口计。',
+      '第一类受雇者一般保险费率 {rate}%（劳工 30%・雇主 60%・政府 10%）；投保金额下限 {floor}、上限 {cap}，眷属超过 3 口以 3 口计。',
     trRuleSuppNhiDetail:
-      '同年度累计奖金超过当月健保投保金额 4 倍之超出部分，计收 2.11% 补充保险费（单次计费上限 $10,000,000）。',
+      '同年度累计奖金超过当月健保投保金额 4 倍之超出部分，计收 {rate}% 补充保险费（单次计费上限 $10,000,000）。',
     trRuleLpDetail:
       '雇主依法另行提拨 6%，劳工可自愿提缴 0–6% 免计入年度薪资所得课税；月提缴工资上限 {cap}（年自提上限 $108,000）。',
     trRulesTitle: '免税额、劳健保与法定门槛总览',
@@ -302,7 +302,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trColEmployerLp: '雇主劳退 (6%)',
     trBaselineTag: '基准年',
     trHistoricalScopeNote:
-      '当前查看 {year}（民国 {rocYear} 年）历史个人综合所得税制。劳保、健保与劳退费率表仅涵盖 2026–2027 年度，1990–2025 历史年度聚焦呈现该年度课税级距、免税额与扣除额。',
+      '当前查看 {year}（民国 {rocYear} 年）历史个人综合所得税制。劳保、健保与劳退费率表涵盖 2013–2027 年度（民国 102–116 年），1990–2012 历史年度（民国 79–101 年）聚焦呈现该年度课税级距、免税额与扣除额。',
     trStatAfterTaxOnly: '税后所得（不含劳健保）',
     trRuleRegimeTitle: '历年课税级距结构',
     trRuleRegimeDetail:
@@ -350,9 +350,9 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRulesTitleNonResHist: '非居住者薪资扣缴规则总览',
     trAllSalaryRangeLabel: '全额薪资给付（不分门槛）',
     trNonResTableNoteHist:
-      '注：{year}（民国 {rocYear} 年）基本／最低工资 {minW}，1.5 倍扣缴门槛为 {th}／月（扣缴率 {lowRate}% / {highRate}%）。劳保、健保与劳退费率表目前仅涵盖 2026–2027 年度。',
+      '注：{year}（民国 {rocYear} 年）基本／最低工资 {minW}，1.5 倍扣缴门槛为 {th}／月（扣缴率 {lowRate}% / {highRate}%）。劳保、健保与劳退费率表涵盖 2013–2027 年度（民国 102–116 年）。',
     trNonResTableNotePre2009:
-      '注：{year}（民国 {rocYear} 年）适用民国 98 年修法前规定，当时尚无 1.5 倍基本工资 6% 低薪分级，薪资给付总额一律扣缴 20%。劳保、健保与劳退费率表目前仅涵盖 2026–2027 年度。',
+      '注：{year}（民国 {rocYear} 年）适用民国 98 年修法前规定，当时尚无 1.5 倍基本工资 6% 低薪分级，薪资给付总额一律扣缴 20%。劳保、健保与劳退费率表涵盖 2013–2027 年度（民国 102–116 年）。',
     trRuleNonResHistDetail:
       '在台未满 183 天者不适用免税额与扣除额：单月给付总额在基本／最低工资（{minW}）1.5 倍（{th}）以下扣缴 {lowRate}%，超过则全额扣缴 {highRate}%。',
     trRuleNonResPre2009Detail:
@@ -433,9 +433,9 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleLiDetail:
       '{withEi}% with 1% Employment Insurance ({noEi}% without); split 20% employee / 70% employer / 10% gov; monthly Salary Basis cap {cap} ({tiers} grades).',
     trRuleNhiDetail:
-      'Category 1 Standard Premium rate 5.17% (30% employee / 60% employer / 10% gov); Salary Basis {floor}–{cap}; dependents capped at 3.',
+      'Category 1 Standard Premium rate {rate}% (30% employee / 60% employer / 10% gov); Salary Basis {floor}–{cap}; dependents capped at 3.',
     trRuleSuppNhiDetail:
-      'Cumulative annual bonuses exceeding 4× monthly NHI Salary Basis incur 2.11% Supplementary Premium (single-payment cap $10,000,000).',
+      'Cumulative annual bonuses exceeding 4× monthly NHI Salary Basis incur {rate}% Supplementary Premium (single-payment cap $10,000,000).',
     trRuleLpDetail:
       'Employer contributes 6% on top of pay; employees may make Voluntary Labor Pension Contributions (0–6%) tax-exempt; monthly cap {cap} ($108,000/yr voluntary cap).',
     trRulesTitle: 'Deductions, Social Insurance & Statutory Caps',
@@ -454,7 +454,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trColEmployerLp: 'Employer LP (6%)',
     trBaselineTag: 'Baseline',
     trHistoricalScopeNote:
-      'Viewing {year} (ROC {rocYear}) historical Individual Income Tax schedule. Labor Insurance, National Health Insurance (NHI), and Labor Pension tables cover 2026–2027 only; 1990–2025 focuses on historical tax brackets, exemptions, and deductions.',
+      'Viewing {year} (ROC {rocYear}) historical Individual Income Tax schedule. Labor Insurance, National Health Insurance (NHI), and Labor Pension tables cover 2013–2027 (ROC 102–116); 1990–2012 (ROC 79–101) focuses on historical tax brackets, exemptions, and deductions.',
     trStatAfterTaxOnly: 'After income tax (excl. LI/NHI)',
     trRuleRegimeTitle: 'Historical Tax Bracket Structure',
     trRuleRegimeDetail:
@@ -502,9 +502,9 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRulesTitleNonResHist: 'Non-resident Withholding Rules Summary',
     trAllSalaryRangeLabel: 'All monthly salary (no threshold)',
     trNonResTableNoteHist:
-      'Note: For {year} (ROC {rocYear}), the monthly Basic/Minimum Wage is {minW} (1.5× threshold: {th}/mo; Withholding Rate {lowRate}% / {highRate}%). Labor Insurance, NHI, and Labor Pension rate tables currently cover 2026–2027 only.',
+      'Note: For {year} (ROC {rocYear}), the monthly Basic/Minimum Wage is {minW} (1.5× threshold: {th}/mo; Withholding Rate {lowRate}% / {highRate}%). Labor Insurance, NHI, and Labor Pension rate tables cover 2013–2027 (ROC 102–116).',
     trNonResTableNotePre2009:
-      'Note: {year} (ROC {rocYear}) follows pre-2009 rules with no 1.5× Basic Wage 6% tier; all salary payments are subject to a flat 20% Withholding Rate. Labor Insurance, NHI, and Labor Pension rate tables currently cover 2026–2027 only.',
+      'Note: {year} (ROC {rocYear}) follows pre-2009 rules with no 1.5× Basic Wage 6% tier; all salary payments are subject to a flat 20% Withholding Rate. Labor Insurance, NHI, and Labor Pension rate tables cover 2013–2027 (ROC 102–116).',
     trRuleNonResHistDetail:
       'Stays under 183 days receive no exemptions or deductions: flat {lowRate}% Withholding Rate for monthly pay ≤ 1.5× Basic/Minimum Wage ({minW} → {th}), or {highRate}% above.',
     trRuleNonResPre2009Detail:
@@ -585,9 +585,9 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleLiDetail:
       '고용보험 1% 포함 {withEi}% (미포함 {noEi}%), 근로자 20%·고용주 70%·정부 10%; 월 상한 {cap} ({tiers}등급).',
     trRuleNhiDetail:
-      '제1류 직장가입자 일반 건강보험료율 5.17% (본인 30%·고용주 60%·정부 10%); 보수월액 {floor}–{cap}, 부양가족 최대 3명.',
+      '제1류 직장가입자 일반 건강보험료율 {rate}% (본인 30%·고용주 60%·정부 10%); 보수월액 {floor}–{cap}, 부양가족 최대 3명.',
     trRuleSuppNhiDetail:
-      '연간 누적 상여금이 월 건강보험 보수월액의 4배를 초과하는 금액에 2.11% 추가 건강보험료 부과 (1회 상한 $10,000,000).',
+      '연간 누적 상여금이 월 건강보험 보수월액의 4배를 초과하는 금액에 {rate}% 추가 건강보험료 부과 (1회 상한 $10,000,000).',
     trRuleLpDetail:
       '고용주 6% 의무 적립, 근로자 자발적 퇴직연금 납입 0–6% 비과세; 월 상한 {cap} (연 자발납입 상한 $108,000).',
     trRulesTitle: '공제·사회보험 및 법정 기준 요약',
@@ -606,7 +606,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trColEmployerLp: '고용주 퇴직연금 (6%)',
     trBaselineTag: '기준연도',
     trHistoricalScopeNote:
-      '{year}년(민국 {rocYear}년) 과거 종합소득세 제도를 보고 있습니다. 노동보험·전민건강보험(NHI)·퇴직연금 요율표는 2026–2027년만 지원하며, 1990–2025년은 세율 구간과 공제액에 집중 표시합니다.',
+      '{year}년(민국 {rocYear}년) 과거 종합소득세 제도를 보고 있습니다. 노동보험·전민건강보험(NHI)·퇴직연금 요율표는 2013–2027년(민국 102–116년)을 지원하며, 1990–2012년(민국 79–101년)은 세율 구간과 공제액에 집중 표시합니다.',
     trStatAfterTaxOnly: '세후 소득 (보험료 제외)',
     trRuleRegimeTitle: '과거 세율 구간 구조',
     trRuleRegimeDetail:
@@ -654,9 +654,9 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRulesTitleNonResHist: '비거주자 원천징수 규칙 요약',
     trAllSalaryRangeLabel: '전체 월 급여 (기준 없음)',
     trNonResTableNoteHist:
-      '참고: {year}년(민국 {rocYear}년) 월 기본/최저임금은 {minW}이며 1.5배 원천징수 기준은 월 {th}입니다(원천징수 세율 {lowRate}% / {highRate}%). 노동보험·전민건강보험(NHI)·퇴직연금 요율표는 현재 2026–2027년만 지원합니다.',
+      '참고: {year}년(민국 {rocYear}년) 월 기본/최저임금은 {minW}이며 1.5배 원천징수 기준은 월 {th}입니다(원천징수 세율 {lowRate}% / {highRate}%). 노동보험·전민건강보험(NHI)·퇴직연금 요율표는 2013–2027년(민국 102–116년)을 지원합니다.',
     trNonResTableNotePre2009:
-      '참고: {year}년(민국 {rocYear}년)은 2009년 개정 이전 규정으로 1.5배 6% 저임금 구간이 없으며 급여 총액에 일괄 20% 원천징수 세율이 적용됩니다. 노동보험·전민건강보험(NHI)·퇴직연금 요율표는 현재 2026–2027년만 지원합니다.',
+      '참고: {year}년(민국 {rocYear}년)은 2009년 개정 이전 규정으로 1.5배 6% 저임금 구간이 없으며 급여 총액에 일괄 20% 원천징수 세율이 적용됩니다. 노동보험·전민건강보험(NHI)·퇴직연금 요율표는 2013–2027년(민국 102–116년)을 지원합니다.',
     trRuleNonResHistDetail:
       '183일 미만 체류 시 공제 미적용: 월 총지급액이 기본/최저임금({minW})의 1.5배({th}) 이하 {lowRate}%, 초과 시 전액 {highRate}% 원천징수.',
     trRuleNonResPre2009Detail:
@@ -737,9 +737,9 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleLiDetail:
       '就業保険 1% 込み {withEi}%（就業保険なし {noEi}%）、本人 20%・事業主 70%・政府 10%；標準報酬上限 {cap}（{tiers}等級）。',
     trRuleNhiDetail:
-      '第1類被用者の一般保険料率 5.17%（本人 30%・事業主 60%・政府 10%）；標準報酬月額 {floor}–{cap}、被扶養者上限 3 人。',
+      '第1類被用者の一般保険料率 {rate}%（本人 30%・事業主 60%・政府 10%）；標準報酬月額 {floor}–{cap}、被扶養者上限 3 人。',
     trRuleSuppNhiDetail:
-      '年間累計賞与が標準報酬月額の 4 倍を超える部分に 2.11% の補充保険料を課徴（単回上限 $10,000,000）。',
+      '年間累計賞与が標準報酬月額の 4 倍を超える部分に {rate}% の補充保険料を課徴（単回上限 $10,000,000）。',
     trRuleLpDetail:
       '事業主が給与外で 6% 拠出、従業員は 0–6% の労働者任意拠出が可能（非課税）；月額上限 {cap}（年上限 $108,000）。',
     trRulesTitle: '控除・社会保険・法定基準の概要',
@@ -758,7 +758,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trColEmployerLp: '雇用主労退 (6%)',
     trBaselineTag: '基準年',
     trHistoricalScopeNote:
-      '{year}年（民国{rocYear}年）の総合所得税制を表示しています。労働保険・全民健康保険（全民健保）・労働者退職年金の料率表は 2026–2027 年のみ対応し、1990–2025 年は税率区分と各種控除を表示します。',
+      '{year}年（民国{rocYear}年）の総合所得税制を表示しています。労働保険・全民健康保険（全民健保）・労働者退職年金の料率表は 2013–2027 年（民国 102–116 年）に対応し、1990–2012 年（民国 79–101 年）は税率区分と各種控除を表示します。',
     trStatAfterTaxOnly: '税引後所得（社会保険除く）',
     trRuleRegimeTitle: '当時の税率区分構造',
     trRuleRegimeDetail:
@@ -806,9 +806,9 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRulesTitleNonResHist: '非居住者 源泉徴収ルール概要',
     trAllSalaryRangeLabel: '月額給与総額（基準なし）',
     trNonResTableNoteHist:
-      '注：{year}年（民国{rocYear}年）の月額基本給／最低賃金は {minW}、1.5倍の源泉徴収基準は月額 {th} です（源泉徴収税率 {lowRate}% / {highRate}%）。労働保険・全民健康保険（全民健保）・労働者退職年金の料率表は現在 2026–2027 年のみ対応しています。',
+      '注：{year}年（民国{rocYear}年）の月額基本給／最低賃金は {minW}、1.5倍の源泉徴収基準は月額 {th} です（源泉徴収税率 {lowRate}% / {highRate}%）。労働保険・全民健康保険（全民健保）・労働者退職年金の料率表は 2013–2027 年（民国 102–116 年）に対応しています。',
     trNonResTableNotePre2009:
-      '注：{year}年（民国{rocYear}年）は2009年改正前の規定が適用され、1.5倍の6%低賃金区分はなく給与総額に一律20%の源泉徴収税率が適用されます。労働保険・全民健康保険（全民健保）・労働者退職年金の料率表は現在 2026–2027 年のみ対応しています。',
+      '注：{year}年（民国{rocYear}年）は2009年改正前の規定が適用され、1.5倍の6%低賃金区分はなく給与総額に一律20%の源泉徴収税率が適用されます。労働保険・全民健康保険（全民健保）・労働者退職年金の料率表は 2013–2027 年（民国 102–116 年）に対応しています。',
     trRuleNonResHistDetail:
       '183日未満の滞在は控除対象外：月額支給総額が基本給／最低賃金（{minW}）の1.5倍（{th}）以下は {lowRate}%、超過時は全額 {highRate}% 源泉徴収。',
     trRuleNonResPre2009Detail:
@@ -889,9 +889,9 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleLiDetail:
       '{withEi}% con 1% Seguro de empleo ({noEi}% sin él); 20% empleado / 70% empleador / 10% gobierno; base salarial máx. {cap} ({tiers} niveles).',
     trRuleNhiDetail:
-      'Cuota básica categoría 1 del 5.17% (30% empleado / 60% empleador / 10% gobierno); base salarial {floor}–{cap}; máx. 3 dependientes.',
+      'Cuota básica categoría 1 del {rate}% (30% empleado / 60% empleador / 10% gobierno); base salarial {floor}–{cap}; máx. 3 dependientes.',
     trRuleSuppNhiDetail:
-      'Bonos anuales acumulados que superen 4× la base salarial NHI pagan 2.11% de cuota complementaria (tope $10,000,000).',
+      'Bonos anuales acumulados que superen 4× la base salarial NHI pagan {rate}% de cuota complementaria (tope $10,000,000).',
     trRuleLpDetail:
       'El empleador aporta 6%; aporte voluntario de pensión 0–6% exento del impuesto a la renta; tope mensual {cap} (tope anual voluntario $108,000).',
     trRulesTitle: 'Deducciones, Seguros y Topes Legales',
@@ -910,7 +910,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trColEmployerLp: 'Pensión empl. (6%)',
     trBaselineTag: 'Base',
     trHistoricalScopeNote:
-      'Mostrando el Impuesto a la renta histórico de {year} (ROC {rocYear}). Las tablas de Seguro laboral, Seguro Nacional de Salud (NHI) y Pensión laboral solo cubren 2026–2027; 1990–2025 se centra en tramos y deducciones históricas.',
+      'Mostrando el Impuesto a la renta histórico de {year} (ROC {rocYear}). Las tablas de Seguro laboral, Seguro Nacional de Salud (NHI) y Pensión laboral cubren 2013–2027 (ROC 102–116); 1990–2012 (ROC 79–101) se centra en tramos y deducciones históricas.',
     trStatAfterTaxOnly: 'Neto tras impuesto (sin seguros)',
     trRuleRegimeTitle: 'Estructura de tramos históricos',
     trRuleRegimeDetail:
@@ -958,9 +958,9 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRulesTitleNonResHist: 'Resumen de Reglas de Retención para No Residentes',
     trAllSalaryRangeLabel: 'Todo el salario mensual (sin umbral)',
     trNonResTableNoteHist:
-      'Nota: En {year} (ROC {rocYear}), el salario básico/mínimo es {minW} (umbral 1.5×: {th}/mes; tasa de retención {lowRate}% / {highRate}%). Las tablas de Seguro laboral, NHI y Pensión laboral solo cubren 2026–2027.',
+      'Nota: En {year} (ROC {rocYear}), el salario básico/mínimo es {minW} (umbral 1.5×: {th}/mes; tasa de retención {lowRate}% / {highRate}%). Las tablas de Seguro laboral, NHI y Pensión laboral cubren 2013–2027 (ROC 102–116).',
     trNonResTableNotePre2009:
-      'Nota: {year} (ROC {rocYear}) aplica reglas anteriores a 2009 sin tramo del 6% por 1.5×; todo el salario tributa al 20% de tasa de retención fija. Las tablas de Seguro laboral, NHI y Pensión laboral solo cubren 2026–2027.',
+      'Nota: {year} (ROC {rocYear}) aplica reglas anteriores a 2009 sin tramo del 6% por 1.5×; todo el salario tributa al 20% de tasa de retención fija. Las tablas de Seguro laboral, NHI y Pensión laboral cubren 2013–2027 (ROC 102–116).',
     trRuleNonResHistDetail:
       'Estancia menor a 183 días sin deducciones: retención del {lowRate}% hasta 1.5× salario básico/mínimo ({minW} → {th}) y {highRate}% por encima.',
     trRuleNonResPre2009Detail:
@@ -1041,9 +1041,9 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleLiDetail:
       '{withEi}% gồm 1% Bảo hiểm việc làm ({noEi}% không gồm); tỷ lệ 20% NLĐ / 70% chủ thuê / 10% nhà nước; trần {cap} ({tiers} bậc).',
     trRuleNhiDetail:
-      'Phí bảo hiểm thông thường nhóm 1 là 5,17% (30% NLĐ / 60% chủ thuê / 10% nhà nước); mức đóng {floor}–{cap}; người thân tối đa 3.',
+      'Phí bảo hiểm thông thường nhóm 1 là {rate}% (30% NLĐ / 60% chủ thuê / 10% nhà nước); mức đóng {floor}–{cap}; người thân tối đa 3.',
     trRuleSuppNhiDetail:
-      'Tổng tiền thưởng năm vượt quá 4 lần mức đóng bảo hiểm tháng chịu 2,11% phí bảo hiểm bổ sung (trần $10,000,000).',
+      'Tổng tiền thưởng năm vượt quá 4 lần mức đóng bảo hiểm tháng chịu {rate}% phí bảo hiểm bổ sung (trần $10,000,000).',
     trRuleLpDetail:
       'Chủ thuê đóng thêm 6%; tự nguyện đóng quỹ hưu trí 0–6% được miễn thuế; trần lương tháng {cap} (trần tự nguyện năm $108,000).',
     trRulesTitle: 'Miễn Trừ, Bảo Hiểm & Ngưỡng Luật Định',
@@ -1062,7 +1062,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trColEmployerLp: 'Hưu trí chủ đóng (6%)',
     trBaselineTag: 'Năm gốc',
     trHistoricalScopeNote:
-      'Đang xem biểu Thuế thu nhập tổng hợp lịch sử năm {year} (ROC {rocYear}). Biểu Bảo hiểm lao động, Bảo hiểm y tế toàn dân (NHI) và Quỹ hưu trí lao động chỉ áp dụng cho 2026–2027; giai đoạn 1990–2025 tập trung vào bậc thuế và mức miễn trừ.',
+      'Đang xem biểu Thuế thu nhập tổng hợp lịch sử năm {year} (ROC {rocYear}). Biểu Bảo hiểm lao động, Bảo hiểm y tế toàn dân (NHI) và Quỹ hưu trí lao động áp dụng cho 2013–2027 (ROC 102–116); giai đoạn 1990–2012 (ROC 79–101) tập trung vào bậc thuế và mức miễn trừ.',
     trStatAfterTaxOnly: 'Sau thuế (chưa trừ BH)',
     trRuleRegimeTitle: 'Cấu trúc bậc thuế lịch sử',
     trRuleRegimeDetail:
@@ -1110,9 +1110,9 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRulesTitleNonResHist: 'Tóm Tắt Quy Tắc Khấu Trừ Người Không Cư Trú',
     trAllSalaryRangeLabel: 'Toàn bộ lương tháng (không có ngưỡng)',
     trNonResTableNoteHist:
-      'Lưu ý: Năm {year} (ROC {rocYear}), mức lương cơ bản/tối thiểu là {minW} (ngưỡng 1,5×: {th}/tháng; thuế suất khấu trừ {lowRate}% / {highRate}%). Biểu Bảo hiểm lao động, BHYT NHI và Quỹ hưu trí hiện chỉ áp dụng cho 2026–2027.',
+      'Lưu ý: Năm {year} (ROC {rocYear}), mức lương cơ bản/tối thiểu là {minW} (ngưỡng 1,5×: {th}/tháng; thuế suất khấu trừ {lowRate}% / {highRate}%). Biểu Bảo hiểm lao động, BHYT NHI và Quỹ hưu trí áp dụng cho 2013–2027 (ROC 102–116).',
     trNonResTableNotePre2009:
-      'Lưu ý: Năm {year} (ROC {rocYear}) áp dụng quy định trước năm 2009, chưa có bậc 6% (1,5×); toàn bộ lương chịu thuế suất khấu trừ 20%. Biểu Bảo hiểm lao động, BHYT NHI và Quỹ hưu trí hiện chỉ áp dụng cho 2026–2027.',
+      'Lưu ý: Năm {year} (ROC {rocYear}) áp dụng quy định trước năm 2009, chưa có bậc 6% (1,5×); toàn bộ lương chịu thuế suất khấu trừ 20%. Biểu Bảo hiểm lao động, BHYT NHI và Quỹ hưu trí áp dụng cho 2013–2027 (ROC 102–116).',
     trRuleNonResHistDetail:
       'Cư trú dưới 183 ngày không áp dụng miễn trừ: khấu trừ {lowRate}% nếu lương tháng ≤ 1,5× mức lương cơ bản/tối thiểu ({minW} → {th}), và {highRate}% nếu vượt mức.',
     trRuleNonResPre2009Detail:
@@ -1193,9 +1193,9 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleLiDetail:
       'รวมประกันการจ้างงาน 1% เป็น {withEi}% (ไม่รวม {noEi}%) แบ่งจ่าย ลูกจ้าง 20% / นายจ้าง 70% / รัฐ 10% เพดาน {cap} ({tiers} ระดับ)',
     trRuleNhiDetail:
-      'เงินสมทบทั่วไปกลุ่ม 1 อัตรา 5.17% (ลูกจ้าง 30% / นายจ้าง 60% / รัฐ 10%) ฐานเงินคำนวณ {floor}–{cap} สมาชิกในครอบครัวสูงสุด 3 คน',
+      'เงินสมทบทั่วไปกลุ่ม 1 อัตรา {rate}% (ลูกจ้าง 30% / นายจ้าง 60% / รัฐ 10%) ฐานเงินคำนวณ {floor}–{cap} สมาชิกในครอบครัวสูงสุด 3 คน',
     trRuleSuppNhiDetail:
-      'โบนัสสะสมทั้งปีส่วนที่เกิน 4 เท่าของฐานเงินคำนวณค่าประกันสุขภาพ เสียเงินสมทบเพิ่มเติม 2.11% (เพดานครั้งละ $10,000,000)',
+      'โบนัสสะสมทั้งปีส่วนที่เกิน 4 เท่าของฐานเงินคำนวณค่าประกันสุขภาพ เสียเงินสมทบเพิ่มเติม {rate}% (เพดานครั้งละ $10,000,000)',
     trRuleLpDetail:
       'นายจ้างสมทบ 6% และลูกจ้างสมทบภาคสมัครใจ 0–6% ลดหย่อนภาษีได้ เพดานฐานเดือนละ {cap} (สูงสุดปีละ $108,000)',
     trRulesTitle: 'ค่าลดหย่อน ประกันภัยแรงงาน ระบบประกันสุขภาพ และเพดานกฎหมาย',
@@ -1214,7 +1214,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trColEmployerLp: 'นายจ้างสมทบ (6%)',
     trBaselineTag: 'ปีฐาน',
     trHistoricalScopeNote:
-      'กำลังดูโครงสร้างภาษีเงินได้บุคคลธรรมดาปี {year} (ROC {rocYear}) ตารางประกันภัยแรงงาน ระบบประกันสุขภาพ (NHI) และกองทุนบำเหน็จบำนาญแรงงานครอบคลุมเฉพาะปี 2026–2027 ส่วนปี 1990–2025 แสดงเฉพาะขั้นอัตราภาษีและค่าลดหย่อน',
+      'กำลังดูโครงสร้างภาษีเงินได้บุคคลธรรมดาปี {year} (ROC {rocYear}) ตารางประกันภัยแรงงาน ระบบประกันสุขภาพ (NHI) และกองทุนบำเหน็จบำนาญแรงงานครอบคลุมปี 2013–2027 (ROC 102–116) ส่วนปี 1990–2012 (ROC 79–101) แสดงเฉพาะขั้นอัตราภาษีและค่าลดหย่อน',
     trStatAfterTaxOnly: 'หลังหักภาษี (ไม่รวมประกัน)',
     trRuleRegimeTitle: 'โครงสร้างขั้นอัตราภาษีย้อนหลัง',
     trRuleRegimeDetail:
@@ -1262,9 +1262,9 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRulesTitleNonResHist: 'สรุปกฎการหักภาษี ณ ที่จ่ายสำหรับผู้ไม่มีถิ่นที่อยู่',
     trAllSalaryRangeLabel: 'เงินเดือนทั้งหมด (ไม่มีเกณฑ์)',
     trNonResTableNoteHist:
-      'หมายเหตุ: ปี {year} (ROC {rocYear}) ค่าจ้างพื้นฐาน/ขั้นต่ำคือ {minW} (เกณฑ์ 1.5 เท่า: {th}/เดือน; อัตราหัก ณ ที่จ่าย {lowRate}% / {highRate}%) ตารางประกันภัยแรงงาน ระบบประกันสุขภาพ (NHI) และกองทุนบำเหน็จบำนาญครอบคลุมเฉพาะปี 2026–2027',
+      'หมายเหตุ: ปี {year} (ROC {rocYear}) ค่าจ้างพื้นฐาน/ขั้นต่ำคือ {minW} (เกณฑ์ 1.5 เท่า: {th}/เดือน; อัตราหัก ณ ที่จ่าย {lowRate}% / {highRate}%) ตารางประกันภัยแรงงาน ระบบประกันสุขภาพ (NHI) และกองทุนบำเหน็จบำนาญครอบคลุมปี 2013–2027 (ROC 102–116)',
     trNonResTableNotePre2009:
-      'หมายเหตุ: ปี {year} (ROC {rocYear}) ใช้กฎก่อนปี 2009 ซึ่งไม่มีขั้น 6% (1.5 เท่า) เงินเดือนทั้งหมดถูกหักภาษี ณ ที่จ่าย 20% ตารางประกันภัยแรงงาน ระบบประกันสุขภาพ (NHI) และกองทุนบำเหน็จบำนาญครอบคลุมเฉพาะปี 2026–2027',
+      'หมายเหตุ: ปี {year} (ROC {rocYear}) ใช้กฎก่อนปี 2009 ซึ่งไม่มีขั้น 6% (1.5 เท่า) เงินเดือนทั้งหมดถูกหักภาษี ณ ที่จ่าย 20% ตารางประกันภัยแรงงาน ระบบประกันสุขภาพ (NHI) และกองทุนบำเหน็จบำนาญครอบคลุมปี 2013–2027 (ROC 102–116)',
     trRuleNonResHistDetail:
       'พำนักไม่ถึง 183 วันไม่ได้รับค่าลดหย่อน: หัก ณ ที่จ่าย {lowRate}% เมื่อรายรับเดือนไม่เกิน 1.5 เท่าของค่าจ้างพื้นฐาน/ขั้นต่ำ ({minW} → {th}) และ {highRate}% เมื่อเกินเกณฑ์',
     trRuleNonResPre2009Detail:
@@ -1345,9 +1345,9 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleLiDetail:
       '{withEi}% termasuk Asuransi pekerjaan 1% ({noEi}% tanpa); 20% karyawan / 70% majikan / 10% pemerintah; batas {cap} ({tiers} tingkat).',
     trRuleNhiDetail:
-      'Premi umum kategori 1 sebesar 5,17% (30% karyawan / 60% majikan / 10% pemerintah); nilai tanggungan {floor}–{cap}; maks. 3 anggota keluarga.',
+      'Premi umum kategori 1 sebesar {rate}% (30% karyawan / 60% majikan / 10% pemerintah); nilai tanggungan {floor}–{cap}; maks. 3 anggota keluarga.',
     trRuleSuppNhiDetail:
-      'Bonus tahunan kumulatif di atas 4× nilai tanggungan NHI dikenakan premi tambahan 2,11% (batas $10,000,000).',
+      'Bonus tahunan kumulatif di atas 4× nilai tanggungan NHI dikenakan premi tambahan {rate}% (batas $10,000,000).',
     trRuleLpDetail:
       'Majikan menyetor 6%; iuran pensiun sukarela karyawan 0–6% bebas pajak; batas bulanan {cap} (batas sukarela tahunan $108,000).',
     trRulesTitle: 'Potongan, Asuransi & Batas Hukum',
@@ -1366,7 +1366,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trColEmployerLp: 'Pensiun prsh (6%)',
     trBaselineTag: 'Dasar',
     trHistoricalScopeNote:
-      'Menampilkan tarif pajak penghasilan menyeluruh historis {year} (ROC {rocYear}). Tabel Asuransi Tenaga Kerja, Asuransi Kesehatan Nasional (NHI), dan Dana pensiun hanya mencakup 2026–2027; 1990–2025 fokus pada lapisan tarif dan PTKP/potongan historis.',
+      'Menampilkan tarif pajak penghasilan menyeluruh historis {year} (ROC {rocYear}). Tabel Asuransi Tenaga Kerja, Asuransi Kesehatan Nasional (NHI), dan Dana pensiun mencakup 2013–2027 (ROC 102–116); 1990–2012 (ROC 79–101) fokus pada lapisan tarif dan PTKP/potongan historis.',
     trStatAfterTaxOnly: 'Setelah pajak (tanpa asuransi)',
     trRuleRegimeTitle: 'Struktur lapisan tarif historis',
     trRuleRegimeDetail:
@@ -1414,9 +1414,9 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRulesTitleNonResHist: 'Ringkasan Aturan Pemotongan Non-penduduk tetap',
     trAllSalaryRangeLabel: 'Seluruh gaji bulanan (tanpa ambang)',
     trNonResTableNoteHist:
-      'Catatan: Tahun {year} (ROC {rocYear}), gaji pokok/upah minimum {minW} (ambang 1,5×: {th}/bln; tarif pemotongan {lowRate}% / {highRate}%). Tabel Asuransi Tenaga Kerja, NHI, dan Dana pensiun saat ini hanya mencakup 2026–2027.',
+      'Catatan: Tahun {year} (ROC {rocYear}), gaji pokok/upah minimum {minW} (ambang 1,5×: {th}/bln; tarif pemotongan {lowRate}% / {highRate}%). Tabel Asuransi Tenaga Kerja, NHI, dan Dana pensiun mencakup 2013–2027 (ROC 102–116).',
     trNonResTableNotePre2009:
-      'Catatan: Tahun {year} (ROC {rocYear}) mengikuti aturan sebelum 2009 tanpa lapisan 6% (1,5×); seluruh gaji dikenakan tarif pemotongan tetap 20%. Tabel Asuransi Tenaga Kerja, NHI, dan Dana pensiun saat ini hanya mencakup 2026–2027.',
+      'Catatan: Tahun {year} (ROC {rocYear}) mengikuti aturan sebelum 2009 tanpa lapisan 6% (1,5×); seluruh gaji dikenakan tarif pemotongan tetap 20%. Tabel Asuransi Tenaga Kerja, NHI, dan Dana pensiun mencakup 2013–2027 (ROC 102–116).',
     trRuleNonResHistDetail:
       'Tinggal <183 hari tanpa potongan pajak: dipotong {lowRate}% untuk gaji bulanan ≤ 1,5× gaji pokok/upah minimum ({minW} → {th}), dan {highRate}% di atas batas.',
     trRuleNonResPre2009Detail:

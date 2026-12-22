@@ -180,21 +180,78 @@ describe('PayGauge Remote MCP Server (/api/mcp — 10 read-only tools)', () => {
     assert.equal(actual.distributionCurve, undefined);
   });
 
-  it('get_tw_tax_rates returns accurate 1990–2027 resident brackets, non-resident rules, and 2026–2027 statutory caps', () => {
+  it('get_tw_tax_rates returns accurate 1990–2027 resident brackets, non-resident rules, and 2013–2027 social insurance summaries', () => {
     const r2027 = callTool('get_tw_tax_rates', { year: 2027, includeNonResidentHistory: true });
     assert.equal(r2027.year, 2027);
     assert.equal(r2027.rocYear, 116);
     assert.deepEqual(r2027.residentIncomeTax, getHistoricalTwTaxSchedule(2027));
     assert.equal(r2027.nonResidentWithholding.monthlyThreshold, getTwNonResWithholdingRuleForYear(2027).monthlyThreshold);
     assert.equal(r2027.nonResidentHistory.length, 19);
+    assert.equal(r2027.socialInsurance.laborInsurance.maxInsuredSalary, 45800);
+    assert.equal(r2027.socialInsurance.nhi.supplementaryRate, 0.0211);
+    assert.equal(r2027.socialInsurance.laborPension.maxInsuredWage, 150000);
     assert.equal(r2027.socialInsuranceAndPension.laborInsurance.maxInsuredSalary, 45800);
     assert.equal(r2027.socialInsuranceAndPension.nhi.supplementaryRate, 0.0211);
     assert.equal(r2027.socialInsuranceAndPension.laborPension.maxMonthlyInsuredWage, 150000);
+
+    const r2025 = callTool('get_tw_tax_rates', { year: 2025 });
+    assert.equal(r2025.year, 2025);
+    assert.equal(r2025.socialInsurance.year, '2025');
+    assert.equal(r2025.socialInsurance.laborInsurance.maxInsuredSalary, 45800);
+    assert.equal(r2025.socialInsurance.nhi.rate, 0.0517);
+    assert.equal(r2025.socialInsurance.nhi.supplementaryRate, 0.0211);
+
+    const r2013 = callTool('get_tw_tax_rates', { year: 2013 });
+    assert.equal(r2013.year, 2013);
+    assert.equal(r2013.socialInsurance.year, '2013');
+    assert.equal(r2013.socialInsurance.laborInsurance.maxInsuredSalary, 43900);
+    assert.equal(r2013.socialInsurance.nhi.rate, 0.0491);
+    assert.equal(r2013.socialInsurance.nhi.supplementaryRate, 0.02);
 
     const r1995 = callTool('get_tw_tax_rates', { year: '1995' });
     assert.equal(r1995.year, 1995);
     assert.equal(r1995.nonResidentWithholding.isFlatOnly, true);
     assert.equal(r1995.nonResidentWithholding.highRate, 0.2);
+    assert.equal(r1995.socialInsurance, null);
+    assert.equal(r1995.socialInsuranceAndPension, null);
+  });
+
+  it('calculate_tw_salary supports historical 2013–2025 years (e.g. 2016 45% bracket & 2013 LI cap)', () => {
+    const exp2016 = calculateTwSalary({
+      amount: 12000000,
+      year: '2016',
+      inputMode: 'annual',
+      residency: 'resident',
+    });
+    const res2016 = callTool('calculate_tw_salary', {
+      amount: 12000000,
+      year: 2016,
+      inputMode: 'annual',
+      residency: 'resident',
+    });
+    assert.equal(res2016.year, '2016');
+    assert.equal(res2016.marginalTaxRate, 0.45);
+    assert.equal(res2016.tiers.laborInsurance.insuredSalary, 45800);
+    assert.equal(res2016.tiers.nhi.insuredAmount, 182000);
+    assert.equal(res2016.tiers.nhi.employeeMonthly, exp2016.tiers.nhi.employeeMonthly);
+    assert.equal(res2016.tiers.nhi.sourceYear, '2016');
+
+    const exp2013 = calculateTwSalary({
+      amount: 60000,
+      year: '2013',
+      inputMode: 'monthly',
+      residency: 'resident',
+    });
+    const res2013 = callTool('calculate_tw_salary', {
+      amount: 60000,
+      year: 2013,
+      inputMode: 'monthly',
+      residency: 'resident',
+    });
+    assert.equal(res2013.year, '2013');
+    assert.equal(res2013.tiers.laborInsurance.insuredSalary, 43900);
+    assert.equal(res2013.tiers.nhi.employeeMonthly, exp2013.tiers.nhi.employeeMonthly);
+    assert.equal(res2013.tiers.nhi.sourceYear, '2013');
   });
 
   it('returns isError=true on invalid ROC (Taiwan) tool arguments', () => {
