@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HkTaxAllocationExplorer from '../hk/HkTaxAllocationExplorer.astro';
+import { localizePath, useTranslations } from '../../i18n/index.js';
+import { SITE_URL } from '../../lib/site-config.js';
+import { buildDatasetSchema } from '../../lib/seo-schema.js';
+import {
+  getHkTaxAllocationLabels,
+  getHkTaxAllocationPageTitle,
+} from '../../lib/hk-ui/hk-tax-allocation-i18n.js';
+
+interface Props {
+  lang?: string;
+}
+
+const { lang = 'en' } = Astro.props;
+const { lang: activeLang, locale, t } = useTranslations(lang);
+const labels = getHkTaxAllocationLabels(activeLang);
+const pageTitle = getHkTaxAllocationPageTitle(activeLang);
+const canonicalPath = localizePath('/hk/tax-allocation', activeLang);
+const datasetSchema = buildDatasetSchema({
+  name: pageTitle,
+  description: t('meta.hkTaxAllocationDescription'),
+  url: `${SITE_URL}${canonicalPath}`,
+  inLanguage: locale.htmlLang,
+  temporalCoverage: '2024/2027',
+  spatialCoverage: 'Hong Kong',
+  creators: [
+    { name: 'The Budget of the HKSAR Government', url: 'https://www.budget.gov.hk/' },
+    { name: 'Inland Revenue Department (IRD), HKSAR', url: 'https://www.ird.gov.hk/' },
+  ],
+});
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={t('meta.hkTaxAllocationDescription')}
+  lang={activeLang}
+  canonicalPath={canonicalPath}
+  country="Hong Kong"
+  countryCode="hk"
+  activeNav="tax-allocation"
+  footerMode="hk-tax-allocation"
+  jsonLd={[datasetSchema]}
+>
+  <div class="hero-block">
+    <h1 data-ta-page="heading">{labels.heading}</h1>
+  </div>
+
+  <HkTaxAllocationExplorer lang={activeLang} />
+</BaseLayout>

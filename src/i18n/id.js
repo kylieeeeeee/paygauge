@@ -39,11 +39,22 @@ export const id = Object.freeze({
       'Lihat bagaimana Pajak penghasilan menyeluruh Anda di Taiwan dialokasikan ke 9 fungsi belanja Anggaran Umum Pemerintah Pusat (data resmi DGBAS 2001–2027).',
     twIncomePercentileDescription:
       'Temukan peringkat persentil gaji tahunan Anda di antara karyawan industri & jasa Taiwan (semua atau penuh waktu lokal) berdasarkan data resmi DGBAS 2025 dan ambang P10–P99.',
+    hkSalaryDescription:
+      'Hitung gaji bersih Hong Kong tahun pajak 2026/27 (1989/90–2026/27) dengan Pajak Gaji (tarif progresif & standar dua tingkat 15%/16%), batas MPF, gaji bulan ke-13, tunjangan, pengurangan pajak, dan pengecualian 60 hari.',
+    hkTaxRatesDescription:
+      'Jelajahi lapisan tarif progresif Pajak Gaji Hong Kong historis (1947/48–2026/27), tarif standar dua tingkat (15%/16%), tunjangan, pengurangan konsesional, pengurangan sekali pakai, dan batas Penghasilan Relevan MPFA.',
+    hkInflationDescription:
+      'Hitung daya beli HKD berdasarkan CPI Komposit serta CPI (A)/(B)/(C) dari C&SD (tahunan 1981–2025 & bulanan 1974–Nov 2026) dan bandingkan pertumbuhan upah nominal vs. upah riil.',
+    hkTaxAllocationDescription:
+      'Lihat bagaimana Pajak Gaji Hong Kong Anda dialokasikan ke 10 kelompok bidang kebijakan resmi (Kesehatan, Kesejahteraan Sosial, Pendidikan, Infrastruktur, Keamanan, Perumahan, dll.) berdasarkan Anggaran HKSAR 2024-25–2026-27.',
+    hkIncomePercentileDescription:
+      'Temukan persentil penghasilan kerja Anda di antara pekerja Hong Kong (tidak termasuk pekerja rumah tangga asing atau seluruh pekerja) berdasarkan data resmi C&SD GHS Q1 2026 dan AEHS 2025.',
   }),
 
   nav: Object.freeze({
     countryAu: 'Australia',
     countryTw: 'Taiwan',
+    countryHk: 'Hong Kong',
     toggleSidebar: 'Buka/tutup bilah samping',
     goBack: 'Kembali',
     selectCountry: 'Pilih negara atau wilayah',
@@ -80,6 +91,16 @@ export const id = Object.freeze({
       'Sumber: Direktorat Jenderal Anggaran, Akuntansi, dan Statistik (DGBAS), Yuan Eksekutif Taiwan — Anggaran Umum Pemerintah Pusat, Belanja Tahunan Berdasarkan Fungsi (ROC 90–116 / 2001–2027; tidak termasuk anggaran tambahan, khusus & transisi ROC 88 H2/89; 2027 adalah rancangan anggaran) dan rumus pajak MOF, hanya untuk referensi.',
     twIncomePercentile:
       'Sumber: Direktorat Jenderal Anggaran, Akuntansi, dan Statistik (DGBAS), Yuan Eksekutif Taiwan — Statistik Median & Distribusi Gaji Tahunan Karyawan 2025 (ROC 114; interpolasi linear bertahap pada desil D1–D9 dan kuartil Q1, Q3 dengan ekor kanan Pareto), hanya untuk referensi.',
+    hkSalary:
+      'Sumber: Departemen Pendapatan Dalam Negeri Hong Kong (IRD), Otoritas Skema Dana Pensiun Wajib (MPFA), Departemen Sensus dan Statistik Hong Kong (C&SD), dan Anggaran Pemerintah HKSAR (Tahun Pajak 2026/27), hanya untuk referensi.',
+    hkTaxRates:
+      'Sumber: Departemen Pendapatan Dalam Negeri Hong Kong (IRD, Bab 112, 1947/48–2026/27) & MPFA (2000–2026), hanya untuk referensi.',
+    hkInflation:
+      'Sumber: Departemen Sensus dan Statistik Hong Kong (C&SD) — Indeks Harga Konsumen (Tabel 510-60001, tahunan 1981–2025 / 1974–Nov 2026), hanya untuk referensi.',
+    hkTaxAllocation:
+      'Sumber: Anggaran Pemerintah HKSAR 2026-27 Lampiran B (Belanja menurut Kelompok Bidang Kebijakan, 2024-25–2026-27), hanya untuk referensi.',
+    hkIncomePercentile:
+      'Sumber: Departemen Sensus dan Statistik Hong Kong (C&SD) GHS (Tabel 210-06318A/210-06318, Q1 2026) & AEHS (Tabel 220-23011, 2025), hanya untuk referensi.',
     legal: Object.freeze({
       about: 'Tentang',
       privacy: 'Privasi',

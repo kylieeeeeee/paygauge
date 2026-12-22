@@ -39,11 +39,22 @@ export const es = Object.freeze({
       'Descubre cómo se distribuye tu Impuesto a la renta en Taiwán entre las 9 funciones del Presupuesto General del Gobierno Central (datos oficiales DGBAS 2001–2027).',
     twIncomePercentileDescription:
       'Consulta tu percentil salarial entre los empleados industriales y de servicios en Taiwán (todos o tiempo completo local) según deciles oficiales DGBAS 2025 y umbrales P10–P99.',
+    hkSalaryDescription:
+      'Calcula tu salario neto en Hong Kong para 2026/27 (1989/90–2026/27) con Impuesto sobre Salarios (tarifas progresivas y estándar de dos niveles 15%/16%), topes MPF, paga extra, exenciones, deducciones y exención de 60 días.',
+    hkTaxRatesDescription:
+      'Explora las tasas progresivas históricas del Impuesto sobre Salarios de Hong Kong (1947/48–2026/27), tarifas estándar de dos niveles (15%/16%), exenciones, deducciones concesionales, reducciones únicas y límites MPFA.',
+    hkInflationDescription:
+      'Calcula el poder adquisitivo histórico del HKD con el IPC Compuesto y tipos A/B/C de C&SD (1981–2025 anual y 1974–nov. 2026 mensual) y compara salario nominal frente a salario real.',
+    hkTaxAllocationDescription:
+      'Descubre cómo se asigna tu Impuesto sobre Salarios de Hong Kong entre los 10 grupos de áreas de política oficiales (Salud, Bienestar social, Educación, Infraestructura, Seguridad, Vivienda y más) del Presupuesto 2024-25–2026-27.',
+    hkIncomePercentileDescription:
+      'Consulta tu percentil de ingresos laborales entre las personas empleadas de Hong Kong (excluyendo empleadas domésticas extranjeras o total) con datos oficiales C&SD GHS 2026 T1 y AEHS 2025.',
   }),
 
   nav: Object.freeze({
     countryAu: 'Australia',
     countryTw: 'Taiwán',
+    countryHk: 'Hong Kong',
     toggleSidebar: 'Mostrar u ocultar menú lateral',
     goBack: 'Volver',
     selectCountry: 'Seleccionar país o región',
@@ -80,6 +91,16 @@ export const es = Object.freeze({
       'Fuente: Dirección General de Presupuesto, Contabilidad y Estadísticas (DGBAS), Yuan Ejecutivo de Taiwán — Presupuesto General del Gobierno Central, gastos anuales por función (ROC 90–116 / 2001–2027; excluye presupuestos suplementarios, especiales y transición ROC 88 H2/89; 2027 es proyecto sujeto a aprobación legal) y fórmula MOF, solo referencia.',
     twIncomePercentile:
       'Fuente: Dirección General de Presupuesto, Contabilidad y Estadísticas (DGBAS), Yuan Ejecutivo de Taiwán — Mediana y distribución salarial anual de empleados industriales y de servicios 2025 (ROC 114; interpolación lineal por tramos en deciles D1–D9 y cuartiles Q1, Q3 con cola derecha Pareto), solo referencia.',
+    hkSalary:
+      'Fuente: Departamento de Hacienda de Hong Kong (IRD), Autoridad de Fondos de Previsión Obligatoria (MPFA), Departamento de Censos y Estadísticas (C&SD) y Presupuesto del Gobierno de la RAE de Hong Kong (año fiscal 2026/27), solo referencia.',
+    hkTaxRates:
+      'Fuente: Departamento de Hacienda de Hong Kong (IRD, Cap. 112, 1947/48–2026/27) y MPFA (2000–2026), solo referencia.',
+    hkInflation:
+      'Fuente: Departamento de Censos y Estadísticas (C&SD) — Índices de Precios al Consumidor (Tabla 510-60001, 1981–2025 anual / 1974–nov. 2026), solo referencia.',
+    hkTaxAllocation:
+      'Fuente: Presupuesto 2026-27 del Gobierno de la RAE de Hong Kong, Apéndice B (Gasto por grupo de política, 2024-25–2026-27), solo referencia.',
+    hkIncomePercentile:
+      'Fuente: Departamento de Censos y Estadísticas (C&SD) GHS (Tabla 210-06318A/210-06318, 2026 T1) y AEHS (Tabla 220-23011, 2025), solo referencia.',
     legal: Object.freeze({
       about: 'Acerca de',
       privacy: 'Privacidad',

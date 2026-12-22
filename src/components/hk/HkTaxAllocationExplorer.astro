@@ -1,0 +1,993 @@
+---
+import { calculateHkSalary } from '../../lib/hk/hk-tax.js';
+import {
+  DEFAULT_HK_BUDGET_SCOPE,
+  DEFAULT_HK_BUDGET_YEAR,
+  HK_BUDGET_SCOPES,
+  HK_BUDGET_YEARS,
+  calculateHkTaxAllocation,
+  getHkBudget,
+} from '../../lib/hk/hk-tax-allocation.js';
+import { formatNumberWithCommas } from '../../lib/format-number-input.js';
+import {
+  HK_ALLOC_BAR_TONES,
+  buildHkTaxAllocationBarChartGeometry,
+} from '../../lib/hk-ui/hk-tax-allocation-charts.js';
+import {
+  DEFAULT_HK_TAX_ALLOC_SALARY,
+  formatHkd2,
+  formatHkdWhole,
+  getHkPolicyAreaName,
+  getHkScopeName,
+  getHkTaxAllocationLabels,
+} from '../../lib/hk-ui/hk-tax-allocation-i18n.js';
+import { getHkCalcLabels } from '../../lib/hk-ui/hk-i18n.js';
+
+import AnimatedSelect from '../inflation/AnimatedSelect.astro';
+
+interface Props {
+  lang?: string;
+  initialSalary?: number;
+  initialYear?: string;
+  initialScope?: string;
+  initialMode?: 'hkEmployment' | 'nonHkEmployment';
+}
+
+const {
+  lang = 'en',
+  initialSalary = DEFAULT_HK_TAX_ALLOC_SALARY,
+  initialYear = DEFAULT_HK_BUDGET_YEAR,
+  initialScope = DEFAULT_HK_BUDGET_SCOPE,
+  initialMode = 'hkEmployment',
+} = Astro.props;
+
+const labels = getHkTaxAllocationLabels(lang);
+const hkCalcLabels = getHkCalcLabels(lang);
+function splitEmpLabel(text: string) {
+  const m = String(text || '').match(/^(.*?)\s*([（(][^）)]+[）)])\s*$/);
+  if (!m) return { main: text, sub: '' };
+  return { main: m[1], sub: m[2] };
+}
+const hkEmpParts = splitEmpLabel(hkCalcLabels.optHkEmployment);
+const nonHkEmpParts = splitEmpLabel(hkCalcLabels.optNonHkEmployment);
+
+const yearOptions = [...HK_BUDGET_YEARS].reverse().map((y) => {
+  const statusTag =
+    y === '2026-27'
+      ? labels.yearEstimate
+      : y === '2025-26'
+        ? labels.yearRevised
+        : labels.yearActual;
+  return { value: y, label: `${y} (${statusTag})` };
+});
+
+const scopeOptions = Object.keys(HK_BUDGET_SCOPES).map((scopeKey) => {
+  const b = getHkBudget(initialYear, scopeKey);
+  return {
+    value: scopeKey,
+    label: `${getHkScopeName(scopeKey, lang)} ($${b.totalMillionHkd.toLocaleString('en-US')}M)`,
+  };
+});
+
+const initSalaryRes = calculateHkSalary({
+  annualSalary: initialSalary,
+  inputMode: 'annual',
+  taxYear: initialYear.replace('-', '/'),
+  employmentMode: 'hkEmployment',
+});
+
+const initAllocation = calculateHkTaxAllocation(initSalaryRes, {
+  year: initialYear,
+  scope: initialScope,
+});
+
+const initChart = buildHkTaxAllocationBarChartGeometry(initAllocation, lang);
+const effectivePct =
+  initSalaryRes.annual.gross > 0
+    ? ((initAllocation.annualTax / initSalaryRes.annual.gross) * 100).toFixed(1)
+    : '0.0';
+const weeklyTotal = initAllocation.isZeroTax ? 0 : initAllocation.annualTax / 52;
+---
+
+<div
+  class="ta-workspace"
+  data-hk-tax-alloc-root
+  data-lang={lang}
+  data-budget-year={initialYear}
+  data-budget-scope={initialScope}
+  data-employment-mode={initialMode}
+>
+  <!-- Top Employment Mode Capsule Segmented Tabs (1:1 HK Salary & Tax Rates) -->
+  <div
+    class="pg-seg-tabs ta-res-tabs"
+    style="--seg-cols: 2;"
+    role="tablist"
+    aria-label={hkCalcLabels.employmentMode}
+    data-ta-mode-tabs
+    data-active-index={initialMode === 'nonHkEmployment' ? '1' : '0'}
+  >
+    <span class="pg-seg-thumb ta-res-thumb" aria-hidden="true"></span>
+    <button
+      type="button"
+      role="tab"
+      class={initialMode === 'hkEmployment' ? 'pg-seg-btn ta-res-btn active' : 'pg-seg-btn ta-res-btn'}
+      data-ta-mode="hkEmployment"
+      aria-selected={initialMode === 'hkEmployment' ? 'true' : 'false'}
+    >
+      <span class="res-main">{hkEmpParts.main}</span>{hkEmpParts.sub && <span class="res-sub"> {hkEmpParts.sub}</span>}
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class={initialMode === 'nonHkEmployment' ? 'pg-seg-btn ta-res-btn active' : 'pg-seg-btn ta-res-btn'}
+      data-ta-mode="nonHkEmployment"
+      aria-selected={initialMode === 'nonHkEmployment' ? 'true' : 'false'}
+    >
+      <span class="res-main">{nonHkEmpParts.main}</span>{nonHkEmpParts.sub && <span class="res-sub"> {nonHkEmpParts.sub}</span>}
+    </button>
+  </div>
+
+  <!-- Primary 2-Column Bento Workspace (356px Controls + Right Hero Result, strictly equal height & aligned top edges) -->
+  <div class="ta-bento">
+    <!-- Left Controls Card -->
+    <div class="card controls-card">
+      <div class="input-group">
+        <div class="label-row">
+          <label for="hk-ta-fy-select">{labels.yearLabel}</label>
+        </div>
+        <AnimatedSelect
+          id="hk-ta-fy-select"
+          dataAttr="data-ta"
+          dataName="budgetYear"
+          ariaLabel={labels.yearLabel}
+          value={initialYear}
+          options={yearOptions}
+          align="left"
+        />
+      </div>
+
+      <div class="input-group">
+        <div class="label-row">
+          <label for="hk-ta-salary-input">{labels.salaryLabel}</label>
+          <span class="unit-tag">{labels.unitYear}</span>
+        </div>
+        <div class="big-input-wrap">
+          <span class="big-currency">$</span>
+          <input
+            id="hk-ta-salary-input"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            spellcheck="false"
+            value={formatNumberWithCommas(initialSalary)}
+            data-ta="salary"
+          />
+        </div>
+        <div class="quick-row">
+          <button type="button" class="quick-chip" data-hk-ta-chip="240000">$240k</button>
+          <button type="button" class="quick-chip" data-hk-ta-chip="360000">$360k</button>
+          <button type="button" class="quick-chip" data-hk-ta-chip="600000">$600k</button>
+          <button type="button" class="quick-chip" data-hk-ta-chip="1200000">$1.2M</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <div class="label-row">
+          <label for="hk-ta-scope-select">{labels.scopeLabel}</label>
+        </div>
+        <AnimatedSelect
+          id="hk-ta-scope-select"
+          dataAttr="data-ta"
+          dataName="budgetScope"
+          ariaLabel={labels.scopeLabel}
+          value={initialScope}
+          options={scopeOptions}
+          align="left"
+        />
+      </div>
+    </div>
+
+    <!-- Right Hero Result Card -->
+    <div class="card hero-card">
+      <div class="hero-kicker">{labels.heroKicker}</div>
+
+      <div class="hero-figure" data-ta-out="heroTotalTax">
+        {formatHkdWhole(initAllocation.annualTax)}
+      </div>
+
+      <div class="mini-metrics">
+        <div class="mini-box">
+          <span>{labels.statMonthly}</span>
+          <strong data-ta-out="statMonthly">{formatHkd2(initAllocation.monthlyTax)}</strong>
+        </div>
+        <div class="mini-box">
+          <span>{labels.statDaily}</span>
+          <strong data-ta-out="statDaily">{formatHkd2(initAllocation.dailyTax)}</strong>
+        </div>
+        <div class="mini-box">
+          <span>{labels.statEffectiveRate}</span>
+          <strong data-ta-out="statEffectiveRate">{`${effectivePct}%`}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zero-Tax Notice (shown cleanly when annualTax === 0) -->
+  <div
+    class="card ta-zero-notice"
+    data-ta="zero-notice"
+    style={initAllocation.isZeroTax ? '' : 'display:none;'}
+  >
+    {labels.zeroTaxNotice}
+  </div>
+
+  <!-- Full-Width Pure Inline SVG Horizontal Breakdown Chart -->
+  <section class="card ta-chart-card">
+    <div class="ta-chart-header">
+      <h2 class="ta-chart-title">{labels.chartTitle}</h2>
+    </div>
+
+    <div class="ta-chart-wrap">
+      <svg
+        class="ta-svg"
+        data-ta="chart-svg"
+        viewBox={`0 0 ${initChart.vbW} ${initChart.vbH}`}
+        role="img"
+        aria-label={labels.chartTitle}
+      >
+        {initChart.rows.map((row) => (
+          <g class="ta-bar-row">
+            <text class="ta-bar-label" x={row.labelX} y={row.yCenter + 3.5} text-anchor="start">
+              {row.label}
+            </text>
+            <rect
+              class="ta-bar-track"
+              x={row.barX}
+              y={row.barY}
+              width={row.barMaxW}
+              height={row.barH}
+              rx={row.barH / 2}
+              ry={row.barH / 2}
+            />
+            <rect
+              class="ta-bar-fill"
+              x={row.barX}
+              y={row.barY}
+              width={row.barW}
+              height={row.barH}
+              rx={row.barH / 2}
+              ry={row.barH / 2}
+              style={`fill:${row.color}`}
+            />
+            <text class="ta-bar-val" x={row.valueX} y={row.yCenter + 3.5} text-anchor="end">
+              {`${row.annualLabel} (${row.pctLabel})`}
+            </text>
+          </g>
+        ))}
+      </svg>
+
+      <!-- Mobile-only (< 640px) Full-Width Two-Layer Stacked Bars (zero horizontal scroll) -->
+      <div class="ta-mobile-bars" data-ta="mobile-bars">
+        {initChart.rows.map((row) => {
+          const fillPct = row.barMaxW > 0 ? Math.min(100, Math.max(1.5, (row.barW / row.barMaxW) * 100)) : 0;
+          return (
+            <div class="ta-mbar-item">
+              <div class="ta-mbar-head">
+                <span class="ta-mbar-name">{row.label}</span>
+                <span class="ta-mbar-val">{`${row.annualLabel} (${row.pctLabel})`}</span>
+              </div>
+              <div class="ta-mbar-track">
+                <div class="ta-mbar-fill" style={`width:${fillPct.toFixed(2)}%;background:${row.color};`}></div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- Full 10 Policy Area Groups Table (1:1 AU .ta-table DOM & CSS) -->
+  <section class="card table-card" data-ta="table-card">
+    <div class="table-head">
+      <h2 class="ta-section-title">{labels.tableTitle}</h2>
+    </div>
+
+    <div class="table-scroll">
+      <div class={formatHkd2(initAllocation.annualTax).length >= 9 ? 'ta-table-stack is-wide-nums' : 'ta-table-stack'} data-ta="table-stack">
+        <table class="ta-table">
+          <colgroup>
+            <col class="col-rank" />
+            <col class="col-cat" />
+            <col class="col-share" />
+            <col class="col-annual" />
+            <col class="col-monthly" />
+            <col class="col-weekly" />
+            <col class="col-daily" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th class="t-rank">{labels.colRank}</th>
+              <th>{labels.colCategory}</th>
+              <th class="t-right">{labels.colShare}</th>
+              <th class="t-right">{labels.colAnnual}</th>
+              <th class="t-right">{labels.colMonthly}</th>
+              <th class="t-right">{labels.colWeekly}</th>
+              <th class="t-right">{labels.colDaily}</th>
+            </tr>
+          </thead>
+          <tbody data-ta="table-body">
+            {initAllocation.rankedItems.map((item, idx) => {
+              const dotColor = HK_ALLOC_BAR_TONES[idx % HK_ALLOC_BAR_TONES.length];
+              const weekly = initAllocation.isZeroTax ? 0 : item.annualAmount / 52;
+              return (
+                <tr>
+                  <td class="t-rank t-num">{idx + 1}</td>
+                  <td class="t-cat">
+                    <span class="t-cat-wrap">
+                      <i class="t-cat-dot" style={`background:${dotColor};`}></i>
+                      <span>{getHkPolicyAreaName(item.id, lang)}</span>
+                    </span>
+                  </td>
+                  <td class="t-right t-num t-pct">{`${item.sharePercent.toFixed(2)}%`}</td>
+                  <td class="t-right t-num t-strong" data-col-label={labels.colAnnual}>{formatHkd2(item.annualAmount)}</td>
+                  <td class="t-right t-num" data-col-label={labels.colMonthly}>{formatHkd2(item.monthlyAmount)}</td>
+                  <td class="t-right t-num" data-col-label={labels.colWeekly}>{formatHkd2(weekly)}</td>
+                  <td class="t-right t-num t-muted" data-col-label={labels.colDaily}>{formatHkd2(item.dailyAmount)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+
+        <!-- Reconciled Total Row -->
+        <table class="ta-table ta-table-total">
+          <colgroup>
+            <col class="col-rank" />
+            <col class="col-cat" />
+            <col class="col-share" />
+            <col class="col-annual" />
+            <col class="col-monthly" />
+            <col class="col-weekly" />
+            <col class="col-daily" />
+          </colgroup>
+          <tfoot>
+            <tr class="t-total-row">
+              <td class="t-rank">—</td>
+              <td class="t-cat">{labels.rowTotal}</td>
+              <td class="t-right t-num t-pct">100.00%</td>
+              <td class="t-right t-num" data-ta-out="totAnnual" data-col-label={labels.colAnnual}>{formatHkd2(initAllocation.annualTax)}</td>
+              <td class="t-right t-num" data-ta-out="totMonthly" data-col-label={labels.colMonthly}>{formatHkd2(initAllocation.monthlyTax)}</td>
+              <td class="t-right t-num" data-ta-out="totWeekly" data-col-label={labels.colWeekly}>{formatHkd2(weeklyTotal)}</td>
+              <td class="t-right t-num" data-ta-out="totDaily" data-col-label={labels.colDaily}>{formatHkd2(initAllocation.dailyTax)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { initHkTaxAllocationExplorers } from '../../lib/hk-ui/hk-tax-allocation-controller.js';
+  initHkTaxAllocationExplorers();
+</script>
+
+<style>
+  .ta-workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .ta-bento {
+    display: grid;
+    grid-template-columns: 356px minmax(0, 1fr);
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 860px) {
+    .ta-bento {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 24px;
+    min-width: 0;
+  }
+
+  .controls-card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .label-row label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+    margin-top: 0;
+  }
+
+  .unit-tag {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-3);
+  }
+
+  .big-input-wrap {
+    display: flex;
+    align-items: center;
+    background: var(--surface-2);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 11px 16px;
+    transition: border-color 0.15s ease;
+  }
+
+  .big-input-wrap:focus-within {
+    border-color: var(--card-border-strong);
+  }
+
+  .big-currency {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-3);
+    margin-right: 6px;
+    flex-shrink: 0;
+    line-height: 1;
+    user-select: none;
+  }
+
+  .big-input-wrap input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 30px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    outline: none;
+  }
+
+  .quick-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .quick-chip {
+    background: transparent;
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    padding: 6px 4px;
+    color: var(--text-2);
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: background 0.14s, color 0.14s, border-color 0.14s;
+  }
+
+  .quick-chip:hover {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--card-border-strong);
+  }
+
+  .hero-card {
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .hero-kicker {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+    margin-top: 0;
+  }
+
+  .hero-figure {
+    font-family: var(--hero-figure-font);
+    font-size: var(--hero-figure-size);
+    font-weight: var(--hero-figure-weight);
+    letter-spacing: var(--hero-figure-tracking);
+    line-height: var(--hero-figure-leading);
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .mini-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  @media (max-width: 600px) {
+    .mini-metrics {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .mini-box {
+    background: var(--surface-2);
+    border-radius: 6px;
+    padding: 15px 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .mini-box > span {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+
+  .mini-box > strong {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .ta-zero-notice {
+    padding: 14px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-2);
+    background: var(--surface-2);
+    border-color: var(--card-border);
+  }
+
+  .ta-chart-card {
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ta-chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .ta-chart-title {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .ta-chart-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .ta-svg {
+    display: block;
+    width: 100%;
+    min-width: 460px;
+    height: auto;
+  }
+
+  .ta-svg :global(.ta-bar-label) {
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    fill: var(--text-2);
+  }
+
+  .ta-svg :global(.ta-bar-track) {
+    fill: var(--surface-2);
+  }
+
+  .ta-svg :global(.ta-bar-fill) {
+    transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ta-svg :global(.ta-bar-val) {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    fill: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .table-card {
+    padding: 20px 24px 18px;
+  }
+
+  .table-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .ta-section-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text);
+    margin: 0;
+  }
+
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .ta-table-stack {
+    min-width: 600px;
+  }
+
+  .ta-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ta-table col.col-rank { width: 48px; }
+  .ta-table col.col-cat { width: auto; }
+  .ta-table col.col-share { width: 82px; }
+  .ta-table col.col-annual { width: 112px; }
+  .ta-table col.col-monthly { width: 102px; }
+  .ta-table col.col-weekly { width: 96px; }
+  .ta-table col.col-daily { width: 86px; }
+
+  .ta-table-total {
+    margin-top: 2px;
+  }
+
+  .ta-table th {
+    text-align: left;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-3);
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--divider);
+    white-space: nowrap;
+  }
+
+  .ta-table th.t-right {
+    text-align: right;
+  }
+
+  .ta-table :global(td) {
+    padding: 11px 10px;
+    border-bottom: 1px solid var(--divider);
+    color: var(--text);
+    vertical-align: middle;
+    transition: background 0.12s ease;
+  }
+
+  .ta-table :global(tbody tr:hover td) {
+    background: var(--surface-2);
+  }
+
+  .ta-table :global(tbody tr:last-child td) {
+    border-bottom: none;
+  }
+
+  .ta-table :global(tfoot .t-total-row td) {
+    padding: 12px 10px;
+    border-bottom: none;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .ta-table :global(tfoot .t-total-row td:first-child) {
+    border-radius: 6px 0 0 6px;
+  }
+
+  .ta-table :global(tfoot .t-total-row td:last-child) {
+    border-radius: 0 6px 6px 0;
+  }
+
+  .ta-table :global(.t-rank) {
+    width: 34px;
+    color: var(--text-3);
+    text-align: left;
+  }
+
+  .ta-table :global(tfoot .t-total-row .t-rank) {
+    color: var(--accent);
+  }
+
+  .ta-table :global(.t-right) {
+    text-align: right;
+  }
+
+  .ta-table :global(.t-num) {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .ta-table :global(.t-strong) {
+    font-weight: 700;
+  }
+
+  .ta-table :global(.t-pct) {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .ta-table :global(.t-muted) {
+    color: var(--text-2);
+  }
+
+  .ta-table :global(.t-cat) {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .ta-table :global(.t-cat-wrap) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ta-table :global(.t-cat-dot) {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .ta-mobile-bars {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    .mini-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .mini-box > span { margin: 0; line-height: 1.25; }
+    .mini-box > strong { margin: 0; line-height: 1.2; }
+  }
+
+  @media (max-width: 640px) {
+    .card,
+    .hero-card,
+    .ta-chart-card,
+    .table-card {
+      padding: 16px;
+    }
+    .big-input-wrap { padding: 9px 12px; }
+    .big-input-wrap input { font-size: 24px; }
+    .quick-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mini-metrics {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .mini-box { padding: 10px 8px; gap: 4px; }
+    .mini-box span { font-size: 11px; line-height: 1.25; }
+    .mini-box strong {
+      font-size: clamp(13px, 3.6vw, 16px);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .ta-chart-card { gap: 10px; }
+    .ta-chart-wrap { overflow: visible; }
+    .ta-svg { display: none; }
+    .ta-mobile-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .ta-mobile-bars :global(.ta-mbar-item) {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .ta-mobile-bars :global(.ta-mbar-head) {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .ta-mobile-bars :global(.ta-mbar-name) {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-2);
+      line-height: 1.3;
+      min-width: 0;
+    }
+    .ta-mobile-bars :global(.ta-mbar-val) {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .ta-mobile-bars :global(.ta-mbar-track) {
+      display: flex;
+      width: 100%;
+      height: var(--bar-height, 7px);
+      border-radius: 9999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .ta-mobile-bars :global(.ta-mbar-fill) {
+      height: 100%;
+      border-radius: 9999px;
+      transition: width 0.2s ease-out;
+    }
+
+    .table-scroll { overflow-x: visible; }
+    .ta-table-stack { min-width: 0 !important; width: 100%; }
+    .ta-table {
+      min-width: 0 !important;
+      display: block;
+      width: 100%;
+      table-layout: auto;
+    }
+    .ta-table colgroup,
+    .ta-table thead { display: none; }
+    .ta-table tbody,
+    .ta-table tfoot { display: block; width: 100%; }
+    .ta-table :global(tbody tr),
+    .ta-table :global(tbody tr:hover) {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: start;
+      column-gap: 6px;
+      padding: 13px 0;
+      border: none !important;
+      border-bottom: 1px solid var(--divider) !important;
+      background: transparent !important;
+    }
+    .ta-table :global(tbody td),
+    .ta-table :global(tbody tr:hover td) {
+      border: none !important;
+      background: transparent !important;
+      padding: 0;
+      min-width: 0;
+    }
+    .ta-table :global(td.t-rank) { display: none; }
+    .ta-table :global(td.t-cat) {
+      grid-column: 1 / 4;
+      grid-row: 1;
+      text-align: left;
+      padding: 0 8px 8px 0;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--text);
+      white-space: normal;
+    }
+    .ta-table :global(.t-cat-wrap) {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .ta-table :global(.t-cat-dot) { margin-top: 6px; }
+    .ta-table :global(td:nth-child(3)) {
+      grid-column: 4 / 5;
+      grid-row: 1;
+      text-align: right;
+      padding: 0 0 8px 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      align-self: start;
+    }
+    .ta-table :global(td:nth-child(4)),
+    .ta-table :global(td:nth-child(5)),
+    .ta-table :global(td:nth-child(6)),
+    .ta-table :global(td:nth-child(7)) {
+      grid-row: 2;
+      background: transparent !important;
+      border-radius: 0 !important;
+      padding: 2px 0 0;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .ta-table :global(td:nth-child(4)) { font-weight: 700; }
+    .ta-table :global(td[data-col-label]::before) {
+      content: attr(data-col-label);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-3);
+      line-height: 1.2;
+    }
+    .ta-table-stack.is-wide-nums .ta-table :global(tbody tr),
+    .ta-table-stack.is-wide-nums .ta-table :global(tfoot tr.t-total-row) {
+      row-gap: 8px;
+      column-gap: 16px;
+    }
+    .ta-table-stack.is-wide-nums .ta-table :global(td.t-cat),
+    .ta-table-stack.is-wide-nums .ta-table :global(td:nth-child(3)) {
+      padding-bottom: 2px;
+    }
+    .ta-table-stack.is-wide-nums .ta-table :global(td:nth-child(4)) { grid-column: 1 / 3; grid-row: 2; padding: 0; }
+    .ta-table-stack.is-wide-nums .ta-table :global(td:nth-child(5)) { grid-column: 3 / 5; grid-row: 2; padding: 0; }
+    .ta-table-stack.is-wide-nums .ta-table :global(td:nth-child(6)) { grid-column: 1 / 3; grid-row: 3; padding: 0; }
+    .ta-table-stack.is-wide-nums .ta-table :global(td:nth-child(7)) { grid-column: 3 / 5; grid-row: 3; padding: 0; }
+
+    .ta-table :global(tfoot tr.t-total-row) {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: start;
+      column-gap: 6px;
+      background: var(--accent-soft) !important;
+      border-radius: 8px;
+      padding: 13px 12px;
+      border: none !important;
+      margin-top: 8px;
+    }
+    .ta-table :global(tfoot tr.t-total-row td) {
+      background: transparent !important;
+      border: none !important;
+      color: var(--accent);
+      border-radius: 0 !important;
+      padding: 0;
+    }
+    .ta-table :global(tfoot tr.t-total-row td.t-cat),
+    .ta-table :global(tfoot tr.t-total-row td:nth-child(3)) {
+      padding-bottom: 8px;
+    }
+    .ta-table :global(tfoot tr.t-total-row td[data-col-label]::before) {
+      color: var(--accent);
+      opacity: 0.78;
+    }
+  }
+</style>

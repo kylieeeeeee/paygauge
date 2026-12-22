@@ -1,0 +1,576 @@
+---
+import {
+  DEFAULT_HK_TAX_YEAR,
+  HK_CALC_SUPPORTED_YEARS,
+  calculateHkSalary,
+  formatHkd,
+} from '../../lib/hk/hk-tax.js';
+import {
+  DEFAULT_HK_ANNUAL_SALARY,
+  getHkCalcLabels,
+} from '../../lib/hk-ui/hk-i18n.js';
+import { formatNumberWithCommas } from '../../lib/format-number-input.js';
+
+import AnimatedSelect from '../inflation/AnimatedSelect.astro';
+import HkAdvancedSettingsDrawer from './HkAdvancedSettingsDrawer.astro';
+import HkBreakdownPanel from './HkBreakdownPanel.astro';
+import HkTaxCliffRadarCard from './HkTaxCliffRadarCard.astro';
+import HkVisualDashboard from './HkVisualDashboard.astro';
+import HkTaxBracketCard from './HkTaxBracketCard.astro';
+import HkInflationPreviewCard from './HkInflationPreviewCard.astro';
+import HkTaxAllocationPreviewCard from './HkTaxAllocationPreviewCard.astro';
+import HkIncomePercentilePreviewCard from './HkIncomePercentilePreviewCard.astro';
+import HkExpatNotesCard from './HkExpatNotesCard.astro';
+
+interface Props {
+  lang?: string;
+  initialYear?: string;
+  initialMode?: 'annual' | 'monthly';
+  initialAmount?: number;
+  initialEmploymentMode?: 'hkEmployment' | 'nonHkEmployment';
+}
+
+const {
+  lang = 'en',
+  initialYear = DEFAULT_HK_TAX_YEAR,
+  initialMode = 'annual',
+  initialAmount = DEFAULT_HK_ANNUAL_SALARY,
+  initialEmploymentMode = 'hkEmployment',
+} = Astro.props;
+
+const activeYear = HK_CALC_SUPPORTED_YEARS.includes(initialYear)
+  ? initialYear
+  : DEFAULT_HK_TAX_YEAR;
+
+// Reverse chronological order: 2026/27 down to 1989/90
+const yearOptions = [...HK_CALC_SUPPORTED_YEARS].reverse().map((yr) => ({
+  value: yr,
+  label: yr,
+}));
+
+const labels = getHkCalcLabels(lang);
+
+function splitTabLabel(text: string) {
+  const m = String(text || '').match(/^(.*?)\s*([（(][^）)]+[）)])\s*$/);
+  if (!m) return { main: text, sub: '' };
+  return { main: m[1], sub: m[2] };
+}
+const hkEmpParts = splitTabLabel(labels.optHkEmployment);
+const nonHkEmpParts = splitTabLabel(labels.optNonHkEmployment);
+
+const initRes = calculateHkSalary({
+  taxYear: activeYear,
+  inputMode: initialMode,
+  annualSalary: initialMode === 'annual' ? initialAmount : undefined,
+  monthlySalary: initialMode === 'monthly' ? initialAmount : undefined,
+  employmentMode: initialEmploymentMode,
+  daysInHk: 365,
+  doublePayMonths: 0,
+  bonus: 0,
+  mpfExempt: false,
+});
+---
+
+<div
+  class="calc-workspace"
+  data-hk-calc-root
+  data-lang={lang}
+  data-year={activeYear}
+  data-employment-mode={initialEmploymentMode}
+  data-mode={initialMode}
+>
+  <!-- Mobile-Only Sticky Live Result Bar (< 768px) -->
+  <div class="mobile-sticky-bar" data-el="mobile-sticky-bar" aria-live="polite">
+    <div class="mobile-sticky-inner">
+      <div class="mobile-sticky-left">
+        <span class="mobile-sticky-kicker" data-hk-i18n="stickyTakeHome">{labels.stickyTakeHome}</span>
+        <strong class="mobile-sticky-yr" data-hk-out="sticky-net-yr">{formatHkd(initRes.annual.netPay)}</strong>
+        <span class="mobile-sticky-unit" data-hk-i18n="stickyPerYear">{labels.stickyPerYear}</span>
+        <span class="mobile-sticky-mo" data-hk-out="sticky-net-mo">({formatHkd(initRes.monthly.netPayAverage)} {labels.stickyPerMonth})</span>
+      </div>
+      <button type="button" class="mobile-sticky-jump" data-el="sticky-jump" data-hk-i18n="stickyViewBreakdown">
+        {labels.stickyViewBreakdown}
+      </button>
+    </div>
+  </div>
+
+  <!-- Top Employment Mode Capsule Segmented Tabs (1:1 AU .pg-seg-tabs) -->
+  <div
+    class="pg-seg-tabs calc-res-tabs"
+    style="--seg-cols: 2;"
+    role="tablist"
+    aria-label={labels.employmentMode}
+    data-el="employment-group"
+    data-active-index={initialEmploymentMode === 'nonHkEmployment' ? '1' : '0'}
+  >
+    <span class="pg-seg-thumb calc-res-thumb" aria-hidden="true"></span>
+    <button
+      type="button"
+      role="tab"
+      class={initialEmploymentMode === 'hkEmployment' ? 'pg-seg-btn calc-res-btn active' : 'pg-seg-btn calc-res-btn'}
+      data-emp="hkEmployment"
+      aria-selected={initialEmploymentMode === 'hkEmployment' ? 'true' : 'false'}
+    >
+      <span class="res-main">{hkEmpParts.main}</span>{hkEmpParts.sub && <span class="res-sub"> {hkEmpParts.sub}</span>}
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class={initialEmploymentMode === 'nonHkEmployment' ? 'pg-seg-btn calc-res-btn active' : 'pg-seg-btn calc-res-btn'}
+      data-emp="nonHkEmployment"
+      aria-selected={initialEmploymentMode === 'nonHkEmployment' ? 'true' : 'false'}
+    >
+      <span class="res-main">{nonHkEmpParts.main}</span>{nonHkEmpParts.sub && <span class="res-sub"> {nonHkEmpParts.sub}</span>}
+    </button>
+  </div>
+
+  <!-- Layer 1: Primary Input Controls + Take-Home Breakdown (1:1 AU 356px + 1fr Bento) -->
+  <section class="calc-bento">
+    <div class="card controls-card" data-el="controls-card">
+      <div class="input-group fy-input-group">
+        <div class="label-row">
+          <label for="hk-tax-year-select" data-hk-i18n="taxYear">{labels.taxYear}</label>
+        </div>
+        <AnimatedSelect
+          id="hk-tax-year-select"
+          dataAttr="data-el"
+          dataName="taxYear"
+          ariaLabel={labels.taxYear}
+          value={activeYear}
+          options={yearOptions}
+          align="left"
+        />
+      </div>
+
+      <div
+        class="seg-control"
+        data-el="mode-seg"
+        data-active-index={initialMode === 'annual' ? '1' : '0'}
+      >
+        <span class="seg-thumb" aria-hidden="true"></span>
+        <button
+          type="button"
+          class={initialMode === 'monthly' ? 'seg-btn active' : 'seg-btn'}
+          data-mode="monthly"
+          data-hk-i18n="monthlyBtn"
+        >
+          {labels.monthlyBtn}
+        </button>
+        <button
+          type="button"
+          class={initialMode === 'annual' ? 'seg-btn active' : 'seg-btn'}
+          data-mode="annual"
+          data-hk-i18n="annualBtn"
+        >
+          {labels.annualBtn}
+        </button>
+      </div>
+
+      <div class="input-group">
+        <div class="label-row">
+          <label for="hk-salary-input" data-el="amount-label">
+            {initialMode === 'monthly' ? labels.amountMonthly : labels.amountAnnual}
+          </label>
+          <span class="unit-tag" data-el="amount-unit">
+            {initialMode === 'monthly' ? labels.unitMonth : labels.unitYear}
+          </span>
+        </div>
+        <div class="big-input-wrap">
+          <span class="big-currency">$</span>
+          <input
+            id="hk-salary-input"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            spellcheck="false"
+            value={formatNumberWithCommas(initialAmount)}
+            data-el="amount"
+          />
+        </div>
+
+        <!-- Recent salary quick chips (up to 4) -->
+        <div class="quick-row" data-el="recent-row" style="display:none;"></div>
+      </div>
+
+      <!-- Days in HK (strictly driven by applicable.daysInHkApportionment) -->
+      <div
+        class="input-group"
+        data-el="days-in-hk-wrap"
+        style={initRes.applicable.daysInHkApportionment ? '' : 'display:none;'}
+      >
+        <div class="label-row">
+          <label for="hk-days-input" data-hk-i18n="daysInHk">{labels.daysInHk}</label>
+          <span class="unit-tag" data-hk-i18n="daysInHkHint">{labels.daysInHkHint}</span>
+        </div>
+        <input
+          id="hk-days-input"
+          class="sub-input"
+          type="number"
+          inputmode="numeric"
+          min="0"
+          max="365"
+          step="1"
+          value="365"
+          data-el="daysInHk"
+        />
+        <p class="days-exempt-note" data-el="sixty-day-note" style="display:none;">
+          {labels.sixtyDayExemptNote}
+        </p>
+      </div>
+
+      <!-- Double Pay (13th month) + Annual Bonus -->
+      <div class="hk-sub-grid">
+        <div class="input-group sub-group">
+          <div class="label-row">
+            <label for="hk-double-pay" data-hk-i18n="doublePayMonths">{labels.doublePayMonths}</label>
+            <span class="unit-tag" data-hk-i18n="unitMonths">{labels.unitMonths}</span>
+          </div>
+          <input
+            id="hk-double-pay"
+            class="sub-input"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            max="12"
+            step="0.5"
+            value="0"
+            data-el="doublePayMonths"
+          />
+        </div>
+
+        <div class="input-group sub-group">
+          <div class="label-row">
+            <label for="hk-bonus" data-hk-i18n="bonus">{labels.bonus}</label>
+            <span class="unit-tag" data-hk-i18n="unitYear">{labels.unitYear}</span>
+          </div>
+          <div class="sub-affix-wrap">
+            <span class="sub-prefix">$</span>
+            <input
+              id="hk-bonus"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="0"
+              data-el="bonus"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile-only unified Advanced Settings trigger (< 768px) -->
+      <button
+        type="button"
+        class="hk-mobile-adv-trigger"
+        data-el="mobile-adv-toggle"
+        aria-expanded="false"
+      >
+        <span class="hk-mobile-adv-left">
+          <span data-hk-i18n="advTitle">{labels.advTitle}</span>
+          <span class="hk-mobile-adv-badge" data-el="mobile-adv-badge" style="display:none;"></span>
+        </span>
+        <svg class="hk-mobile-adv-chev" width="14" height="14" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+
+      <div class="hk-switches-collapse" data-el="mobile-switches-collapse">
+        <div class="hk-switches-collapse-inner">
+          <div class="switches">
+            <label
+              class="switch-row"
+              data-el="mpf-exempt-wrap"
+              style={initRes.applicable.mpfExemptToggle ? '' : 'display:none;'}
+            >
+              <span class="switch-label-group">
+                <span data-hk-i18n="mpfExempt">{labels.mpfExempt}</span>
+                <small class="switch-sub" data-hk-i18n="mpfExemptHint">{labels.mpfExemptHint}</small>
+              </span>
+              <span class="ios-switch">
+                <input type="checkbox" data-el="mpfExempt" />
+                <span class="slider"></span>
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <HkAdvancedSettingsDrawer
+        activeYear={activeYear}
+        applicable={initRes.applicable}
+        labels={labels}
+      />
+    </div>
+
+    <HkBreakdownPanel lang={lang} initRes={initRes} labels={labels} />
+  </section>
+
+  <!-- Tax Cliff Radar -->
+  <HkTaxCliffRadarCard lang={lang} initRes={initRes} labels={labels} />
+
+  <!-- Layer 2: Visual Dashboard (Donut + MPF Statutory Cap Band) -->
+  <HkVisualDashboard initRes={initRes} labels={labels} />
+
+  <!-- Layer 3: 2x2 Bento Insights Grid -->
+  <section class="insights-section" aria-label={labels.insightsEyebrow}>
+    <div class="insights-bento-grid">
+      <HkTaxBracketCard lang={lang} initRes={initRes} labels={labels} />
+      <HkInflationPreviewCard lang={lang} annualSalary={initRes.annual.gross} labels={labels} />
+      <HkTaxAllocationPreviewCard
+        lang={lang}
+        taxYear={activeYear}
+        annualTax={initRes.annual.salariesTax}
+        annualSalary={initRes.annual.gross}
+        labels={labels}
+      />
+      <HkIncomePercentilePreviewCard lang={lang} annualSalary={initRes.annual.gross} labels={labels} />
+    </div>
+  </section>
+
+  <!-- Expat / Non-HK Employment Notes -->
+  <HkExpatNotesCard lang={lang} employmentMode={initialEmploymentMode} labels={labels} />
+</div>
+
+<style>
+  .calc-workspace {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mobile-sticky-bar {
+    position: fixed;
+    top: var(--topbar-h, 50px);
+    left: 0;
+    right: 0;
+    z-index: 50;
+    background: var(--nav-bg);
+    backdrop-filter: saturate(180%) blur(18px);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    border-bottom: 1px solid var(--divider);
+    opacity: 0;
+    transform: translateY(-100%);
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .mobile-sticky-bar.is-visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .mobile-sticky-inner { height: 40px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .mobile-sticky-left { display: flex; align-items: baseline; gap: 4px; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 13px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .mobile-sticky-kicker { font-size: 13px; font-weight: 500; color: var(--text-2); flex-shrink: 0; }
+  .mobile-sticky-yr { font-family: 'Inter', -apple-system, sans-serif; font-size: 13px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; flex-shrink: 0; }
+  .mobile-sticky-unit { font-size: 13px; font-weight: 400; color: var(--text-3); flex-shrink: 0; }
+  .mobile-sticky-mo { font-family: 'Inter', -apple-system, sans-serif; font-size: 13px; font-weight: 400; color: var(--text-3); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
+  .mobile-sticky-jump { border: none; background: transparent; color: var(--accent); border-radius: 4px; padding: 6px 2px 6px 8px; font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap; flex-shrink: 0; cursor: pointer; transition: opacity 0.15s ease; }
+  .mobile-sticky-jump:active { opacity: 0.65; }
+
+  @media (min-width: 768px) {
+    .mobile-sticky-bar { display: none !important; }
+  }
+
+  .hk-mobile-adv-trigger { display: none; }
+
+  @media (max-width: 767px) {
+    .hk-mobile-adv-trigger {
+      display: flex;
+      width: 100%;
+      border: none;
+      border-top: 1px solid var(--divider);
+      background: transparent;
+      font-family: inherit;
+      letter-spacing: inherit;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-2);
+      cursor: pointer;
+      user-select: none;
+      padding: 13px 0 2px;
+      margin-top: 2px;
+      transition: color 0.15s;
+    }
+    .hk-mobile-adv-left { display: inline-flex; align-items: center; gap: 8px; }
+    .hk-mobile-adv-badge { font-family: 'Inter', -apple-system, sans-serif; font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 1px 7px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+    .hk-mobile-adv-chev { color: var(--text-3); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.15s; }
+    .controls-card.is-mobile-adv-open .hk-mobile-adv-chev { transform: rotate(180deg); color: var(--text-2); }
+    .hk-switches-collapse { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, visibility 0s linear 0.3s; }
+    .controls-card.is-mobile-adv-open .hk-switches-collapse { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease 0.04s, visibility 0s linear 0s; }
+    .hk-switches-collapse-inner { overflow: hidden; }
+    .hk-switches-collapse .switches { border-top: none; padding-top: 14px; padding-bottom: 6px; }
+  }
+
+  .calc-res-tabs { margin-bottom: 14px; }
+
+  .calc-bento {
+    display: grid;
+    grid-template-columns: 356px minmax(0, 1fr);
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  .calc-bento.is-adv-open,
+  .calc-bento:has(.adv-details.is-open) {
+    align-items: start;
+  }
+
+  @media (max-width: 860px) {
+    .calc-bento { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 24px;
+    min-width: 0;
+  }
+
+  .controls-card { display: flex; flex-direction: column; }
+  .fy-input-group { margin-bottom: 18px; }
+
+  .seg-control {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 999px;
+    margin-bottom: 22px;
+  }
+
+  .seg-thumb {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+    border-radius: 999px;
+    background: var(--pill-active-bg);
+    pointer-events: none;
+    z-index: 0;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .seg-control[data-active-index='1'] .seg-thumb { transform: translateX(100%); }
+
+  .seg-btn {
+    position: relative;
+    z-index: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    padding: 9px 14px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    letter-spacing: inherit;
+    transition: color 0.18s ease;
+  }
+  .seg-btn:hover:not(.active) { color: var(--text); }
+  .seg-btn.active { color: var(--pill-active-text); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .seg-thumb { transition: none; }
+  }
+
+  .input-group { margin-bottom: 20px; }
+
+  .label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+
+  .label-row label { font-size: 13px; font-weight: 600; color: var(--text-2); }
+  .unit-tag { font-size: 11.5px; font-weight: 500; color: var(--text-3); letter-spacing: 0.01em; white-space: nowrap; }
+
+  .big-input-wrap {
+    display: flex;
+    align-items: center;
+    background: var(--surface-2);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 11px 16px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .big-input-wrap:focus-within { background: var(--surface-hover); border-color: var(--card-border-strong); }
+  .big-currency { font-family: 'Inter', -apple-system, sans-serif; font-size: 20px; font-weight: 700; color: var(--text-3); margin-right: 6px; user-select: none; flex-shrink: 0; }
+  .big-input-wrap input { width: 100%; border: none; background: transparent; color: var(--text); font-family: 'Inter', -apple-system, sans-serif; font-size: 30px; font-weight: 700; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; outline: none; min-width: 0; }
+
+  .quick-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+  .quick-row :global(.quick-chip) { border: 1px solid var(--card-border); background: transparent; color: var(--text-2); border-radius: 4px; padding: 6px 4px; font-family: 'Inter', -apple-system, sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+  .quick-row :global(.quick-chip:hover) { background: var(--surface-2); color: var(--text); border-color: var(--card-border-strong); }
+
+  .days-exempt-note { font-size: 12px; font-weight: 600; color: var(--accent); margin-top: 6px; line-height: 1.4; }
+
+  .hk-sub-grid { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; align-items: end; margin-bottom: 20px; }
+  .sub-group { display: flex; flex-direction: column; justify-content: flex-end; margin-bottom: 0; min-width: 0; }
+
+  .sub-input {
+    width: 100%;
+    height: 44px;
+    border: 1px solid transparent;
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 0 12px;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .sub-input:focus { background: var(--surface-hover); border-color: var(--card-border-strong); }
+
+  .sub-affix-wrap { display: flex; align-items: center; height: 44px; background: var(--surface-2); border: 1px solid transparent; border-radius: 6px; padding: 0 12px; transition: background 0.15s, border-color 0.15s; }
+  .sub-affix-wrap:focus-within { background: var(--surface-hover); border-color: var(--card-border-strong); }
+  .sub-prefix { font-family: 'Inter', -apple-system, sans-serif; font-size: 13px; font-weight: 600; color: var(--text-3); margin-right: 5px; user-select: none; }
+  .sub-affix-wrap input { width: 100%; border: none; background: transparent; color: var(--text); font-family: 'Inter', -apple-system, sans-serif; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; outline: none; min-width: 0; }
+
+  .switches { border-top: 1px solid var(--divider); padding-top: 16px; display: flex; flex-direction: column; gap: 13px; }
+  .switch-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 500; color: var(--text); cursor: pointer; user-select: none; }
+  .switch-label-group { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .switch-sub { font-size: 11px; font-weight: 400; color: var(--text-3); line-height: 1.35; }
+  .ios-switch { position: relative; width: 44px; height: 25px; flex-shrink: 0; }
+  .ios-switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; background: var(--switch-off); border-radius: 999px; transition: background 0.2s ease; }
+  .slider::before { content: ''; position: absolute; width: 21px; height: 21px; left: 2px; top: 2px; background: #ffffff; border-radius: 50%; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.24); transition: transform 0.2s cubic-bezier(0.25, 0.8, 0.25, 1); }
+  .ios-switch input:checked + .slider { background: var(--accent); }
+  .ios-switch input:checked + .slider::before { transform: translateX(19px); }
+
+  .insights-section { margin-top: 14px; }
+  .insights-bento-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+  @media (max-width: 780px) {
+    .insights-bento-grid { grid-template-columns: 1fr; }
+  }
+
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type='number'] { -moz-appearance: textfield; }
+
+  @media (max-width: 640px) {
+    .card { padding: 16px; }
+    .fy-input-group { margin-bottom: 14px; }
+    .seg-control { margin-bottom: 16px; }
+    .seg-btn { padding: 8px 10px; font-size: 13px; }
+    .input-group { margin-bottom: 16px; }
+    .input-group.sub-group { margin-bottom: 0; }
+    .hk-sub-grid { grid-template-columns: 1fr; gap: 16px; margin-bottom: 16px; }
+    .big-input-wrap { padding: 9px 12px; }
+    .big-currency { font-size: 18px; }
+    .big-input-wrap input { font-size: 24px; }
+    .quick-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .switch-row { font-size: 13.5px; }
+    .ios-switch { width: 40px; height: 22px; }
+    .slider::before { width: 18px; height: 18px; }
+    .ios-switch input:checked + .slider::before { transform: translateX(18px); }
+  }
+</style>
+
+<script>
+  import { initHkSalaryCalculators } from '../../lib/hk-ui/hk-calculator-ui.js';
+  initHkSalaryCalculators();
+</script>

@@ -39,11 +39,22 @@ export const vi = Object.freeze({
       'Xem Thuế thu nhập tổng hợp của bạn tại Đài Loan được phân bổ vào 9 nhóm chi chính thức của Tổng ngân sách chính quyền trung ương (DGBAS 2001–2027).',
     twIncomePercentileDescription:
       'Tra cứu phân vị tổng lương năm của bạn trong nhóm người lao động ngành công nghiệp & dịch vụ Đài Loan (toàn bộ hoặc toàn thời gian bản địa) theo dữ liệu DGBAS 2025 và mốc P10–P99.',
+    hkSalaryDescription:
+      'Tính lương thực lĩnh Hồng Kông năm 2026/27 (1989/90–2026/27) theo Thuế tiền lương (lũy tiến & tiêu chuẩn hai bậc 15%/16%), trần đóng góp MPF, lương tháng 13, mức miễn trừ, khấu trừ ưu đãi và miễn thuế lưu trú 60 ngày.',
+    hkTaxRatesDescription:
+      'Tra cứu biểu thuế suất lũy tiến Thuế tiền lương Hồng Kông qua các năm (1947/48–2026/27), thuế suất tiêu chuẩn hai bậc (15%/16%), mức miễn trừ, khấu trừ ưu đãi, giảm thuế một lần và ngưỡng thu nhập liên quan MPFA.',
+    hkInflationDescription:
+      'Quy đổi sức mua HKD qua các thời kỳ theo CPI tổng hợp và loại A/B/C của Cục Thống kê Hồng Kông (1981–2025 theo năm & 1974–11/2026 theo tháng) và so sánh tiền lương danh nghĩa với tiền lương thực tế.',
+    hkTaxAllocationDescription:
+      'Xem Thuế tiền lương Hồng Kông của bạn được phân bổ như thế nào vào 10 nhóm lĩnh vực chính sách chính thức (Y tế, Phúc lợi xã hội, Giáo dục, Cơ sở hạ tầng, An ninh, Nhà ở…) theo Ngân sách 2024-25–2026-27.',
+    hkIncomePercentileDescription:
+      'Tra cứu phân vị thu nhập việc làm của bạn trong nhóm người có việc làm tại Hồng Kông (không bao gồm giúp việc gia đình nước ngoài hoặc toàn bộ) theo dữ liệu C&SD GHS Q1/2026 và AEHS 2025.',
   }),
 
   nav: Object.freeze({
     countryAu: 'Úc',
     countryTw: 'Đài Loan',
+    countryHk: 'Hồng Kông',
     toggleSidebar: 'Đóng/mở thanh bên',
     goBack: 'Quay lại',
     selectCountry: 'Chọn quốc gia hoặc khu vực',
@@ -80,6 +91,16 @@ export const vi = Object.freeze({
       'Nguồn: Tổng cục Thống kê Đài Loan (DGBAS), Hành chính viện — Bảng so sánh chi ngân sách theo chức năng (ROC 90–116 / 2001–2027; không gồm ngân sách bổ sung, đặc biệt và giai đoạn chuyển tiếp ROC 88 H2/89; năm 2027 là dự toán) và công thức thuế Tổng cục Thuế (MOF), chỉ mang tính tham khảo.',
     twIncomePercentile:
       'Nguồn: Tổng cục Thống kê Đài Loan (DGBAS), Hành chính viện — Thống kê trung vị và phân bố tổng lương năm của người lao động năm 2025 (ROC 114; nội suy tuyến tính từng đoạn theo thập phân vị D1–D9 & tứ phân vị Q1, Q3 kết hợp đuôi Pareto), chỉ mang tính tham khảo.',
+    hkSalary:
+      'Nguồn: Cục Thuế Hồng Kông (IRD), Cơ quan Quản lý Quỹ Dự phòng Bắt buộc (MPFA), Cục Thống kê Hồng Kông (C&SD) và Ngân sách Chính quyền Đặc khu Hồng Kông (năm tính thuế 2026/27), chỉ mang tính tham khảo.',
+    hkTaxRates:
+      'Nguồn: Cục Thuế Hồng Kông (IRD, Chương 112, 1947/48–2026/27) & MPFA (2000–2026), chỉ mang tính tham khảo.',
+    hkInflation:
+      'Nguồn: Cục Thống kê Hồng Kông (C&SD) — Chỉ số giá tiêu dùng (Bảng 510-60001, năm 1981–2025 / tháng 1974–11/2026), chỉ mang tính tham khảo.',
+    hkTaxAllocation:
+      'Nguồn: Ngân sách 2026-27 Chính quyền Đặc khu Hồng Kông, Phụ lục B (Chi tiêu theo nhóm chính sách, 2024-25–2026-27), chỉ mang tính tham khảo.',
+    hkIncomePercentile:
+      'Nguồn: Cục Thống kê Hồng Kông (C&SD) GHS (Bảng 210-06318A/210-06318, Q1/2026) & AEHS (Bảng 220-23011, 2025), chỉ mang tính tham khảo.',
     legal: Object.freeze({
       about: 'Giới thiệu',
       privacy: 'Quyền riêng tư',

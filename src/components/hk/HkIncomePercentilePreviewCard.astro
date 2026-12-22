@@ -1,0 +1,135 @@
+---
+import { buildHkIncomePreviewChartGeometry } from '../../lib/hk-ui/hk-charts.js';
+import { formatHkPercentileBadge } from '../../lib/hk-ui/hk-i18n.js';
+import { localizePath } from '../../i18n/index.js';
+
+interface Props {
+  lang: string;
+  annualSalary: number;
+  labels: Record<string, string>;
+}
+
+const { lang, annualSalary, labels } = Astro.props;
+const chart = buildHkIncomePreviewChartGeometry(annualSalary);
+const res = chart.result;
+const roundedSalary = Math.round(Math.max(0, annualSalary || 0));
+const ctaHref = localizePath('/hk/income-percentile', lang, {
+  ...(roundedSalary > 0 ? { salary: roundedSalary } : {}),
+  basis: 'exclFdh',
+});
+const gradId = `hk-inc-preview-grad-${lang}`;
+const clipId = `hk-inc-preview-clip-${lang}`;
+---
+
+<article class="card ip-preview-card" data-hk-income-pct-card>
+  <div class="ipp-header">
+    <h3 class="ipp-title" data-hk-i18n="incomePctCardTitle">{labels.incomePctCardTitle}</h3>
+    <span class="ipp-badge" data-hk-ipp="badge">
+      {formatHkPercentileBadge(res.percentile, lang)}
+    </span>
+  </div>
+
+  <div class="ipp-chart-wrap">
+    <svg
+      class="ipp-svg"
+      data-hk-ipp="svg"
+      viewBox={`0 0 ${chart.vbW} ${chart.vbH}`}
+      role="img"
+      aria-label={labels.incomePctCardTitle}
+    >
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.28" />
+          <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.02" />
+        </linearGradient>
+        <clipPath id={clipId}>
+          <rect
+            data-hk-ipp="clip-rect"
+            x="0"
+            y="0"
+            width={chart.hasUserMarker ? chart.userX : 0}
+            height={chart.vbH}
+          />
+        </clipPath>
+      </defs>
+
+      <path class="ipp-area-bg" d={chart.areaPath} />
+      <path class="ipp-line-bg" d={chart.linePath} />
+
+      <g clip-path={`url(#${clipId})`}>
+        <path class="ipp-area-active" d={chart.areaPath} fill={`url(#${gradId})`} />
+        <path class="ipp-line-active" d={chart.linePath} />
+      </g>
+
+      <line class="ipp-median-line" x1={chart.medianX} y1={chart.padT} x2={chart.medianX} y2={chart.baseY} />
+
+      {chart.hasUserMarker && (
+        <g data-hk-ipp="marker">
+          <line class="ipp-user-line" x1={chart.userX} y1={chart.userY} x2={chart.userX} y2={chart.baseY} />
+          <circle class="ipp-dot-halo" cx={chart.userX} cy={chart.userY} r="5.5" />
+          <circle class="ipp-dot" cx={chart.userX} cy={chart.userY} r="3" />
+        </g>
+      )}
+
+      <line class="ipp-base" x1={chart.padL} y1={chart.baseY} x2={chart.vbW - chart.padR} y2={chart.baseY} />
+      {chart.xTicks.map((t, idx) => (
+        <text
+          class="ipp-axis-label"
+          x={t.x}
+          y={chart.vbH - 5}
+          text-anchor={idx === 0 ? 'start' : idx === chart.xTicks.length - 1 ? 'end' : 'middle'}
+        >
+          {t.label}
+        </text>
+      ))}
+    </svg>
+  </div>
+
+  <div class="ipp-footer">
+    <a class="ipp-cta" href={ctaHref} data-hk-ipp="cta">
+      <span data-hk-i18n="incomePctCardCta">{labels.incomePctCardCta}</span>
+      <svg class="ipp-cta-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </a>
+  </div>
+</article>
+
+<style>
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .ipp-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+  .ipp-title { font-size: 15px; font-weight: 700; letter-spacing: -0.015em; color: var(--text); min-width: 0; }
+  .ipp-badge { font-family: 'Inter', -apple-system, sans-serif; font-size: 14px; font-weight: 700; color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ipp-chart-wrap { width: 100%; overflow: hidden; }
+  .ipp-svg { display: block; width: 100%; height: auto; }
+  .ipp-svg :global(.ipp-base) { stroke: var(--divider); stroke-width: 1; }
+  .ipp-svg :global(.ipp-axis-label) { font-family: 'Inter', -apple-system, sans-serif; font-size: 10px; font-weight: 500; fill: var(--text-3); }
+  .ipp-svg :global(.ipp-area-bg) { fill: var(--text); fill-opacity: 0.035; }
+  .ipp-svg :global(.ipp-line-bg) { fill: none; stroke: var(--text-3); stroke-opacity: 0.4; stroke-width: 1.4; }
+  .ipp-svg :global(.ipp-line-active) { fill: none; stroke: var(--accent); stroke-width: 1.9; }
+  .ipp-svg :global(.ipp-median-line) { stroke: var(--warn); stroke-width: 1; stroke-dasharray: 2.5 2.5; stroke-opacity: 0.7; }
+  .ipp-svg :global(.ipp-user-line) { stroke: var(--accent); stroke-width: 1.1; stroke-dasharray: 2 2; stroke-opacity: 0.75; }
+  .ipp-svg :global(.ipp-dot-halo) { fill: var(--accent); fill-opacity: 0.22; }
+  .ipp-svg :global(.ipp-dot) { fill: var(--accent); stroke: var(--surface); stroke-width: 1.6; }
+
+  .ipp-footer { display: flex; justify-content: flex-end; padding-top: 2px; }
+  .ipp-cta { display: inline-flex; align-items: center; gap: 3px; text-decoration: none; font-size: 13px; font-weight: 500; color: var(--text-2); padding: 2px 0; transition: color 0.15s ease; }
+  .ipp-cta:hover { color: var(--text); }
+  .ipp-cta:hover .ipp-cta-arrow { transform: translateX(2px); }
+  .ipp-cta-arrow { display: block; flex-shrink: 0; transition: transform 0.15s ease; }
+
+  @media (max-width: 560px) {
+    .card { padding: 18px 18px; }
+  }
+</style>

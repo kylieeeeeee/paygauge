@@ -31,11 +31,24 @@ export const SITE_COUNTRIES = Object.freeze([
     hrefEn: localizePath('/tw', 'en'),
     hrefZh: localizePath('/tw', 'zh-TW'),
   }),
+  Object.freeze({
+    code: 'hk',
+    shortCode: 'HK',
+    currencySymbol: 'HK$',
+    currencyCode: 'HKD',
+    nameKey: 'countryHk',
+    nameEn: getDictionary('en').nav.countryHk,
+    nameZh: getDictionary('zh-TW').nav.countryHk,
+    basePath: '/hk',
+    hrefEn: localizePath('/hk', 'en'),
+    hrefZh: localizePath('/hk', 'zh-TW'),
+  }),
 ]);
 
 export const COUNTRY_AVAILABLE_MODULES = Object.freeze({
   au: Object.freeze(['home', 'tax-rates', 'inflation', 'tax-allocation', 'income-percentile']),
   tw: Object.freeze(['home', 'tax-rates', 'inflation', 'tax-allocation', 'income-percentile']),
+  hk: Object.freeze(['home', 'tax-rates', 'inflation', 'tax-allocation', 'income-percentile']),
 });
 
 export const CROSS_COUNTRY_PRESERVED_PARAMS = Object.freeze({
@@ -57,6 +70,13 @@ const MODULE_PATHS = Object.freeze({
     'tax-allocation': '/tw/tax-allocation',
     'income-percentile': '/tw/income-percentile',
   }),
+  hk: Object.freeze({
+    home: '/hk',
+    'tax-rates': '/hk/tax-rates',
+    inflation: '/hk/inflation',
+    'tax-allocation': '/hk/tax-allocation',
+    'income-percentile': '/hk/income-percentile',
+  }),
 });
 
 const TOOL_DEFINITIONS = Object.freeze({
@@ -74,13 +94,32 @@ const TOOL_DEFINITIONS = Object.freeze({
     Object.freeze({ id: 'tax-allocation', basePath: '/tw/tax-allocation', icon: 'tax-allocation' }),
     Object.freeze({ id: 'income-percentile', basePath: '/tw/income-percentile', icon: 'income-percentile' }),
   ]),
+  hk: Object.freeze([
+    Object.freeze({ id: 'salary', basePath: '/hk', icon: 'salary' }),
+    Object.freeze({ id: 'inflation', basePath: '/hk/inflation', icon: 'inflation' }),
+    Object.freeze({ id: 'tax-rates', basePath: '/hk/tax-rates', icon: 'tax-rates' }),
+    Object.freeze({ id: 'tax-allocation', basePath: '/hk/tax-allocation', icon: 'tax-allocation' }),
+    Object.freeze({
+      id: 'income-percentile',
+      basePath: '/hk/income-percentile',
+      icon: 'income-percentile',
+      labelsOverride: Object.freeze({
+        'zh-TW': '全港收入百分位',
+        'zh-CN': '全港收入百分位',
+      }),
+    }),
+  ]),
 });
 
 function buildToolEntry(def) {
   const enTools = getDictionary('en').nav.tools;
   const zhTools = getDictionary('zh-TW').nav.tools;
+  const override = def.labelsOverride ?? null;
   const labelsByLocale = Object.fromEntries(
-    LOCALES.map((loc) => [loc.code, getDictionary(loc.code).nav.tools[def.id] ?? enTools[def.id]])
+    LOCALES.map((loc) => [
+      loc.code,
+      override?.[loc.code] ?? getDictionary(loc.code).nav.tools[def.id] ?? enTools[def.id],
+    ])
   );
   const hrefsByLocale = Object.fromEntries(
     LOCALES.map((loc) => [loc.code, localizePath(def.basePath, loc.code)])
@@ -89,8 +128,8 @@ function buildToolEntry(def) {
     id: def.id,
     basePath: def.basePath,
     icon: def.icon,
-    labelEn: enTools[def.id],
-    labelZh: zhTools[def.id],
+    labelEn: labelsByLocale.en,
+    labelZh: labelsByLocale['zh-TW'],
     hrefEn: hrefsByLocale.en,
     hrefZh: hrefsByLocale['zh-TW'],
     labelsByLocale: Object.freeze(labelsByLocale),
@@ -101,6 +140,7 @@ function buildToolEntry(def) {
 export const COUNTRY_TOOLS = Object.freeze({
   au: Object.freeze(TOOL_DEFINITIONS.au.map(buildToolEntry)),
   tw: Object.freeze(TOOL_DEFINITIONS.tw.map(buildToolEntry)),
+  hk: Object.freeze(TOOL_DEFINITIONS.hk.map(buildToolEntry)),
 });
 
 export function getCountryByCode(code = 'au') {
@@ -115,7 +155,9 @@ export function getToolsForCountry(code = 'au') {
 
 export function getCountryNameForLocale(country, lang = 'en') {
   const dict = getDictionary(lang);
-  const key = country?.nameKey || (country?.code === 'tw' ? 'countryTw' : 'countryAu');
+  const key =
+    country?.nameKey ||
+    (country?.code === 'hk' ? 'countryHk' : country?.code === 'tw' ? 'countryTw' : 'countryAu');
   return dict.nav?.[key] ?? country?.nameEn ?? dict.nav.countryAu;
 }
 
@@ -154,10 +196,10 @@ export function formatInfoPageTitle(heading, lang = 'en') {
 export function detectModuleFromPath(pathname = '/') {
   const cleanPath = String(pathname || '/').split('?')[0].split('#')[0];
   const stripped = stripLocalePrefix(cleanPath).replace(/\/+$/, '') || '/';
-  if (stripped === '/au/inflation' || stripped === '/tw/inflation') return 'inflation';
-  if (stripped === '/au/tax-rates' || stripped === '/tw/tax-rates') return 'tax-rates';
-  if (stripped === '/au/tax-allocation' || stripped === '/tw/tax-allocation') return 'tax-allocation';
-  if (stripped === '/au/income-percentile' || stripped === '/tw/income-percentile') return 'income-percentile';
+  if (stripped === '/au/inflation' || stripped === '/tw/inflation' || stripped === '/hk/inflation') return 'inflation';
+  if (stripped === '/au/tax-rates' || stripped === '/tw/tax-rates' || stripped === '/hk/tax-rates') return 'tax-rates';
+  if (stripped === '/au/tax-allocation' || stripped === '/tw/tax-allocation' || stripped === '/hk/tax-allocation') return 'tax-allocation';
+  if (stripped === '/au/income-percentile' || stripped === '/tw/income-percentile' || stripped === '/hk/income-percentile') return 'income-percentile';
   return 'home';
 }
 

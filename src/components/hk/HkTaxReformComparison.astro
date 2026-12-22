@@ -1,0 +1,209 @@
+---
+import type { buildHkHistoricalComparisonRows } from '../../lib/hk-ui/hk-tax-rates-charts.js';
+import { formatHkRatePct, formatHkdWhole } from '../../lib/hk-ui/hk-tax-rates-i18n.js';
+
+interface Props {
+  rows: ReturnType<typeof buildHkHistoricalComparisonRows>;
+  labels: Record<string, string>;
+}
+
+const { rows, labels } = Astro.props;
+---
+
+<section class="card tr-reform-card" data-tr="reform-card">
+  <div class="tr-reform-head">
+    <h2 class="tr-section-title" data-tr-i18n="reformTitle">{labels.reformTitle}</h2>
+  </div>
+
+  <div class="table-scroll">
+    <table class="tr-reform-table">
+      <thead>
+        <tr>
+          <th data-tr-i18n="colYear">{labels.colYear}</th>
+          <th data-tr-i18n="colMilestone">{labels.colMilestone}</th>
+          <th class="t-right" data-tr-i18n="colTopProg">{labels.colTopProg}</th>
+          <th class="t-right" data-tr-i18n="colStdRate">{labels.colStdRate}</th>
+          <th class="t-right" data-tr-i18n="colBasicAllow">{labels.colBasicAllow}</th>
+          <th class="t-right" data-tr-i18n="colTaxAtSalary">{labels.colTaxAtSalary}</th>
+          <th class="t-right" data-tr-i18n="colReduction">{labels.colReduction}</th>
+        </tr>
+      </thead>
+      <tbody data-tr="reform-tbody">
+        {rows.map((r) => {
+          const redText =
+            r.reductionCap > 0
+              ? `${formatHkRatePct(r.reductionRate)}% (${formatHkdWhole(r.reductionCap)})`
+              : labels.noReduction;
+          return (
+            <tr class={r.isSelected ? 'is-selected' : ''}>
+              <td class="t-fy">
+                <span class="fy-label">{r.taxYear}</span>
+              </td>
+              <td>
+                <span class={`regime-pill ${r.badgeClass}`}>
+                  {labels[r.milestoneKey]}
+                </span>
+              </td>
+              <td class="t-right t-num">{r.topProgLabel}</td>
+              <td class="t-right t-num">{r.stdRateLabel}</td>
+              <td class="t-right t-num">
+                {r.basicAllowance !== null ? formatHkdWhole(r.basicAllowance) : labels.notAvailable}
+              </td>
+              <td class="t-right t-num t-strong">{formatHkdWhole(r.annualTax)}</td>
+              <td class="t-right t-num t-muted">{redText}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<style>
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 22px 24px 16px;
+    min-width: 0;
+  }
+
+  .tr-reform-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .tr-section-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tr-reform-table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tr-reform-table th {
+    text-align: left;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-3);
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--divider);
+    white-space: nowrap;
+  }
+
+  .tr-reform-table th:first-child,
+  .tr-reform-table :global(td:first-child) {
+    padding-left: 8px;
+  }
+
+  .tr-reform-table th:last-child,
+  .tr-reform-table :global(td:last-child) {
+    padding-right: 8px;
+  }
+
+  .tr-reform-table :global(th.t-right),
+  .tr-reform-table :global(td.t-right) {
+    text-align: right;
+  }
+
+  .tr-reform-table :global(td) {
+    padding: 11px 10px;
+    font-size: 13px;
+    color: var(--text-2);
+    border-bottom: 1px solid var(--divider);
+    white-space: nowrap;
+  }
+
+  .tr-reform-table :global(tbody tr:last-child td) {
+    border-bottom: none;
+  }
+
+  .tr-reform-table :global(tbody tr.is-selected) {
+    background: var(--surface-2);
+  }
+
+  .tr-reform-table :global(.fy-label) {
+    color: var(--text);
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tr-reform-table :global(tbody tr.is-selected .fy-label) {
+    color: var(--accent);
+  }
+
+  .tr-reform-table :global(.regime-pill) {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+    white-space: normal;
+    line-height: 1.45;
+  }
+
+  .tr-reform-table :global(.regime-pill.is-fy2627Cut) {
+    color: var(--accent);
+  }
+
+  .tr-reform-table :global(.regime-pill.is-stage3) {
+    color: var(--chart-super);
+  }
+
+  .tr-reform-table :global(td.t-num) {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .tr-reform-table :global(td.t-strong) {
+    font-weight: 700;
+  }
+
+  .tr-reform-table :global(td.t-muted) {
+    color: var(--text-3);
+    font-weight: 500;
+  }
+
+  @media (max-width: 640px) {
+    .card {
+      padding: 16px 14px 12px;
+    }
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 0 -4px;
+      padding: 0 4px;
+    }
+    .tr-reform-table {
+      font-size: 12.5px;
+    }
+    .tr-reform-table :global(th) {
+      font-size: 11.5px;
+    }
+    .tr-reform-table :global(td),
+    .tr-reform-table :global(.fy-label),
+    .tr-reform-table :global(.regime-pill) {
+      font-size: 12.5px;
+    }
+    .tr-reform-table :global(th),
+    .tr-reform-table :global(td) {
+      padding: 10px 8px;
+      white-space: nowrap;
+    }
+  }
+</style>

@@ -1,0 +1,601 @@
+---
+import { formatHkd, getHkTaxYearSchedule } from '../../lib/hk/hk-tax.js';
+import { formatHkTemplate } from '../../lib/hk-ui/hk-i18n.js';
+
+interface Props {
+  activeYear: string;
+  applicable: Record<string, any>;
+  labels: Record<string, string>;
+}
+
+const { activeYear, applicable, labels } = Astro.props;
+const schedule = getHkTaxYearSchedule(activeYear);
+const caps = schedule.deductions;
+---
+
+<div class="adv-details" data-el="adv-details">
+  <button
+    type="button"
+    class="adv-summary"
+    data-el="adv-toggle"
+    aria-expanded="false"
+  >
+    <span class="adv-summary-left">
+      <span data-hk-i18n="advTitle">{labels.advTitle}</span>
+      <span class="adv-active-badge" data-el="adv-active-badge" style="display:none;"></span>
+    </span>
+    <svg class="adv-chevron" width="14" height="14" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+      <path
+        d="M3 4.5L6 7.5L9 4.5"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </button>
+
+  <div class="adv-collapse" data-el="adv-panel" aria-hidden="true">
+    <div class="adv-collapse-inner">
+      <div class="adv-body">
+        <!-- Section 1: Allowances -->
+        <div class="adv-section" data-hk-section="allowances" style={applicable.allowances ? '' : 'display:none;'}>
+
+          <div class="adv-field">
+            <div class="label-row">
+              <label data-hk-i18n="advMaritalStatus">{labels.advMaritalStatus}</label>
+            </div>
+            <div class="mls-seg" data-el="marital-group" data-active-index="0">
+              <span class="mls-seg-thumb" aria-hidden="true"></span>
+              <button type="button" class="mls-seg-btn active" data-marital="single" data-hk-i18n="advSingle">
+                {labels.advSingle}
+              </button>
+              <button type="button" class="mls-seg-btn" data-marital="married" data-hk-i18n="advMarried">
+                {labels.advMarried}
+              </button>
+            </div>
+          </div>
+
+          <label class="switch-row" data-el="single-parent-wrap" style="display:none;">
+            <span data-hk-i18n="advSingleParent">{labels.advSingleParent}</span>
+            <span class="ios-switch">
+              <input type="checkbox" data-el="singleParent" />
+              <span class="slider"></span>
+            </span>
+          </label>
+
+          <div class="adv-two-col">
+            <div class="adv-field">
+              <div class="label-row">
+                <label for="hk-children" data-hk-i18n="advChildrenCount">{labels.advChildrenCount}</label>
+              </div>
+              <input
+                id="hk-children"
+                class="compact-input"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                max="9"
+                step="1"
+                value="0"
+                data-el="childrenCount"
+              />
+            </div>
+
+            <div class="adv-field" data-el="newborn-wrap" style="display:none;">
+              <div class="label-row">
+                <label for="hk-newborn" data-hk-i18n="advNewbornCount">{labels.advNewbornCount}</label>
+              </div>
+              <input
+                id="hk-newborn"
+                class="compact-input"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                max="9"
+                step="1"
+                value="0"
+                data-el="newbornChildrenCount"
+              />
+            </div>
+          </div>
+          <p class="adv-note" data-el="newborn-hint" style="display:none;">
+            {labels.advNewbornHint2yr}
+          </p>
+
+          <div class="adv-two-col">
+            <div class="adv-field">
+              <div class="label-row">
+                <label for="hk-p60" data-hk-i18n="advParents60">{labels.advParents60}</label>
+              </div>
+              <input
+                id="hk-p60"
+                class="compact-input"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                max="8"
+                step="1"
+                value="0"
+                data-el="parents60PlusCount"
+              />
+            </div>
+
+            <div class="adv-field">
+              <div class="label-row">
+                <label for="hk-p60-res" data-hk-i18n="advParents60Res">{labels.advParents60Res}</label>
+              </div>
+              <input
+                id="hk-p60-res"
+                class="compact-input"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                max="8"
+                step="1"
+                value="0"
+                data-el="parents60PlusResidingCount"
+              />
+            </div>
+          </div>
+
+          <div class="adv-two-col">
+            <div class="adv-field">
+              <div class="label-row">
+                <label for="hk-p55" data-hk-i18n="advParents55">{labels.advParents55}</label>
+              </div>
+              <input
+                id="hk-p55"
+                class="compact-input"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                max="8"
+                step="1"
+                value="0"
+                data-el="parents55to59Count"
+              />
+            </div>
+
+            <div class="adv-field">
+              <div class="label-row">
+                <label for="hk-p55-res" data-hk-i18n="advParents55Res">{labels.advParents55Res}</label>
+              </div>
+              <input
+                id="hk-p55-res"
+                class="compact-input"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                max="8"
+                step="1"
+                value="0"
+                data-el="parents55to59ResidingCount"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Concessionary Deductions -->
+        <div class="adv-section" data-hk-section="deductions" style={applicable.deductions ? '' : 'display:none;'}>
+          <div class="adv-section-title" data-hk-i18n="advSectionDeductions">{labels.advSectionDeductions}</div>
+
+          <div class="adv-field" data-el="vhis-wrap" style={caps.vhisPerInsured > 0 ? '' : 'display:none;'}>
+            <div class="label-row">
+              <label for="hk-vhis" data-hk-i18n="advVhis">{labels.advVhis}</label>
+              <span class="unit-tag" data-hk-cap="vhis">{formatHkTemplate(labels.advCapLabel, { cap: formatHkd(caps.vhisPerInsured) })}</span>
+            </div>
+            <div class="affix-input-wrap">
+              <span class="affix-prefix">$</span>
+              <input id="hk-vhis" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0" data-el="vhis" />
+            </div>
+          </div>
+
+          <div class="adv-field" data-el="tvc-wrap" style={caps.qdapTvcCombined > 0 ? '' : 'display:none;'}>
+            <div class="label-row">
+              <label for="hk-tvc" data-hk-i18n="advTvc">{labels.advTvc}</label>
+              <span class="unit-tag" data-hk-cap="qdapTvc">{formatHkTemplate(labels.advCapLabel, { cap: formatHkd(caps.qdapTvcCombined) })}</span>
+            </div>
+            <div class="affix-input-wrap">
+              <span class="affix-prefix">$</span>
+              <input id="hk-tvc" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0" data-el="tvc" />
+            </div>
+          </div>
+
+          <div class="adv-field" data-el="qdap-wrap" style={caps.qdapTvcCombined > 0 ? '' : 'display:none;'}>
+            <div class="label-row">
+              <label for="hk-qdap" data-hk-i18n="advQdap">{labels.advQdap}</label>
+              <span class="unit-tag" data-hk-cap="qdapShared">{formatHkTemplate(labels.advSharedCapLabel, { cap: formatHkd(caps.qdapTvcCombined) })}</span>
+            </div>
+            <div class="affix-input-wrap">
+              <span class="affix-prefix">$</span>
+              <input id="hk-qdap" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0" data-el="qdap" />
+            </div>
+          </div>
+
+          <div class="adv-field" data-el="housing-wrap" style={caps.homeLoanInterestBasic > 0 ? '' : 'display:none;'}>
+            <div class="label-row">
+              <label data-hk-i18n="advHousingType">{labels.advHousingType}</label>
+              <span class="unit-tag" data-hk-cap="housing">{formatHkTemplate(labels.advCapLabel, { cap: formatHkd(caps.homeLoanInterestBasic) })}</span>
+            </div>
+            <div class="mls-seg" data-el="housing-type-group" data-active-index="0">
+              <span class="mls-seg-thumb" aria-hidden="true"></span>
+              <button type="button" class="mls-seg-btn active" data-housing-type="homeLoanInterest" data-hk-i18n="advHousingHli">
+                {labels.advHousingHli}
+              </button>
+              <button
+                type="button"
+                class="mls-seg-btn"
+                data-housing-type="domesticRent"
+                data-hk-i18n="advHousingRent"
+                disabled={caps.domesticRentBasic <= 0}
+              >
+                {labels.advHousingRent}
+              </button>
+            </div>
+            <div class="affix-input-wrap" style="margin-top:8px;">
+              <span class="affix-prefix">$</span>
+              <input id="hk-housing" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0" data-el="housingAmount" />
+            </div>
+            <p class="adv-note" data-el="rent-unavail-note" style={caps.domesticRentBasic <= 0 ? '' : 'display:none;'}>
+              {labels.advRentUnavailable}
+            </p>
+          </div>
+
+          <div class="adv-field" data-el="elderly-wrap" style={caps.elderlyResidentialCare > 0 ? '' : 'display:none;'}>
+            <div class="label-row">
+              <label for="hk-elderly" data-hk-i18n="advElderlyCare">{labels.advElderlyCare}</label>
+              <span class="unit-tag" data-hk-cap="elderly">{formatHkTemplate(labels.advCapLabel, { cap: formatHkd(caps.elderlyResidentialCare) })}</span>
+            </div>
+            <div class="affix-input-wrap">
+              <span class="affix-prefix">$</span>
+              <input id="hk-elderly" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0" data-el="elderlyResidentialCare" />
+            </div>
+          </div>
+
+          <div class="adv-field" data-el="selfedu-wrap" style={caps.selfEducation > 0 ? '' : 'display:none;'}>
+            <div class="label-row">
+              <label for="hk-selfedu" data-hk-i18n="advSelfEducation">{labels.advSelfEducation}</label>
+              <span class="unit-tag" data-hk-cap="selfEdu">{formatHkTemplate(labels.advCapLabel, { cap: formatHkd(caps.selfEducation) })}</span>
+            </div>
+            <div class="affix-input-wrap">
+              <span class="affix-prefix">$</span>
+              <input id="hk-selfedu" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0" data-el="selfEducation" />
+            </div>
+          </div>
+
+          <div class="adv-field" data-el="charity-wrap">
+            <div class="label-row">
+              <label for="hk-charity" data-hk-i18n="advCharitableDonations">{labels.advCharitableDonations}</label>
+              <span class="unit-tag" data-hk-cap="charity">{formatHkTemplate(labels.advCapLabel, { cap: `${Math.round((caps.charitableDonationRate || 0.35) * 100)}%` })}</span>
+            </div>
+            <div class="affix-input-wrap">
+              <span class="affix-prefix">$</span>
+              <input id="hk-charity" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0" data-el="charitableDonations" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .adv-details {
+    margin-top: 18px;
+    border-top: 1px solid var(--divider);
+    padding-top: 14px;
+  }
+
+  .adv-summary {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    letter-spacing: inherit;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+    cursor: pointer;
+    user-select: none;
+    padding: 2px 0;
+    transition: color 0.15s;
+  }
+  .adv-summary:hover { color: var(--text); }
+  .adv-summary:focus-visible {
+    outline: 2px solid var(--card-border-strong);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  .adv-summary-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .adv-active-badge {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .adv-chevron {
+    color: var(--text-3);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.15s;
+  }
+  .adv-details.is-open .adv-chevron {
+    transform: rotate(180deg);
+    color: var(--text-2);
+  }
+
+  .adv-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.22s ease,
+      visibility 0s linear 0.32s;
+  }
+
+  .adv-details.is-open .adv-collapse {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.24s ease 0.04s,
+      visibility 0s linear 0s;
+  }
+
+  .adv-collapse-inner { overflow: hidden; }
+
+  .adv-body {
+    padding-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    transform: translateY(-4px);
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .adv-details.is-open .adv-body { transform: translateY(0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .adv-chevron,
+    .adv-collapse,
+    .adv-details.is-open .adv-collapse,
+    .adv-body,
+    .mls-seg-thumb {
+      transition: none;
+    }
+  }
+
+  .adv-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 4px;
+  }
+
+  .adv-section-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-3);
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .adv-two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .adv-field {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .label-row label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+    min-width: 0;
+  }
+
+  .unit-tag {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-3);
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .mls-seg {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--surface-2);
+    padding: 3px;
+    border-radius: 999px;
+  }
+
+  .mls-seg-thumb {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc(50% - 3px);
+    border-radius: 999px;
+    background: var(--pill-active-bg);
+    pointer-events: none;
+    z-index: 0;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mls-seg[data-active-index='1'] .mls-seg-thumb {
+    transform: translateX(100%);
+  }
+
+  .mls-seg-btn {
+    position: relative;
+    z-index: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    letter-spacing: inherit;
+    transition: color 0.18s ease, opacity 0.15s ease;
+  }
+  .mls-seg-btn.active { color: var(--pill-active-text); }
+  .mls-seg-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .compact-input {
+    width: 100%;
+    border: 1px solid transparent;
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .compact-input:focus {
+    background: var(--surface-hover);
+    border-color: var(--card-border-strong);
+  }
+
+  .affix-input-wrap {
+    display: flex;
+    align-items: center;
+    background: var(--surface-2);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 9px 14px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .affix-input-wrap:focus-within {
+    background: var(--surface-hover);
+    border-color: var(--card-border-strong);
+  }
+
+  .affix-prefix {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-3);
+    margin-right: 6px;
+    user-select: none;
+  }
+
+  .affix-input-wrap input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    min-width: 0;
+  }
+  .affix-input-wrap input::placeholder {
+    color: var(--text-3);
+    font-weight: 500;
+  }
+
+  .adv-note {
+    font-size: 11.5px;
+    color: var(--text-3);
+    line-height: 1.45;
+    margin-top: 4px;
+  }
+
+  .switch-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .ios-switch {
+    position: relative;
+    width: 44px;
+    height: 25px;
+    flex-shrink: 0;
+  }
+  .ios-switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: var(--switch-off);
+    border-radius: 999px;
+    transition: background 0.2s ease;
+  }
+  .slider::before {
+    content: '';
+    position: absolute;
+    width: 21px;
+    height: 21px;
+    left: 2px;
+    top: 2px;
+    background: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.24);
+    transition: transform 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+  .ios-switch input:checked + .slider { background: var(--accent); }
+  .ios-switch input:checked + .slider::before { transform: translateX(19px); }
+
+  @media (max-width: 767px) {
+    .adv-details {
+      margin-top: 0;
+      border-top: none;
+      padding-top: 0;
+    }
+    .adv-summary { display: none; }
+    .adv-details.is-open .adv-body { padding-top: 14px; }
+  }
+
+  @media (max-width: 640px) {
+    .switch-row { font-size: 13.5px; }
+    .ios-switch { width: 40px; height: 22px; }
+    .slider::before { width: 18px; height: 18px; }
+    .ios-switch input:checked + .slider::before { transform: translateX(18px); }
+  }
+</style>

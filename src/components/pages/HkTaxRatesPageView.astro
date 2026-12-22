@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HkTaxRatesExplorer from '../hk/HkTaxRatesExplorer.astro';
+import { localizePath, useTranslations } from '../../i18n/index.js';
+import { SITE_URL } from '../../lib/site-config.js';
+import { buildDatasetSchema } from '../../lib/seo-schema.js';
+import {
+  getHkTaxRatesLabels,
+  getHkTaxRatesPageTitle,
+} from '../../lib/hk-ui/hk-tax-rates-i18n.js';
+
+interface Props {
+  lang?: string;
+}
+
+const { lang = 'en' } = Astro.props;
+const { lang: activeLang, locale, t } = useTranslations(lang);
+const labels = getHkTaxRatesLabels(activeLang);
+const pageTitle = getHkTaxRatesPageTitle(activeLang);
+const canonicalPath = localizePath('/hk/tax-rates', activeLang);
+const datasetSchema = buildDatasetSchema({
+  name: pageTitle,
+  description: t('meta.hkTaxRatesDescription'),
+  url: `${SITE_URL}${canonicalPath}`,
+  inLanguage: locale.htmlLang,
+  temporalCoverage: '1947/2027',
+  spatialCoverage: 'Hong Kong',
+  creators: [
+    { name: 'Inland Revenue Department (IRD), HKSAR', url: 'https://www.ird.gov.hk/' },
+    { name: 'Mandatory Provident Fund Schemes Authority (MPFA)', url: 'https://www.mpfa.org.hk/' },
+    { name: 'Hong Kong e-Legislation (Cap. 112)', url: 'https://www.elegislation.gov.hk/' },
+  ],
+});
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={t('meta.hkTaxRatesDescription')}
+  lang={activeLang}
+  canonicalPath={canonicalPath}
+  country="Hong Kong"
+  countryCode="hk"
+  activeNav="tax-rates"
+  footerMode="hk-tax-rates"
+  jsonLd={[datasetSchema]}
+>
+  <div class="hero-block">
+    <h1 data-tr-page="heading">{labels.heading}</h1>
+  </div>
+
+  <HkTaxRatesExplorer lang={activeLang} />
+</BaseLayout>

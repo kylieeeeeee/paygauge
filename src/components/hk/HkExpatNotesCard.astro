@@ -1,0 +1,76 @@
+---
+interface Props {
+  lang: string;
+  employmentMode: string;
+  labels: Record<string, string>;
+}
+
+const { lang, employmentMode, labels } = Astro.props;
+const showInitially = lang !== 'zh-TW' || employmentMode === 'nonHkEmployment';
+---
+
+<section
+  class="expat-notes-card"
+  data-el="hk-expat-notes"
+  data-default-show={lang !== 'zh-TW' ? 'true' : 'false'}
+  style={showInitially ? '' : 'display:none;'}
+  aria-label={labels.expatNotesTitle}
+>
+  <h2 class="expat-title" data-hk-i18n="expatNotesTitle">{labels.expatNotesTitle}</h2>
+  <ul class="expat-list">
+    <li data-hk-i18n="expatNote60Day">{labels.expatNote60Day}</li>
+    <li data-hk-i18n="expatNoteApportion">{labels.expatNoteApportion}</li>
+    <li data-hk-i18n="expatNoteMpf">{labels.expatNoteMpf}</li>
+  </ul>
+</section>
+
+<style>
+  .expat-notes-card {
+    margin-top: 14px;
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 22px 24px;
+    min-width: 0;
+  }
+
+  .expat-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.015em;
+    margin-bottom: 10px;
+  }
+
+  .expat-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .expat-list li {
+    position: relative;
+    padding-left: 14px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text-2);
+  }
+
+  .expat-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  @media (max-width: 560px) {
+    .expat-notes-card {
+      padding: 16px 18px;
+    }
+  }
+</style>

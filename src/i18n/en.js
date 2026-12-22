@@ -37,11 +37,22 @@ export const en = Object.freeze({
       'See how your ROC (Taiwan) Individual Income Tax is allocated across all 9 official Central Government General Budget expenditure functions (2001–2027 DGBAS data).',
     twIncomePercentileDescription:
       'Find your annual earnings percentile among ROC (Taiwan) industrial and services employees (all or domestic full-time) using official 2025 DGBAS deciles, median/mean benchmarks, and P10–P99 milestones.',
+    hkSalaryDescription:
+      'Calculate Hong Kong take-home pay for 2026/27 (1989/90–2026/27) with dual-track Salaries Tax (Progressive & Two-tiered Standard Rates 15%/16%), MPF caps, 13th month pay, allowances, deductions, and 60-day visit exemption.',
+    hkTaxRatesDescription:
+      'Explore Hong Kong historical Salaries Tax progressive brackets (1947/48–2026/27), Two-tiered Standard Rates (15%/16% above $5M), Schedule 4 allowances, Schedule 3A–3G deductions, Schedule 43 reductions, and MPFA EE/SEP Relevant Income levels.',
+    hkInflationDescription:
+      'Calculate Hong Kong CPI purchasing power (Composite, CPI(A)/(B)/(C), 1981–2025 annual & 1974–Nov 2026 monthly) and test nominal vs. real salary growth using official C&SD Table 510-60001 data.',
+    hkTaxAllocationDescription:
+      'See how your Hong Kong Salaries Tax is allocated across all 10 statutory Policy Area Groups (Health, Social Welfare, Education, Infrastructure, Security, Housing & more) from the 2024-25–2026-27 HKSAR Budget.',
+    hkIncomePercentileDescription:
+      'Find your annual employment earnings percentile among Hong Kong employed persons (excluding foreign domestic helpers or all employed) using official C&SD GHS 2026 Q1 and AEHS 2025 benchmarks.',
   }),
 
   nav: Object.freeze({
     countryAu: 'Australia',
     countryTw: 'ROC (Taiwan)',
+    countryHk: 'Hong Kong',
     toggleSidebar: 'Toggle sidebar',
     goBack: 'Go back',
     selectCountry: 'Select country or region',
@@ -78,6 +89,16 @@ export const en = Object.freeze({
       'Source: Directorate-General of Budget, Accounting and Statistics (DGBAS), Executive Yuan, ROC (Taiwan) Central Government General Budget Annual Expenditures by Function (ROC 90–116 / 2001–2027 calendar-year series; excludes Supplementary & Special Budgets and ROC 88 H2 / 89 transition; 2027 is Budget Bill subject to statutory approval) and Taxation Administration (MOF) Individual Income Tax formula, for reference only.',
     twIncomePercentile:
       'Source: Directorate-General of Budget, Accounting and Statistics (DGBAS), Executive Yuan, ROC (Taiwan) 2025 (ROC 114) Median and Distribution of Annual Total Earnings of Industrial and Services Employees (piecewise-linear interpolation across official D1–D9 deciles and quartiles Q1, Q3 with Pareto right tail), for reference only.',
+    hkSalary:
+      'Source: Inland Revenue Department (IRD), Mandatory Provident Fund Schemes Authority (MPFA), Census and Statistics Department (C&SD), and The Budget of the HKSAR Government (2026/27 Year of Assessment), for reference only.',
+    hkTaxRates:
+      'Source: Inland Revenue Department (Cap. 112, 1947/48–2026/27) & MPFA (2000–2026), for reference only.',
+    hkInflation:
+      'Source: Census and Statistics Department Consumer Price Indices (Table 510-60001, 1981–2025 annual / 1974–Nov 2026), for reference only.',
+    hkTaxAllocation:
+      'Source: HKSAR Government 2026-27 Budget Speech Appendix B (Expenditure by Policy Area Group, 2024-25–2026-27), for reference only.',
+    hkIncomePercentile:
+      'Source: Census and Statistics Department GHS (Table 210-06318A/210-06318, 2026 Q1) & AEHS (Table 220-23011, 2025), for reference only.',
     legal: Object.freeze({
       about: 'About',
       mcp: 'MCP Server',

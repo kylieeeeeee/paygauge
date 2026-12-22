@@ -1,0 +1,264 @@
+---
+import type { getHkTaxRatesSnapshot } from '../../lib/hk-ui/hk-tax-rates-charts.js';
+import {
+  buildHkTaxRuleCards,
+  getHkMpfHistoricalPhases,
+} from '../../lib/hk-ui/hk-tax-rates-charts.js';
+import { formatHkdWhole } from '../../lib/hk-ui/hk-tax-rates-i18n.js';
+
+interface Props {
+  lang: string;
+  snapshot: ReturnType<typeof getHkTaxRatesSnapshot>;
+  labels: Record<string, string>;
+}
+
+const { lang, snapshot, labels } = Astro.props;
+const { cards, isTwoCol } = buildHkTaxRuleCards(lang, snapshot);
+const mpfPhases = getHkMpfHistoricalPhases();
+---
+
+<section class="tr-rules-section" aria-labelledby="hk-tr-rules-heading">
+  <h2 class="tr-rules-heading" id="hk-tr-rules-heading" data-tr-i18n="rulesTitle">
+    {labels.rulesTitle}
+  </h2>
+
+  <div class={isTwoCol ? 'tr-rules-grid is-two-col' : 'tr-rules-grid'} data-tr="rules-grid">
+    {cards.map((c) => (
+      <article class="rule-card" data-rule-card={c.id}>
+        <div class="rule-top">
+          <h3 class="rule-title" data-rule-field="title">{c.title}</h3>
+          <div class={`rule-headline is-${c.accent}`} data-rule-field="headline">
+            {c.headline}
+          </div>
+        </div>
+        <p class="rule-detail" data-rule-field="detail">{c.detail}</p>
+      </article>
+    ))}
+  </div>
+
+  <!-- MPFA 6-Phase Historical Relevant Income Levels (EE & SEP, 2000-12-01 – Present) -->
+  <div class="card mpf-history-card">
+    <h2 class="mpf-history-title">{labels.mpfHistoryTitle}</h2>
+    <div class="table-scroll">
+      <table class="mpf-history-table">
+        <thead>
+          <tr>
+            <th>{labels.colMpfPeriod}</th>
+            <th class="t-right">{labels.colMpfEeMin}</th>
+            <th class="t-right">{labels.colMpfEeMax}</th>
+            <th class="t-right">{labels.colMpfSepMin}</th>
+            <th class="t-right">{labels.colMpfSepMax}</th>
+            <th class="t-right">{labels.colMpfCap}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {mpfPhases.map((p) => (
+            <tr class={p.phase === 6 ? 'is-latest' : ''}>
+              <td class="t-period">{p.label}</td>
+              <td class="t-right t-num">{formatHkdWhole(p.ee.minMonthly)}</td>
+              <td class="t-right t-num">{formatHkdWhole(p.ee.maxMonthly)}</td>
+              <td class="t-right t-num">{formatHkdWhole(p.sep.minYearly)}</td>
+              <td class="t-right t-num">{formatHkdWhole(p.sep.maxYearly)}</td>
+              <td class="t-right t-num t-strong">{formatHkdWhole(p.ee.maxMonthlyContribution)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<style>
+  .tr-rules-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 8px;
+  }
+
+  .tr-rules-heading {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+
+  .tr-rules-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .tr-rules-grid.is-two-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 920px) {
+    .tr-rules-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .tr-rules-grid,
+    .tr-rules-grid.is-two-col {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .tr-rules-grid :global(.rule-card) {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .tr-rules-grid :global(.rule-top) {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .tr-rules-grid :global(.rule-title) {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-2);
+    letter-spacing: -0.005em;
+  }
+
+  .tr-rules-grid :global(.rule-headline) {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tr-rules-grid :global(.rule-headline.is-accent) {
+    color: var(--accent);
+  }
+
+  .tr-rules-grid :global(.rule-headline.is-super) {
+    color: var(--chart-super);
+  }
+
+  .tr-rules-grid :global(.rule-headline.is-muted) {
+    color: var(--text-2);
+  }
+
+  .tr-rules-grid :global(.rule-detail) {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-2);
+    line-height: 1.62;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card.mpf-history-card {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 22px 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .mpf-history-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.015em;
+  }
+
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .mpf-history-table {
+    width: 100%;
+    min-width: 620px;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mpf-history-table th {
+    text-align: left;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-3);
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--divider);
+    white-space: nowrap;
+  }
+
+  .mpf-history-table th:first-child,
+  .mpf-history-table td:first-child {
+    padding-left: 8px;
+  }
+
+  .mpf-history-table th:last-child,
+  .mpf-history-table td:last-child {
+    padding-right: 8px;
+  }
+
+  .mpf-history-table td {
+    padding: 11px 10px;
+    font-size: 13px;
+    color: var(--text-2);
+    border-bottom: 1px solid var(--divider);
+    white-space: nowrap;
+  }
+
+  .mpf-history-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .mpf-history-table tbody tr.is-latest {
+    background: var(--surface-2);
+  }
+
+  .mpf-history-table tbody tr.is-latest td.t-period {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .mpf-history-table th.t-right,
+  .mpf-history-table td.t-right {
+    text-align: right;
+  }
+
+  .mpf-history-table td.t-period {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .mpf-history-table td.t-num {
+    font-family: 'Inter', -apple-system, sans-serif;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .mpf-history-table td.t-strong {
+    font-weight: 700;
+  }
+
+  @media (max-width: 560px) {
+    .tr-rules-grid :global(.rule-card) {
+      padding: 18px 18px;
+    }
+    .card.mpf-history-card {
+      padding: 16px 14px 12px;
+    }
+  }
+</style>

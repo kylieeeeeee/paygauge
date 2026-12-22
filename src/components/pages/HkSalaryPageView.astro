@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HkSalaryCalculator from '../hk/HkSalaryCalculator.astro';
+import { getHkCalcLabels, getHkSalaryPageTitle } from '../../lib/hk-ui/hk-i18n.js';
+import { localizePath, useTranslations } from '../../i18n/index.js';
+
+interface Props {
+  lang?: string;
+}
+
+const { lang = 'en' } = Astro.props;
+const { lang: activeLang, t } = useTranslations(lang);
+const labels = getHkCalcLabels(activeLang);
+---
+
+<BaseLayout
+  title={getHkSalaryPageTitle(activeLang)}
+  description={t('meta.hkSalaryDescription')}
+  lang={activeLang}
+  canonicalPath={localizePath('/hk', activeLang)}
+  country="Hong Kong"
+  countryCode="hk"
+  activeNav="salary"
+  footerMode="hk-salary"
+>
+  <div class="hero-block">
+    <h1 data-hk-page-heading>{labels.heading}</h1>
+  </div>
+
+  <HkSalaryCalculator lang={activeLang} />
+</BaseLayout>

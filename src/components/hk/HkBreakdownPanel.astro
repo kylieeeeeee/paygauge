@@ -1,0 +1,459 @@
+---
+import { formatHkd } from '../../lib/hk/hk-tax.js';
+import { getHkGrossSplit } from '../../lib/hk-ui/hk-charts.js';
+
+interface Props {
+  lang: string;
+  initRes: any;
+  labels: Record<string, string>;
+}
+
+const { initRes, labels } = Astro.props;
+const split = getHkGrossSplit(initRes);
+const segByKey = Object.fromEntries(split.segments.map((s) => [s.key, s]));
+const hasBarFill = split.hasFill;
+
+const a = initRes.annual;
+const m = initRes.monthly;
+const wk = (v: number) => v / 52;
+const dy = (v: number) => v / 365;
+---
+
+<div class="output-stack">
+  <div class="card hero-card">
+    <div class="hero-kicker" data-hk-i18n="takeHome">{labels.takeHome}</div>
+    <div class="hero-figure" data-hk-out="hero-net">{formatHkd(a.netPay)}</div>
+
+    <div class="split-bar">
+      <div
+        class="split-bar-fill"
+        data-hk-out="bar-fill"
+        style={`width:${hasBarFill ? '100%' : '0%'};${hasBarFill ? '' : 'display:none;'}`}
+      >
+        <div
+          class="bar-net"
+          data-hk-out="bar-net"
+          style={`flex-grow:${segByKey.net.amount > 0 ? segByKey.net.pct.toFixed(4) : '0'};${segByKey.net.amount > 0 ? '' : 'display:none;'}`}
+        ></div>
+        <div
+          class="bar-tax"
+          data-hk-out="bar-tax"
+          style={`flex-grow:${segByKey.tax.amount > 0 ? segByKey.tax.pct.toFixed(4) : '0'};${segByKey.tax.amount > 0 ? '' : 'display:none;'}`}
+        ></div>
+        <div
+          class="bar-mpf"
+          data-hk-out="bar-mpf"
+          style={`flex-grow:${segByKey.mpf.amount > 0 ? segByKey.mpf.pct.toFixed(4) : '0'};${segByKey.mpf.amount > 0 ? '' : 'display:none;'}`}
+        ></div>
+        <div
+          class="bar-tvc"
+          data-hk-out="bar-tvc"
+          style={`flex-grow:${segByKey.tvc.amount > 0 ? segByKey.tvc.pct.toFixed(4) : '0'};${segByKey.tvc.amount > 0 ? '' : 'display:none;'}`}
+        ></div>
+      </div>
+    </div>
+
+    <div class="bar-legend">
+      <span data-hk-legend="net" style={segByKey.net.amount > 0 ? '' : 'display:none;'}>
+        <i class="dot net"></i>
+        <span data-hk-i18n="barNet">{labels.barNet}</span>
+        <b data-hk-out="pct-net">{segByKey.net.pct.toFixed(1)}%</b>
+      </span>
+      <span data-hk-legend="tax" style={segByKey.tax.amount > 0 ? '' : 'display:none;'}>
+        <i class="dot tax"></i>
+        <span data-hk-i18n="barTax">{labels.barTax}</span>
+        <b data-hk-out="pct-tax">{segByKey.tax.pct.toFixed(1)}%</b>
+      </span>
+      <span data-hk-legend="mpf" style={segByKey.mpf.amount > 0 ? '' : 'display:none;'}>
+        <i class="dot mpf"></i>
+        <span data-hk-i18n="barMpf">{labels.barMpf}</span>
+        <b data-hk-out="pct-mpf">{segByKey.mpf.pct.toFixed(1)}%</b>
+      </span>
+      <span data-hk-legend="tvc" style={segByKey.tvc.amount > 0 ? '' : 'display:none;'}>
+        <i class="dot tvc"></i>
+        <span data-hk-i18n="barTvc">{labels.barTvc}</span>
+        <b data-hk-out="pct-tvc">{segByKey.tvc.pct.toFixed(1)}%</b>
+      </span>
+    </div>
+
+    <div class="mini-metrics">
+      <div class="mini-box">
+        <span data-hk-i18n="perMonth">{labels.perMonth}</span>
+        <strong data-hk-out="hero-mo">{formatHkd(m.netPayAverage)}</strong>
+      </div>
+      <div class="mini-box">
+        <span data-hk-i18n="marginal">{labels.marginal}</span>
+        <strong data-hk-out="marg-rate">{initRes.marginalTaxRatePercent}%</strong>
+      </div>
+      <div class="mini-box">
+        <span data-hk-i18n="effective">{labels.effective}</span>
+        <strong data-hk-out="eff-rate">{initRes.effectiveTaxRate}%</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="card table-card">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th data-hk-i18n="colItem">{labels.colItem}</th>
+            <th data-hk-i18n="colYear">{labels.colYear}</th>
+            <th data-hk-i18n="colMonth">{labels.colMonth}</th>
+            <th data-hk-i18n="colWeek">{labels.colWeek}</th>
+            <th data-hk-i18n="colDay">{labels.colDay}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-hk-i18n="rowGross">{labels.rowGross}</td>
+            <td data-hk-out="gross-y">{formatHkd(a.gross)}</td>
+            <td data-hk-out="gross-m">{formatHkd(a.gross / 12)}</td>
+            <td data-hk-out="gross-w">{formatHkd(wk(a.gross))}</td>
+            <td data-hk-out="gross-d">{formatHkd(dy(a.gross))}</td>
+          </tr>
+          <tr class="t-deduct" data-hk-row="tax-before-red" style={initRes.applicable.oneOffTaxReduction && a.oneOffTaxReduction > 0 ? '' : 'display:none;'}>
+            <td data-hk-i18n="rowTaxBeforeRed">{labels.rowTaxBeforeRed}</td>
+            <td data-hk-out="tax-raw-y">-{formatHkd(a.taxBeforeReduction)}</td>
+            <td data-hk-out="tax-raw-m">-{formatHkd(a.taxBeforeReduction / 12)}</td>
+            <td data-hk-out="tax-raw-w">-{formatHkd(wk(a.taxBeforeReduction))}</td>
+            <td data-hk-out="tax-raw-d">-{formatHkd(dy(a.taxBeforeReduction))}</td>
+          </tr>
+          <tr class="t-credit" data-hk-row="one-off-red" style={initRes.applicable.oneOffTaxReduction && a.oneOffTaxReduction > 0 ? '' : 'display:none;'}>
+            <td data-hk-i18n="rowOneOffRed">{labels.rowOneOffRed}</td>
+            <td data-hk-out="red-y">+{formatHkd(a.oneOffTaxReduction)}</td>
+            <td data-hk-out="red-m">+{formatHkd(a.oneOffTaxReduction / 12)}</td>
+            <td data-hk-out="red-w">+{formatHkd(wk(a.oneOffTaxReduction))}</td>
+            <td data-hk-out="red-d">+{formatHkd(dy(a.oneOffTaxReduction))}</td>
+          </tr>
+          <tr class="t-deduct">
+            <td data-hk-i18n="rowTax">{labels.rowTax}</td>
+            <td data-hk-out="tax-y">-{formatHkd(a.salariesTax)}</td>
+            <td data-hk-out="tax-m">-{formatHkd(m.salariesTaxAverage)}</td>
+            <td data-hk-out="tax-w">-{formatHkd(wk(a.salariesTax))}</td>
+            <td data-hk-out="tax-d">-{formatHkd(dy(a.salariesTax))}</td>
+          </tr>
+          <tr class="t-deduct" data-hk-row="mpf-ee" style={initRes.applicable.mpfEmployee ? '' : 'display:none;'}>
+            <td data-hk-i18n="rowMpfEmployee">{labels.rowMpfEmployee}</td>
+            <td data-hk-out="mpf-ee-y">-{formatHkd(a.mpfEmployee)}</td>
+            <td data-hk-out="mpf-ee-m">-{formatHkd(a.mpfEmployee / 12)}</td>
+            <td data-hk-out="mpf-ee-w">-{formatHkd(wk(a.mpfEmployee))}</td>
+            <td data-hk-out="mpf-ee-d">-{formatHkd(dy(a.mpfEmployee))}</td>
+          </tr>
+          <tr class="t-deduct" data-hk-row="tvc" style={a.tvc > 0 ? '' : 'display:none;'}>
+            <td data-hk-i18n="rowTvc">{labels.rowTvc}</td>
+            <td data-hk-out="tvc-y">-{formatHkd(a.tvc)}</td>
+            <td data-hk-out="tvc-m">-{formatHkd(m.tvcAverage)}</td>
+            <td data-hk-out="tvc-w">-{formatHkd(wk(a.tvc))}</td>
+            <td data-hk-out="tvc-d">-{formatHkd(dy(a.tvc))}</td>
+          </tr>
+          <tr class="t-net">
+            <td data-hk-i18n="rowNet">{labels.rowNet}</td>
+            <td data-hk-out="net-y">{formatHkd(a.netPay)}</td>
+            <td data-hk-out="net-m">{formatHkd(m.netPayAverage)}</td>
+            <td data-hk-out="net-w">{formatHkd(wk(a.netPay))}</td>
+            <td data-hk-out="net-d">{formatHkd(dy(a.netPay))}</td>
+          </tr>
+          <tr class="t-super" data-hk-row="mpf-er" style={initRes.applicable.mpfEmployer ? '' : 'display:none;'}>
+            <td data-hk-i18n="rowMpfEmployer">{labels.rowMpfEmployer}</td>
+            <td data-hk-out="mpf-er-y">{formatHkd(a.mpfEmployer)}</td>
+            <td data-hk-out="mpf-er-m">{formatHkd(a.mpfEmployer / 12)}</td>
+            <td data-hk-out="mpf-er-w">{formatHkd(wk(a.mpfEmployer))}</td>
+            <td data-hk-out="mpf-er-d">{formatHkd(dy(a.mpfEmployer))}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<style>
+  .output-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  @media (min-width: 861px) {
+    .output-stack {
+      position: sticky;
+      top: calc(var(--topbar-h, 57px) + 14px);
+    }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 24px;
+    min-width: 0;
+  }
+
+  .hero-card {
+    padding: 26px 28px;
+    scroll-margin-top: calc(var(--topbar-h, 57px) + 12px);
+  }
+
+  .hero-kicker {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .hero-figure {
+    font-family: var(--hero-figure-font);
+    font-size: var(--hero-figure-size);
+    font-weight: var(--hero-figure-weight);
+    letter-spacing: var(--hero-figure-tracking);
+    line-height: var(--hero-figure-leading);
+    color: var(--accent);
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+    transform-origin: left center;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .split-bar {
+    display: flex;
+    width: 100%;
+    height: var(--bar-height, 7px);
+    border-radius: 9999px;
+    overflow: hidden;
+    background: var(--surface-2);
+    margin-top: 20px;
+  }
+
+  .split-bar-fill {
+    display: flex;
+    height: 100%;
+    gap: 0;
+    border-radius: 9999px;
+    overflow: hidden;
+    transition: width 0.2s ease;
+  }
+
+  .split-bar-fill > div {
+    height: 100%;
+    flex: 0 1 0%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    transition: flex-grow 0.2s ease;
+  }
+
+  .bar-net { background: var(--accent); }
+  .bar-tax { background: var(--danger); }
+  .bar-mpf { background: var(--warn); }
+  .bar-tvc { background: var(--chart-super); }
+
+  .bar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 10px 0 20px;
+    font-size: 12px;
+    color: var(--text-2);
+  }
+
+  .bar-legend b {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-weight: 600;
+    color: var(--text);
+    margin-left: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .dot.net { background: var(--accent); }
+  .dot.tax { background: var(--danger); }
+  .dot.mpf { background: var(--warn); }
+  .dot.tvc { background: var(--chart-super); }
+
+  .mini-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .mini-box {
+    background: var(--surface-2);
+    border-radius: 6px;
+    padding: 15px 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .mini-box span {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+
+  .mini-box strong {
+    display: block;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: clamp(18px, 2.2vw, 21px);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 767px) {
+    .mini-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .mini-box span {
+      margin: 0;
+      line-height: 1.25;
+    }
+    .mini-box strong {
+      margin: 0;
+      line-height: 1.2;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .mini-metrics {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .mini-box {
+      padding: 10px 8px;
+      gap: 4px;
+    }
+    .mini-box span {
+      font-size: 11px;
+      line-height: 1.25;
+    }
+    .mini-box strong {
+      font-size: clamp(13px, 3.6vw, 16px);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .hero-card {
+      padding: 18px 16px;
+    }
+    .bar-legend {
+      gap: 10px;
+      margin: 10px 0 14px;
+      font-size: 11.5px;
+    }
+  }
+
+  .table-card {
+    padding: 16px 24px;
+  }
+
+  @media (max-width: 640px) {
+    .table-card {
+      padding: 12px 14px;
+    }
+    table {
+      font-size: 12.5px;
+    }
+    th,
+    td {
+      padding: 10px 6px;
+    }
+    th:first-child,
+    td:first-child {
+      white-space: nowrap;
+    }
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13.5px;
+  }
+
+  th,
+  td {
+    padding: 13px 8px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th:not(:first-child),
+  td:not(:first-child) {
+    white-space: nowrap;
+  }
+
+  td:not(:first-child) {
+    font-family: 'Inter', -apple-system, sans-serif;
+    letter-spacing: -0.01em;
+  }
+
+  th:first-child,
+  td:first-child {
+    text-align: left;
+  }
+
+  th {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-3);
+    border-bottom: 1px solid var(--divider);
+  }
+
+  td {
+    font-weight: 500;
+    color: var(--text);
+    border-bottom: 1px solid var(--divider);
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  .t-deduct td:not(:first-child) {
+    color: var(--text-2);
+  }
+
+  .t-credit td:not(:first-child) {
+    color: var(--accent);
+  }
+
+  .t-net td {
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-bottom: none;
+  }
+  .t-net td:first-child {
+    border-radius: 6px 0 0 6px;
+    padding-left: 12px;
+  }
+  .t-net td:last-child {
+    border-radius: 0 6px 6px 0;
+    padding-right: 12px;
+  }
+
+  .t-super td {
+    color: var(--text-3);
+    font-weight: 400;
+  }
+</style>

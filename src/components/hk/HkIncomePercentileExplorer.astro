@@ -1,0 +1,934 @@
+---
+import { HK_INCOME_COHORT } from '../../lib/hk/hk-income-percentile.js';
+import { buildHkIncomeDistributionChartGeometry } from '../../lib/hk-ui/hk-income-percentile-charts.js';
+import { formatNumberWithCommas } from '../../lib/format-number-input.js';
+import {
+  DEFAULT_HK_INCOME_PCT_SALARY,
+  formatHkDisplayPercentile2,
+  formatHkTopBand,
+  formatHkdWhole,
+  formatSignedHkdWhole,
+  getHkIncomePercentileLabels,
+} from '../../lib/hk-ui/hk-income-percentile-i18n.js';
+
+interface Props {
+  lang?: string;
+  initialSalary?: number;
+  initialBasis?: 'exclFdh' | 'all';
+}
+
+const {
+  lang = 'en',
+  initialSalary = DEFAULT_HK_INCOME_PCT_SALARY,
+  initialBasis = HK_INCOME_COHORT.EXCL_FDH,
+} = Astro.props;
+
+const activeBasis = initialBasis === HK_INCOME_COHORT.ALL ? HK_INCOME_COHORT.ALL : HK_INCOME_COHORT.EXCL_FDH;
+const labels = getHkIncomePercentileLabels(lang);
+const initChart = buildHkIncomeDistributionChartGeometry(initialSalary, activeBasis);
+const initRes = initChart.result;
+
+const diffMedian = Math.round(initRes.annualEquivalent - initChart.medianAnnual);
+const diffAehs = Math.round(initRes.annualEquivalent - initChart.aehsMedianAnnual);
+
+const gradId = `hk-inc-dist-grad-${lang}`;
+const clipId = `hk-inc-dist-clip-${lang}`;
+---
+
+<div
+  class="ip-workspace"
+  data-hk-income-pct-root
+  data-lang={lang}
+  data-basis={activeBasis}
+>
+  <!-- Top Cohort Capsule Segmented Tabs (unified .pg-seg-tabs) -->
+  <div
+    class="pg-seg-tabs ip-basis-tabs"
+    style="--seg-cols: 2;"
+    role="tablist"
+    aria-label={labels.basisLabel}
+    data-ip-basis-tabs
+    data-active-index={activeBasis === 'all' ? '1' : '0'}
+  >
+    <span class="pg-seg-thumb ip-basis-thumb" aria-hidden="true"></span>
+    <button
+      type="button"
+      role="tab"
+      class={activeBasis === 'exclFdh' ? 'pg-seg-btn ip-basis-btn active' : 'pg-seg-btn ip-basis-btn'}
+      data-ip-basis="exclFdh"
+      aria-selected={activeBasis === 'exclFdh' ? 'true' : 'false'}
+    >
+      {labels.optExclFdh}
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class={activeBasis === 'all' ? 'pg-seg-btn ip-basis-btn active' : 'pg-seg-btn ip-basis-btn'}
+      data-ip-basis="all"
+      aria-selected={activeBasis === 'all' ? 'true' : 'false'}
+    >
+      {labels.optAll}
+    </button>
+  </div>
+
+  <!-- Primary 2-Column Bento Workspace (356px Controls + Right Hero Result, forced equal height) -->
+  <div class="ip-bento">
+    <!-- Left Controls Card -->
+    <div class="card controls-card">
+      <div class="input-group">
+        <div class="label-row">
+          <label for="hk-ip-salary-input">{labels.salaryLabel}</label>
+          <span class="unit-tag">{labels.unitYear}</span>
+        </div>
+        <div class="big-input-wrap">
+          <span class="big-currency">$</span>
+          <input
+            id="hk-ip-salary-input"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            spellcheck="false"
+            value={formatNumberWithCommas(initRes.annualEquivalent)}
+            data-ip="salary"
+          />
+        </div>
+        <div class="quick-row">
+          <button type="button" class="quick-chip" data-hk-ip-chip="240000">$240k</button>
+          <button type="button" class="quick-chip" data-hk-ip-chip="360000">$360k</button>
+          <button type="button" class="quick-chip" data-hk-ip-chip="600000">$600k</button>
+          <button type="button" class="quick-chip" data-hk-ip-chip="1200000">$1.2M</button>
+        </div>
+      </div>
+
+      <div class="input-group target-pct-group">
+        <div class="label-row">
+          <span class="group-label">{labels.targetPctLabel}</span>
+        </div>
+        <div class="quick-row quick-row-3">
+          <button type="button" class="quick-chip" data-ip-pct-chip="25">P25</button>
+          <button type="button" class="quick-chip" data-ip-pct-chip="50">P50</button>
+          <button type="button" class="quick-chip" data-ip-pct-chip="75">P75</button>
+          <button type="button" class="quick-chip" data-ip-pct-chip="90">P90</button>
+          <button type="button" class="quick-chip" data-ip-pct-chip="95">P95</button>
+          <button type="button" class="quick-chip" data-ip-pct-chip="99">P99</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Hero Result Card -->
+    <div class="card hero-card">
+      <div class="hero-kicker" data-ip-out="heroKicker">
+        {activeBasis === 'all' ? labels.heroKickerAll : labels.heroKickerExclFdh}
+      </div>
+
+      <div class="hero-figure" data-ip-out="heroPercentile">
+        {formatHkDisplayPercentile2(initRes)}
+      </div>
+
+      <div class="mini-metrics">
+        <div class="mini-box">
+          <span>{labels.statTopBand}</span>
+          <strong class="is-compact" data-ip-out="statTopBand">
+            {formatHkTopBand(initRes.topPercent, lang)}
+          </strong>
+        </div>
+        <div class="mini-box">
+          <span>{labels.statVsMedian}</span>
+          <strong
+            class={diffMedian >= 0 ? 'is-accent' : 'is-danger'}
+            data-ip-out="statVsMedian"
+          >
+            {formatSignedHkdWhole(diffMedian)}
+          </strong>
+        </div>
+        <div class="mini-box">
+          <span>{labels.statVsAehs}</span>
+          <strong
+            class={diffAehs >= 0 ? 'is-accent' : 'is-danger'}
+            data-ip-out="statVsAehs"
+          >
+            {formatSignedHkdWhole(diffAehs)}
+          </strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Width Pure Inline SVG Distribution Curve Card (line/dashed legend matching AU) -->
+  <section class="card ip-chart-card">
+    <div class="ip-chart-header">
+      <h2 class="ip-chart-title">{labels.chartTitle}</h2>
+      <div class="chart-legend">
+        <span class="legend-item">
+          <span class="legend-swatch is-you"></span>
+          <span>{labels.legendYou}</span>
+        </span>
+        <span class="legend-item">
+          <span class="legend-swatch is-median"></span>
+          <span>{labels.legendMedian}</span>
+        </span>
+        <span class="legend-item">
+          <span class="legend-swatch is-mean"></span>
+          <span>{labels.legendAehs}</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="ip-chart-wrap">
+      <svg
+        class="ip-svg"
+        data-ip="chart-svg"
+        viewBox={`0 0 ${initChart.vbW} ${initChart.vbH}`}
+        role="img"
+        aria-label={labels.chartTitle}
+      >
+        <defs>
+          <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.02" />
+          </linearGradient>
+          <clipPath id={clipId}>
+            <rect
+              data-ip="clip-rect"
+              x="0"
+              y="0"
+              width={initChart.hasUserMarker ? initChart.userX : 0}
+              height={initChart.vbH}
+            />
+          </clipPath>
+        </defs>
+
+        {initChart.gridYs.map((g) => (
+          <line
+            class="ip-grid"
+            x1={initChart.padL}
+            y1={g.y}
+            x2={initChart.vbW - initChart.padR}
+            y2={g.y}
+          />
+        ))}
+
+        <path class="ip-area-bg" d={initChart.areaPath} />
+        <path class="ip-line-bg" d={initChart.linePath} />
+
+        <g clip-path={`url(#${clipId})`}>
+          <path class="ip-area-active" d={initChart.areaPath} fill={`url(#${gradId})`} />
+          <path class="ip-line-active" d={initChart.linePath} />
+        </g>
+
+        <line
+          class="ip-ref-line is-median"
+          x1={initChart.medianX}
+          y1={initChart.padT}
+          x2={initChart.medianX}
+          y2={initChart.baseY}
+        />
+        <text class="ip-ref-label is-median" x={initChart.medianX} y={initChart.padT - 8} text-anchor="middle">
+          {`P50 ${formatHkdWhole(initChart.medianAnnual)}`}
+        </text>
+
+        <line
+          class="ip-ref-line is-mean"
+          x1={initChart.aehsX}
+          y1={initChart.padT + 14}
+          x2={initChart.aehsX}
+          y2={initChart.baseY}
+        />
+
+        {initChart.hasUserMarker && (
+          <g class="ip-user-marker" data-ip="user-marker">
+            <line
+              class="ip-user-line"
+              x1={initChart.userX}
+              y1={initChart.userY}
+              x2={initChart.userX}
+              y2={initChart.baseY}
+            />
+            <circle class="ip-user-halo" cx={initChart.userX} cy={initChart.userY} r="7" />
+            <circle class="ip-user-dot" cx={initChart.userX} cy={initChart.userY} r="3.6" />
+          </g>
+        )}
+
+        <line
+          class="ip-axis-base"
+          x1={initChart.padL}
+          y1={initChart.baseY}
+          x2={initChart.vbW - initChart.padR}
+          y2={initChart.baseY}
+        />
+        {initChart.xTicks.map((t, idx) => (
+          <text
+            class="ip-axis-label"
+            x={t.x}
+            y={initChart.vbH - 8}
+            text-anchor={idx === 0 ? 'start' : idx === initChart.xTicks.length - 1 ? 'end' : 'middle'}
+          >
+            {t.label}
+          </text>
+        ))}
+      </svg>
+    </div>
+  </section>
+
+  <!-- P10 - P99 Milestones Table (1:1 AU 6-column DOM & CSS) -->
+  <section class="card table-card">
+    <div class="table-head">
+      <h2 class="ip-section-title">{labels.milestonesTitle}</h2>
+    </div>
+
+    <div class="table-scroll">
+      <div class="ip-table-inner">
+        <div class="ip-row-indicator" data-ip="row-indicator" aria-hidden="true"></div>
+        <table class="ip-table">
+          <thead>
+            <tr>
+              <th>{labels.colMilestone}</th>
+              <th>{labels.colTopBand}</th>
+              <th class="t-right">{labels.colAnnual}</th>
+              <th class="t-right">{labels.colMonthly}</th>
+              <th class="t-right">{labels.colGap}</th>
+              <th class="t-right">{labels.colStatus}</th>
+            </tr>
+          </thead>
+          <tbody data-ip="milestones-body">
+            {(() => {
+              const reachedList = initRes.milestones.filter(
+                (m) => initRes.annualEquivalent >= m.annualEquivalent
+              );
+              const highestReached =
+                reachedList.length > 0 ? reachedList[reachedList.length - 1].percentile : null;
+              return initRes.milestones.map((m) => {
+                const diff = Math.round(initRes.annualEquivalent - m.annualEquivalent);
+                const reached = diff >= 0;
+                const isCurrentTier = m.percentile === highestReached;
+                const isMedian = m.percentile === 50;
+                const rowClasses = [
+                  isCurrentTier ? 'is-current-tier' : '',
+                  isMedian ? 'is-median-row' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ');
+                return (
+                  <tr class={rowClasses}>
+                    <td class="t-milestone">
+                      <span class="t-num t-strong">{`P${m.percentile}`}</span>
+                      {isMedian && (
+                        <span class="m-note is-anchor">{labels.anchorNoteTag}</span>
+                      )}
+                    </td>
+                    <td class="t-num t-muted">{formatHkTopBand(100 - m.percentile, lang)}</td>
+                    <td class="t-right t-num t-strong">{formatHkdWhole(m.annualEquivalent)}</td>
+                    <td class="t-right t-num t-muted">{formatHkdWhole(m.monthly)}</td>
+                    <td class={`t-right t-num ${reached ? 'is-pos' : 'is-neg'}`}>
+                      {formatSignedHkdWhole(diff)}
+                    </td>
+                    <td class={`t-right t-status ${reached ? 'is-pos' : 't-muted'}`}>
+                      {reached ? labels.statusReached : labels.statusTarget}
+                    </td>
+                  </tr>
+                );
+              });
+            })()}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { initHkIncomePercentileExplorers } from '../../lib/hk-ui/hk-income-percentile-controller.js';
+  initHkIncomePercentileExplorers();
+</script>
+
+<style>
+  .ip-workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .ip-bento {
+    display: grid;
+    grid-template-columns: 356px minmax(0, 1fr);
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 860px) {
+    .ip-bento {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 24px;
+    min-width: 0;
+  }
+
+  .controls-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 18px;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .target-pct-group {
+    padding-top: 14px;
+    border-top: 1px solid var(--divider);
+  }
+
+  .label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .label-row label,
+  .group-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .unit-tag {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-3);
+  }
+
+  .big-input-wrap {
+    display: flex;
+    align-items: center;
+    background: var(--surface-2);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 11px 16px;
+    transition: border-color 0.15s ease;
+  }
+
+  .big-input-wrap:focus-within {
+    border-color: var(--card-border-strong);
+  }
+
+  .big-currency {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-3);
+    margin-right: 6px;
+    flex-shrink: 0;
+    line-height: 1;
+    user-select: none;
+  }
+
+  .big-input-wrap input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 30px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    outline: none;
+  }
+
+  .quick-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .quick-row-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .quick-chip {
+    background: transparent;
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    padding: 6px 4px;
+    color: var(--text-2);
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: background 0.14s, color 0.14s, border-color 0.14s;
+  }
+
+  .quick-chip:hover {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--card-border-strong);
+  }
+
+  .hero-card {
+    padding: 26px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .hero-kicker {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .hero-figure {
+    font-family: var(--hero-figure-font);
+    font-size: var(--hero-figure-size);
+    font-weight: var(--hero-figure-weight);
+    letter-spacing: var(--hero-figure-tracking);
+    line-height: var(--hero-figure-leading);
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .mini-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  @media (max-width: 600px) {
+    .mini-metrics {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .mini-box {
+    background: var(--surface-2);
+    border-radius: 6px;
+    padding: 15px 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .mini-box > span {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+
+  .mini-box > strong {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: clamp(15px, 1.55vw, 18.5px);
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .mini-box > strong.is-compact {
+    font-size: clamp(14px, 1.4vw, 16.5px);
+  }
+
+  .mini-box > strong.is-accent {
+    color: var(--accent);
+  }
+
+  .mini-box > strong.is-danger {
+    color: var(--danger);
+  }
+
+  .ip-chart-card {
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ip-chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+
+  .ip-chart-title {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .chart-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .legend-swatch {
+    display: inline-block;
+    width: 14px;
+    height: 2px;
+    border-radius: 2px;
+  }
+
+  .legend-swatch.is-you {
+    background: var(--accent);
+  }
+
+  .legend-swatch.is-median {
+    border-top: 2px dashed var(--warn);
+    height: 0;
+  }
+
+  .legend-swatch.is-mean {
+    border-top: 2px dashed var(--chart-super);
+    height: 0;
+  }
+
+  .ip-chart-wrap {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .ip-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .ip-svg :global(.ip-grid) {
+    stroke: var(--divider);
+    stroke-width: 1;
+  }
+
+  .ip-svg :global(.ip-axis-base) {
+    stroke: var(--card-border-strong);
+    stroke-width: 1;
+  }
+
+  .ip-svg :global(.ip-axis-label) {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 10.5px;
+    font-weight: 500;
+    fill: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ip-svg :global(.ip-area-bg) {
+    fill: var(--text);
+    fill-opacity: 0.03;
+  }
+
+  .ip-svg :global(.ip-line-bg) {
+    fill: none;
+    stroke: var(--text-3);
+    stroke-opacity: 0.38;
+    stroke-width: 1.5;
+  }
+
+  .ip-svg :global(.ip-line-active) {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+
+  .ip-svg :global(.ip-ref-line) {
+    stroke-width: 1.2;
+    stroke-dasharray: 3 3;
+  }
+
+  .ip-svg :global(.ip-ref-line.is-median) {
+    stroke: var(--warn);
+    stroke-opacity: 0.85;
+  }
+
+  .ip-svg :global(.ip-ref-line.is-mean) {
+    stroke: var(--chart-super);
+    stroke-opacity: 0.7;
+  }
+
+  .ip-svg :global(.ip-ref-label) {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ip-svg :global(.ip-ref-label.is-median) {
+    fill: var(--warn);
+  }
+
+  .ip-svg :global(.ip-user-line) {
+    stroke: var(--accent);
+    stroke-width: 1.4;
+    stroke-dasharray: 2 2;
+  }
+
+  .ip-svg :global(.ip-user-halo) {
+    fill: var(--accent);
+    fill-opacity: 0.22;
+  }
+
+  .ip-svg :global(.ip-user-dot) {
+    fill: var(--accent);
+    stroke: var(--surface);
+    stroke-width: 1.8;
+  }
+
+  .table-card {
+    padding: 20px 24px 18px;
+  }
+
+  .table-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .ip-section-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text);
+    margin: 0;
+  }
+
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .ip-table-inner {
+    position: relative;
+    min-width: 560px;
+    overflow: hidden;
+  }
+
+  .ip-row-indicator {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 0;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform, height;
+    transition:
+      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.18s ease;
+  }
+
+  .ip-row-indicator.is-visible {
+    opacity: 1;
+  }
+
+  .ip-row-indicator.no-anim {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ip-row-indicator {
+      transition: none;
+    }
+  }
+
+  .ip-table {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ip-table th {
+    text-align: left;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-3);
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--divider);
+    white-space: nowrap;
+  }
+
+  .ip-table th.t-right {
+    text-align: right;
+  }
+
+  .ip-table :global(td) {
+    padding: 11px 10px;
+    border-bottom: 1px solid var(--divider);
+    color: var(--text);
+    vertical-align: middle;
+    transition: background 0.12s ease;
+  }
+
+  .ip-table :global(tbody tr.is-median-row:not(.is-current-tier) td) {
+    background: rgba(255, 159, 10, 0.08);
+  }
+
+  :global([data-theme='light']) .ip-table :global(tbody tr.is-median-row:not(.is-current-tier) td) {
+    background: rgba(217, 119, 6, 0.07);
+  }
+
+  .ip-table :global(tbody tr:not(.is-current-tier):not(.is-median-row):hover td) {
+    background: var(--surface-2);
+  }
+
+  .ip-table :global(tbody tr.is-current-tier td) {
+    background: transparent;
+  }
+
+  .ip-table :global(tbody tr:last-child td) {
+    border-bottom: none;
+  }
+
+  .ip-table :global(.t-right) {
+    text-align: right;
+  }
+
+  .ip-table :global(.t-num) {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .ip-table :global(.t-strong) {
+    font-weight: 700;
+  }
+
+  .ip-table :global(.t-muted) {
+    color: var(--text-2);
+  }
+
+  .ip-table :global(.t-milestone) {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .ip-table :global(.m-note) {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-3);
+    white-space: nowrap;
+  }
+
+  .ip-table :global(.m-note.is-anchor) {
+    color: var(--warn);
+  }
+
+  .ip-table :global(.is-pos) {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .ip-table :global(.is-neg) {
+    color: var(--text-2);
+  }
+
+  .ip-table :global(.t-status) {
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 767px) {
+    .mini-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .mini-box > span { margin: 0; line-height: 1.25; }
+    .mini-box > strong,
+    .mini-box > strong.is-compact { margin: 0; line-height: 1.2; }
+  }
+
+  @media (max-width: 640px) {
+    .card,
+    .hero-card,
+    .ip-chart-card {
+      padding: 16px;
+    }
+    .ip-chart-card { gap: 8px; }
+    .big-input-wrap { padding: 9px 12px; }
+    .big-input-wrap input { font-size: 24px; }
+    .quick-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mini-metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .mini-box {
+      min-width: 0;
+      padding: 11px 12px;
+      gap: 4px;
+    }
+    .mini-box:first-child {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 13px;
+    }
+    .mini-box > span { font-size: 11.5px; line-height: 1.25; }
+    .mini-box > strong,
+    .mini-box > strong.is-compact {
+      font-size: clamp(14px, 3.8vw, 16px);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 0 -4px;
+      padding: 0 4px;
+    }
+    .ip-table { font-size: 12.5px; }
+    .ip-table :global(th),
+    .ip-table :global(td) {
+      padding: 10px 8px;
+      white-space: nowrap;
+    }
+  }
+</style>

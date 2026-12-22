@@ -1,0 +1,429 @@
+---
+import { DEFAULT_HK_TAX_YEAR } from '../../lib/hk/hk-tax-rates.js';
+import { formatNumberWithCommas } from '../../lib/format-number-input.js';
+import {
+  buildHkHistoricalComparisonRows,
+  buildHkTaxRatesStepChartGeometry,
+  getHkTaxRatesYearOptions,
+} from '../../lib/hk-ui/hk-tax-rates-charts.js';
+import {
+  DEFAULT_HK_TAX_RATES_SALARY,
+  formatHkdWhole,
+  getHkTaxRatesLabels,
+} from '../../lib/hk-ui/hk-tax-rates-i18n.js';
+import { getHkCalcLabels } from '../../lib/hk-ui/hk-i18n.js';
+
+import AnimatedSelect from '../inflation/AnimatedSelect.astro';
+import HkTaxStepChartCard from './HkTaxStepChartCard.astro';
+import HkTaxBracketsTable from './HkTaxBracketsTable.astro';
+import HkTaxRulesGrid from './HkTaxRulesGrid.astro';
+import HkTaxReformComparison from './HkTaxReformComparison.astro';
+
+interface Props {
+  lang?: string;
+  initialSalary?: number;
+  initialYear?: string;
+  initialMode?: 'hkEmployment' | 'nonHkEmployment';
+}
+
+const {
+  lang = 'en',
+  initialSalary = DEFAULT_HK_TAX_RATES_SALARY,
+  initialYear = DEFAULT_HK_TAX_YEAR,
+  initialMode = 'hkEmployment',
+} = Astro.props;
+
+const labels = getHkTaxRatesLabels(lang);
+const hkCalcLabels = getHkCalcLabels(lang);
+function splitEmpLabel(text: string) {
+  const m = String(text || '').match(/^(.*?)\s*([（(][^）)]+[）)])\s*$/);
+  if (!m) return { main: text, sub: '' };
+  return { main: m[1], sub: m[2] };
+}
+const hkEmpParts = splitEmpLabel(hkCalcLabels.optHkEmployment);
+const nonHkEmpParts = splitEmpLabel(hkCalcLabels.optNonHkEmployment);
+const yearOptions = getHkTaxRatesYearOptions();
+const initChart = buildHkTaxRatesStepChartGeometry({
+  salary: initialSalary,
+  taxYear: initialYear,
+  employmentMode: initialMode,
+});
+const initSnapshot = initChart.snapshot;
+const initComparisonRows = buildHkHistoricalComparisonRows({
+  salary: initialSalary,
+  selectedYear: initialYear,
+  employmentMode: initialMode,
+});
+---
+
+<div
+  class="tr-workspace"
+  data-hk-tax-rates-root
+  data-lang={lang}
+  data-tax-year={initSnapshot.taxYear}
+  data-employment-mode={initSnapshot.employmentMode}
+>
+  <!-- Top Employment Mode Capsule Segmented Tabs (unified .pg-seg-tabs) -->
+  <div
+    class="pg-seg-tabs tr-res-tabs"
+    style="--seg-cols: 2;"
+    role="tablist"
+    aria-label={labels.modeLabel}
+    data-tr-mode-tabs
+    data-active-index={initSnapshot.employmentMode === 'nonHkEmployment' ? '1' : '0'}
+  >
+    <span class="pg-seg-thumb tr-res-thumb" aria-hidden="true"></span>
+    <button
+      type="button"
+      role="tab"
+      class={initSnapshot.employmentMode === 'hkEmployment' ? 'pg-seg-btn tr-res-btn active' : 'pg-seg-btn tr-res-btn'}
+      data-tr-mode="hkEmployment"
+      aria-selected={initSnapshot.employmentMode === 'hkEmployment' ? 'true' : 'false'}
+    >
+      <span class="res-main">{hkEmpParts.main}</span>{hkEmpParts.sub && <span class="res-sub"> {hkEmpParts.sub}</span>}
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class={initSnapshot.employmentMode === 'nonHkEmployment' ? 'pg-seg-btn tr-res-btn active' : 'pg-seg-btn tr-res-btn'}
+      data-tr-mode="nonHkEmployment"
+      aria-selected={initSnapshot.employmentMode === 'nonHkEmployment' ? 'true' : 'false'}
+    >
+      <span class="res-main">{nonHkEmpParts.main}</span>{nonHkEmpParts.sub && <span class="res-sub"> {nonHkEmpParts.sub}</span>}
+    </button>
+  </div>
+
+  <!-- Primary 2-Column Bento Workspace (356px Controls + Right Hero KPI) -->
+  <div class="tr-bento">
+    <div class="card controls-card">
+      <div class="input-group">
+        <div class="label-row">
+          <label for="hk-tr-year-select">{labels.yearLabel}</label>
+        </div>
+        <AnimatedSelect
+          id="hk-tr-year-select"
+          dataAttr="data-tr"
+          dataName="taxYear"
+          ariaLabel={labels.yearLabel}
+          value={initSnapshot.taxYear}
+          options={yearOptions}
+          align="left"
+        />
+      </div>
+
+      <div class="input-group">
+        <div class="label-row">
+          <label for="hk-tr-salary-input">{labels.salaryLabel}</label>
+          <span class="unit-tag">{labels.unitYear}</span>
+        </div>
+        <div class="big-input-wrap">
+          <span class="big-currency">$</span>
+          <input
+            id="hk-tr-salary-input"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            spellcheck="false"
+            value={formatNumberWithCommas(initSnapshot.salary)}
+            data-tr="salary"
+          />
+        </div>
+        <div class="quick-row">
+          <button type="button" class="quick-chip" data-hk-tr-chip="240000">$240k</button>
+          <button type="button" class="quick-chip" data-hk-tr-chip="360000">$360k</button>
+          <button type="button" class="quick-chip" data-hk-tr-chip="600000">$600k</button>
+          <button type="button" class="quick-chip" data-hk-tr-chip="1200000">$1.2M</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Hero Rate Card -->
+    <div class="card hero-card">
+      <div class="hero-kicker" data-tr-out="heroKicker">
+        {initSnapshot.usedStandardRate ? labels.heroKickerStandard : labels.heroKicker}
+      </div>
+
+      <div class="hero-figure" data-tr-out="heroMarginal">
+        {`${initSnapshot.marginalPct}%`}
+      </div>
+
+      <div class="mini-metrics">
+        <div class="mini-box">
+          <span>{labels.statEffective}</span>
+          <strong data-tr-out="statEffective">
+            {`${initSnapshot.effectiveTaxRate.toFixed(2)}%`}
+          </strong>
+        </div>
+        <div class="mini-box">
+          <span>{labels.statSalariesTax}</span>
+          <strong data-tr-out="statSalariesTax">
+            {formatHkdWhole(initSnapshot.annualTax)}
+          </strong>
+        </div>
+        <div class="mini-box">
+          <span>{labels.statTakeHome}</span>
+          <strong class="is-accent" data-tr-out="statTakeHome">
+            {formatHkdWhole(initSnapshot.annualTakeHome)}
+          </strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Width Pure SVG Dual-Curve Step Chart -->
+  <HkTaxStepChartCard lang={lang} chart={initChart} labels={labels} />
+
+  <!-- Progressive Tax Brackets & Standard Rate Table -->
+  <HkTaxBracketsTable lang={lang} snapshot={initSnapshot} labels={labels} />
+
+  <!-- Allowances, Deductions, Reduction & MPFA Rules Grid -->
+  <HkTaxRulesGrid lang={lang} snapshot={initSnapshot} labels={labels} />
+
+  <!-- Static Historical Tax Milestones Table (1947/48–2026/27) -->
+  <HkTaxReformComparison rows={initComparisonRows} labels={labels} />
+</div>
+
+<script>
+  import { initHkTaxRatesExplorers } from '../../lib/hk-ui/hk-tax-rates-controller.js';
+  initHkTaxRatesExplorers();
+</script>
+
+<style>
+  .tr-workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .tr-bento {
+    display: grid;
+    grid-template-columns: 356px minmax(0, 1fr);
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 24px;
+    min-width: 0;
+  }
+
+  .controls-card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+
+  .label-row label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .unit-tag {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-3);
+    letter-spacing: 0.01em;
+  }
+
+  .big-input-wrap {
+    display: flex;
+    align-items: center;
+    background: var(--surface-2);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 11px 16px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .big-input-wrap:focus-within {
+    background: var(--surface-hover);
+    border-color: var(--card-border-strong);
+  }
+
+  .big-currency {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-3);
+    margin-right: 6px;
+    user-select: none;
+    flex-shrink: 0;
+  }
+
+  .big-input-wrap input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .quick-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .quick-chip {
+    border: 1px solid var(--card-border);
+    background: transparent;
+    color: var(--text-2);
+    border-radius: 4px;
+    padding: 6px 4px;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+
+  .quick-chip:hover {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--card-border-strong);
+  }
+
+  .hero-card {
+    padding: 26px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    container-type: inline-size;
+  }
+
+  .hero-kicker {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+    margin-bottom: 6px;
+  }
+
+  .hero-figure {
+    font-family: var(--hero-figure-font);
+    font-size: var(--hero-figure-size);
+    font-weight: var(--hero-figure-weight);
+    letter-spacing: var(--hero-figure-tracking);
+    line-height: var(--hero-figure-leading);
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 20px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .mini-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .mini-box {
+    background: var(--surface-2);
+    border-radius: 6px;
+    padding: 15px 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .mini-box span {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+
+  .mini-box strong {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mini-box strong.is-accent {
+    color: var(--accent);
+  }
+
+  @media (max-width: 860px) {
+    .tr-bento {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .mini-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .mini-box span {
+      margin: 0;
+      line-height: 1.25;
+    }
+    .mini-box strong {
+      margin: 0;
+      line-height: 1.2;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .card,
+    .hero-card {
+      padding: 16px;
+    }
+    .mini-metrics {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .mini-box {
+      padding: 10px 8px;
+      gap: 4px;
+    }
+    .mini-box span {
+      font-size: 11px;
+      line-height: 1.25;
+    }
+    .mini-box strong {
+      font-size: clamp(13px, 3.6vw, 16px);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .big-input-wrap {
+      padding: 9px 12px;
+    }
+    .big-input-wrap input {
+      font-size: 24px;
+    }
+    .quick-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
