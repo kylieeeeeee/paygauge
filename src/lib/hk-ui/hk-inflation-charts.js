@@ -159,17 +159,18 @@ export function buildHkPurchasingPowerChartGeometry({
   startPeriod = '2020',
   endPeriod = '2025',
   series = 'composite',
+  compact = false,
 } = {}) {
   const result = calculateHkInflation({ amount, startPeriod, endPeriod, series });
   const rawSlice = buildCpiSlice(result.start, result.end, result.series);
   const startCpi = result.start.cpi || 1;
   const baseAmt = result.amount;
 
-  const vbW = 680;
-  const vbH = 224;
-  const padL = 56;
-  const padR = 18;
-  const padT = 26;
+  const vbW = compact ? 340 : 680;
+  const vbH = compact ? 198 : 224;
+  const padL = compact ? 48 : 56;
+  const padR = compact ? 12 : 18;
+  const padT = compact ? 24 : 26;
   const padB = 28;
   const plotW = vbW - padL - padR;
   const plotH = vbH - padT - padB;
@@ -215,12 +216,23 @@ export function buildHkPurchasingPowerChartGeometry({
     label: formatHkChartCurrency(v),
   }));
 
-  const xTickIndices = selectSpacedIndices(points.length, 6);
-  const xTicks = xTickIndices.map((idx, pos) => ({
-    x: points[idx].x,
-    label: points[idx].label,
-    anchor: pos === 0 ? 'start' : pos === xTickIndices.length - 1 ? 'end' : 'middle',
-  }));
+  const maxXLabels = compact ? 4 : 6;
+  const minXGap = compact ? 58 : 70;
+  const candidateIdx = selectSpacedIndices(points.length, maxXLabels);
+  const xTicks = [];
+  for (const idx of candidateIdx) {
+    const pt = points[idx];
+    const prev = xTicks[xTicks.length - 1];
+    if (prev && Math.abs(pt.x - prev.x) < minXGap && idx !== points.length - 1) continue;
+    if (prev && idx === points.length - 1 && Math.abs(pt.x - prev.x) < minXGap) {
+      xTicks.pop();
+    }
+    xTicks.push({
+      x: pt.x,
+      label: compact && pt.label.includes('-') ? pt.label.slice(0, 4) : pt.label,
+      anchor: idx === 0 ? 'start' : idx === points.length - 1 ? 'end' : 'middle',
+    });
+  }
 
   const first = points[0];
   const last = points[points.length - 1];
@@ -254,6 +266,7 @@ export function buildHkRealWageChartGeometry({
   startPeriod = '2020',
   endPeriod = '2025',
   series = 'composite',
+  compact = false,
 } = {}) {
   const result = calculateHkRealSalary({
     startSalary,
@@ -266,11 +279,11 @@ export function buildHkRealWageChartGeometry({
   const startCpi = result.start.cpi || 1;
   const nPts = rawSlice.length;
 
-  const vbW = 680;
-  const vbH = 224;
-  const padL = 56;
-  const padR = 18;
-  const padT = 26;
+  const vbW = compact ? 340 : 680;
+  const vbH = compact ? 196 : 224;
+  const padL = compact ? 48 : 56;
+  const padR = compact ? 12 : 18;
+  const padT = compact ? 24 : 26;
   const padB = 28;
   const plotW = vbW - padL - padR;
   const plotH = vbH - padT - padB;
@@ -324,12 +337,23 @@ export function buildHkRealWageChartGeometry({
     label: formatHkChartCurrency(v),
   }));
 
-  const xTickIndices = selectSpacedIndices(points.length, 6);
-  const xTicks = xTickIndices.map((idx, pos) => ({
-    x: points[idx].x,
-    label: points[idx].label,
-    anchor: pos === 0 ? 'start' : pos === xTickIndices.length - 1 ? 'end' : 'middle',
-  }));
+  const maxXLabels = compact ? 4 : 6;
+  const minXGap = compact ? 58 : 70;
+  const candidateIdx = selectSpacedIndices(points.length, maxXLabels);
+  const xTicks = [];
+  for (const idx of candidateIdx) {
+    const pt = points[idx];
+    const prev = xTicks[xTicks.length - 1];
+    if (prev && Math.abs(pt.x - prev.x) < minXGap && idx !== points.length - 1) continue;
+    if (prev && idx === points.length - 1 && Math.abs(pt.x - prev.x) < minXGap) {
+      xTicks.pop();
+    }
+    xTicks.push({
+      x: pt.x,
+      label: compact && pt.label.includes('-') ? pt.label.slice(0, 4) : pt.label,
+      anchor: idx === 0 ? 'start' : idx === points.length - 1 ? 'end' : 'middle',
+    });
+  }
 
   const status = result.isInvalidSalary
     ? 'even'

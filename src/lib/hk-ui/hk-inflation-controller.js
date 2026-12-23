@@ -4,6 +4,10 @@
 
 import { bindDropdownOutsideClose, createAnimatedDropdown } from '../animated-dropdown.js';
 import {
+  bindResponsiveChartRedraw,
+  isCompactChartViewport,
+} from '../charts/responsive-chart-observer.js';
+import {
   attachCurrencyInputFormatting,
   parseFormattedNumber,
   setFormattedInputValue,
@@ -162,6 +166,7 @@ export function initHkInflationCalculators() {
         startPeriod: fromKey,
         endPeriod: toKey,
         series: state.series,
+        compact: isCompactChartViewport(),
       });
       latestPowerChart = chart;
       const res = chart.result;
@@ -228,6 +233,7 @@ export function initHkInflationCalculators() {
         startPeriod: startKey,
         endPeriod: endKey,
         series: state.series,
+        compact: isCompactChartViewport(),
       });
       const res = chart.result;
       const accent = res.status === 'behind' ? 'var(--danger)' : 'var(--accent)';
@@ -515,6 +521,10 @@ export function initHkInflationCalculators() {
     setActiveTab(state.activeTab, false);
     renderPower();
     renderWage();
+    bindResponsiveChartRedraw([ppSvg?.parentElement || ppSvg, rwSvg?.parentElement || rwSvg], () => {
+      renderPower();
+      renderWage();
+    });
 
     // Release hydration lock on next frame so subsequent user tab switches animate smoothly
     requestAnimationFrame(() => {

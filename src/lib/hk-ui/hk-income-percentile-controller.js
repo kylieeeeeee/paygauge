@@ -9,6 +9,10 @@ import {
   setFormattedInputValue,
 } from '../format-number-input.js';
 import {
+  bindResponsiveChartRedraw,
+  isCompactChartViewport,
+} from '../charts/responsive-chart-observer.js';
+import {
   HK_INCOME_COHORT,
   getHkIncomeForPercentile,
   normalizeHkIncomeCohort,
@@ -126,7 +130,9 @@ export function initHkIncomePercentileExplorers() {
 
     function render(immediateIndicator = false) {
       updateBasisTabs();
-      const chart = buildHkIncomeDistributionChartGeometry(state.salary, state.cohort);
+      const chart = buildHkIncomeDistributionChartGeometry(state.salary, state.cohort, {
+        compact: isCompactChartViewport(),
+      });
       const res = chart.result;
       const diffMedian = Math.round(res.annualEquivalent - chart.medianAnnual);
       const diffAehs = Math.round(res.annualEquivalent - chart.aehsMedianAnnual);
@@ -277,5 +283,6 @@ export function initHkIncomePercentileExplorers() {
     });
 
     render(true);
+    bindResponsiveChartRedraw(chartSvg?.parentElement || chartSvg, () => render(true));
   });
 }

@@ -20,6 +20,7 @@ import {
   setFormattedInputValue,
 } from '../format-number-input.js';
 import { localizePath } from '../../i18n/index.js';
+import { bindResponsiveChartRedraw, isCompactChartViewport } from '../charts/responsive-chart-observer.js';
 import {
   DEFAULT_HK_ANNUAL_SALARY,
   DEFAULT_HK_MONTHLY_SALARY,
@@ -469,14 +470,29 @@ function bindHkCalculator(root) {
     }
   }
 
+  let lastBentoRes = null;
+  bindResponsiveChartRedraw(
+    [
+      q('[data-hk-tc="svg"]')?.parentElement,
+      q('[data-hk-ic="svg"]')?.parentElement,
+      q('[data-hk-tap="svg"]')?.parentElement,
+      q('[data-hk-ipp="svg"]')?.parentElement,
+    ],
+    () => {
+      if (lastBentoRes) updateBentoCards(lastBentoRes);
+    }
+  );
+
   function updateBentoCards(res) {
+    lastBentoRes = res;
+    const compact = isCompactChartViewport();
     const roundedSalary = Math.round(Math.max(0, res.annual.gross || 0));
 
     // 1. Tax Bracket Card
     const tcSvg = q('[data-hk-tc="svg"]');
     const tcCta = q('[data-hk-tc="cta"]');
     if (tcSvg) {
-      const ch = buildHkTaxStepChartGeometry(res);
+      const ch = buildHkTaxStepChartGeometry(res, { compact });
       const gradId = `hk-tax-step-grad-${lang}`;
       const clipId = `hk-tax-step-clip-${lang}`;
       tcSvg.setAttribute('viewBox', `0 0 ${ch.vbW} ${ch.vbH}`);
@@ -547,7 +563,7 @@ function bindHkCalculator(root) {
     const icBadge = q('[data-hk-ic="badge"]');
     const icCta = q('[data-hk-ic="cta"]');
     if (icSvg) {
-      const ch = buildHkFiveYearInflationPreviewGeometry(res.annual.gross);
+      const ch = buildHkFiveYearInflationPreviewGeometry(res.annual.gross, { compact });
       if (icBadge) icBadge.textContent = formatHkInflationBadge(ch.cumulativeInflationPercent, lang);
       const gradId = `hk-inf-preview-grad-${lang}`;
       icSvg.setAttribute('viewBox', `0 0 ${ch.vbW} ${ch.vbH}`);
@@ -668,34 +684,52 @@ function bindHkCalculator(root) {
     const ippBadge = q('[data-hk-ipp="badge"]');
     const ippCta = q('[data-hk-ipp="cta"]');
     if (ippSvg) {
-      const ch = buildHkIncomePreviewChartGeometry(res.annual.gross);
+      const ch = buildHkIncomePreviewChartGeometry(res.annual.gross, { compact });
       if (ippBadge) ippBadge.textContent = formatHkPercentileBadge(ch.result.percentile, lang);
-      const clipRect = ippSvg.querySelector('[data-hk-ipp="clip-rect"]');
-      if (clipRect) clipRect.setAttribute('width', String(ch.hasUserMarker ? ch.userX : 0));
-      let marker = ippSvg.querySelector('[data-hk-ipp="marker"]');
+      const gradId = `hk-inc-preview-grad-${lang}`;
+      const clipId = `hk-inc-preview-clip-${lang}`;
+      ippSvg.setAttribute('viewBox', `0 0 ${ch.vbW} ${ch.vbH}`);
+      ippSvg.innerHTML = '';
+
+      const defs = svgEl('defs');
+      const lg = svgEl('linearGradient', { id: gradId, x1: 0, y1: 0, x2: 0, y2: 1 });
+      lg.appendChild(svgEl('stop', { offset: '0%', 'stop-color': 'var(--accent)', 'stop-opacity': '0.28' }));
+      lg.appendChild(svgEl('stop', { offset: '100%', 'stop-color': 'var(--accent)', 'stop-opacity': '0.02' }));
+      defs.appendChild(lg);
+      const cp = svgEl('clipPath', { id: clipId });
+      cp.appendChild(svgEl('rect', { 'data-hk-ipp': 'clip-rect', x: 0, y: 0, width: ch.hasUserMarker ? ch.userX : 0, height: ch.vbH }));
+      defs.appendChild(cp);
+      ippSvg.appendChild(defs);
+
+      ippSvg.appendChild(svgEl('path', { class: 'ipp-area-bg', d: ch.areaPath }));
+      ippSvg.appendChild(svgEl('path', { class: 'ipp-line-bg', d: ch.linePath }));
+
+      const activeG = svgEl('g', { 'clip-path': `url(#${clipId})` });
+      activeG.appendChild(svgEl('path', { class: 'ipp-area-active', d: ch.areaPath, fill: `url(#${gradId})` }));
+      activeG.appendChild(svgEl('path', { class: 'ipp-line-active', d: ch.linePath }));
+      ippSvg.appendChild(activeG);
+
+      ippSvg.appendChild(svgEl('line', { class: 'ipp-median-line', x1: ch.medianX, y1: ch.padT, x2: ch.medianX, y2: ch.baseY }));
+
       if (ch.hasUserMarker) {
-        if (!marker) {
-          marker = svgEl('g', { 'data-hk-ipp': 'marker' });
-          marker.appendChild(svgEl('line', { class: 'ipp-user-line' }));
-          marker.appendChild(svgEl('circle', { class: 'ipp-dot-halo', r: 5.5 }));
-          marker.appendChild(svgEl('circle', { class: 'ipp-dot', r: 3 }));
-          ippSvg.appendChild(marker);
-        }
-        marker.style.display = '';
-        const ln = marker.querySelector('.ipp-user-line');
-        const hl = marker.querySelector('.ipp-dot-halo');
-        const dt = marker.querySelector('.ipp-dot');
-        if (ln) {
-          ln.setAttribute('x1', String(ch.userX));
-          ln.setAttribute('y1', String(ch.userY));
-          ln.setAttribute('x2', String(ch.userX));
-          ln.setAttribute('y2', String(ch.baseY));
-        }
-        if (hl) { hl.setAttribute('cx', String(ch.userX)); hl.setAttribute('cy', String(ch.userY)); }
-        if (dt) { dt.setAttribute('cx', String(ch.userX)); dt.setAttribute('cy', String(ch.userY)); }
-      } else if (marker) {
-        marker.style.display = 'none';
+        const marker = svgEl('g', { 'data-hk-ipp': 'marker' });
+        marker.appendChild(svgEl('line', { class: 'ipp-user-line', x1: ch.userX, y1: ch.userY, x2: ch.userX, y2: ch.baseY }));
+        marker.appendChild(svgEl('circle', { class: 'ipp-dot-halo', cx: ch.userX, cy: ch.userY, r: 5.5 }));
+        marker.appendChild(svgEl('circle', { class: 'ipp-dot', cx: ch.userX, cy: ch.userY, r: 3 }));
+        ippSvg.appendChild(marker);
       }
+
+      ippSvg.appendChild(svgEl('line', { class: 'ipp-base', x1: ch.padL, y1: ch.baseY, x2: ch.vbW - ch.padR, y2: ch.baseY }));
+      ch.xTicks.forEach((t, idx) => {
+        const txt = svgEl('text', {
+          class: 'ipp-axis-label',
+          x: t.x,
+          y: ch.vbH - 5,
+          'text-anchor': idx === 0 ? 'start' : idx === ch.xTicks.length - 1 ? 'end' : 'middle',
+        });
+        txt.textContent = t.label;
+        ippSvg.appendChild(txt);
+      });
     }
     if (ippCta) {
       ippCta.href = localizePath('/hk/income-percentile', lang, {

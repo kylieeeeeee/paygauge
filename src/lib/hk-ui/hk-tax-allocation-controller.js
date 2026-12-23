@@ -3,6 +3,7 @@
 // Live updates KPI card, SVG bars, mobile stacked bars, and 10-row policy area table.
 
 import { bindDropdownOutsideClose, createAnimatedDropdown } from '../animated-dropdown.js';
+import { bindResponsiveChartRedraw } from '../charts/responsive-chart-observer.js';
 import {
   attachCurrencyInputFormatting,
   parseFormattedNumber,
@@ -285,5 +286,6 @@ export function initHkTaxAllocationExplorers() {
     });
 
     render();
+    bindResponsiveChartRedraw(chartSvg?.parentElement || chartSvg, () => render());
   });
 }

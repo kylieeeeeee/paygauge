@@ -208,12 +208,18 @@ export function buildHkTaxStepChartGeometry(res, { compact = false } = {}) {
   }));
 
   const xTickVals = [0, 50000, 100000, 150000, 200000].filter((v) => v <= domainMax);
-  if (domainMax > 240000) xTickVals.push(domainMax);
-  const xTicks = xTickVals.map((v) => ({
-    value: v,
-    x: xOf(v),
-    label: v === 0 ? '$0' : formatHkCompact(v),
-  }));
+  const minXGap = compact ? 52 : 25;
+  const xTicks = [];
+  for (const v of xTickVals) {
+    const x = xOf(v);
+    const prev = xTicks[xTicks.length - 1];
+    if (prev && Math.abs(x - prev.x) < minXGap) continue;
+    xTicks.push({
+      value: v,
+      x,
+      label: v === 0 ? '$0' : formatHkCompact(v),
+    });
+  }
 
   return {
     vbW,
@@ -443,7 +449,7 @@ function buildSmoothCurvePath(pts) {
   return d;
 }
 
-export function buildHkIncomePreviewChartGeometry(annualSalary) {
+export function buildHkIncomePreviewChartGeometry(annualSalary, { compact = false } = {}) {
   const safeAnnual = Math.max(0, Number(annualSalary) || 0);
   const result = calculateHkIncomePercentile({
     annualEarnings: safeAnnual,
@@ -476,11 +482,11 @@ export function buildHkIncomePreviewChartGeometry(annualSalary) {
     norm: p.density / maxDens,
   }));
 
-  const vbW = 460;
-  const vbH = 148;
-  const padL = 12;
-  const padR = 12;
-  const padT = 16;
+  const vbW = compact ? 320 : 460;
+  const vbH = compact ? 164 : 148;
+  const padL = compact ? 10 : 12;
+  const padR = compact ? 10 : 12;
+  const padT = compact ? 18 : 16;
   const padB = 24;
   const plotW = vbW - padL - padR;
   const plotH = vbH - padT - padB;
@@ -521,7 +527,10 @@ export function buildHkIncomePreviewChartGeometry(annualSalary) {
   }
   const userY = toY(userNorm);
 
-  const xTicks = [0, 20000, 40000, 60000, 80000, 100000].map((m) => ({
+  const xTickValues = compact
+    ? [0, 30000, 60000, 100000]
+    : [0, 20000, 40000, 60000, 80000, 100000];
+  const xTicks = xTickValues.map((m) => ({
     value: m,
     x: toX(m),
     label: m === 0 ? '$0' : m === 100000 ? '$100k+' : `$${m / 1000}k`,

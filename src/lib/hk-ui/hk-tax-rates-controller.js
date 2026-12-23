@@ -4,6 +4,10 @@
 
 import { bindDropdownOutsideClose, createAnimatedDropdown } from '../animated-dropdown.js';
 import {
+  bindResponsiveChartRedraw,
+  isCompactChartViewport,
+} from '../charts/responsive-chart-observer.js';
+import {
   attachCurrencyInputFormatting,
   parseFormattedNumber,
   setFormattedInputValue,
@@ -222,6 +226,7 @@ export function initHkTaxRatesExplorers() {
         salary: state.salary,
         taxYear: state.taxYear,
         employmentMode: state.employmentMode,
+        compact: isCompactChartViewport(),
       });
       const snap = chart.snapshot;
       const isPreAllow = !snap.schedule.hasAllowances;
@@ -372,5 +377,6 @@ export function initHkTaxRatesExplorers() {
     });
 
     render(true);
+    bindResponsiveChartRedraw(svgEl?.parentElement || svgEl, () => render(true));
   });
 }

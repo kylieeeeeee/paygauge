@@ -89,7 +89,8 @@ function interpolateDensityAt(curve, annualIncome) {
 
 export function buildHkIncomeDistributionChartGeometry(
   annualSalary,
-  cohort = HK_INCOME_COHORT.EXCL_FDH
+  cohort = HK_INCOME_COHORT.EXCL_FDH,
+  { compact = false } = {}
 ) {
   const cleanCohort = normalizeHkIncomeCohort(cohort);
   const result = calculateHkIncomePercentile({
@@ -100,10 +101,10 @@ export function buildHkIncomeDistributionChartGeometry(
 
   const curve = buildDensityCurve(cleanCohort);
   const maxXVal = 1500000; // $1.5M/yr ($125k/mo) covers full interior + upper tail clearly
-  const vbW = 680;
-  const vbH = 224;
-  const padL = 16;
-  const padR = 18;
+  const vbW = compact ? 340 : 680;
+  const vbH = compact ? 196 : 224;
+  const padL = compact ? 12 : 16;
+  const padR = compact ? 14 : 18;
   const padT = 26;
   const padB = 28;
   const plotW = vbW - padL - padR;
@@ -142,7 +143,9 @@ export function buildHkIncomeDistributionChartGeometry(
   const userX = toX(clampedIncome);
   const userY = toY(interpolateDensityAt(curve, clampedIncome));
 
-  const xTickValues = [0, 240000, 480000, 720000, 960000, 1200000, 1500000];
+  const xTickValues = compact
+    ? [0, 500000, 1000000, 1500000]
+    : [0, 240000, 480000, 720000, 960000, 1200000, 1500000];
   const xTicks = xTickValues.map((v) => ({
     value: v,
     x: toX(v),

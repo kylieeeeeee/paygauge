@@ -1594,8 +1594,21 @@ const headLocales = LOCALES.map((l) => ({
         display: inline-flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: 14px;
-        flex-shrink: 0;
+        gap: 8px 14px;
+        flex-shrink: 1;
+        max-width: 100%;
+        min-width: 0;
+      }
+
+      footer [data-static-footer] {
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+      }
+
+      @media (max-width: 640px) {
+        .footer-top { flex-direction: column; align-items: flex-start; }
+        footer { overflow-x: clip; }
       }
 
       .footer-legal-nav {
