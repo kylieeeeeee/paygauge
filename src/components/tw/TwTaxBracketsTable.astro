@@ -95,7 +95,7 @@ const isNonRes = snapshot.residency === 'nonResident';
 
   .tr-table-inner {
     position: relative;
-    min-width: 480px;
+    min-width: 580px;
     overflow: hidden;
   }
 
@@ -139,8 +139,21 @@ const isNonRes = snapshot.residency === 'nonResident';
     position: relative;
     z-index: 1;
     width: 100%;
+    table-layout: fixed;
     border-collapse: collapse;
     font-variant-numeric: tabular-nums;
+  }
+
+  .tr-table th:nth-child(1) {
+    width: 41%;
+  }
+
+  .tr-table th:nth-child(2) {
+    width: 15%;
+  }
+
+  .tr-table th:nth-child(3) {
+    width: 44%;
   }
 
   .tr-table th {
@@ -247,6 +260,25 @@ const isNonRes = snapshot.residency === 'nonResident';
   @media (max-width: 560px) {
     .card {
       padding: 16px 16px 14px;
+    }
+
+    .tr-table th {
+      padding: 8px 8px;
+    }
+
+    .tr-table :global(td) {
+      padding: 11px 8px;
+      font-size: 13px;
+    }
+
+    .tr-table :global(td.t-rate),
+    .tr-table th.t-right {
+      padding-right: 16px;
+    }
+
+    .tr-table :global(.tr-active-badge) {
+      margin-left: 6px;
+      font-size: 11px;
     }
   }
 </style>
