@@ -20,7 +20,6 @@ import HkTaxBracketCard from './HkTaxBracketCard.astro';
 import HkInflationPreviewCard from './HkInflationPreviewCard.astro';
 import HkTaxAllocationPreviewCard from './HkTaxAllocationPreviewCard.astro';
 import HkIncomePercentilePreviewCard from './HkIncomePercentilePreviewCard.astro';
-import HkExpatNotesCard from './HkExpatNotesCard.astro';
 
 interface Props {
   lang?: string;
@@ -326,9 +325,6 @@ const initRes = calculateHkSalary({
       <HkIncomePercentilePreviewCard lang={lang} annualSalary={initRes.annual.gross} labels={labels} />
     </div>
   </section>
-
-  <!-- Expat / Non-HK Employment Notes -->
-  <HkExpatNotesCard lang={lang} employmentMode={initialEmploymentMode} labels={labels} />
 </div>
 
 <style>

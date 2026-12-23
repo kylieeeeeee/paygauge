@@ -811,13 +811,6 @@ function bindHkCalculator(root) {
     setCapText('elderly', caps.elderlyResidentialCare);
     setCapText('selfEdu', caps.selfEducation);
 
-    // Expat notes visibility
-    const expatCard = q('[data-el="hk-expat-notes"]');
-    if (expatCard) {
-      const defaultShow = expatCard.dataset.defaultShow === 'true';
-      expatCard.style.display = defaultShow || employmentMode === 'nonHkEmployment' ? '' : 'none';
-    }
-
     // Active advanced settings counter badge
     let activeAdvCount = 0;
     if (isMarried) activeAdvCount++;

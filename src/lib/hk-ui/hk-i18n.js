@@ -185,10 +185,6 @@ const HK_CALC_DICTS = Object.freeze({
     taxAllocOther: 'Other {count} policy areas',
     incomePctCardTitle: 'Hong Kong Income Percentile',
     incomePctCardCta: 'Compare with HK employed persons',
-    expatNotesTitle: 'Expat & Non-HK Employment Notes',
-    expatNote60Day: '60-Day Visit Exemption: Under Non-HK Employment, if you visit Hong Kong for 60 days or less in a Year of Assessment, your employment income is fully exempt from Salaries Tax.',
-    expatNoteApportion: 'Time-Apportionment: Staying over 60 days under Non-HK Employment taxes only the portion of income attributable to days in Hong Kong, while statutory allowances remain claimable in full.',
-    expatNoteMpf: 'MPF Exemption: Expatriates entering Hong Kong for employment for 13 months or less, or covered by an overseas retirement scheme, are exempt from Mandatory Provident Fund (MPF) contributions.',
   },
   'zh-TW': {
     heading: '薪資總覽',
@@ -292,10 +288,6 @@ const HK_CALC_DICTS = Object.freeze({
     taxAllocOther: '其餘 {count} 個政策組別',
     incomePctCardTitle: '全港就業收入百分位',
     incomePctCardCta: '比較全港就業人士分布',
-    expatNotesTitle: '外籍人士與非香港受僱注意事項',
-    expatNote60Day: '60 天到訪豁免：屬非香港受僱人士，於課稅年度內到訪香港總共不超過 60 天，其受僱入息可全額豁免薪俸稅。',
-    expatNoteApportion: '在港日數比例計稅：非香港受僱且在港逾 60 天，僅須按在港日數比例就入息課稅，而各項法定免稅額仍可全額申索。',
-    expatNoteMpf: '強積金豁免：獲准來港工作不超過 13 個月，或已受海外退休計劃保障之外籍僱員，可依法獲豁免強制性公積金（MPF）供款。',
   },
   'zh-CN': {
     heading: '薪资总览',
@@ -399,10 +391,6 @@ const HK_CALC_DICTS = Object.freeze({
     taxAllocOther: '其余 {count} 个政策组别',
     incomePctCardTitle: '全港就业收入百分位',
     incomePctCardCta: '比较全港就业人士分布',
-    expatNotesTitle: '外籍人士与非香港受雇注意事项',
-    expatNote60Day: '60 天到访豁免：属非香港受雇人士，于课税年度内到访香港总共不超过 60 天，其受雇入息可全额豁免薪俸税。',
-    expatNoteApportion: '在港日数比例计税：非香港受雇且在港逾 60 天，仅须按在港日数比例就入息课税，而各项法定免税额仍可全额申索。',
-    expatNoteMpf: '强积金豁免：获准来港工作不超过 13 个月，或已受海外退休计划保障之外籍雇员，可依法获豁免强制性公积金（MPF）供款。',
   },
   ko: {
     heading: '급여 개요',
@@ -506,10 +494,6 @@ const HK_CALC_DICTS = Object.freeze({
     taxAllocOther: '기타 {count}개 정책 분야',
     incomePctCardTitle: '홍콩 취업자 소득 백분위',
     incomePctCardCta: '홍콩 취업자 분포 비교',
-    expatNotesTitle: '외국인 및 비홍콩 고용 안내',
-    expatNote60Day: '60일 방문 면세: 비홍콩 고용 상태에서 과세연도 내 홍콩 체류가 60일 이하인 경우 급여소득세가 전액 면제됩니다.',
-    expatNoteApportion: '체류 일수 비례 과세: 60일 초과 체류 시 홍콩 근무 일수 비율에 따라 과세되며, 법정 공제액은 전액 청구 가능합니다.',
-    expatNoteMpf: 'MPF 면제: 13개월 이하 단기 취업 비자 소지자 또는 해외 퇴직연금 가입 외국인은 MPF 의무 납입이 면제됩니다.',
   },
   ja: {
     heading: '給与サマリー',
@@ -613,10 +597,6 @@ const HK_CALC_DICTS = Object.freeze({
     taxAllocOther: 'その他 {count} 分野',
     incomePctCardTitle: '香港就業者給与パーセンタイル',
     incomePctCardCta: '香港就業者分布と比較',
-    expatNotesTitle: '駐在員・非香港雇用の注意点',
-    expatNote60Day: '60日訪問免税：非香港雇用で課税年度内の香港滞在が60日以下の場合、給与所得税は全額免除されます。',
-    expatNoteApportion: '滞在日数按分課税：60日超の滞在では香港滞在日数比率で課税されますが、基礎控除等の法定控除は満額適用されます。',
-    expatNoteMpf: 'MPF 免除：就労期間13ヶ月以内、または海外年金制度に加入している外国人従業員は MPF 強制拠出が免除されます。',
   },
   es: {
     heading: 'Resumen Salarial',
@@ -720,10 +700,6 @@ const HK_CALC_DICTS = Object.freeze({
     taxAllocOther: 'Otras {count} áreas',
     incomePctCardTitle: 'Percentil salarial en Hong Kong',
     incomePctCardCta: 'Comparar con personas empleadas',
-    expatNotesTitle: 'Notas para expatriados y empleo fuera de HK',
-    expatNote60Day: 'Exención de 60 días: En empleo fuera de HK, permanecer ≤ 60 días en el año fiscal exime totalmente del Impuesto sobre Salarios.',
-    expatNoteApportion: 'Prorrateo por días: Con más de 60 días, solo tributa la parte proporcional a los días en Hong Kong, manteniendo exenciones completas.',
-    expatNoteMpf: 'Exención MPF: Expatriados con visa ≤ 13 meses o cubiertos por un plan de jubilación extranjero están exentos del MPF.',
   },
   vi: {
     heading: 'Tổng Quan Lương',
@@ -827,10 +803,6 @@ const HK_CALC_DICTS = Object.freeze({
     taxAllocOther: '{count} lĩnh vực khác',
     incomePctCardTitle: 'Phân vị thu nhập Hồng Kông',
     incomePctCardCta: 'So sánh người có việc làm HK',
-    expatNotesTitle: 'Lưu ý cho người nước ngoài & tuyển dụng ngoài HK',
-    expatNote60Day: 'Miễn thuế 60 ngày: Lao động tuyển dụng ngoài HK lưu trú ≤ 60 ngày trong năm tính thuế được miễn hoàn toàn thuế tiền lương.',
-    expatNoteApportion: 'Tính theo tỷ lệ ngày: Lưu trú > 60 ngày chỉ chịu thuế theo tỷ lệ ngày tại HK, vẫn được hưởng đủ mức miễn trừ.',
-    expatNoteMpf: 'Miễn trừ MPF: Người nước ngoài làm việc ≤ 13 tháng hoặc tham gia quỹ hưu trí nước ngoài được miễn đóng MPF.',
   },
   th: {
     heading: 'ภาพรวมเงินเดือน',
@@ -934,10 +906,6 @@ const HK_CALC_DICTS = Object.freeze({
     taxAllocOther: 'อีก {count} หมวดนโยบาย',
     incomePctCardTitle: 'เปอร์เซ็นไทล์รายได้ฮ่องกง',
     incomePctCardCta: 'เปรียบเทียบผู้มีงานทำในฮ่องกง',
-    expatNotesTitle: 'ข้อควรรู้สำหรับชาวต่างชาติและการจ้างงานนอกฮ่องกง',
-    expatNote60Day: 'ยกเว้น 60 วัน: การจ้างงานนอกฮ่องกงที่พำนักไม่เกิน 60 วันในปีภาษี ได้รับยกเว้นภาษีเงินเดือนทั้งหมด',
-    expatNoteApportion: 'สัดส่วนตามจำนวนวัน: พำนักเกิน 60 วันเสียภาษีตามสัดส่วนวันในฮ่องกง แต่ยังคงหักค่าลดหย่อนได้เต็มจำนวน',
-    expatNoteMpf: 'ยกเว้น MPF: ชาวต่างชาติที่ทำงานไม่เกิน 13 เดือนหรือมีกองทุนเกษียณต่างประเทศได้รับยกเว้น MPF',
   },
   id: {
     heading: 'Ringkasan Gaji',
@@ -1041,10 +1009,6 @@ const HK_CALC_DICTS = Object.freeze({
     taxAllocOther: '{count} bidang lainnya',
     incomePctCardTitle: 'Persentil Gaji Hong Kong',
     incomePctCardCta: 'Bandingkan pekerja di Hong Kong',
-    expatNotesTitle: 'Catatan Ekspatriat & Pekerjaan di Luar HK',
-    expatNote60Day: 'Pengecualian 60 Hari: Untuk pekerjaan di luar HK, kunjungan ≤ 60 hari dalam setahun pajak membebaskan Pajak Gaji sepenuhnya.',
-    expatNoteApportion: 'Proporsional Hari Kerja: Lebih dari 60 hari dikenakan pajak proporsional hari di HK, dengan tunjangan bebas pajak tetap penuh.',
-    expatNoteMpf: 'Pengecualian MPF: Ekspatriat dengan masa kerja ≤ 13 bulan atau peserta skema pensiun luar negeri dibebaskan dari MPF.',
   },
 });
 
