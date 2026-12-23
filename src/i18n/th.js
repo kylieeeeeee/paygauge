@@ -346,6 +346,7 @@ export const th = Object.freeze({
     colFormula: 'สูตรคำนวณภาษี',
     colTaxHere: 'ภาษีในขั้นนี้',
     badgeCurrent: 'ปัจจุบัน',
+    present: 'ปัจจุบัน',
     rowTotalGrossTax: 'รวมภาษีตามขั้นบันได',
     rowLitoOffset: 'เครดิตภาษีผู้มีรายได้น้อย (LITO)',
     rowNetIncomeTax: 'ภาษีเงินได้สุทธิที่ต้องชำระ',

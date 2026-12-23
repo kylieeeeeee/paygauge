@@ -346,6 +346,7 @@ export const vi = Object.freeze({
     colFormula: 'Công thức tính thuế',
     colTaxHere: 'Thuế trong bậc',
     badgeCurrent: 'Hiện tại',
+    present: 'Hiện tại',
     rowTotalGrossTax: 'Tổng thuế theo bậc',
     rowLitoOffset: 'Giảm trừ thu nhập thấp (LITO)',
     rowNetIncomeTax: 'Thuế thu nhập phải nộp',

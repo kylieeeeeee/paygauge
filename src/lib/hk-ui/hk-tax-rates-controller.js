@@ -13,6 +13,7 @@ import {
   buildHkHistoricalComparisonRows,
   buildHkTaxRatesStepChartGeometry,
   buildHkTaxRuleCards,
+  getHkTaxRatesQuickPresets,
 } from './hk-tax-rates-charts.js';
 import {
   DEFAULT_HK_TAX_RATES_SALARY,
@@ -65,12 +66,14 @@ export function initHkTaxRatesExplorers() {
     const modeTabs = q('[data-tr-mode-tabs]');
     const modeBtns = qa('[data-tr-mode]');
     const salaryInput = q('[data-tr="salary"]');
+    const salaryLabelEl = q('[data-tr-out="salaryLabel"]');
     const quickChips = qa('[data-hk-tr-chip]');
 
     const heroKicker = q('[data-tr-out="heroKicker"]');
     const heroMarginal = q('[data-tr-out="heroMarginal"]');
     const statEffective = q('[data-tr-out="statEffective"]');
     const statSalariesTax = q('[data-tr-out="statSalariesTax"]');
+    const statTakeHomeLabel = q('[data-tr-out="statTakeHomeLabel"]');
     const statTakeHome = q('[data-tr-out="statTakeHome"]');
 
     const svgEl = q('[data-tr="svg"]');
@@ -82,6 +85,7 @@ export function initHkTaxRatesExplorers() {
     const stdRowIndicator = q('[data-tr="std-row-indicator"]');
     const preAllowNote = q('[data-tr="pre-allow-note"]');
     const rulesGrid = q('[data-tr="rules-grid"]');
+    const mpfHistoryCard = q('[data-tr="mpf-history-card"]');
     const reformTbody = q('[data-tr="reform-tbody"]');
 
     const state = {
@@ -220,6 +224,22 @@ export function initHkTaxRatesExplorers() {
         employmentMode: state.employmentMode,
       });
       const snap = chart.snapshot;
+      const isPreAllow = !snap.schedule.hasAllowances;
+
+      // Honest pre-1989/90 labels & dynamic quick preset chips
+      if (salaryLabelEl) {
+        salaryLabelEl.textContent = isPreAllow ? labels.salaryLabelPreAllow : labels.salaryLabel;
+      }
+      if (statTakeHomeLabel) {
+        statTakeHomeLabel.textContent = isPreAllow ? labels.statTakeHomePreAllow : labels.statTakeHome;
+      }
+      const presets = getHkTaxRatesQuickPresets(state.taxYear);
+      quickChips.forEach((chip, i) => {
+        const p = presets[i];
+        if (!p) return;
+        chip.setAttribute('data-hk-tr-chip', String(p.value));
+        chip.textContent = p.label;
+      });
 
       // Instant, zero-jump KPI updates
       if (heroKicker) {
@@ -288,6 +308,17 @@ export function initHkTaxRatesExplorers() {
               `</article>`
           )
           .join('');
+      }
+
+      // Show/hide MPFA historical table (hidden for <= 1999/00) & highlight active phase row
+      if (mpfHistoryCard) {
+        const mpfApplicable = Boolean(snap.schedule.mpf.applicable);
+        const activeMpfPhase = mpfApplicable ? snap.schedule.mpf.phase : 0;
+        mpfHistoryCard.hidden = !mpfApplicable;
+        mpfHistoryCard.querySelectorAll('tr[data-mpf-phase]').forEach((tr) => {
+          const rowPhase = Number(tr.getAttribute('data-mpf-phase'));
+          tr.classList.toggle('is-latest', mpfApplicable && rowPhase === activeMpfPhase);
+        });
       }
 
       // Update static historical milestones table

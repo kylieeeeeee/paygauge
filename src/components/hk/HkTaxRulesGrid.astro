@@ -14,7 +14,9 @@ interface Props {
 
 const { lang, snapshot, labels } = Astro.props;
 const { cards, isTwoCol } = buildHkTaxRuleCards(lang, snapshot);
-const mpfPhases = getHkMpfHistoricalPhases();
+const mpfPhases = getHkMpfHistoricalPhases(lang);
+const mpfApplicable = Boolean(snapshot.schedule.mpf.applicable);
+const activeMpfPhase = mpfApplicable ? snapshot.schedule.mpf.phase : 0;
 ---
 
 <section class="tr-rules-section" aria-labelledby="hk-tr-rules-heading">
@@ -36,8 +38,8 @@ const mpfPhases = getHkMpfHistoricalPhases();
     ))}
   </div>
 
-  <!-- MPFA 6-Phase Historical Relevant Income Levels (EE & SEP, 2000-12-01 – Present) -->
-  <div class="card mpf-history-card">
+  {/* MPFA 6-Phase Historical Relevant Income Levels (EE & SEP, 2000-12-01 – Present) */}
+  <div class="card mpf-history-card" data-tr="mpf-history-card" hidden={!mpfApplicable}>
     <h2 class="mpf-history-title">{labels.mpfHistoryTitle}</h2>
     <div class="table-scroll">
       <table class="mpf-history-table">
@@ -53,7 +55,7 @@ const mpfPhases = getHkMpfHistoricalPhases();
         </thead>
         <tbody>
           {mpfPhases.map((p) => (
-            <tr class={p.phase === 6 ? 'is-latest' : ''}>
+            <tr data-mpf-phase={String(p.phase)} class={p.phase === activeMpfPhase ? 'is-latest' : ''}>
               <td class="t-period">{p.label}</td>
               <td class="t-right t-num">{formatHkdWhole(p.ee.minMonthly)}</td>
               <td class="t-right t-num">{formatHkdWhole(p.ee.maxMonthly)}</td>
@@ -160,6 +162,10 @@ const mpfPhases = getHkMpfHistoricalPhases();
     font-variant-numeric: tabular-nums;
   }
 
+  .card.mpf-history-card[hidden] {
+    display: none;
+  }
+
   .card.mpf-history-card {
     background: var(--surface);
     border: 1px solid var(--card-border);
@@ -257,7 +263,11 @@ const mpfPhases = getHkMpfHistoricalPhases();
     .tr-rules-grid :global(.rule-card) {
       padding: 18px 18px;
     }
-    .card.mpf-history-card {
+    .card.mpf-history-card[hidden] {
+    display: none;
+  }
+
+  .card.mpf-history-card {
       padding: 16px 14px 12px;
     }
   }

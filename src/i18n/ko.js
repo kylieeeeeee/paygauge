@@ -346,6 +346,7 @@ export const ko = Object.freeze({
     colFormula: '누진 세액 공식',
     colTaxHere: '구간별 세액',
     badgeCurrent: '현재 구간',
+    present: '현재',
     rowTotalGrossTax: '구간 합산 소득세',
     rowLitoOffset: '저소득 세액공제 (LITO)',
     rowNetIncomeTax: '납부 소득세액',

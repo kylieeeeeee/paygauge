@@ -344,6 +344,7 @@ export const en = Object.freeze({
     colFormula: 'Tax formula',
     colTaxHere: 'Tax in bracket',
     badgeCurrent: 'Current',
+    present: 'Present',
     rowTotalGrossTax: 'Total bracket tax',
     rowLitoOffset: 'Low Income Tax Offset (LITO)',
     rowNetIncomeTax: 'Net income tax',

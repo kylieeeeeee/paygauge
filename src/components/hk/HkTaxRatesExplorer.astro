@@ -4,6 +4,7 @@ import { formatNumberWithCommas } from '../../lib/format-number-input.js';
 import {
   buildHkHistoricalComparisonRows,
   buildHkTaxRatesStepChartGeometry,
+  getHkTaxRatesQuickPresets,
   getHkTaxRatesYearOptions,
 } from '../../lib/hk-ui/hk-tax-rates-charts.js';
 import {
@@ -49,6 +50,8 @@ const initChart = buildHkTaxRatesStepChartGeometry({
   employmentMode: initialMode,
 });
 const initSnapshot = initChart.snapshot;
+const initPresets = getHkTaxRatesQuickPresets(initSnapshot.taxYear);
+const initIsPreAllow = !initSnapshot.schedule.hasAllowances;
 const initComparisonRows = buildHkHistoricalComparisonRows({
   salary: initialSalary,
   selectedYear: initialYear,
@@ -113,7 +116,7 @@ const initComparisonRows = buildHkHistoricalComparisonRows({
 
       <div class="input-group">
         <div class="label-row">
-          <label for="hk-tr-salary-input">{labels.salaryLabel}</label>
+          <label for="hk-tr-salary-input" data-tr-out="salaryLabel">{initIsPreAllow ? labels.salaryLabelPreAllow : labels.salaryLabel}</label>
           <span class="unit-tag">{labels.unitYear}</span>
         </div>
         <div class="big-input-wrap">
@@ -128,11 +131,10 @@ const initComparisonRows = buildHkHistoricalComparisonRows({
             data-tr="salary"
           />
         </div>
-        <div class="quick-row">
-          <button type="button" class="quick-chip" data-hk-tr-chip="240000">$240k</button>
-          <button type="button" class="quick-chip" data-hk-tr-chip="360000">$360k</button>
-          <button type="button" class="quick-chip" data-hk-tr-chip="600000">$600k</button>
-          <button type="button" class="quick-chip" data-hk-tr-chip="1200000">$1.2M</button>
+        <div class="quick-row" data-tr="quick-row">
+          {initPresets.map((p) => (
+            <button type="button" class="quick-chip" data-hk-tr-chip={String(p.value)}>{p.label}</button>
+          ))}
         </div>
       </div>
     </div>
@@ -161,7 +163,7 @@ const initComparisonRows = buildHkHistoricalComparisonRows({
           </strong>
         </div>
         <div class="mini-box">
-          <span>{labels.statTakeHome}</span>
+          <span data-tr-out="statTakeHomeLabel">{initIsPreAllow ? labels.statTakeHomePreAllow : labels.statTakeHome}</span>
           <strong class="is-accent" data-tr-out="statTakeHome">
             {formatHkdWhole(initSnapshot.annualTakeHome)}
           </strong>

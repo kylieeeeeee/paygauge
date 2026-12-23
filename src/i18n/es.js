@@ -346,6 +346,7 @@ export const es = Object.freeze({
     colFormula: 'Fórmula de cálculo',
     colTaxHere: 'Impuesto del tramo',
     badgeCurrent: 'Actual',
+    present: 'Actualidad',
     rowTotalGrossTax: 'Total impuesto por tramos',
     rowLitoOffset: 'Descuento por bajos ingresos (LITO)',
     rowNetIncomeTax: 'Impuesto neto a pagar',

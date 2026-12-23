@@ -346,6 +346,7 @@ export const ja = Object.freeze({
     colFormula: '累進計算式',
     colTaxHere: '区分別税額',
     badgeCurrent: '現在地',
+    present: '現在',
     rowTotalGrossTax: '区分合計所得税',
     rowLitoOffset: '低所得者税額控除 (LITO)',
     rowNetIncomeTax: '納付所得税額',

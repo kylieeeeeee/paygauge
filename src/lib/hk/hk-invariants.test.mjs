@@ -66,6 +66,11 @@ import {
   getHkIncomeForPercentile,
 } from './hk-income-percentile.js';
 import { buildHkIncomeDistributionChartGeometry } from '../hk-ui/hk-income-percentile-charts.js';
+import {
+  buildHkTaxRatesStepChartGeometry,
+  getHkTaxRatesQuickPresets,
+} from '../hk-ui/hk-tax-rates-charts.js';
+import { getHkTaxRatesLabels } from '../hk-ui/hk-tax-rates-i18n.js';
 
 function assertNoInvalidValues(obj, path = 'root') {
   if (obj === undefined) {
@@ -770,5 +775,80 @@ describe('HK Currency Formatters', () => {
     assert.equal(formatSignedHkd(1200), '+$1,200');
     assert.equal(formatSignedHkd(-1200), '-$1,200');
     assert.equal(formatSignedHkd(0), '$0');
+  });
+});
+
+// ===========================================================================
+// 6. Early Historical Years (1947/48–1988/89) Honest Labels, X-Axis & Presets
+// ===========================================================================
+describe('HK Tax Rates — Pre-1989/90 Dynamic X-Axis, Presets & 9-Locale Honest Labels', () => {
+  it('scales X-axis dynamically for 1955/56 ($30k input -> xMax < $200k) and expands if input exceeds 90%', () => {
+    const c1955 = buildHkTaxRatesStepChartGeometry({
+      salary: 30000,
+      taxYear: '1955/56',
+      employmentMode: 'hkEmployment',
+    });
+    assert.ok(c1955.xMax < 200000, `Expected 1955/56 xMax < $200,000, got ${c1955.xMax}`);
+    assert.equal(c1955.xMax % 4, 0, 'xMax should be cleanly divisible by 4 axis intervals');
+    assert.equal(c1955.xTicks.length, 5);
+    assert.ok(c1955.userX <= c1955.vbW - c1955.padR);
+
+    // High input expands xMax so markers never overflow
+    const c1955High = buildHkTaxRatesStepChartGeometry({
+      salary: 360000,
+      taxYear: '1955/56',
+      employmentMode: 'hkEmployment',
+    });
+    assert.ok(c1955High.xMax >= 360000, `Expected expanded xMax >= 360000, got ${c1955High.xMax}`);
+    assert.equal(c1955High.xMax % 4, 0);
+
+    // Modern years (1989/90–2026/27) keep exact default $600k axis & fixed presets
+    const c2026 = buildHkTaxRatesStepChartGeometry({
+      salary: 360000,
+      taxYear: '2026/27',
+      employmentMode: 'hkEmployment',
+    });
+    assert.equal(c2026.xMax, 600000);
+    const c1989 = buildHkTaxRatesStepChartGeometry({
+      salary: 360000,
+      taxYear: '1989/90',
+      employmentMode: 'hkEmployment',
+    });
+    assert.equal(c1989.xMax, 600000);
+  });
+
+  it('generates 4 strictly increasing historical quick presets and keeps modern presets unchanged', () => {
+    const p1955 = getHkTaxRatesQuickPresets('1955/56');
+    assert.equal(p1955.length, 4);
+    assert.deepEqual(p1955.map((p) => p.label), ['$10k', '$25k', '$40k', '$60k']);
+
+    for (const yr of HK_HISTORICAL_TAX_YEARS) {
+      const presets = getHkTaxRatesQuickPresets(yr);
+      assert.equal(presets.length, 4, `Expected 4 presets for ${yr}`);
+      for (let i = 1; i < presets.length; i++) {
+        assert.ok(presets[i].value > presets[i - 1].value, `Non-increasing presets for ${yr}`);
+      }
+    }
+
+    const p2026 = getHkTaxRatesQuickPresets('2026/27');
+    assert.deepEqual(p2026.map((p) => p.value), [240000, 360000, 600000, 1200000]);
+    assert.deepEqual(p2026.map((p) => p.label), ['$240k', '$360k', '$600k', '$1.2M']);
+  });
+
+  it('provides pre-1989/90 honest terminology labels across all 9 locales with no missing keys', () => {
+    const locales = ['en', 'zh-TW', 'zh-CN', 'ko', 'ja', 'es', 'vi', 'th', 'id'];
+    for (const lang of locales) {
+      const l = getHkTaxRatesLabels(lang);
+      assert.ok(typeof l.salaryLabelPreAllow === 'string' && l.salaryLabelPreAllow.length > 0, `Missing salaryLabelPreAllow for ${lang}`);
+      assert.ok(typeof l.statTakeHomePreAllow === 'string' && l.statTakeHomePreAllow.length > 0, `Missing statTakeHomePreAllow for ${lang}`);
+      assert.notEqual(l.salaryLabelPreAllow, l.salaryLabel, `salaryLabelPreAllow should differ from salaryLabel in ${lang}`);
+      assert.notEqual(l.statTakeHomePreAllow, l.statTakeHome, `statTakeHomePreAllow should differ from statTakeHome in ${lang}`);
+    }
+    assert.equal(getHkTaxRatesLabels('zh-TW').salaryLabelPreAllow, '應課稅入息實額（不含個人免稅額）');
+    assert.equal(getHkTaxRatesLabels('zh-CN').salaryLabelPreAllow, '应课税入息实额（不含个人免税额）');
+    assert.equal(getHkTaxRatesLabels('en').salaryLabelPreAllow, 'Net Chargeable Income (excl. allowances)');
+    assert.equal(getHkTaxRatesLabels('zh-TW').statTakeHomePreAllow, '扣稅後淨額');
+    assert.equal(getHkTaxRatesLabels('zh-CN').statTakeHomePreAllow, '扣税后净额');
+    assert.equal(getHkTaxRatesLabels('en').statTakeHomePreAllow, 'Net After Tax');
   });
 });

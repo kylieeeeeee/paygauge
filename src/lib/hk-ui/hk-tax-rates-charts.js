@@ -59,6 +59,48 @@ function buildRoundedStepPath(pts, radius = 4) {
   return cmds.join(' ');
 }
 
+function ceilToNiceHistoricalAxis(val) {
+  if (val <= 200000) return Math.ceil(val / 20000) * 20000;
+  if (val <= 500000) return Math.ceil(val / 40000) * 40000;
+  if (val <= 2000000) return Math.ceil(val / 100000) * 100000;
+  return Math.ceil(val / 400000) * 400000;
+}
+
+/**
+ * Return 4 quick-preset salary chips for the given HK tax year.
+ * - 1989/90–2026/27: fixed modern presets ($240k / $360k / $600k / $1.2M).
+ * - 1947/48–1988/89: dynamically scaled to the year's Schedule 2 top bracket and crossover.
+ */
+export function getHkTaxRatesQuickPresets(taxYear = DEFAULT_HK_TAX_YEAR) {
+  const cleanYear = normalizeHkTaxYear(taxYear);
+  const schedule = getHkTaxYearSchedule(cleanYear);
+  if (schedule.hasAllowances) {
+    return [
+      { value: 240000, label: '$240k' },
+      { value: 360000, label: '$360k' },
+      { value: 600000, label: '$600k' },
+      { value: 1200000, label: '$1.2M' },
+    ];
+  }
+  const topBracket = schedule.progressiveBrackets[schedule.progressiveBrackets.length - 1];
+  const topMin = topBracket ? topBracket.min : 45000;
+  const crossover = findStandardRateSwitchPoint(0, schedule) ?? topMin;
+  const roundTo5k = (v) => Math.max(5000, Math.round(v / 5000) * 5000);
+  const raw = [
+    roundTo5k(topMin * 0.25),
+    roundTo5k(topMin * 0.55),
+    roundTo5k(topMin * 0.9),
+    Math.max(roundTo5k(crossover * 1.25), roundTo5k(topMin * 1.3)),
+  ];
+  for (let i = 1; i < raw.length; i++) {
+    if (raw[i] <= raw[i - 1]) raw[i] = raw[i - 1] + 5000;
+  }
+  return raw.map((value) => ({
+    value,
+    label: formatHkCompactCurrency(value),
+  }));
+}
+
 export function getHkTaxRatesYearOptions() {
   return [...HK_HISTORICAL_TAX_YEARS].reverse().map((y) => ({
     value: y,
@@ -201,16 +243,28 @@ export function buildHkTaxRatesStepChartGeometry({
   const plotW = vbW - padL - padR;
   const plotH = vbH - padT - padB;
 
-  // Domain: default $600k (shows full 0% -> 2% -> 6% -> 10% -> 14% -> 17% progression clearly),
-  // expands smoothly if user enters higher salary (e.g. $2M, $5M, $6M to show 15%/16% switch!)
-  const defaultDomain = 600000;
-  let xMax = defaultDomain;
-  if (income >= 5000000) {
-    xMax = Math.min(12000000, Math.ceil((income * 1.18) / 500000) * 500000);
-  } else if (income >= 1800000) {
-    xMax = Math.max(5500000, Math.ceil((income * 1.15) / 500000) * 500000);
-  } else if (income >= defaultDomain * 0.9) {
-    xMax = Math.ceil((income * 1.2) / 100000) * 100000;
+  // Domain:
+  // - 1989/90–2026/27: default $600k (shows full 0% -> 2% -> 6% -> 10% -> 14% -> 17% progression clearly),
+  //   expands smoothly if user enters higher salary (e.g. $2M, $5M, $6M to show 15%/16% switch).
+  // - 1947/48–1988/89 (pre-Schedule 4): dynamically scaled to top bracket & standard-rate crossover,
+  //   expanding smoothly if user enters an amount exceeding 90% of the base range.
+  let xMax;
+  if (schedule.hasAllowances) {
+    const defaultDomain = 600000;
+    xMax = defaultDomain;
+    if (income >= 5000000) {
+      xMax = Math.min(12000000, Math.ceil((income * 1.18) / 500000) * 500000);
+    } else if (income >= 1800000) {
+      xMax = Math.max(5500000, Math.ceil((income * 1.15) / 500000) * 500000);
+    } else if (income >= defaultDomain * 0.9) {
+      xMax = Math.ceil((income * 1.2) / 100000) * 100000;
+    }
+  } else {
+    const topBracket = schedule.progressiveBrackets[schedule.progressiveBrackets.length - 1];
+    const topBracketThreshold = topBracket ? topBracket.min : 45000;
+    const crossover = snapshot.switchPointNetIncome ?? topBracketThreshold;
+    const baseMax = ceilToNiceHistoricalAxis(Math.max(crossover * 1.8, topBracketThreshold * 1.8));
+    xMax = income > baseMax * 0.9 ? ceilToNiceHistoricalAxis(income * 1.2) : baseMax;
   }
 
   const maxBracketRate = Math.max(
@@ -591,6 +645,10 @@ export function buildHkHistoricalComparisonRows({
   employmentMode = 'hkEmployment',
 } = {}) {
   const cleanYear = normalizeHkTaxYear(selectedYear);
+  const selectedStart = parseHkTaxYearStart(cleanYear);
+  const activeMilestoneYear =
+    HISTORICAL_MILESTONE_YEARS.find((item) => parseHkTaxYearStart(item.year) <= selectedStart)?.year ??
+    HISTORICAL_MILESTONE_YEARS[HISTORICAL_MILESTONE_YEARS.length - 1].year;
   return HISTORICAL_MILESTONE_YEARS.map((item) => {
     const snap = getHkTaxRatesSnapshot({
       salary,
@@ -608,7 +666,7 @@ export function buildHkHistoricalComparisonRows({
       taxYear: item.year,
       milestoneKey: item.key,
       badgeClass: item.badge,
-      isSelected: item.year === cleanYear,
+      isSelected: item.year === activeMilestoneYear,
       topProgLabel: `${formatHkRatePct(topProg.rate)}%`,
       stdRateLabel: stdLabel,
       basicAllowance: snap.schedule.allowances ? snap.schedule.allowances.basic : null,
@@ -619,6 +677,10 @@ export function buildHkHistoricalComparisonRows({
   });
 }
 
-export function getHkMpfHistoricalPhases() {
-  return [...HK_MPF_PHASES].reverse();
+export function getHkMpfHistoricalPhases(lang = 'en') {
+  const presentLabel = getHkTaxRatesLabels(lang).mpfPresent || 'Present';
+  return [...HK_MPF_PHASES].reverse().map((p) => ({
+    ...p,
+    label: p.effectiveTo === null ? `${p.effectiveFrom} – ${presentLabel}` : p.label,
+  }));
 }

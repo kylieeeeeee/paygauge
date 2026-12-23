@@ -345,6 +345,7 @@ export const zhTw = Object.freeze({
     colFormula: '累進速算公式',
     colTaxHere: '本級距稅額',
     badgeCurrent: '目前落點',
+    present: '現在',
     rowTotalGrossTax: '級距加總所得稅',
     rowLitoOffset: '低收入稅收抵免（LITO）',
     rowNetIncomeTax: '應納所得稅淨額',

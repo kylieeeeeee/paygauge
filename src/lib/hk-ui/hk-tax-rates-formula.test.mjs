@@ -5,7 +5,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { HK_HISTORICAL_TAX_YEARS } from '../hk/hk-tax-rates.js';
-import { getHkTaxRatesSnapshot } from './hk-tax-rates-charts.js';
+import {
+  buildHkHistoricalComparisonRows,
+  getHkMpfHistoricalPhases,
+  getHkTaxRatesSnapshot,
+} from './hk-tax-rates-charts.js';
 import { buildHkStandardRateRows, formatHkBracketFormula, getHkTaxRatesLabels } from './hk-tax-rates-i18n.js';
 import { getDictionary } from '../../i18n/index.js';
 import { getTwTaxRatesLabels } from '../tw/tw-i18n.js';
@@ -93,6 +97,76 @@ describe('Built HK tax-rates pages (skipped when dist missing)', () => {
     for (const f of files) {
       const html = fs.readFileSync(f, 'utf8');
       for (const re of BAD) assert.doesNotMatch(html, re, f);
+    }
+  });
+  it('non-English built HK tax-rates pages localize MPF "Present"', { skip: files.length === 0 }, () => {
+    for (const f of files) {
+      const html = fs.readFileSync(f, 'utf8');
+      assert.match(html, /data-tr="mpf-history-card"/, f);
+      if (/[\\/]dist[\\/]hk[\\/]tax-rates[\\/]index\.html$/.test(f)) {
+        assert.match(html, /2014-06-01 – Present/, f);
+      } else {
+        assert.doesNotMatch(html, /– Present/, f);
+      }
+    }
+  });
+});
+
+describe('MPFA historical phases — localization, highlight index & pre-MPF hiding', () => {
+  const EXPECTED_PRESENT = {
+    'zh-TW': '現在',
+    'zh-CN': '现在',
+    en: 'Present',
+    ja: '現在',
+    ko: '현재',
+    es: 'Actualidad',
+    vi: 'Hiện tại',
+    th: 'ปัจจุบัน',
+    id: 'Sekarang',
+  };
+
+  it('localizes latest phase end label in all 9 locales', () => {
+    for (const lang of LOCALES) {
+      const phases = getHkMpfHistoricalPhases(lang);
+      assert.equal(phases.length, 6);
+      assert.equal(phases[0].label, `2014-06-01 – ${EXPECTED_PRESENT[lang]}`, lang);
+    }
+  });
+
+  it('resolves active row index for 2026/27, 2013/14, 2005/06 and hides 1999/00', () => {
+    const phases = getHkMpfHistoricalPhases('zh-TW');
+    const cases = [
+      { year: '2026/27', applicable: true, phase: 6, rowIndex: 0 },
+      { year: '2013/14', applicable: true, phase: 5, rowIndex: 1 },
+      { year: '2005/06', applicable: true, phase: 2, rowIndex: 4 },
+      { year: '1999/00', applicable: false, phase: 0, rowIndex: -1 },
+    ];
+    for (const c of cases) {
+      const snap = getHkTaxRatesSnapshot({ salary: 360000, taxYear: c.year, employmentMode: 'hkEmployment' });
+      assert.equal(snap.schedule.mpf.applicable, c.applicable, c.year);
+      assert.equal(snap.schedule.mpf.phase, c.phase, c.year);
+      const idx = c.applicable ? phases.findIndex((p) => p.phase === snap.schedule.mpf.phase) : -1;
+      assert.equal(idx, c.rowIndex, c.year);
+    }
+  });
+
+  it('highlights matching milestone row in historical tax reform table', () => {
+    const cases = [
+      { year: '2026/27', expectedMilestone: '2026/27', rowIndex: 0 },
+      { year: '2013/14', expectedMilestone: '2008/09', rowIndex: 8 },
+      { year: '2005/06', expectedMilestone: '2004/05', rowIndex: 9 },
+      { year: '1999/00', expectedMilestone: '1998/99', rowIndex: 11 },
+    ];
+    for (const c of cases) {
+      const rows = buildHkHistoricalComparisonRows({
+        salary: 360000,
+        selectedYear: c.year,
+        employmentMode: 'hkEmployment',
+      });
+      const selected = rows.map((r, i) => ({ r, i })).filter(({ r }) => r.isSelected);
+      assert.equal(selected.length, 1, c.year);
+      assert.equal(selected[0].r.taxYear, c.expectedMilestone, c.year);
+      assert.equal(selected[0].i, c.rowIndex, c.year);
     }
   });
 });

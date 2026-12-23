@@ -346,6 +346,7 @@ export const zhCn = Object.freeze({
     colFormula: '累进速算公式',
     colTaxHere: '本档税额',
     badgeCurrent: '当前所在',
+    present: '现在',
     rowTotalGrossTax: '各档合计个税',
     rowLitoOffset: '低收入税收抵免（LITO）',
     rowNetIncomeTax: '应纳个税净额',

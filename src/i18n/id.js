@@ -346,6 +346,7 @@ export const id = Object.freeze({
     colFormula: 'Rumus pajak',
     colTaxHere: 'Pajak di lapisan ini',
     badgeCurrent: 'Saat ini',
+    present: 'Sekarang',
     rowTotalGrossTax: 'Total pajak lapisan',
     rowLitoOffset: 'Potongan Pajak Penghasilan Rendah (LITO)',
     rowNetIncomeTax: 'Pajak penghasilan bersih',
