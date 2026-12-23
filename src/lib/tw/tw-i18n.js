@@ -120,6 +120,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
       '註：{year}（民國 {rocYear} 年）最低工資 {minW}，1.5 倍扣繳門檻為 {th}／月；非居住者採全額就源扣繳，依法免辦綜合所得稅結算申報，不適用免稅額與標準扣除額。',
     trProvisionalNote:
       '註：116 年（2027）綜合所得稅級距與免稅／扣除額已正式定案沿用 115 年度標準；勞保與最低工資採 116 年官方表；116 年健保分級表尚未另行公告，暫行沿用 115 年官方標準。',
+    trTableTitle: '個人綜合所得稅級距與累進速算公式',
     trTableTitleNonRes: '非居住者（未滿 183 天）薪資就源扣繳率',
     trUpToLabel: '{end} 以下',
     trRuleZeroTaxDetail:
@@ -155,7 +156,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleRegimeTitle: '歷年課稅級距結構',
     trRuleRegimeDetail:
       '該年度採 {count} 級累進稅率（{minRate}%–{maxRate}%），最高級距起徵綜合所得淨額 {topMin}；資料取自財政部賦稅署官方歷年公告。',
-    trReformTitle: '中華民國重大所得稅改革歷程（1990–2027）',
+    trReformTitle: '歷年綜所稅改革對照（1990–2027）',
     trReformColYear: '年度',
     trReformColMilestone: '稅制階段',
     trReformColEffective: '有效稅率',
@@ -272,6 +273,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
       '注：{year}（民国 {rocYear} 年）最低工资 {minW}，1.5 倍扣缴门槛为 {th}／月；非居住者采全额就源扣缴，依法免办综合所得税结算申报，不适用免税额与标准扣除额。',
     trProvisionalNote:
       '注：2027（民国 116 年）综合所得税级距与免税／扣除额已正式定案沿用 2026（民国 115 年）标准；劳保与最低工资采 2027 官方表；2027 健保分级表尚未另行公告，暂行沿用 2026 官方标准。',
+    trTableTitle: '个人综合所得税级距与累进速算公式',
     trTableTitleNonRes: '非居住者（未满 183 天）薪资就源扣缴率',
     trUpToLabel: '{end} 以下',
     trRuleZeroTaxDetail:
@@ -307,7 +309,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleRegimeTitle: '历年课税级距结构',
     trRuleRegimeDetail:
       '该年度采 {count} 级累进税率（{minRate}%–{maxRate}%），最高级距起征综合所得净额 {topMin}；数据取自财政部赋税署官方历年公告。',
-    trReformTitle: '中华民国重大所得税改革历程（1990–2027）',
+    trReformTitle: '历年综所税改革对照（1990–2027）',
     trReformColYear: '年度',
     trReformColMilestone: '税制阶段',
     trReformColEffective: '有效税率',
@@ -424,6 +426,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
       'Note: For {year} (ROC {rocYear}), Minimum Wage is {minW} (1.5× threshold: {th}/mo). Non-residents are subject to Tax Withheld at Source with Exemption from Filing an Income Tax Return, and no Exemptions or Standard Deduction apply.',
     trProvisionalNote:
       'Note: 2027 (ROC 116) Individual Income Tax brackets and deductions are officially finalized (unchanged from 2026), and 2027 Labor Insurance & Minimum Wage tables are official. The 2027 NHI payroll schedule is not yet separately gazetted and provisionally applies 2026 tables.',
+    trTableTitle: 'Individual Income Tax Brackets & Formula',
     trTableTitleNonRes: 'Non-resident (<183 days) Tax Withheld at Source',
     trUpToLabel: 'Up to {end}',
     trRuleZeroTaxDetail:
@@ -459,7 +462,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleRegimeTitle: 'Historical Tax Bracket Structure',
     trRuleRegimeDetail:
       '{count}-tier progressive Individual Income Tax ({minRate}%–{maxRate}%), top bracket starting at Net Consolidated Income {topMin}; sourced from Ministry of Finance records.',
-    trReformTitle: 'Taiwan Major Individual Income Tax Reforms (1990–2027)',
+    trReformTitle: 'Historical Income Tax Reform Comparison (1990–2027)',
     trReformColYear: 'Year',
     trReformColMilestone: 'Tax Regime',
     trReformColEffective: 'Effective Rate',
@@ -576,6 +579,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
       '참고: {year}년(민국 {rocYear}년) 최저임금은 {minW}이며 1.5배 원천징수 기준은 월 {th}입니다. 비거주자는 원천징수로 과세가 종결되어 확정신고 면제 대상이며 면세액·표준공제액이 적용되지 않습니다.',
     trProvisionalNote:
       '참고: 2027년(민국 116년) 종합소득세 구간·공제는 2026년 기준 유지로 공식 확정되었으며 노동보험·최저임금도 2027년 공식표를 사용합니다. 건강보험 등급표만 미공고로 2026년 기준을 잠정 적용합니다.',
+    trTableTitle: '종합소득세 과세 구간 및 누진 계산 공식',
     trTableTitleNonRes: '비거주자 (183일 미만) 원천징수 세율',
     trUpToLabel: '{end} 이하',
     trRuleZeroTaxDetail:
@@ -611,7 +615,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleRegimeTitle: '과거 세율 구간 구조',
     trRuleRegimeDetail:
       '{count}단계 누진세율({minRate}%–{maxRate}%), 최고 구간 과세표준 시작액 {topMin}; 재정부 공식 연도별 고시 기준.',
-    trReformTitle: '대만 주요 종합소득세 개혁 연혁 (1990–2027)',
+    trReformTitle: '역대 종합소득세 개편 비교 (1990–2027)',
     trReformColYear: '연도',
     trReformColMilestone: '세제 단계',
     trReformColEffective: '실효세율',
@@ -728,6 +732,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
       '注：{year}年（民国{rocYear}年）の最低賃金は {minW}、1.5倍の源泉徴収基準は月額 {th} です。非居住者は源泉徴収により課税が完了し確定申告不要で、基礎控除・標準控除は適用されません。',
     trProvisionalNote:
       '注：2027年（民国116年）の総合所得税区分・控除額は2026年基準の継続が正式確定しており、労働保険・最低賃金も2027年公式表を使用します。全民健康保険料額表のみ未公表のため2026年公式基準を暫定適用しています。',
+    trTableTitle: '総合所得税率区分と累進計算式',
     trTableTitleNonRes: '非居住者（183日未満）源泉徴収税率',
     trUpToLabel: '{end} 以下',
     trRuleZeroTaxDetail:
@@ -763,7 +768,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleRegimeTitle: '当時の税率区分構造',
     trRuleRegimeDetail:
       '{count}段階の累進税率（{minRate}%–{maxRate}%）、最高区分は課税所得 {topMin} 超；財政部公式資料に基づく。',
-    trReformTitle: '台湾の主な総合所得税改革の歩み（1990–2027）',
+    trReformTitle: '歴代総合所得税改正の比較（1990–2027）',
     trReformColYear: '年度',
     trReformColMilestone: '税制区分',
     trReformColEffective: '実効税率',
@@ -880,6 +885,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
       'Nota: En {year} (ROC {rocYear}), el salario mínimo es {minW} (umbral 1.5×: {th}/mes). Los no residentes tributan por retención en la fuente, están exentos de declaración anual y no aplican exenciones ni deducción estándar.',
     trProvisionalNote:
       'Nota: Los tramos y deducciones del Impuesto a la renta 2027 están confirmados oficialmente (sin cambios frente a 2026), junto con Seguro laboral y salario mínimo 2027. Solo la tabla NHI 2027 aplica provisionalmente la base 2026.',
+    trTableTitle: 'Tramos del Impuesto a la renta y Fórmulas',
     trTableTitleNonRes: 'Retención en la fuente — No residente (<183 días)',
     trUpToLabel: 'Hasta {end}',
     trRuleZeroTaxDetail:
@@ -915,7 +921,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleRegimeTitle: 'Estructura de tramos históricos',
     trRuleRegimeDetail:
       'Sistema progresivo de {count} tramos ({minRate}%–{maxRate}%), tramo máximo desde ingreso neto {topMin}; datos oficiales del Ministerio de Finanzas.',
-    trReformTitle: 'Principales reformas del Impuesto a la renta en Taiwán (1990–2027)',
+    trReformTitle: 'Comparativa histórica de reformas del impuesto sobre la renta (1990–2027)',
     trReformColYear: 'Año',
     trReformColMilestone: 'Régimen fiscal',
     trReformColEffective: 'Tasa efectiva',
@@ -1032,6 +1038,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
       'Lưu ý: Năm {year} (ROC {rocYear}), mức lương cơ bản là {minW} (ngưỡng 1,5 lần: {th}/tháng). Người không cư trú áp dụng khấu trừ trực tiếp tại nguồn, miễn khai báo kết toán thuế và không áp dụng mức miễn thuế hay khấu trừ tiêu chuẩn.',
     trProvisionalNote:
       'Lưu ý: Biểu thuế thu nhập tổng hợp năm 2027 đã được chốt chính thức giữ nguyên như năm 2026 cùng bảng Bảo hiểm lao động và mức lương cơ bản 2027; chỉ bảng phân cấp mức đóng BHYT 2027 tạm áp dụng theo năm 2026.',
+    trTableTitle: 'Bậc Thuế Thu Nhập Tổng Hợp & Công Thức Tính',
     trTableTitleNonRes: 'Người không cư trú (<183 ngày) — Khấu trừ trực tiếp tại nguồn',
     trUpToLabel: 'Từ {end} trở xuống',
     trRuleZeroTaxDetail:
@@ -1067,7 +1074,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleRegimeTitle: 'Cấu trúc bậc thuế lịch sử',
     trRuleRegimeDetail:
       'Biểu thuế lũy tiến {count} bậc ({minRate}%–{maxRate}%), bậc cao nhất từ thu nhập tính thuế ròng {topMin}; theo công bố của Bộ Tài chính.',
-    trReformTitle: 'Các đợt cải cách Thuế thu nhập tổng hợp Đài Loan (1990–2027)',
+    trReformTitle: 'So sánh cải cách thuế thu nhập tổng hợp qua các năm (1990–2027)',
     trReformColYear: 'Năm',
     trReformColMilestone: 'Giai đoạn thuế',
     trReformColEffective: 'Thuế suất thực tế',
@@ -1184,6 +1191,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
       'หมายเหตุ: ปี {year} (ROC {rocYear}) ค่าจ้างขั้นต่ำคือ {minW} (เกณฑ์ 1.5 เท่า: {th}/เดือน) ผู้ไม่มีถิ่นที่อยู่เสียภาษีแบบหักภาษี ณ ที่จ่าย โดยไม่ต้องยื่นแบบแสดงรายการเสียภาษี และไม่ได้รับค่าลดหย่อนส่วนตัวหรือมาตรฐาน',
     trProvisionalNote:
       'หมายเหตุ: ขั้นอัตราภาษีเงินได้บุคคลธรรมดาปี 2027 ประกาศใช้อัตราเดิมของปี 2026 อย่างเป็นทางการแล้ว พร้อมตารางประกันภัยแรงงานและค่าจ้างขั้นต่ำปี 2027 ส่วนตารางฐานคำนวณระบบประกันสุขภาพปี 2027 ใช้เกณฑ์ปี 2026 ชั่วคราว',
+    trTableTitle: 'ตารางขั้นภาษีเงินได้บุคคลธรรมดาและสูตรคำนวณ',
     trTableTitleNonRes: 'ผู้ไม่มีถิ่นที่อยู่ (<183 วัน) — หักภาษี ณ ที่จ่าย',
     trUpToLabel: 'ไม่เกิน {end}',
     trRuleZeroTaxDetail:
@@ -1219,7 +1227,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleRegimeTitle: 'โครงสร้างขั้นอัตราภาษีย้อนหลัง',
     trRuleRegimeDetail:
       'อัตราก้าวหน้า {count} ขั้น ({minRate}%–{maxRate}%) ขั้นสูงสุดเริ่มที่เงินได้สุทธิ {topMin} อ้างอิงประกาศกระทรวงการคลัง',
-    trReformTitle: 'ประวัติการปฏิรูปภาษีเงินได้บุคคลธรรมดาไต้หวัน (1990–2027)',
+    trReformTitle: 'เปรียบเทียบการปฏิรูปภาษีเงินได้บุคคลธรรมดาย้อนหลัง (1990–2027)',
     trReformColYear: 'ปีภาษี',
     trReformColMilestone: 'ช่วงระบบภาษี',
     trReformColEffective: 'อัตราภาษีที่แท้จริง',
@@ -1336,6 +1344,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
       'Catatan: Tahun {year} (ROC {rocYear}), upah minimum {minW} (batas 1,5×: {th}/bln). Non-penduduk tetap dipotong langsung dari sumber, tidak perlu pelaporan pajak tahunan, dan tidak mendapat PTKP maupun potongan standar.',
     trProvisionalNote:
       'Catatan: Tarif pajak penghasilan menyeluruh 2027 telah ditetapkan resmi mengikuti standar 2026 bersama tabel Asuransi Tenaga Kerja & upah minimum 2027; hanya tabel NHI 2027 yang sementara menggunakan standar 2026.',
+    trTableTitle: 'Lapisan Pajak Penghasilan Menyeluruh & Rumus Perhitungan',
     trTableTitleNonRes: 'Non-penduduk tetap (<183 hari) — Dipotong langsung dari sumber',
     trUpToLabel: 'Hingga {end}',
     trRuleZeroTaxDetail:
@@ -1371,7 +1380,7 @@ const TW_LOCALE_OVERRIDES = Object.freeze({
     trRuleRegimeTitle: 'Struktur lapisan tarif historis',
     trRuleRegimeDetail:
       'Tarif progresif {count} lapisan ({minRate}%–{maxRate}%), lapisan tertinggi mulai penghasilan neto {topMin}; bersumber dari Kementerian Keuangan.',
-    trReformTitle: 'Tonggak Reformasi Pajak Penghasilan Taiwan (1990–2027)',
+    trReformTitle: 'Perbandingan Reformasi Pajak Penghasilan Historis (1990–2027)',
     trReformColYear: 'Tahun',
     trReformColMilestone: 'Tahap sistem pajak',
     trReformColEffective: 'Tarif efektif',
@@ -1499,7 +1508,7 @@ export function getTwTaxRatesLabels(lang) {
     chartLegendMarginal: tr.chartLegendMarginal,
     chartLegendEffective: tr.chartLegendEffective,
     sliderLabel: tr.sliderLabel,
-    tableTitle: tr.tableTitle,
+    tableTitle: ov.trTableTitle ?? tr.tableTitle,
     tableTitleNonRes: ov.trTableTitleNonRes,
     colRange: ov.trColRangeNet,
     colRangeNet: ov.trColRangeNet,

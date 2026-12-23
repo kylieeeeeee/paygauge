@@ -42,64 +42,70 @@ import { getTwIncomePercentileLabels } from '../src/lib/tw-ui/tw-income-percenti
 
 const EXPECTED_MODULES = ['home', 'tax-rates', 'inflation', 'tax-allocation', 'income-percentile'];
 
-describe('Context-preserving country switch (AU <-> TW across all 5 modules)', () => {
-  it('unlocks all 5 modules for both Australia and Taiwan', () => {
+describe('Context-preserving country switch (AU <-> TW <-> HK across all 5 modules)', () => {
+  it('unlocks all 5 modules for Australia, ROC (Taiwan), and Hong Kong', () => {
     assert.deepEqual([...COUNTRY_AVAILABLE_MODULES.au], EXPECTED_MODULES);
     assert.deepEqual([...COUNTRY_AVAILABLE_MODULES.tw], EXPECTED_MODULES);
+    assert.deepEqual([...COUNTRY_AVAILABLE_MODULES.hk], EXPECTED_MODULES);
     assert.equal(COUNTRY_TOOLS.au.length, 5);
     assert.equal(COUNTRY_TOOLS.tw.length, 5);
+    assert.equal(COUNTRY_TOOLS.hk.length, 5);
   });
 
-  it('switches bidirectionally on every module across all 9 locales, strips country-specific query strings, and preserves whitelisted inflation mode', () => {
-    const pairs = [
-      ['/au', '/tw', 'home'],
-      ['/au/tax-rates', '/tw/tax-rates', 'tax-rates'],
-      ['/au/inflation', '/tw/inflation', 'inflation'],
-      ['/au/tax-allocation', '/tw/tax-allocation', 'tax-allocation'],
-      ['/au/income-percentile', '/tw/income-percentile', 'income-percentile'],
+  it('switches bidirectionally on every module across AU/TW/HK and all 9 locales, strips country-specific query strings, and preserves whitelisted inflation mode', () => {
+    const triples = [
+      ['/au', '/tw', '/hk', 'home'],
+      ['/au/tax-rates', '/tw/tax-rates', '/hk/tax-rates', 'tax-rates'],
+      ['/au/inflation', '/tw/inflation', '/hk/inflation', 'inflation'],
+      ['/au/tax-allocation', '/tw/tax-allocation', '/hk/tax-allocation', 'tax-allocation'],
+      ['/au/income-percentile', '/tw/income-percentile', '/hk/income-percentile', 'income-percentile'],
     ];
 
     for (const loc of LOCALES) {
       const prefix = loc.prefix;
       const globalRoot = prefix || '/';
 
-      // Global root switches cleanly to /au or /tw
+      // Global root switches cleanly to /au, /tw, or /hk
       assert.equal(resolveCountrySwitchPath(globalRoot, 'au', loc.code), `${prefix}/au`);
       assert.equal(resolveCountrySwitchPath(globalRoot, 'tw', loc.code), `${prefix}/tw`);
+      assert.equal(resolveCountrySwitchPath(globalRoot, 'hk', loc.code), `${prefix}/hk`);
 
-      for (const [auBase, twBase, mod] of pairs) {
-        const auPath = `${prefix}${auBase}`;
-        const twPath = `${prefix}${twBase}`;
+      for (const [auBase, twBase, hkBase, mod] of triples) {
+        const paths = {
+          au: `${prefix}${auBase}`,
+          tw: `${prefix}${twBase}`,
+          hk: `${prefix}${hkBase}`,
+        };
 
-        assert.equal(detectModuleFromPath(`${auPath}?salary=100000&year=2026-27`), mod);
-        assert.equal(detectModuleFromPath(`${twPath}?salary=1200000&residency=resident`), mod);
+        assert.equal(detectModuleFromPath(`${paths.au}?salary=100000&year=2026-27`), mod);
+        assert.equal(detectModuleFromPath(`${paths.tw}?salary=1200000&residency=resident`), mod);
+        assert.equal(detectModuleFromPath(`${paths.hk}?salary=540000&year=2026/27&basis=exclFdh`), mod);
 
-        // AU -> TW preserves module and drops AU query string
-        assert.equal(
-          resolveCountrySwitchPath(`${auPath}?salary=100000&year=2026-27`, 'tw', loc.code),
-          twPath
-        );
-        // TW -> AU preserves module and drops TW query string
-        assert.equal(
-          resolveCountrySwitchPath(`${twPath}?salary=1200000&residency=nonResident`, 'au', loc.code),
-          auPath
-        );
+        for (const from of ['au', 'tw', 'hk']) {
+          for (const to of ['au', 'tw', 'hk']) {
+            if (from === to) continue;
+            assert.equal(
+              resolveCountrySwitchPath(`${paths[from]}?salary=500000&amount=10000&year=2026&residency=resident&basis=all`, to, loc.code),
+              paths[to]
+            );
+          }
+        }
       }
 
-      // Inflation sub-tab (?mode=wage) is preserved bidirectionally while country-specific params are stripped
-      assert.equal(
-        resolveCountrySwitchPath(`${prefix}/tw/inflation?mode=wage&amount=800000&from=2020`, 'au', loc.code),
-        `${prefix}/au/inflation?mode=wage`
-      );
-      assert.equal(
-        resolveCountrySwitchPath(`${prefix}/au/inflation?mode=wage&amount=80000&from=2020`, 'tw', loc.code),
-        `${prefix}/tw/inflation?mode=wage`
-      );
-      // Default purchasing-power mode omits mode param
-      assert.equal(
-        resolveCountrySwitchPath(`${prefix}/tw/inflation?mode=power&amount=800000`, 'au', loc.code),
-        `${prefix}/au/inflation`
-      );
+      // Inflation sub-tab (?mode=wage) is preserved across all 6 country pairs while country-specific params are stripped
+      for (const from of ['au', 'tw', 'hk']) {
+        for (const to of ['au', 'tw', 'hk']) {
+          if (from === to) continue;
+          assert.equal(
+            resolveCountrySwitchPath(`${prefix}/${from}/inflation?mode=wage&amount=800000&from=2020`, to, loc.code),
+            `${prefix}/${to}/inflation?mode=wage`
+          );
+          assert.equal(
+            resolveCountrySwitchPath(`${prefix}/${from}/inflation?mode=power&amount=800000`, to, loc.code),
+            `${prefix}/${to}/inflation`
+          );
+        }
+      }
     }
   });
 });

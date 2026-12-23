@@ -1,6 +1,6 @@
 # PayGauge — Full Structured Reference (`llms-full.txt`)
 
-> Authoritative, machine-verifiable dataset and formula reference for PayGauge (https://paygauge.app), generated directly from verified production calculation modules (`src/lib/au/`, `src/lib/tw/`, `api/mcp.js`).
+> Authoritative, machine-verifiable dataset and formula reference for PayGauge (https://paygauge.app), generated directly from verified production calculation modules (`src/lib/au/`, `src/lib/tw/`, `src/lib/hk/`, `api/mcp.js`).
 > Contact: contact@paygauge.app · Summary index: https://paygauge.app/llms.txt · Remote MCP: https://paygauge.app/api/mcp
 
 ## Supported Locales (9)
@@ -182,7 +182,94 @@
 
 ---
 
-## 3. Remote MCP Server (https://paygauge.app/api/mcp) — All 10 Read-Only Tools
+## 3. Hong Kong (HKD) — Official Statutory Parameters & Datasets
+
+### 3.1 Salaries Tax (2026/27, Cap. 112 Inland Revenue Ordinance)
+
+- **Historical Coverage**: Schedules 1 & 2 cover **80 consecutive years** (1947/48–2026/27); full Salaries Tax calculator covers **38 years** (1989/90–2026/27).
+- **Dual-Track Lower-of-Two Rule**: Salaries Tax payable is the lower of (a) **Progressive Rates** on Net Chargeable Income (`Assessable Income − Deductions − Allowances`) and (b) **Standard / Two-tiered Standard Rates** on Net Income (`Assessable Income − Deductions`, without Allowances).
+- **Two-tiered Standard Rates (Schedule 1, 2024/25+)**: First **HK$5,000,000** of Net Income at **15%**, remainder above HK$5,000,000 at **16%**.
+- **Schedule 43 One-Off Tax Reduction**:
+  - **2025/26**: **100%** reduction capped at **HK$3,000**.
+  - **2026/27**: **None ($0; not applicable)**.
+
+#### Progressive Tax Brackets (Schedule 2, 2026/27)
+| Band | Net Chargeable Income (HKD) | Marginal Rate |
+| :---: | :--- | ---: |
+| 1 | HK$0 – HK$50,000 (HK$50,000 band) | 2% |
+| 2 | HK$50,000 – HK$100,000 (HK$50,000 band) | 6% |
+| 3 | HK$100,000 – HK$150,000 (HK$50,000 band) | 10% |
+| 4 | HK$150,000 – HK$200,000 (HK$50,000 band) | 14% |
+| 5 | Remainder (above HK$200,000) | 17% |
+
+#### Schedule 4 Allowances (2026/27)
+- Basic Allowance: **HK$145,000** · Married Person's Allowance: **HK$290,000** · Single Parent Allowance: **HK$145,000**
+- Child Allowance: **HK$140,000**/child (cap HK$1,260,000) · Additional Newborn Child Allowance: **HK$140,000** (first 2 years from 2026/27)
+- Dependent Parent / Grandparent (60+): **HK$55,000** (+HK$55,000 residing) · Aged 55–59: **HK$27,500** (+HK$27,500 residing)
+- Dependent Brother/Sister: **HK$37,500** · Disabled Dependant: **HK$75,000** · Personal Disability: **HK$75,000**
+
+#### Schedules 3A–3G Concessionary Deduction Caps (2026/27)
+- Mandatory MPF Contributions (Schedule 3B): **HK$18,000**
+- Expenses of Self-Education (Schedule 3A): **HK$100,000**
+- Elderly Residential Care Expenses (Schedule 3C): **HK$110,000**/parent
+- Home Loan Interest (Schedule 3D) / Domestic Rent (Schedule 3G) *(mutually exclusive)*: **HK$100,000** (+HK$20,000 with qualifying newborn)
+- Qualifying VHIS Premiums (Schedule 3E): **HK$8,000**/insured person
+- QDAP + TVC Combined Ceiling (Schedule 3F): **HK$60,000**
+- Assisted Reproductive Service Expenses: **HK$100,000**
+- Approved Charitable Donations: ≥ HK$100, capped at **35%** of assessable income
+
+### 3.2 Mandatory Provident Fund (MPF, MPFA — 6 Statutory Phases Since 2000-12-01)
+
+- **Current Rules (Phase 6, 2014-06-01 – Present)**: Rate **5%** employee + **5%** employer; Minimum Relevant Income **HK$7,100/mo** (asymmetric: below HK$7,100, employee pays $0 while employer still pays 5%); Maximum Relevant Income **HK$30,000/mo** (cap **HK$1,500/mo** or **HK$18,000/yr**); double pay & bonuses are capped in the payout month.
+
+| Phase | Effective Period | EE Monthly Min / Max | EE Max Monthly Contribution | SEP Yearly Min / Max |
+| :---: | :--- | :---: | ---: | :---: |
+| 1 | 2000-12-01 – 2003-01-31 | HK$4,000 / HK$20,000 | HK$1,000 | HK$48,000 / HK$240,000 |
+| 2 | 2003-02-01 – 2011-10-31 | HK$5,000 / HK$20,000 | HK$1,000 | HK$60,000 / HK$240,000 |
+| 3 | 2011-11-01 – 2012-05-31 | HK$6,500 / HK$20,000 | HK$1,000 | HK$78,000 / HK$240,000 |
+| 4 | 2012-06-01 – 2013-10-31 | HK$6,500 / HK$25,000 | HK$1,250 | HK$78,000 / HK$300,000 |
+| 5 | 2013-11-01 – 2014-05-31 | HK$7,100 / HK$25,000 | HK$1,250 | HK$85,200 / HK$300,000 |
+| 6 | 2014-06-01 – Present | HK$7,100 / HK$30,000 | HK$1,500 | HK$85,200 / HK$360,000 |
+
+### 3.3 Consumer Price Index (C&SD Table 510-60001)
+
+- **Source**: Census and Statistics Department (C&SD), HKSAR Government — Table 510-60001 (Release Date: 2026-12-21)
+- **Index Base**: 2019/10–2020/09 = 100
+- **Composite CPI Coverage**: Annual `1981` (21.4) to `2025` (108.9) (45 years); Monthly `1980-10` (19.4) to `2026-11` (111.9) (554 months).
+- **Sub-Series CPI(A) / CPI(B) / CPI(C)**: Annual `1975`–`2025`; Monthly `1974-07`–`2026-11`.
+
+### 3.4 Government Budget Tax Allocation (8 Fiscal Years: 2015-16, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26, 2026-27)
+
+- **Sources**: The 2026-27 Budget Speech, Appendix B (Parts II, III & VII), HKSAR Government.
+- **2026-27 Total Public Expenditure**: **HK$904,724M** across all **10** statutory Policy Area Groups:
+  - **Health (衞生)**: 16.92% (HK$153,102M)
+  - **Social Welfare (社會福利)**: 16.37% (HK$148,140M)
+  - **Infrastructure (基礎建設)**: 13.85% (HK$125,267M)
+  - **Education (教育)**: 12.38% (HK$111,975M)
+  - **Support (輔助服務)**: 9.96% (HK$90,143M)
+  - **Security (保安)**: 7.90% (HK$71,516M)
+  - **Housing (房屋)**: 7.13% (HK$64,474M)
+  - **Economic (經濟)**: 6.73% (HK$60,861M)
+  - **Environment and Food (環境及食物)**: 5.67% (HK$51,256M)
+  - **Community and External Affairs (社區及對外事務)**: 3.09% (HK$27,990M)
+
+### 3.5 Employed Persons Earnings Distribution (C&SD GHS 2026 Q1 & AEHS 2025)
+
+- **Source**: Census and Statistics Department (C&SD), HKSAR Government — GHS Table 210-06318A (Employed persons excluding foreign domestic helpers, 1993 Q1–2026 Q1, default), GHS Table 210-06318 (All employed persons, 1985 Q1–2026 Q1), and AEHS Table 220-23011 (2009–2025).
+- **Population Note**: Statistics cover Hong Kong **employed persons** (aged 15+, including low-income earners below the tax threshold), NOT taxpayers. Monthly employment earnings exclude CNY bonus/double pay and are before MPF.
+- **Employed Persons (Excluding Foreign Domestic Helpers, 2026 Q1)**:
+  - GHS Interpolated Median: **HK$23,873/mo** (HK$286,476/yr equivalent) · Total: 3,302.1k persons
+  - Milestones (Monthly): P10 HK$10,793 · P25 HK$16,111 · P50 HK$23,873 · P75 HK$38,716 · P90 HK$66,885 · P95 HK$91,334 · P99 HK$172,381
+- **All Employed Persons (2026 Q1)**:
+  - GHS Interpolated Median: **HK$22,148/mo** (HK$265,776/yr equivalent) · Total: 3,655.7k persons
+  - Milestones (Monthly): P10 HK$5,566 · P25 HK$14,006 · P50 HK$22,148 · P75 HK$36,040 · P90 HK$62,793 · P95 HK$87,465 · P99 HK$165,375
+- **2025 AEHS Official Wage Calibration Anchors (Table 220-23011)**:
+  - All Employees Median (P50): **HK$21,200/mo** (Annualized: **HK$254,400/yr**; P25 HK$15,300/mo · P75 HK$33,000/mo)
+  - Full-Time Employees Median (P50): **HK$22,200/mo** (Annualized: **HK$266,400/yr**)
+
+---
+
+## 4. Remote MCP Server (https://paygauge.app/api/mcp) — All 15 Read-Only Tools
 
 - **Transport**: Stateless Streamable HTTP (`POST`, JSON-RPC 2.0, CORS enabled, `Cache-Control: no-store`, zero data retention)
 - **Methods**: `initialize`, `ping`, `tools/list`, `tools/call`
@@ -333,6 +420,90 @@
   - `year` (default: `"2027"`): Tax year from 1990 to 2027 (or ROC 79–116, or "latest"). Defaults to "2027".
   - `includeNonResidentHistory` (default: `false`): Set true to include the full 19-row historical non-resident 1.5x Minimum Wage withholding table (pre-2009 to 2027).
 
+### `calculate_hk_salary`
+- **Title**: Hong Kong Salaries Tax, MPF & Tax Cliff Radar Calculator
+- **Description**: Calculate Hong Kong 1989/90–2026/27 take-home pay, dual-track Salaries Tax (lower of Schedule 2 Progressive Rates and Schedule 1 Standard / Two-tiered Standard Rates 15%/16% above $5M), Schedule 43 historical one-off tax reduction, Hong Kong Employment vs. Non-Hong Kong Employment (60-day visit exemption & days-in-HK time-apportionment), Mandatory Provident Fund (MPF asymmetric $7,100 lower threshold, payout-month $30,000 cap for 13th month pay / bonus, and 13-month expat exemption), Schedule 4 allowances, Schedule 3A–3G concessionary deductions, and Hong Kong Tax Cliff Radar. Data sources: Official IRD (Cap. 112) & MPFA.
+- **Parameters**:
+  - `amount` *(required)*: Gross salary in HKD. Interpreted as annual salary when inputMode="annual" (default), or fixed monthly salary when inputMode="monthly".
+  - `taxYear` (default: `"2026/27"`): Hong Kong Year of Assessment from 1989/90 to 2026/27 (or "latest"). Defaults to "2026/27".
+  - `inputMode` (default: `"annual"`): Input pay basis: "annual" (default) or "monthly".
+  - `employmentMode` (default: `"hkEmployment"`): Employment location: "hkEmployment" (default) or "nonHkEmployment" / "non_hk_employment" (enables 60-day visit exemption & days-in-HK time-apportionment).
+  - `daysInHk` (default: `365`): Days spent in Hong Kong during the Year of Assessment (used when employmentMode="nonHkEmployment"; <= 60 triggers full Salaries Tax exemption).
+  - `daysInYear` (default: `365`): Calendar days in the Year of Assessment (365 or 366 for leap years).
+  - `doublePayMonths` (default: `0`): Additional guaranteed pay months (e.g. 1 for 13th month / double pay; assessed in payout month under the single-month $30,000 MPF cap).
+  - `bonus` (default: `0`): Additional discretionary annual bonus in HKD (included in payout month Relevant Income for MPF cap).
+  - `mpfExempt` (default: `false`): Set true if exempt from statutory MPF (e.g. expat on 13-month exemption or overseas retirement scheme).
+  - `isMarried` (default: `false`): Set true to apply Married Person's Allowance instead of Basic Allowance.
+  - `singleParent` (default: `false`): Set true to claim Single Parent Allowance (requires unmarried & childrenCount >= 1).
+  - `childrenCount` (default: `0`): Number of qualifying children for Child Allowance (capped at 9).
+  - `newbornChildrenCount` (default: `0`): Number of qualifying newborn children eligible for Additional Child Allowance (birth year in 2007/08–2025/26; first 2 years from 2026/27).
+  - `parents60PlusCount` (default: `0`): Number of dependent parents/grandparents aged 60 or above.
+  - `parents60PlusResidingCount` (default: `0`): Number of those aged 60+ parents/grandparents residing continuously with the taxpayer.
+  - `parents55to59Count` (default: `0`): Number of dependent parents/grandparents aged 55–59.
+  - `parents55to59ResidingCount` (default: `0`): Number of those aged 55–59 parents/grandparents residing continuously with the taxpayer.
+  - `dependentSiblingsCount` (default: `0`): Number of dependent brothers or sisters.
+  - `disabledDependantsCount` (default: `0`): Number of qualifying disabled dependants.
+  - `personalDisability` (default: `false`): Set true if eligible for Personal Disability Allowance.
+  - `vhis` (default: `0`): Qualifying Voluntary Health Insurance Scheme (VHIS) premiums in HKD (Schedule 3E).
+  - `vhisInsuredCount` (default: `1`): Number of insured persons under VHIS ($8,000 cap per insured person).
+  - `qdap` (default: `0`): Qualifying Deferred Annuity Policy (QDAP) premiums in HKD (shares $60,000 combined cap with TVC).
+  - `tvc` (default: `0`): Tax Deductible MPF Voluntary Contributions (TVC) in HKD (shares $60,000 combined cap with QDAP).
+  - `homeLoanInterest` (default: `0`): Home Loan Interest (HLI) deduction in HKD (Schedule 3D; mutually exclusive with domesticRent).
+  - `domesticRent` (default: `0`): Deduction for Domestic Rents in HKD (Schedule 3G; mutually exclusive with homeLoanInterest).
+  - `hasQualifyingNewbornForHousing` (default: `false`): Set true if eligible for the additional $20,000 housing deduction ceiling (HLI / Domestic Rent) for residing with a qualifying newborn child.
+  - `elderlyResidentialCare` (default: `0`): Elderly Residential Care Expenses in HKD (Schedule 3C; $110,000 cap per parent in 2026/27).
+  - `elderlyCareParentsCount` (default: `1`): Number of qualifying parents/grandparents for Elderly Residential Care Expenses.
+  - `selfEducation` (default: `0`): Expenses of Self-Education in HKD (Schedule 3A; $100,000 cap).
+  - `assistedReproductiveService` (default: `0`): Qualifying Assisted Reproductive Service Expenses in HKD (2024/25+, $100,000 cap).
+  - `charitableDonations` (default: `0`): Approved Charitable Donations in HKD (>= $100, capped at 35% of assessable income).
+
+### `calculate_hk_inflation`
+- **Title**: Hong Kong CPI Inflation & Real Wage Calculator
+- **Description**: Calculate Hong Kong cross-period purchasing power equivalence ("purchasing_power" mode) or run a Nominal vs. Real Wage Check ("real_wage_check" mode) in HKD using Composite CPI (1981–2025 annual, 1980-10 to 2026-11 monthly) or CPI(A) / CPI(B) / CPI(C) sub-series (1975–2025 annual, 1974-07 to 2026-11 monthly). Data source: Official C&SD Table 510-60001 (Base: Oct 2019 – Sep 2020 = 100).
+- **Parameters**:
+  - `mode` (default: `"purchasing_power"`): "purchasing_power" converts an HKD amount between two periods; "real_wage_check" compares pastSalary vs currentSalary against cumulative C&SD CPI inflation.
+  - `series` (default: `"composite"`): CPI series: "composite" (default Composite CPI), "A" (CPI(A)), "B" (CPI(B)), or "C" (CPI(C)).
+  - `amount`: Required for mode="purchasing_power": original nominal HKD amount (>= 0).
+  - `fromPeriod`: Required for mode="purchasing_power": start period — year (2015 or "2015"), year-month ("2020-01"), or alias ("latest", "latest-year").
+  - `toPeriod` (default: `"latest"`): Optional for mode="purchasing_power": end period (defaults to "latest", i.e. 2026-11).
+  - `pastSalary`: Required for mode="real_wage_check": past nominal salary in HKD (> 0).
+  - `currentSalary`: Required for mode="real_wage_check": current nominal salary in HKD (>= 0).
+  - `pastPeriod`: Required for mode="real_wage_check": past salary period.
+  - `currentPeriod` (default: `"latest"`): Optional for mode="real_wage_check": current salary period (defaults to "latest").
+
+### `calculate_hk_tax_allocation`
+- **Title**: Hong Kong Government Budget Tax Allocation Calculator
+- **Description**: Split an individual's annual Hong Kong Salaries Tax across all 10 statutory Policy Area Groups (Education, Social Welfare, Health / 衞生, Security, Infrastructure, Environment and Food, Economic, Housing, Community and External Affairs, Support) across 8 fiscal years: 2024-25 to 2026-27 (HKSAR Budget Appendix B, 4 scopes: totalPublic, totalGovernment, recurrentPublic, recurrentGovernment) and 2015-16, 2020-21 to 2023-24 (C&SD Hong Kong Statistics Annual 2026 Table 10.5(A), totalPublic only with automatic safe fallback). Provide either totalTaxAmount directly OR annualSalary to compute Salaries Tax via calculateHkSalary first.
+- **Parameters**:
+  - `totalTaxAmount`: Direct annual Hong Kong Salaries Tax in HKD (>= 0). Provide either totalTaxAmount or annualSalary.
+  - `annualSalary`: Optional gross annual salary in HKD (>= 0). When provided instead of totalTaxAmount, Salaries Tax is computed via calculateHkSalary before allocation.
+  - `year` (default: `"2026-27"`): Hong Kong fiscal year (2026-27, 2025-26, 2024-25, 2023-24, 2022-23, 2021-22, 2020-21, 2015-16, or "latest"). Defaults to "2026-27".
+  - `scope` (default: `"totalPublic"`): Expenditure basis: "totalPublic" (default, $904,724M in 2026-27), "totalGovernment", "recurrentPublic", or "recurrentGovernment". Historical years (2023-24 and earlier) safely fall back to "totalPublic".
+  - `taxYear`: Optional Salaries Tax Year of Assessment (only used when annualSalary is provided; defaults to the matching budget year, e.g. "2026/27").
+  - `employmentMode` (default: `"hkEmployment"`): Employment location (only used when annualSalary is provided).
+  - `daysInHk` (default: `365`): Days in Hong Kong (only used when annualSalary is provided and employmentMode="nonHkEmployment").
+  - `isMarried` (default: `false`): Apply Married Person's Allowance (only used when annualSalary is provided).
+  - `mpfExempt` (default: `false`): MPF exemption flag (only used when annualSalary is provided).
+  - `daysPerYear` (default: `365`): Divisor used for daily tax allocation figures (defaults to 365).
+
+### `calculate_hk_income_percentile`
+- **Title**: Hong Kong Employed Persons Earnings Percentile Calculator
+- **Description**: Map monthly or annual employment earnings in HKD to a Hong Kong percentile rank among employed persons ("exclFdh" excluding foreign domestic helpers, default, Table 210-06318A; or "all" all employed persons, Table 210-06318), including Top X% rank, P10–P99 milestones, median ratio, and official 2025 AEHS Table 220-23011 P25/P50/P75 & annualized median calibration anchors. Data source: Official C&SD GHS (2026 Q1) & AEHS (2025).
+- **Parameters**:
+  - `amount` *(required)*: Employment earnings in HKD (>= 0; excluding CNY bonus/double pay, before MPF). Interpreted as monthly earnings when inputMode="monthly" (default) or annual earnings divided by 12 when inputMode="annual".
+  - `inputMode` (default: `"monthly"`): Input earnings basis: "monthly" (default, native C&SD GHS basis) or "annual" (converted via annual / 12).
+  - `cohort` (default: `"exclFdh"`): Comparison population of employed persons: "exclFdh" (excluding foreign domestic helpers, default, Table 210-06318A) or "all" (all employed persons, Table 210-06318).
+  - `period` (default: `"2026 Q1"`): C&SD GHS quarter (e.g. "2026 Q1", "2025 Q1", or "latest"). Defaults to "2026 Q1".
+  - `sex` (default: `"both"`): Demographic filter: "both" (default), "male", or "female".
+
+### `get_hk_tax_rates`
+- **Title**: Hong Kong Historical Salaries Tax Schedules & MPF Limits
+- **Description**: Retrieve Hong Kong statutory Cap. 112 Inland Revenue Ordinance schedules for any Year of Assessment from 1947/48 to 2026/27 (80 years): Schedule 1 Standard / Two-tiered Standard Rates (15%/16% above $5M from 2024/25), Schedule 2 Progressive Brackets, Schedule 4 Allowances (1989/90–2026/27), Schedules 3A–3G Concessionary Deduction caps (1996/97–2026/27), Schedule 43 One-off Tax Reductions, and MPFA Employee (EE) & Self-Employed Person (SEP) Relevant Income limits across all 6 statutory phases since 2000-12-01. Data sources: Official IRD (Cap. 112) & MPFA.
+- **Parameters**:
+  - `year` (default: `"2026/27"`): Hong Kong Year of Assessment from 1947/48 to 2026/27 (or "latest"). Defaults to "2026/27".
+  - `includeMpfHistory` (default: `true`): Include all 6 MPFA Employee (EE) and Self-Employed Person (SEP) Relevant Income limit phases since 2000-12-01 (defaults to true).
+  - `includeTaxReductionHistory` (default: `false`): Set true to include the full Schedule 43 historical one-off tax reduction table (defaults to false).
+
 ### Representative Verified Examples
 
 1. **Australia FY 2026-27 Resident Salary ($100,000/yr)**:
@@ -343,6 +514,10 @@
    - Annual Gross: **NT$1,120,000** · Annual Take-Home Pay: **NT$1,054,254** · Individual Income Tax: **NT$35,950** · Labor Insurance: **NT$14,292** · NHI (incl. Supplementary): **NT$14,928** · Voluntary Pension Tax Saving: **NT$70**.
 4. **ROC (Taiwan) CPI Purchasing Power (NT$100,000 from 2020 to 2026-11)**:
    - Equivalent Amount: **NT$115,173** (Cumulative Inflation: **+15.17%**).
+5. **Hong Kong 2026/27 Salaries Tax & MPF (HK$540,000/yr, single, HK$60,000 TVC)**:
+   - Annual Take-Home Pay: **HK$426,110** · Salaries Tax: **HK$35,890** (progressive) · Employee MPF: **HK$18,000** · Employer MPF: **HK$18,000** · Effective Tax Rate: **6.65%**.
+6. **Hong Kong Composite CPI Purchasing Power (HK$100,000 from 2015 to 2026-11)**:
+   - Adjusted Amount: **HK$122,967** (Cumulative Inflation: **+22.97%**).
 
 ## Disclaimer
 

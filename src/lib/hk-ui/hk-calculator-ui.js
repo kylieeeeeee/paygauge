@@ -548,7 +548,7 @@ function bindHkCalculator(root) {
     const icCta = q('[data-hk-ic="cta"]');
     if (icSvg) {
       const ch = buildHkFiveYearInflationPreviewGeometry(res.annual.gross);
-      if (icBadge) icBadge.textContent = formatHkInflationBadge(ch.cumulativeInflationPercent);
+      if (icBadge) icBadge.textContent = formatHkInflationBadge(ch.cumulativeInflationPercent, lang);
       const gradId = `hk-inf-preview-grad-${lang}`;
       icSvg.setAttribute('viewBox', `0 0 ${ch.vbW} ${ch.vbH}`);
       icSvg.innerHTML = '';

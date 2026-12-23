@@ -27,7 +27,7 @@ export const zhTw = Object.freeze({
     aboutDescription:
       '認識 PayGauge — 免費、免註冊、重視隱私，依各國官方公開數據打造的薪資、稅率、通膨與收入百分位試算工具。',
     mcpDescription:
-      '讓 Claude、ChatGPT、Gemini 或 Cursor 透過 MCP 直接呼叫 PayGauge 澳洲與中華民國共 10 支唯讀薪資、稅務、通膨、預算與收入百分位工具。',
+      '讓 Claude、ChatGPT、Gemini 或 Cursor 透過 MCP 直接呼叫 PayGauge 澳洲、中華民國與香港共 15 支唯讀薪資、稅務、通膨、預算與收入百分位工具。',
     twSalaryDescription:
       '依中華民國勞保局、健保署與財政部官方分級表，精算月薪／年薪稅後實領、勞保（含／不含就保）、健保（0–3口眷屬與二代補充保費）、勞退自提節稅與 183 天外籍扣繳。',
     twTaxRatesDescription:
@@ -97,7 +97,7 @@ export const zhTw = Object.freeze({
     hkInflation:
       '資料來源：香港政府統計處消費物價指數（表 510-60001，1981–2025 年平均／1974–2026 年 11 月），僅供參考。',
     hkTaxAllocation:
-      '資料來源：香港特區政府 2026-27 年度財政預算案演辭附錄 B（2024-25–2026-27 按政策組別開支），僅供參考。',
+      '資料來源：香港特別行政區政府財政預算案（2024-25 至 2026-27 年度附錄 B）、政府統計處（C&SD）《香港統計年刊 2026 年版》表 10.5(A)（2015-16 及 2020-21 至 2023-24 年度公共開支總額，按 2026-27 政策組別重編）及稅務局（IRD）薪俸稅公式，僅供參考。',
     hkIncomePercentile:
       '資料來源：香港政府統計處綜合住戶統計調查（表 210-06318A／210-06318，2026 Q1）及 AEHS（表 220-23011，2025），僅供參考。',
     legal: Object.freeze({
@@ -365,7 +365,7 @@ export const zhTw = Object.freeze({
     ruleSuperTitle: '退休公積金保障與上限（Super SG）',
     ruleHelpTitle: '高等教育供款計劃（HECS-HELP）',
     ruleStdDedTitle: '2026–27 標準工作扣減額',
-    reformTitle: '歷年稅改實領對照（2020–21 至 2026–27）',
+    reformTitle: '歷年所得稅改革對照（2020–21 至 2026–27）',
     reformSubPrefix: '以同一稅前年薪比較各財年所得稅與實領變化',
     highlightStage3Label: 'Stage 2 → Stage 3（2023–24 → 2024–25）',
     highlight2627Label: 'Stage 3 → 2026–27 減稅（2025–26 → 2026–27）',
@@ -400,8 +400,8 @@ export const zhTw = Object.freeze({
     unitYear: 'AUD / 年',
     medicareToggleLabel: '納入 2% 國民保健徵收費',
     sliderLabel: '微調年薪',
-    heroKickerIncomeOnly: '個人年度所得稅（不含國民保健徵收費）',
-    heroKickerWithMedicare: '個人所得稅 + 國民保健徵收費',
+    heroKickerIncomeOnly: '年度個人所得稅（不含國民保健徵收費）',
+    heroKickerWithMedicare: '年度個人所得稅（含國民保健徵收費）',
     statMonthly: '每月分攤稅額',
     statDaily: '每日分攤稅額',
     statEffectiveRate: '有效稅率',
@@ -409,10 +409,10 @@ export const zhTw = Object.freeze({
     perWeekSuffix: '/ 週',
     perYearSuffix: '/ 年',
     effectiveTaxPrefix: '佔總年薪',
-    chartTitle: '主要政府支出分配比例',
-    tableTitle: '主要政府支出明細',
+    chartTitle: '聯邦支出功能別分配比例',
+    tableTitle: '聯邦支出功能別明細',
     colRank: '#',
-    colCategory: '政府支出類別',
+    colCategory: '支出功能別',
     colShare: '佔比',
     colAnnual: '年金額',
     colMonthly: '月金額',
@@ -490,7 +490,7 @@ export const zhTw = Object.freeze({
     meanLabel: '平均數',
     perWeekSuffix: '/ 週',
     perYearSuffix: '/ 年',
-    chartTitle: '全國薪資分布曲線',
+    chartTitle: '全澳受僱者薪資分布曲線',
     sliderLabel: '微調年薪',
     legendYou: '你的年薪',
     legendMedian: '官方中位數 (P50)',
@@ -549,7 +549,7 @@ export const zhTw = Object.freeze({
         'PayGauge 為獨立網站，與任何政府機關、稅務機構或官方組織無任何隸屬、合作、授權或背書關係。本站網站以及透過 Remote MCP Server（/api/mcp）回傳之所有試算數據、稅率表、圖表與分析皆同樣適用本使用條款與免責聲明，僅供一般資訊與教育參考，並不構成正式的稅務、會計、法律、退休金或理財建議。在做出實際報稅或財務決策前，請諮詢當地合格稅務代理、專業會計師或向所屬國家主管機關確認。',
       sourcesTitle: '官方公開資料來源與統計估算誤差免責',
       sourcesBody:
-        '本站所有試算模型皆依據各國政府機關公開發布之官方資料建置，例如澳洲之 ATO、ABS 與聯邦預算書，以及中華民國之財政部賦稅署、勞動部勞工保險局、衛生福利部中央健康保險署與行政院主計總處公開資料。跨期通膨購買力換算、週薪或月薪換算年薪，以及區間分段線性插值與高薪 Pareto 右尾統計推估，與個人實際核稅結果或未分組原始微觀資料間皆可能存在合理之四捨五入與統計誤差，本站不對該誤差承擔責任。',
+        '本站所有試算模型皆依據各國及地區政府機關公開發布之官方資料建置，例如澳洲之 ATO、ABS 與聯邦預算書，中華民國之財政部賦稅署、勞動部勞工保險局、衛生福利部中央健康保險署與行政院主計總處公開資料，以及香港特別行政區政府稅務局（IRD）、強制性公積金計劃管理局（積金局／MPFA）、政府統計處（C&SD）與香港特別行政區政府財政預算案公開資料。跨期通膨購買力換算、週薪或月薪換算年薪，以及區間分段線性插值與高薪 Pareto 右尾統計推估，與個人實際核稅結果或未分組原始微觀資料間皆可能存在合理之四捨五入與統計誤差，本站不對該誤差承擔責任。',
       ipTitle: '智慧財產權聲明',
       ipBody:
         '官方政府數據之著作權歸屬於各所屬國家政府機關並依其公開授權條款使用。PayGauge 網站原創介面設計、視覺化圖表、計算程式碼與多語系文案均受智慧財產權法保護，未經書面同意不得擅自商業轉載或複製。',
@@ -612,6 +612,7 @@ export const zhTw = Object.freeze({
     toolsTitle: '工具',
     toolsAuGroup: '澳洲',
     toolsTwGroup: '中華民國',
+    toolsHkGroup: '香港',
     toolSalaryDesc: '稅後實領、所得稅、Medicare、MLS、HECS-HELP、Super。',
     toolInflationDesc: '購買力換算、實質薪資漲幅（ABS CPI）。',
     toolAllocationDesc: '你的聯邦稅花在哪 14 個預算項目。',
@@ -622,14 +623,21 @@ export const zhTw = Object.freeze({
     toolTwAllocationDesc: '依中央政府總預算歲出政事別 9 大項目（2001–2027／民國 90–116 年）拆分個人所得稅去向。',
     toolTwPercentileDesc: '查詢年薪在中華民國受僱員工中的全國百分位與中位數差距（主計總處 114 年）。',
     toolTwTaxRatesDesc: '查詢 1990–2027（民國 79–116 年）居住者綜所稅級距與扣除額、非居住者 6%/18% 扣繳門檻及 2013–2027（民國 102–116 年）勞健保勞退上限。',
+    toolHkSalaryDesc: '1989/90–2026/27 香港稅後實領、雙軌薪俸稅（累進 vs. 兩級制標準稅率 15%/16%）、強積金 MPF、60 天到訪豁免與稅負懸崖雷達。',
+    toolHkInflationDesc: '跨期購買力換算與名目 vs. 實質薪資檢驗，涵蓋綜合 CPI 及甲／乙／丙類 CPI（政府統計處表 510-60001）。',
+    toolHkAllocationDesc: '依香港 8 個財政年度（2015-16、2020-21–2026-27）及 10 個法定政策組別（含衞生）拆分個人薪俸稅去向。',
+    toolHkPercentileDesc: '查詢每月／每年就業收入在全港就業人士中的百分位與中位數差距（政府統計處 2026 Q1 與 AEHS 2025）。',
+    toolHkTaxRatesDesc: '查詢 1947/48–2026/27 第 112 章《稅務條例》附表 1、2、3A–3G、4、43 與積金局 MPFA 6 階段僱員／自僱人士有關入息上下限。',
     promptsTitle: '可以這樣問',
     prompt1: '年薪 $120,000，扣完稅後實際能領多少？',
     prompt2: '我的薪水從 2021 年的 $80,000 漲到今年的 $100,000，有跑贏通膨嗎？',
     prompt3: '年薪 $100,000 在全國大概排第幾百分位？我繳的稅主要花在哪些地方？',
-    prompt4: '在臺灣月薪 NT$80,000、保 14 個月並勞退自提 6%，一年實際能領多少、要繳多少所得稅？',
-    prompt5: '年薪 100 萬在全臺大概排第幾百分位？我繳的所得稅主要花在哪些政府支出？',
+    prompt4: '在中華民國月薪 NT$80,000、保 14 個月並勞退自提 6%，一年實際能領多少、要繳多少所得稅？',
+    prompt5: '年薪 100 萬在中華民國受僱員工中大概排第幾百分位？我繳的所得稅主要花在哪些政府支出？',
+    prompt6: '在香港 2026/27 課稅年度月薪 HK$45,000、有雙糧並供款 TVC $60,000，薪俸稅、強積金與稅後實領各是多少？',
+    prompt7: '月薪 HK$30,000 在全港就業人士（剔除外傭）排第幾百分位？我繳的薪俸稅在 2026-27 財政預算案中流向哪些政策組別？',
     privacyTitle: '隱私與資料來源',
     privacyStateless: '每次請求即算即回，不記錄、不儲存。',
-    privacySources: '資料：ATO 稅率表、ABS CPI（6401.0）、ABS Employee Earnings（6337.0）、澳洲 2026–27 聯邦預算書；財政部賦稅署、勞動部勞保局、衛福部健保署、行政院主計總處。結果僅供參考，非稅務建議。',
+    privacySources: '資料：ATO 稅率表、ABS CPI（6401.0）、ABS Employee Earnings（6337.0）、澳洲 2026–27 聯邦預算書；財政部賦稅署、勞動部勞保局、衛福部健保署、行政院主計總處；香港稅務局（第 112 章）、積金局 MPFA、政府統計處與香港財政預算案。結果僅供參考，非稅務建議。',
   }),
 });

@@ -1087,29 +1087,25 @@ export function formatHkTaxMethodLabel(res, lang = 'en') {
 }
 
 /**
- * Format the 5-year inflation preview badge (+X.X%).
+ * Format the 5-year inflation preview badge, aligned with AU (`inflation.previewBadge`).
  */
-export function formatHkInflationBadge(cumPct) {
+export function formatHkInflationBadge(cumPct, lang = 'en') {
   const val = Number.isFinite(cumPct) ? cumPct : 0;
-  return `${val >= 0 ? '+' : ''}${val.toFixed(1)}%`;
+  const cumStr = `${val >= 0 ? '+' : ''}${val.toFixed(1)}%`;
+  const dict = getDictionary(normalizeLocale(lang));
+  const tpl = dict?.inflation?.previewBadge || '{cumPct}';
+  return tpl.replace('{cumPct}', cumStr);
 }
 
 /**
- * Format the Income Percentile preview badge ("Top X%" / "贏過 X%" / etc.).
+ * Format the Income Percentile preview badge, aligned with AU (`incomePercentile.previewBeats`).
  */
 export function formatHkPercentileBadge(percentile, lang = 'en') {
-  const code = normalizeLocale(lang);
   const p = Number.isFinite(percentile) ? Math.max(0, Math.min(99.9, percentile)) : 0;
   const pStr = p.toFixed(1);
-  if (code === 'zh-TW') return `贏過 ${pStr}%`;
-  if (code === 'zh-CN') return `超过 ${pStr}%`;
-  if (code === 'ko') return `상위 ${(100 - p).toFixed(1)}%`;
-  if (code === 'ja') return `上位 ${(100 - p).toFixed(1)}%`;
-  if (code === 'es') return `Supera al ${pStr}%`;
-  if (code === 'vi') return `Vượt ${pStr}%`;
-  if (code === 'th') return `สูงกว่า ${pStr}%`;
-  if (code === 'id') return `Ungguli ${pStr}%`;
-  return `Top ${(100 - p).toFixed(1)}%`;
+  const dict = getDictionary(normalizeLocale(lang));
+  const tpl = dict?.incomePercentile?.previewBeats || 'Beats {pct}%';
+  return tpl.replace('{pct}', pStr);
 }
 
 const HK_CLIFF_COPY = Object.freeze({

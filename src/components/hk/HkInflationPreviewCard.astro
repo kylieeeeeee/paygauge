@@ -11,7 +11,7 @@ interface Props {
 
 const { lang, annualSalary, labels } = Astro.props;
 const chart = buildHkFiveYearInflationPreviewGeometry(annualSalary);
-const badgeText = formatHkInflationBadge(chart.cumulativeInflationPercent);
+const badgeText = formatHkInflationBadge(chart.cumulativeInflationPercent, lang);
 const roundedSalary = Math.round(Math.max(0, annualSalary || 0));
 const ctaHref = localizePath(
   '/hk/inflation',

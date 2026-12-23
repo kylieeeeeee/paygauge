@@ -28,7 +28,7 @@ export const id = Object.freeze({
     aboutDescription:
       'Kenali PayGauge — rangkaian kalkulator gaji, pajak, inflasi, dan persentil pendapatan yang gratis, tanpa registrasi, mengutamakan privasi, dan berbasis data publik resmi.',
     mcpDescription:
-      'Hubungkan Claude, ChatGPT, Gemini, atau Cursor ke 10 alat MCP baca-saja PayGauge untuk kalkulator gaji, pajak, inflasi, anggaran, dan persentil pendapatan Australia & Taiwan.',
+      'Hubungkan Claude, ChatGPT, Gemini, atau Cursor ke 15 alat MCP baca-saja PayGauge untuk kalkulator gaji, pajak, inflasi, anggaran, dan persentil pendapatan Australia, Taiwan, & Hong Kong.',
     twSalaryDescription:
       'Hitung gaji bersih di Taiwan menggunakan tabel resmi Asuransi Tenaga Kerja, Asuransi Kesehatan Nasional (NHI & premi tambahan bonus 2,11%), Dana pensiun tenaga kerja (6%), serta Pajak penghasilan menyeluruh atau pemotongan 183 hari.',
     twTaxRatesDescription:
@@ -98,7 +98,7 @@ export const id = Object.freeze({
     hkInflation:
       'Sumber: Departemen Sensus dan Statistik Hong Kong (C&SD) — Indeks Harga Konsumen (Tabel 510-60001, tahunan 1981–2025 / 1974–Nov 2026), hanya untuk referensi.',
     hkTaxAllocation:
-      'Sumber: Anggaran Pemerintah HKSAR 2026-27 Lampiran B (Belanja menurut Kelompok Bidang Kebijakan, 2024-25–2026-27), hanya untuk referensi.',
+      'Sumber: Anggaran Pemerintah HKSAR (Lampiran B, 2024-25 hingga 2026-27), Departemen Sensus dan Statistik (C&SD) Hong Kong Statistics Annual Edisi 2026 Tabel 10.5(A) (Total Belanja Publik 2015-16 dan 2020-21 hingga 2023-24, dikelompokkan ulang menurut kelompok bidang kebijakan 2026-27) serta rumus Pajak Gaji Departemen Pendapatan Dalam Negeri (IRD), hanya untuk referensi.',
     hkIncomePercentile:
       'Sumber: Departemen Sensus dan Statistik Hong Kong (C&SD) GHS (Tabel 210-06318A/210-06318, Q1 2026) & AEHS (Tabel 220-23011, 2025), hanya untuk referensi.',
     legal: Object.freeze({
@@ -366,7 +366,7 @@ export const id = Object.freeze({
     ruleSuperTitle: 'Jaminan dana pensiun wajib & Batas (Super SG)',
     ruleHelpTitle: 'Ambang HECS-HELP',
     ruleStdDedTitle: 'Potongan kerja standar 2026–27',
-    reformTitle: 'Perbandingan Reformasi Pajak Historis (2020–21 hingga 2026–27)',
+    reformTitle: 'Perbandingan Reformasi Pajak Penghasilan Historis (2020–21 hingga 2026–27)',
     reformSubPrefix: 'Gaji tahunan yang sama dibandingkan antar tahun fiskal ATO',
     highlightStage3Label: 'Stage 2 → Reformasi Stage 3 (2023–24 → 2024–25)',
     highlight2627Label: 'Stage 3 → Pemotongan 2026–27 (2025–26 → 2026–27)',
@@ -402,7 +402,7 @@ export const id = Object.freeze({
     medicareToggleLabel: 'Sertakan 2% pajak kesehatan (Medicare Levy)',
     sliderLabel: 'Sesuaikan gaji',
     heroKickerIncomeOnly: 'Pajak Penghasilan Pribadi Tahunan (tanpa Medicare Levy)',
-    heroKickerWithMedicare: 'Pajak Penghasilan Pribadi + Medicare Levy',
+    heroKickerWithMedicare: 'Pajak Penghasilan Pribadi Tahunan (termasuk Medicare Levy)',
     statMonthly: 'Porsi pajak bulanan',
     statDaily: 'Porsi pajak harian',
     statEffectiveRate: 'Tarif pajak efektif',
@@ -410,10 +410,10 @@ export const id = Object.freeze({
     perWeekSuffix: '/ mgg',
     perYearSuffix: '/ thn',
     effectiveTaxPrefix: 'dari gaji kotor',
-    chartTitle: 'Rincian Belanja Federal',
-    tableTitle: 'Rincian Belanja Pemerintah',
+    chartTitle: 'Alokasi menurut fungsi federal',
+    tableTitle: 'Rincian menurut fungsi federal',
     colRank: '#',
-    colCategory: 'Fungsi Belanja',
+    colCategory: 'Fungsi federal',
     colShare: 'Porsi',
     colAnnual: 'Tahunan',
     colMonthly: 'Bulanan',
@@ -491,7 +491,7 @@ export const id = Object.freeze({
     meanLabel: 'Rata-rata',
     perWeekSuffix: '/ mgg',
     perYearSuffix: '/ thn',
-    chartTitle: 'Distribusi Pendapatan Nasional',
+    chartTitle: 'Kurva Distribusi Pendapatan Pekerja Australia',
     sliderLabel: 'Sesuaikan gaji',
     legendYou: 'Gaji Anda',
     legendMedian: 'Median Resmi (P50)',
@@ -552,7 +552,7 @@ export const id = Object.freeze({
         'PayGauge adalah situs web independen dan tidak memiliki afiliasi, sponsor, maupun dukungan dari lembaga pemerintah, otoritas pajak, atau badan resmi mana pun. Semua kalkulator, tabel tarif, grafik, dan estimasi — baik di situs web maupun yang dikembalikan melalui Remote MCP Server (/api/mcp) — sama-sama tunduk pada Ketentuan Penggunaan & Penafian ini dan disediakan semata-mata untuk tujuan informasi umum dan edukasi. Tidak ada bagian yang merupakan nasihat pajak, akuntansi, hukum, dana pensiun, atau keuangan resmi. Sebelum mengambil keputusan pajak atau finansial, konsultasikan dengan konsultan pajak terdaftar, akuntan berlisensi, atau otoritas resmi terkait.',
       sourcesTitle: 'Sumber Data Publik Resmi & Toleransi Estimasi Statistik',
       sourcesBody:
-        'Perhitungan disusun dari publikasi resmi pemerintah di setiap negara, termasuk ATO, ABS, dan Anggaran Federal di Australia, serta lembaga resmi ROC (Taiwan): Taxation Administration (Ministry of Finance), Bureau of Labor Insurance (Ministry of Labor), National Health Insurance Administration (Ministry of Health and Welfare), dan Directorate-General of Budget, Accounting and Statistics (Executive Yuan). Konversi daya beli lintas periode, penyetahunan gaji berkala, serta interpolasi linear bertahap dan estimasi ekor kanan Pareto secara alami memiliki toleransi pembulatan dan statistik yang wajar dibandingkan penetapan pajak individual atau data mikro mentah.',
+        'Perhitungan disusun dari publikasi resmi pemerintah di setiap negara atau wilayah, termasuk ATO, ABS, dan Anggaran Federal di Australia; lembaga resmi ROC (Taiwan): Taxation Administration (Ministry of Finance), Bureau of Labor Insurance (Ministry of Labor), National Health Insurance Administration (Ministry of Health and Welfare), dan Directorate-General of Budget, Accounting and Statistics (Executive Yuan); serta lembaga resmi Hong Kong: Departemen Pendapatan Dalam Negeri Hong Kong (IRD), Otoritas Skema Dana Pensiun Wajib (MPFA), Departemen Sensus dan Statistik Hong Kong (C&SD), dan Anggaran Pemerintah HKSAR. Konversi daya beli lintas periode, penyetahunan gaji berkala, serta interpolasi linear bertahap dan estimasi ekor kanan Pareto secara alami memiliki toleransi pembulatan dan statistik yang wajar dibandingkan penetapan pajak individual atau data mikro mentah.',
       ipTitle: 'Hak Kekayaan Intelektual',
       ipBody:
         'Hak cipta data publik pemerintah tetap menjadi milik pemerintah dan lembaga resmi masing-masing negara sesuai lisensi publiknya. Desain antarmuka, visualisasi, perangkat lunak perhitungan, dan salinan multibahasa asli PayGauge dilindungi hukum hak cipta dan tidak boleh dipublikasikan ulang secara komersial tanpa izin.',
@@ -615,6 +615,7 @@ export const id = Object.freeze({
     toolsTitle: 'Alat',
     toolsAuGroup: 'Australia',
     toolsTwGroup: 'Taiwan',
+    toolsHkGroup: 'Hong Kong',
     toolSalaryDesc: 'Gaji bersih, pajak, Medicare, MLS, HECS-HELP, dan Super.',
     toolInflationDesc: 'Daya beli dan perubahan gaji riil (ABS CPI).',
     toolAllocationDesc: 'Ke mana pajak federal Anda dipakai, di 14 bidang.',
@@ -625,14 +626,21 @@ export const id = Object.freeze({
     toolTwAllocationDesc: 'Alokasi pajak penghasilan ke 9 fungsi Anggaran Umum Pemerintah Pusat (2001–2027).',
     toolTwPercentileDesc: 'Peringkat persentil gaji tahunan di antara karyawan Taiwan (DGBAS 2025).',
     toolTwTaxRatesDesc: 'Lapisan tarif & potongan pajak 1990–2027, ambang pemotongan 6%/18% non-penduduk, serta batas asuransi sosial 2013–2027.',
+    toolHkSalaryDesc: 'Gaji bersih 1989/90–2026/27, Pajak Gaji dua jalur (progresif vs. tarif standar dua tingkat 15%/16%), MPF, pengecualian 60 hari, dan radar pajak.',
+    toolHkInflationDesc: 'Konversi daya beli dan pemeriksaan upah riil dengan CPI Komposit & CPI (A)/(B)/(C) (C&SD Tabel 510-60001).',
+    toolHkAllocationDesc: 'Alokasi Pajak Gaji ke 10 kelompok bidang kebijakan pemerintah selama 8 tahun fiskal (2015-16, 2020-21–2026-27).',
+    toolHkPercentileDesc: 'Peringkat persentil penghasilan kerja di antara pekerja Hong Kong (C&SD GHS 2026 Q1 & AEHS 2025).',
+    toolHkTaxRatesDesc: 'Ordonansi Pendapatan Bab 112 (1947/48–2026/27, Jadwal 1, 2, 3A–3G, 4, 43) dan 6 tahap batas penghasilan relevan MPFA (EE/SEP).',
     promptsTitle: 'Coba tanyakan',
     prompt1: 'Dengan gaji $120,000, berapa gaji bersih yang saya terima setelah pajak?',
     prompt2: 'Gaji saya naik dari $80,000 di 2021 ke $100,000 sekarang — apakah mengalahkan inflasi?',
     prompt3: 'Gaji $100,000 berada di persentil pendapatan berapa dan ke mana pajak saya dialokasikan?',
     prompt4: 'Di Taiwan tahun 2027, dengan gaji NT$80,000/bulan, jaminan 14 bulan, dan iuran pensiun sukarela 6%, berapa gaji bersih tahunan dan pajak saya?',
     prompt5: 'Di persentil berapa gaji NT$1,000,000/tahun di antara karyawan Taiwan, dan bagaimana pajak saya dialokasikan pada anggaran 2027?',
+    prompt6: 'Di Hong Kong tahun pajak 2026/27, dengan gaji HK$45,000/bulan, gaji bulan ke-13, dan kontribusi TVC $60,000, berapa Pajak Gaji, MPF, dan gaji bersih saya?',
+    prompt7: 'Di persentil berapa penghasilan HK$30,000/bulan di antara pekerja Hong Kong (tidak termasuk PRTA), dan bagaimana Pajak Gaji saya dialokasikan pada anggaran 2026-27?',
     privacyTitle: 'Privasi & sumber',
     privacyStateless: 'Setiap permintaan dihitung dan langsung dikembalikan. Tidak ada yang dicatat atau disimpan.',
-    privacySources: 'Data: ATO, ABS CPI (6401.0), ABS Employee Earnings (6337.0), Anggaran AU 2026–27; MOF, BLI, NHIA, dan DGBAS. Hanya estimasi, bukan nasihat pajak.',
+    privacySources: 'Data: ATO, ABS CPI (6401.0), ABS Employee Earnings (6337.0), Anggaran AU 2026–27; MOF, BLI, NHIA, DGBAS; IRD (Bab 112), MPFA, C&SD, dan Anggaran HKSAR. Hanya estimasi, bukan nasihat pajak.',
   }),
 });

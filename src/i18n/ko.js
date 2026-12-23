@@ -27,7 +27,7 @@ export const ko = Object.freeze({
     aboutDescription:
       '무료, 회원가입 불필요, 개인정보 보호 중심의 각국 공식 공공데이터 기반 급여·세금·인플레이션·소득 백분위 계산 도구 PayGauge를 소개합니다.',
     mcpDescription:
-      'Claude, ChatGPT, Gemini, Cursor에서 MCP로 PayGauge의 호주 및 대만 읽기 전용 급여·세금·인플레이션·예산·소득 백분위 도구 10종을 바로 사용하세요.',
+      'Claude, ChatGPT, Gemini, Cursor에서 MCP로 PayGauge의 호주·대만·홍콩 읽기 전용 급여·세금·인플레이션·예산·소득 백분위 도구 15종을 바로 사용하세요.',
     twSalaryDescription:
       '대만 공식 노동보험(勞保)·건강보험(健保, 부양가족 0~3명 및 2세대 보너스 보험료)·퇴직연금(勞退 6%)·종합소득세 및 183일 비거주자 원천징수 기준 세후 급여 계산기.',
     twTaxRatesDescription:
@@ -97,7 +97,7 @@ export const ko = Object.freeze({
     hkInflation:
       '출처: 홍콩 통계처(C&SD) 소비자물가지수(표 510-60001, 1981–2025 연평균 / 1974–2026년 11월), 참고용입니다.',
     hkTaxAllocation:
-      '출처: 홍콩 특별행정구 정부 2026-27 예산안 부록 B(2024-25–2026-27 정책 분야별 지출), 참고용입니다.',
+      '출처: 홍콩 특별행정구 정부 재정 예산안(2024-25~2026-27 회계연도 부록 B), 통계처(C&SD) 『홍콩 통계연감 2026년판』 표 10.5(A)(2015-16 및 2020-21~2023-24 회계연도 총 공공지출, 2026-27 정책 분야 기준으로 재편) 및 세무국(IRD) 급여소득세 산식, 참고용입니다.',
     hkIncomePercentile:
       '출처: 홍콩 통계처(C&SD) 종합가구조사(표 210-06318A/210-06318, 2026 Q1) 및 AEHS(표 220-23011, 2025), 참고용입니다.',
     legal: Object.freeze({
@@ -366,7 +366,7 @@ export const ko = Object.freeze({
     ruleSuperTitle: '고용주 의무 연금 및 한도 (Super SG)',
     ruleHelpTitle: '고등교육 분담금 제도 (HECS-HELP)',
     ruleStdDedTitle: '2026–27 표준 근로 공제',
-    reformTitle: '연도별 세제 개편 실수령액 비교 (2020–21 ~ 2026–27)',
+    reformTitle: '역대 소득세 개편 비교 (2020–21 ~ 2026–27)',
     reformSubPrefix: '동일 세전 연봉 기준 회계연도별 소득세 및 실수령액 비교',
     highlightStage3Label: 'Stage 2 → Stage 3 감세 (2023–24 → 2024–25)',
     highlight2627Label: 'Stage 3 → 2026–27 추가 감세 (2025–26 → 2026–27)',
@@ -402,7 +402,7 @@ export const ko = Object.freeze({
     medicareToggleLabel: '2% 메디케어 세금(Medicare Levy) 포함',
     sliderLabel: '연봉 미세 조정',
     heroKickerIncomeOnly: '연간 개인소득세 (메디케어 세금 제외)',
-    heroKickerWithMedicare: '개인소득세 + 메디케어 세금',
+    heroKickerWithMedicare: '연간 개인소득세 (메디케어 세금 포함)',
     statMonthly: '월간 세금 분담액',
     statDaily: '일간 세금 분담액',
     statEffectiveRate: '실효 세율',
@@ -410,10 +410,10 @@ export const ko = Object.freeze({
     perWeekSuffix: '/ 주',
     perYearSuffix: '/ 년',
     effectiveTaxPrefix: '총 연봉 대비',
-    chartTitle: '연방 정부 주요 지출 배분 비중',
-    tableTitle: '주요 정부 지출 내역',
+    chartTitle: '연방 지출 기능별 배분 비율',
+    tableTitle: '연방 지출 기능별 세부 내역',
     colRank: '#',
-    colCategory: '정부 지출 분야',
+    colCategory: '연방 지출 기능별',
     colShare: '비중',
     colAnnual: '연간',
     colMonthly: '월간',
@@ -491,7 +491,7 @@ export const ko = Object.freeze({
     meanLabel: '평균값',
     perWeekSuffix: '/ 주',
     perYearSuffix: '/ 년',
-    chartTitle: '호주 급여 분포 곡선',
+    chartTitle: '호주 근로자 급여 분포 곡선',
     sliderLabel: '연봉 미세 조정',
     legendYou: '내 연봉',
     legendMedian: '공식 중위값 (P50)',
@@ -550,7 +550,7 @@ export const ko = Object.freeze({
         'PayGauge는 독립 웹사이트이며 어떠한 정부 기관, 세무 당국 또는 공식 기구와도 제휴·후원·보증 관계가 없습니다. 본 웹사이트와 Remote MCP Server(/api/mcp)를 통해 반환되는 모든 계산 결과, 세율표, 차트 및 추정치는 동일하게 본 이용약관 및 면책조항의 적용을 받으며 일반적인 정보 제공 및 참고 목적만을 위해 제공됩니다. 공식 세무, 회계, 법률, 연금 또는 재무 자문을 구성하지 않으므로 실제 신고나 재무 결정 전에는 해당 국가의 등록 세무사, 공인회계사 또는 관계 당국에 확인하시기 바랍니다.',
       sourcesTitle: '공식 공공 데이터 출처 및 추정 오차 면책',
       sourcesBody:
-        '모든 계산은 각국 정부 기관의 공식 공개 자료를 기반으로 합니다(호주의 ATO, ABS 및 연방 예산서, 그리고 ROC (Taiwan)의 재정부 부세서(財政部賦稅署), 노동부 노공보험국(勞動部勞工保險局), 위생복리부 중앙건강보험서(衛生福利部中央健康保險署), 행정원 주계총처(行政院主計總處) 공개 자료 등). 기간별 인플레이션 환산, 주급·월급 연환산, 구간별 선형 보간 및 고소득 Pareto 꼬리 추정은 개인별 실제 세무 정산이나 원표본 마이크로데이터와 합리적 반올림·통계 오차가 발생할 수 있습니다.',
+        '모든 계산은 각국 및 지역 정부 기관의 공식 공개 자료를 기반으로 합니다(호주의 ATO, ABS 및 연방 예산서; ROC (Taiwan)의 재정부 부세서(財政部賦稅署), 노동부 노공보험국(勞動部勞工保險局), 위생복리부 중앙건강보험서(衛生福利部中央健康保險署), 행정원 주계총처(行政院主計總處); 홍콩의 홍콩 세무국(IRD), 홍콩 강제적립기금관리국(MPFA), 홍콩 통계처(C&SD) 및 홍콩 특별행정구 정부 예산안 공개 자료 등). 기간별 인플레이션 환산, 주급·월급 연환산, 구간별 선형 보간 및 고소득 Pareto 꼬리 추정은 개인별 실제 세무 정산이나 원표본 마이크로데이터와 합리적 반올림·통계 오차가 발생할 수 있습니다.',
       ipTitle: '지식재산권',
       ipBody:
         '정부 공공 데이터의 저작권은 각 해당 국가 정부 기관에 있으며 각 공공 라이선스에 따라 활용됩니다. PayGauge의 독창적인 UI 디자인, 시각화 차트, 계산 소프트웨어 및 다국어 문구는 관련 저작권법의 보호를 받으며 허가 없는 상업적 복제를 금합니다.',
@@ -613,6 +613,7 @@ export const ko = Object.freeze({
     toolsTitle: '도구',
     toolsAuGroup: '호주',
     toolsTwGroup: '대만',
+    toolsHkGroup: '홍콩',
     toolSalaryDesc: '세후 실수령액, 소득세, Medicare, MLS, HECS-HELP, Super.',
     toolInflationDesc: '구매력 환산, 실질 임금 변화 (ABS CPI).',
     toolAllocationDesc: '내 연방세가 14개 예산 분야에 쓰이는 비율.',
@@ -623,14 +624,21 @@ export const ko = Object.freeze({
     toolTwAllocationDesc: '중앙정부 총예산 9개 기능별(2001–2027) 소득세 배분 내역.',
     toolTwPercentileDesc: '대만 임금근로자 중 연간 총급여 백분위 및 중앙값 비교 (주계총처 2025).',
     toolTwTaxRatesDesc: '1990–2027 거주자 종합소득세 구간·공제액, 비거주자 6%/18% 원천징수 기준 및 2013–2027 사회보험 상한.',
+    toolHkSalaryDesc: '1989/90–2026/27 홍콩 세후 실수령액, 급여소득세(누진세율 vs. 2단계 표준세율 15%/16%), MPF, 60일 방문 면세 및 세금 절벽 레이더.',
+    toolHkInflationDesc: '종합 CPI 및 CPI(A)/(B)/(C) 기반 기간별 구매력 환산과 실질 임금 변화 (홍콩 통계처 Table 510-60001).',
+    toolHkAllocationDesc: '홍콩 8개 회계연도(2015-16, 2020-21–2026-27) 10개 정책 분야별 급여소득세 배분 내역.',
+    toolHkPercentileDesc: '홍콩 취업자 중 월간·연간 취업 소득 백분위 및 중앙값 비교 (홍콩 통계처 GHS 2026 Q1·AEHS 2025).',
+    toolHkTaxRatesDesc: '1947/48–2026/27 홍콩 세무조례 제112장 부표 1·2·3A–3G·4·43 및 MPFA 6단계 근로자·자영업자 관련 소득 한도.',
     promptsTitle: '이렇게 물어보세요',
     prompt1: '연봉 $120,000이면 세후 실수령액이 얼마나 되나요?',
     prompt2: '2021년 $80,000에서 지금 $100,000로 올랐는데 물가 상승률을 이겼나요?',
     prompt3: '연봉 $100,000은 전국 소득 백분위 몇 %이고, 내가 낸 세금은 어디에 쓰이나요?',
     prompt4: '2027년 대만에서 월급 NT$80,000(연 14개월 보장)에 퇴직연금 자발적 납입 6%를 적용하면 연간 실수령액과 소득세는 얼마인가요?',
     prompt5: '연봉 NT$1,000,000은 대만 임금근로자 중 상위 몇 %이고, 낸 세금은 2027년 중앙정부 총예산에 어떻게 배분되나요?',
+    prompt6: '2026/27 과세연도 홍콩에서 월급 HK$45,000(13개월차 급여 포함)과 TVC $60,000 납입 시 급여소득세, MPF, 세후 실수령액은 얼마인가요?',
+    prompt7: '월급 HK$30,000은 홍콩 취업자(외국인 가사도우미 제외) 중 몇 백분위이고, 낸 급여소득세는 2026-27 예산안에 어떻게 배분되나요?',
     privacyTitle: '개인정보 및 출처',
     privacyStateless: '요청은 즉시 계산되어 반환되며, 기록하거나 저장하지 않습니다.',
-    privacySources: '데이터: ATO, ABS CPI (6401.0), ABS Employee Earnings (6337.0), 호주 2026–27 연방 예산서; 재정부, 노동보험국(BLI), 중앙건강보험서(NHIA), 행정원 주계총처(DGBAS). 추정치이며 세무 자문이 아닙니다.',
+    privacySources: '데이터: ATO, ABS CPI (6401.0), ABS Employee Earnings (6337.0), 호주 2026–27 연방 예산서; 재정부, 노동보험국(BLI), 중앙건강보험서(NHIA), 행정원 주계총처(DGBAS); 홍콩 세무국(IRD), MPFA, 홍콩 통계처(C&SD), 홍콩 정부 예산안. 추정치이며 세무 자문이 아닙니다.',
   }),
 });

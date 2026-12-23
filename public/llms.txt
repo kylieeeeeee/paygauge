@@ -1,10 +1,10 @@
 # PayGauge
 
-> PayGauge (https://paygauge.app) is a free, no-registration, privacy-first suite of salary, income tax, retirement, CPI inflation, public budget tax allocation, and national employee earnings percentile calculators built on official government public datasets for Australia (AUD) and ROC (Taiwan) (TWD). All web calculations execute 100% client-side with zero personal data uploaded to servers.
+> PayGauge (https://paygauge.app) is a free, no-registration, privacy-first suite of salary, income/salaries tax, retirement, CPI inflation, public budget tax allocation, and employee/employed-person earnings percentile calculators built on official government public datasets for Australia (AUD), ROC (Taiwan) (TWD), and Hong Kong (HKD). All web calculations execute 100% client-side with zero personal data uploaded to servers.
 
 - **Full structured data & formulas reference**: https://paygauge.app/llms-full.txt
 - **Sitemap**: https://paygauge.app/sitemap-index.xml
-- **Remote MCP Endpoint**: https://paygauge.app/api/mcp (Stateless Streamable HTTP, JSON-RPC 2.0 `POST`, 10 read-only tools, zero data retention)
+- **Remote MCP Endpoint**: https://paygauge.app/api/mcp (Stateless Streamable HTTP, JSON-RPC 2.0 `POST`, 15 read-only tools, zero data retention)
 - **Contact**: contact@paygauge.app
 
 ## Supported Locales (9)
@@ -36,7 +36,15 @@
 - [ROC (Taiwan) Tax Allocation](https://paygauge.app/tw/tax-allocation): Splits Individual Income Tax across all 9 official Central Government General Budget expenditure functions (2001–2027 / ROC 90–116).
 - [ROC (Taiwan) Income Percentile](https://paygauge.app/tw/income-percentile): National employee earnings percentile rank (`all` & `domesticFullTime`) from DGBAS 2025 (ROC 114).
 
-## Remote MCP Server (10 Read-Only Tools)
+## Hong Kong Calculators (HKD — `/hk/...` & `/{locale}/hk/...`)
+
+- [Hong Kong Pay Overview](https://paygauge.app/hk): 1989/90–2026/27 take-home pay, dual-track Salaries Tax (Progressive vs. Two-tiered Standard Rates 15%/16% above $5M), Schedule 43 one-off tax reductions, MPF ($7,100/$30,000 asymmetric limits, payout-month cap for 13th month pay/bonus, 13-month expat exemption), Hong Kong Employment vs. Non-Hong Kong Employment (60-day visit exemption & days-in-HK time-apportionment), and Tax Cliff Radar.
+- [Hong Kong Tax Rates](https://paygauge.app/hk/tax-rates): 80 years of Cap. 112 Schedules 1 & 2 (1947/48–2026/27), Schedule 4 allowances (1989/90–2026/27), Schedules 3A–3G concessionary deductions (1996/97–2026/27), Schedule 43 one-off tax reductions, and all 6 MPFA Employee (EE) & Self-Employed Person (SEP) Relevant Income limit phases (2000–Present).
+- [Hong Kong Inflation & Real Wage](https://paygauge.app/hk/inflation): C&SD Table 510-60001 Composite CPI (1981–2025 annual, 1980-10 to 2026-11 monthly) and CPI(A)/(B)/(C) purchasing power converter & nominal vs. real salary check.
+- [Hong Kong Tax Allocation](https://paygauge.app/hk/tax-allocation): Splits personal Salaries Tax across all 10 statutory Policy Area Groups (incl. Health / 衞生) across 8 fiscal years: 2024-25–2026-27 (HKSAR Budget Appendix B, 4 scopes) and 2015-16, 2020-21–2023-24 (C&SD Table 10.5(A), Total Public Expenditure).
+- [Hong Kong Income Percentile](https://paygauge.app/hk/income-percentile): Employed persons earnings percentile rank (`exclFdh` excluding foreign domestic helpers, default, Table 210-06318A; and `all` employed persons, Table 210-06318, 2026 Q1) with 2025 AEHS Table 220-23011 median calibration anchors.
+
+## Remote MCP Server (15 Read-Only Tools)
 
 Endpoint: `https://paygauge.app/api/mcp` · Docs: https://paygauge.app/mcp
 
@@ -54,10 +62,18 @@ Endpoint: `https://paygauge.app/api/mcp` · Docs: https://paygauge.app/mcp
 - `calculate_tw_income_percentile`: National percentile rank among ROC (Taiwan) employees (DGBAS 2025).
 - `get_tw_tax_rates`: 1990–2027 resident Individual Income Tax brackets & deductions, non-resident 6%/18% withholding thresholds, and 2013–2027 Labor Insurance / NHI / Labor Pension statutory rates & caps.
 
+### Hong Kong (5 tools)
+- `calculate_hk_salary`: 1989/90–2026/27 Salaries Tax (Progressive vs. Two-tiered Standard Rates 15%/16%), Schedule 43 one-off tax reduction, HK vs. Non-HK Employment (60-day visit exemption & time-apportionment), MPF ($7,100/$30,000 payout-month cap & expat exemption), and Hong Kong Tax Cliff Radar.
+- `calculate_hk_inflation`: Cross-period purchasing power and nominal vs. real salary check across Composite CPI and CPI(A)/(B)/(C) (C&SD Table 510-60001).
+- `calculate_hk_tax_allocation`: Personal Salaries Tax split across 10 statutory Policy Area Groups (incl. Health / 衞生) over 8 fiscal years (2015-16, 2020-21–2026-27) with automatic safe fallback to Total Public Expenditure on historical years.
+- `calculate_hk_income_percentile`: Hong Kong employed persons earnings percentile rank (`exclFdh` default or `all`, C&SD GHS Table 210-06318A/210-06318, 2026 Q1) with 2025 AEHS Table 220-23011 annualized median calibration anchors.
+- `get_hk_tax_rates`: 1947/48–2026/27 Cap. 112 Schedules 1, 2, 3A–3G, 4, 43 and all 6 MPFA EE & SEP Relevant Income limit phases (2000–Present).
+
 ## Official Public Data Sources
 
 - **Australia**: Australian Taxation Office (ATO — QC 73320, 73321, 73322, 105020, 27031, 49961, 16176, 18123, 19749), Australian Bureau of Statistics (ABS 6401.0 CPI & ABS 6337.0 Employee Earnings), Australian Government Treasury (Budget 2026–27 Paper No. 1, Statement 6, Table 6.3).
 - **ROC (Taiwan)**: Ministry of Finance / Taxation Administration (MOF), Bureau of Labor Insurance / Ministry of Labor (BLI / MOL), National Health Insurance Administration / Ministry of Health and Welfare (NHIA), Directorate-General of Budget, Accounting and Statistics (DGBAS).
+- **Hong Kong**: Inland Revenue Department (IRD — Cap. 112 Inland Revenue Ordinance Schedules 1, 2, 3A–3G, 4, 43), Mandatory Provident Fund Schemes Authority (MPFA), Census and Statistics Department (C&SD — Table 510-60001 CPI, Hong Kong Statistics Annual 2026 Table 10.5(A), GHS Table 210-06318A/210-06318, AEHS Table 220-23011), and The Budget of the HKSAR Government (2026-27 Budget Speech Appendix B).
 
 ## Compliance & Trust Pages
 

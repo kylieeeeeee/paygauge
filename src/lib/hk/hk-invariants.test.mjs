@@ -65,6 +65,7 @@ import {
   getHkAehsBenchmark,
   getHkIncomeForPercentile,
 } from './hk-income-percentile.js';
+import { buildHkIncomeDistributionChartGeometry } from '../hk-ui/hk-income-percentile-charts.js';
 
 function assertNoInvalidValues(obj, path = 'root') {
   if (obj === undefined) {
@@ -583,8 +584,101 @@ describe('HK Government Budget Tax Allocation Engine (hk-tax-allocation.js)', ()
   });
 });
 
+describe('HK Tax Allocation — 8 fiscal years (Appendix B + C&SD Table 10.5(A))', () => {
+  const EXPECTED_TOTALS = {
+    '2026-27': 904724,
+    '2025-26': 844217,
+    '2024-25': 801223,
+    '2023-24': 762460,
+    '2022-23': 847538,
+    '2021-22': 730988,
+    '2020-21': 854256,
+    '2015-16': 468028,
+  };
+  const FULL_YEARS = ['2026-27', '2025-26', '2024-25'];
+  const ALL_BASES = ['totalPublic', 'totalGovernment', 'recurrentPublic', 'recurrentGovernment'];
+
+  it('lists exactly 8 years newest-first and totalPublic matches official totals', () => {
+    assert.deepEqual([...HK_BUDGET_YEARS], Object.keys(EXPECTED_TOTALS));
+    for (const [year, total] of Object.entries(EXPECTED_TOTALS)) {
+      assert.equal(HK_BUDGET_BY_SCOPE.totalPublic[year].totalMillionHkd, total, year);
+    }
+  });
+
+  it('every year x available basis: category sum error is $0 and shares total 100.00%', () => {
+    for (const year of HK_BUDGET_YEARS) {
+      const bases = HK_BUDGET_BY_SCOPE.totalPublic[year].availableBases;
+      assert.deepEqual(bases, FULL_YEARS.includes(year) ? ALL_BASES : ['totalPublic'], year);
+      for (const basis of bases) {
+        const b = HK_BUDGET_BY_SCOPE[basis][year];
+        assert.deepEqual(b.availableBases, bases);
+        const sum = Object.values(b.categories).reduce((a, c) => a + c, 0);
+        assert.equal(sum - b.totalMillionHkd, 0, `${year} ${basis}`);
+        assert.equal(Object.keys(b.categories).length, 10);
+        const alloc = calculateHkTaxAllocation({ annualTax: 123457, year, scope: basis });
+        assert.equal(alloc.basis, basis);
+        assert.equal(alloc.totalSharePercent, 100);
+        assert.equal(alloc.totalAllocatedTax, 123457);
+        assertNoInvalidValues(alloc);
+      }
+    }
+  });
+
+  it('non-totalPublic basis safely falls back to totalPublic for 2023-24 and earlier (no NaN)', () => {
+    for (const year of HK_BUDGET_YEARS.filter((y) => !FULL_YEARS.includes(y))) {
+      for (const scope of ALL_BASES) {
+        const alloc = calculateHkTaxAllocation({ annualTax: 88888, year, scope });
+        assert.equal(alloc.basis, 'totalPublic', `${year} ${scope}`);
+        assert.equal(alloc.scope, 'totalPublic');
+        assert.deepEqual(alloc.availableBases, ['totalPublic']);
+        assert.equal(alloc.totalBudgetMillionHkd, EXPECTED_TOTALS[year]);
+        assert.equal(alloc.totalAllocatedTax, 88888);
+        assertNoInvalidValues(alloc);
+        assert.equal(getHkBudget(year, scope).totalMillionHkd, EXPECTED_TOTALS[year]);
+      }
+    }
+    // Recent years keep the requested basis
+    assert.equal(calculateHkTaxAllocation({ annualTax: 1000, year: '2024-25', scope: 'recurrentGovernment' }).basis, 'recurrentGovernment');
+  });
+
+  it('links each budget year to the matching Salaries Tax year in hk-tax.js', () => {
+    for (const year of HK_BUDGET_YEARS) {
+      const taxYear = year.replace('-', '/');
+      const res = calculateHkSalary({ annualSalary: 600000, inputMode: 'annual', taxYear, employmentMode: 'hkEmployment' });
+      assert.ok(Number.isFinite(res.annual.salariesTax), taxYear);
+      const alloc = calculateHkTaxAllocation(res, { year, scope: 'recurrentPublic' });
+      assert.equal(alloc.annualTax, Math.round(res.annual.salariesTax));
+      assert.equal(alloc.totalAllocatedTax, alloc.annualTax);
+      assertNoInvalidValues(alloc);
+    }
+  });
+
+  it('rendered dist HTML (9 locales): no hard-coded basis amounts and all 8 year options', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const root = path.resolve(import.meta.dirname, '../../../dist');
+    if (!fs.existsSync(root)) return; // dist is produced by `npm run build`
+    const locales = ['', 'zh-tw', 'zh-cn', 'ko', 'ja', 'es', 'vi', 'th', 'id'];
+    for (const loc of locales) {
+      const file = path.join(root, loc, 'hk', 'tax-allocation', 'index.html');
+      if (!fs.existsSync(file)) continue;
+      const html = fs.readFileSync(file, 'utf8');
+      for (const bad of ['904,724M', '843,416M', '625,033M', '599,677M']) {
+        assert.ok(!html.includes(bad), `${loc || 'en'} contains ${bad}`);
+      }
+      for (const year of HK_BUDGET_YEARS) {
+        assert.ok(html.includes(`data-pg-option="${year}"`), `${loc || 'en'} missing year ${year}`);
+      }
+      assert.ok(html.includes('censtatd.gov.hk'), `${loc || 'en'} footer missing censtatd.gov.hk`);
+      assert.ok(html.includes('10.5(A)'), `${loc || 'en'} footer missing Table 10.5(A)`);
+    }
+    const tw = path.join(root, 'zh-tw', 'hk', 'tax-allocation', 'index.html');
+    if (fs.existsSync(tw)) assert.ok(fs.readFileSync(tw, 'utf8').includes('衞生'));
+  });
+});
+
 describe('HK Employment Earnings Percentile Engine (hk-income-percentile.js)', () => {
-  it('loads 34 exclFdh periods, 42 all periods, 17 AEHS years, enforces monotonicity, <=99.9% cap, and exclFdh <= all', () => {
+  it('loads 34 exclFdh periods, 42 all periods, 17 AEHS years, enforces monotonicity, <=99.9% cap, and exclFdh <= all', async () => {
     assert.equal(HK_GHS_EXCL_FDH_PERIODS.length, 34);
     assert.equal(HK_GHS_EXCL_FDH_PERIODS[0], '1993 Q1');
     assert.equal(HK_GHS_EXCL_FDH_PERIODS.at(-1), '2026 Q1');
@@ -633,6 +727,35 @@ describe('HK Employment Earnings Percentile Engine (hk-income-percentile.js)', (
     // Inverse CDF sanity
     const p50 = getHkIncomeForPercentile(50, { cohort: 'exclFdh', period: '2026 Q1' });
     assert.ok(p50 >= 18000 && p50 <= 30000, `Unexpected 2026 Q1 median: ${p50}`);
+
+    // AEHS 2025 annualized median regression guard (never $0 / undefined)
+    assert.equal(aehs2025.p50, 21200);
+    assert.equal(aehs2025.annualP50, 254400);
+    assert.ok(aehs2025.annualP50 > 150000, `Expected AEHS 2025 annual median > $150,000, got ${aehs2025.annualP50}`);
+
+    const chart360k = buildHkIncomeDistributionChartGeometry(360000, 'exclFdh');
+    assert.ok(
+      Number.isFinite(chart360k.aehsMedianAnnual) && chart360k.aehsMedianAnnual > 150000,
+      `Expected chart aehsMedianAnnual > $150,000, got ${chart360k.aehsMedianAnnual}`
+    );
+    const diffAehs360k = Math.round(chart360k.result.annualEquivalent - chart360k.aehsMedianAnnual);
+    assert.ok(
+      diffAehs360k < 360000 && diffAehs360k > 0,
+      `Expected $360,000 vs AEHS median diff strictly < $360,000, got ${diffAehs360k}`
+    );
+    assert.ok(
+      chart360k.aehsX > chart360k.padL,
+      `Expected AEHS reference line strictly right of $0 (${chart360k.padL}), got ${chart360k.aehsX}`
+    );
+
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const builtIpHtml = path.resolve(import.meta.dirname, '../../../dist/zh-tw/hk/income-percentile/index.html');
+    if (fs.existsSync(builtIpHtml)) {
+      const html = fs.readFileSync(builtIpHtml, 'utf8');
+      assert.ok(!html.includes('+$360,000'), 'Built zh-tw HK income-percentile HTML must not contain +$360,000');
+      assert.ok(html.includes('+$105,600'), 'Built zh-tw HK income-percentile HTML should show +$105,600 vs AEHS median');
+    }
   });
 });
 

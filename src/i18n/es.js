@@ -28,7 +28,7 @@ export const es = Object.freeze({
     aboutDescription:
       'Conoce PayGauge: herramientas gratuitas, sin registro y centradas en la privacidad para calcular salario, impuestos, inflación y percentil de ingresos con datos públicos oficiales.',
     mcpDescription:
-      'Conecta Claude, ChatGPT, Gemini o Cursor a las 10 herramientas MCP de solo lectura de PayGauge para salarios, impuestos, inflación, presupuesto y percentil de Australia y Taiwán.',
+      'Conecta Claude, ChatGPT, Gemini o Cursor a las 15 herramientas MCP de solo lectura de PayGauge para salarios, impuestos, inflación, presupuesto y percentil de Australia, Taiwán y Hong Kong.',
     twSalaryDescription:
       'Calcula tu salario neto en Taiwán con tablas oficiales de Seguro laboral, Seguro Nacional de Salud (NHI, cuota complementaria 2.11%), Pensión laboral (6%) e Impuesto a la renta o retención en la fuente de 183 días.',
     twTaxRatesDescription:
@@ -98,7 +98,7 @@ export const es = Object.freeze({
     hkInflation:
       'Fuente: Departamento de Censos y Estadísticas (C&SD) — Índices de Precios al Consumidor (Tabla 510-60001, 1981–2025 anual / 1974–nov. 2026), solo referencia.',
     hkTaxAllocation:
-      'Fuente: Presupuesto 2026-27 del Gobierno de la RAE de Hong Kong, Apéndice B (Gasto por grupo de política, 2024-25–2026-27), solo referencia.',
+      'Fuente: Presupuesto del Gobierno de la RAE de Hong Kong (Apéndice B, 2024-25 a 2026-27), Departamento de Censos y Estadísticas (C&SD) Anuario Estadístico de Hong Kong, edición 2026, Tabla 10.5(A) (gasto público total de 2015-16 y 2020-21 a 2023-24, reagrupado según los grupos de política 2026-27) y fórmulas del Impuesto sobre Salarios del Departamento de Hacienda (IRD), solo referencia.',
     hkIncomePercentile:
       'Fuente: Departamento de Censos y Estadísticas (C&SD) GHS (Tabla 210-06318A/210-06318, 2026 T1) y AEHS (Tabla 220-23011, 2025), solo referencia.',
     legal: Object.freeze({
@@ -366,7 +366,7 @@ export const es = Object.freeze({
     ruleSuperTitle: 'Garantía de pensión y Topes (Super SG)',
     ruleHelpTitle: 'Umbral HECS-HELP',
     ruleStdDedTitle: 'Deducción estándar laboral 2026–27',
-    reformTitle: 'Comparativa Histórica de Reformas Fiscales (2020–21 a 2026–27)',
+    reformTitle: 'Comparativa histórica de reformas del impuesto sobre la renta (2020–21 a 2026–27)',
     reformSubPrefix: 'Mismo salario anual comparado entre los últimos años fiscales ATO',
     highlightStage3Label: 'Stage 2 → Reforma Stage 3 (2023–24 → 2024–25)',
     highlight2627Label: 'Stage 3 → Recorte 2026–27 (2025–26 → 2026–27)',
@@ -402,7 +402,7 @@ export const es = Object.freeze({
     medicareToggleLabel: 'Incluir 2% de Medicare Levy',
     sliderLabel: 'Ajustar salario',
     heroKickerIncomeOnly: 'Impuesto Anual sobre la Renta (sin Medicare Levy)',
-    heroKickerWithMedicare: 'Impuesto sobre la Renta + Medicare Levy',
+    heroKickerWithMedicare: 'Impuesto Anual sobre la Renta (con Medicare Levy)',
     statMonthly: 'Aporte mensual',
     statDaily: 'Aporte diario',
     statEffectiveRate: 'Tasa efectiva',
@@ -410,10 +410,10 @@ export const es = Object.freeze({
     perWeekSuffix: '/ sem.',
     perYearSuffix: '/ año',
     effectiveTaxPrefix: 'del bruto',
-    chartTitle: 'Distribución del Presupuesto Federal',
-    tableTitle: 'Desglose del Gasto Gubernamental',
+    chartTitle: 'Asignación por función federal',
+    tableTitle: 'Desglose por función federal',
     colRank: '#',
-    colCategory: 'Partida de Gasto',
+    colCategory: 'Función federal',
     colShare: 'Proporción',
     colAnnual: 'Anual',
     colMonthly: 'Mensual',
@@ -491,7 +491,7 @@ export const es = Object.freeze({
     meanLabel: 'Promedio',
     perWeekSuffix: '/ sem.',
     perYearSuffix: '/ año',
-    chartTitle: 'Distribución Nacional de Ingresos',
+    chartTitle: 'Distribución salarial de empleados en Australia',
     sliderLabel: 'Ajustar salario',
     legendYou: 'Tu salario',
     legendMedian: 'Mediana Oficial (P50)',
@@ -552,7 +552,7 @@ export const es = Object.freeze({
         'PayGauge es un sitio web independiente sin afiliación, patrocinio ni respaldo de ninguna agencia gubernamental, autoridad fiscal u organismo oficial. Todas las calculadoras, tablas, gráficos y estimaciones —ya sean en el sitio web o devueltas mediante el Remote MCP Server (/api/mcp)— están igualmente sujetas a estos Términos de Uso y Aviso Legal y se ofrecen exclusivamente con fines informativos y educativos. Nada constituye asesoramiento fiscal, contable, financiero, de pensiones ni legal. Antes de tomar decisiones fiscales o financieras, consulta a un profesional cualificado, contador o autoridad oficial.',
       sourcesTitle: 'Fuentes públicas oficiales y márgenes razonables de estimación',
       sourcesBody:
-        'Los cálculos se basan en publicaciones oficiales de organismos gubernamentales de cada país, incluyendo ATO, ABS y el Presupuesto Federal de Australia, así como de ROC (Taiwan): Taxation Administration (Ministry of Finance), Bureau of Labor Insurance (Ministry of Labor), National Health Insurance Administration (Ministry of Health and Welfare) y Directorate-General of Budget, Accounting and Statistics (Executive Yuan). Las proyecciones de inflación entre períodos, la anualización de ingresos periódicos y la interpolación estadística (tramos lineales y cola derecha Pareto) conllevan tolerancias razonables de redondeo y estimación frente a liquidaciones individuales o microdatos sin agrupar.',
+        'Los cálculos se basan en publicaciones oficiales de organismos gubernamentales de cada país o región, incluyendo ATO, ABS y el Presupuesto Federal de Australia; de ROC (Taiwan): Taxation Administration (Ministry of Finance), Bureau of Labor Insurance (Ministry of Labor), National Health Insurance Administration (Ministry of Health and Welfare) y Directorate-General of Budget, Accounting and Statistics (Executive Yuan); y de Hong Kong: Departamento de Hacienda de Hong Kong (IRD), Autoridad de Fondos de Previsión Obligatoria (MPFA), Departamento de Censos y Estadísticas (C&SD) y el Presupuesto del Gobierno de la RAE de Hong Kong. Las proyecciones de inflación entre períodos, la anualización de ingresos periódicos y la interpolación estadística (tramos lineales y cola derecha Pareto) conllevan tolerancias razonables de redondeo y estimación frente a liquidaciones individuales o microdatos sin agrupar.',
       ipTitle: 'Propiedad intelectual',
       ipBody:
         'Los datos públicos oficiales pertenecen a los respectivos gobiernos y agencias públicas bajo sus licencias abiertas. El diseño de interfaz, visualizaciones, código de cálculo y textos multilingües originales de PayGauge están protegidos por derechos de autor y no pueden republicarse comercialmente sin autorización.',
@@ -615,6 +615,7 @@ export const es = Object.freeze({
     toolsTitle: 'Herramientas',
     toolsAuGroup: 'Australia',
     toolsTwGroup: 'Taiwán',
+    toolsHkGroup: 'Hong Kong',
     toolSalaryDesc: 'Sueldo neto, impuesto, Medicare, MLS, HECS-HELP y super.',
     toolInflationDesc: 'Poder adquisitivo y salario real (IPC de ABS).',
     toolAllocationDesc: 'A dónde va tu impuesto federal, en 14 áreas.',
@@ -625,14 +626,21 @@ export const es = Object.freeze({
     toolTwAllocationDesc: 'Distribución del impuesto a la renta en 9 áreas del Presupuesto General del Gobierno Central (2001–2027).',
     toolTwPercentileDesc: 'Percentil salarial anual entre empleados de Taiwán (DGBAS 2025).',
     toolTwTaxRatesDesc: 'Tramos y deducciones del impuesto a la renta 1990–2027, retención 6%/18% para no residentes y topes de seguro social 2013–2027.',
+    toolHkSalaryDesc: 'Salario neto 1989/90–2026/27, Impuesto sobre Salarios (progresivo vs. tarifa estándar de dos niveles 15%/16%), MPF, exención de 60 días y radar fiscal.',
+    toolHkInflationDesc: 'Poder adquisitivo entre períodos y salario real con IPC Compuesto e IPC (A)/(B)/(C) (C&SD Tabla 510-60001).',
+    toolHkAllocationDesc: 'Distribución del Impuesto sobre Salarios en 10 áreas de políticas públicas durante 8 años fiscales (2015-16, 2020-21–2026-27).',
+    toolHkPercentileDesc: 'Percentil de ingresos laborales entre personas empleadas de Hong Kong (C&SD GHS 2026 Q1 y AEHS 2025).',
+    toolHkTaxRatesDesc: 'Cap. 112 Ordenanza Tributaria (1947/48–2026/27, Anexos 1, 2, 3A–3G, 4, 43) y las 6 fases históricas de límites MPF (EE/SEP).',
     promptsTitle: 'Prueba a preguntar',
     prompt1: 'Con un salario de $120,000, ¿cuánto cobro neto después de impuestos?',
     prompt2: 'Mi salario pasó de $80,000 en 2021 a $100,000 ahora, ¿le gané a la inflación?',
     prompt3: '¿En qué percentil de ingresos está $100,000 y adónde van mis impuestos?',
     prompt4: 'En Taiwán en 2027, con NT$80,000/mes, 14 meses garantizados y 6% de aporte voluntario de pensión, ¿cuál es mi salario neto anual y mi impuesto?',
     prompt5: '¿En qué percentil está NT$1,000,000 anuales entre empleados de Taiwán y cómo se asigna mi impuesto en el presupuesto 2027?',
+    prompt6: 'En Hong Kong para 2026/27, con HK$45,000/mes, paga extra (13.º mes) y $60,000 de TVC, ¿cuánto pago de Impuesto sobre Salarios y MPF, y cuánto cobro neto?',
+    prompt7: '¿En qué percentil está HK$30,000/mes entre personas empleadas de Hong Kong (excl. empleadas domésticas extranjeras) y cómo se asigna mi impuesto en el presupuesto 2026-27?',
     privacyTitle: 'Privacidad y fuentes',
     privacyStateless: 'Cada solicitud se calcula y se devuelve al momento. No se registra ni se guarda nada.',
-    privacySources: 'Datos: ATO, IPC de ABS (6401.0), ABS Employee Earnings (6337.0), Presupuesto AU 2026–27; MOF, BLI, NHIA y DGBAS. Solo estimaciones, no es asesoría fiscal.',
+    privacySources: 'Datos: ATO, IPC de ABS (6401.0), ABS Employee Earnings (6337.0), Presupuesto AU 2026–27; MOF, BLI, NHIA y DGBAS; IRD (Cap. 112), MPFA, C&SD y Presupuesto de Hong Kong. Solo estimaciones, no es asesoría fiscal.',
   }),
 });

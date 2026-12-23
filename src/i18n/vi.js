@@ -28,7 +28,7 @@ export const vi = Object.freeze({
     aboutDescription:
       'Tìm hiểu về PayGauge — bộ công cụ tính lương, thuế, lạm phát và xếp hạng thu nhập miễn phí, không cần đăng ký, tôn trọng quyền riêng tư và dựa trên dữ liệu công khai chính thức.',
     mcpDescription:
-      'Kết nối Claude, ChatGPT, Gemini hoặc Cursor với 10 công cụ MCP chỉ đọc của PayGauge cho lương, thuế, lạm phát, ngân sách và phân vị thu nhập tại Úc và Đài Loan.',
+      'Kết nối Claude, ChatGPT, Gemini hoặc Cursor với 15 công cụ MCP chỉ đọc của PayGauge cho lương, thuế, lạm phát, ngân sách và phân vị thu nhập tại Úc, Đài Loan và Hồng Kông.',
     twSalaryDescription:
       'Tính số tiền thực lĩnh tại Đài Loan theo bảng phân cấp mức đóng chính thức của Bảo hiểm lao động, Bảo hiểm y tế toàn dân (NHI & phí bảo hiểm bổ sung 2,11%), Quỹ hưu trí lao động (6%), Thuế thu nhập tổng hợp và khấu trừ trực tiếp tại nguồn dưới 183 ngày.',
     twTaxRatesDescription:
@@ -98,7 +98,7 @@ export const vi = Object.freeze({
     hkInflation:
       'Nguồn: Cục Thống kê Hồng Kông (C&SD) — Chỉ số giá tiêu dùng (Bảng 510-60001, năm 1981–2025 / tháng 1974–11/2026), chỉ mang tính tham khảo.',
     hkTaxAllocation:
-      'Nguồn: Ngân sách 2026-27 Chính quyền Đặc khu Hồng Kông, Phụ lục B (Chi tiêu theo nhóm chính sách, 2024-25–2026-27), chỉ mang tính tham khảo.',
+      'Nguồn: Ngân sách Chính quyền Đặc khu Hồng Kông (Phụ lục B, 2024-25 đến 2026-27), Cục Thống kê (C&SD) Niên giám Thống kê Hồng Kông ấn bản 2026, Bảng 10.5(A) (tổng chi tiêu công 2015-16 và 2020-21 đến 2023-24, tái phân nhóm theo các nhóm chính sách 2026-27) và công thức Thuế tiền lương của Cục Thuế vụ (IRD), chỉ mang tính tham khảo.',
     hkIncomePercentile:
       'Nguồn: Cục Thống kê Hồng Kông (C&SD) GHS (Bảng 210-06318A/210-06318, Q1/2026) & AEHS (Bảng 220-23011, 2025), chỉ mang tính tham khảo.',
     legal: Object.freeze({
@@ -366,7 +366,7 @@ export const vi = Object.freeze({
     ruleSuperTitle: 'Đóng góp hưu bổng bắt buộc & Hạn mức (Super SG)',
     ruleHelpTitle: 'Ngưỡng HECS-HELP',
     ruleStdDedTitle: 'Khấu trừ tiêu chuẩn công việc 2026–27',
-    reformTitle: 'So Sánh Thực Nhận Qua Các Đợt Cải Cách Thuế (2020–21 đến 2026–27)',
+    reformTitle: 'So sánh cải cách thuế thu nhập qua các năm (2020–21 đến 2026–27)',
     reformSubPrefix: 'Cùng mức lương năm so sánh qua các năm tài chính ATO',
     highlightStage3Label: 'Stage 2 → Cải cách Stage 3 (2023–24 → 2024–25)',
     highlight2627Label: 'Stage 3 → Giảm thuế 2026–27 (2025–26 → 2026–27)',
@@ -402,7 +402,7 @@ export const vi = Object.freeze({
     medicareToggleLabel: 'Bao gồm 2% thuế y tế (Medicare Levy)',
     sliderLabel: 'Điều chỉnh lương năm',
     heroKickerIncomeOnly: 'Thuế Thu Nhập Cá Nhân Hàng Năm (chưa gồm Medicare Levy)',
-    heroKickerWithMedicare: 'Thuế Thu Nhập Cá Nhân + Medicare Levy',
+    heroKickerWithMedicare: 'Thuế Thu Nhập Cá Nhân Hàng Năm (đã gồm Medicare Levy)',
     statMonthly: 'Đóng thuế mỗi tháng',
     statDaily: 'Đóng thuế mỗi ngày',
     statEffectiveRate: 'Thuế suất thực tế',
@@ -410,10 +410,10 @@ export const vi = Object.freeze({
     perWeekSuffix: '/ tuần',
     perYearSuffix: '/ năm',
     effectiveTaxPrefix: 'trên lương gộp',
-    chartTitle: 'Tỷ Trọng Chi Tiêu Ngân Sách Liên Bang',
-    tableTitle: 'Chi Tiết Chi Tiêu Chính Phủ',
+    chartTitle: 'Phân bổ theo chức năng chi liên bang',
+    tableTitle: 'Chi tiết theo chức năng chi liên bang',
     colRank: '#',
-    colCategory: 'Hạng Mục Chi Tiêu',
+    colCategory: 'Chức năng chi liên bang',
     colShare: 'Tỷ trọng',
     colAnnual: 'Hàng năm',
     colMonthly: 'Hàng tháng',
@@ -491,7 +491,7 @@ export const vi = Object.freeze({
     meanLabel: 'Trung bình',
     perWeekSuffix: '/ tuần',
     perYearSuffix: '/ năm',
-    chartTitle: 'Đường Cong Phân Phối Thu Nhập Toàn Quốc',
+    chartTitle: 'Đường phân bố thu nhập người lao động Úc',
     sliderLabel: 'Điều chỉnh lương năm',
     legendYou: 'Lương của bạn',
     legendMedian: 'Trung vị chính thức (P50)',
@@ -552,7 +552,7 @@ export const vi = Object.freeze({
         'PayGauge là trang web độc lập, không có mối liên kết, tài trợ hay chứng thực từ bất kỳ cơ quan chính phủ, cơ quan thuế hoặc tổ chức chính thức nào. Mọi công cụ tính toán, bảng thuế, biểu đồ và số liệu ước tính — dù xem trên trang web hay trả về qua Remote MCP Server (/api/mcp) — đều chịu sự điều chỉnh tương tự của Điều Khoản Sử Dụng & Miễn Trừ Trách Nhiệm này và chỉ nhằm mục đích tham khảo thông tin chung, giáo dục. Không cấu thành tư vấn chính thức về thuế, kế toán, pháp lý, hưu trí hay tài chính. Trước khi đưa ra quyết định thuế hoặc tài chính, hãy tham khảo chuyên gia thuế, kế toán viên hoặc cơ quan có thẩm quyền.',
       sourcesTitle: 'Nguồn Dữ Liệu Công Khai Chính Thức & Sai Số Ước Tính',
       sourcesBody:
-        'Các phép tính dựa trên dữ liệu công khai của cơ quan nhà nước tại từng quốc gia, gồm ATO, ABS và Ngân sách Liên bang của Úc, cũng như tại ROC (Taiwan): Taxation Administration (Ministry of Finance), Bureau of Labor Insurance (Ministry of Labor), National Health Insurance Administration (Ministry of Health and Welfare), và Directorate-General of Budget, Accounting and Statistics (Executive Yuan). Quy đổi sức mua lạm phát nhiều giai đoạn, quy đổi lương theo kỳ sang năm và nội suy thống kê (nội suy tuyến tính từng đoạn và đuôi phải Pareto) luôn tồn tại sai số làm tròn và thống kê hợp lý so với quyết toán cá nhân hoặc dữ liệu vi mô gốc.',
+        'Các phép tính dựa trên dữ liệu công khai của cơ quan nhà nước tại từng quốc gia hoặc khu vực, gồm ATO, ABS và Ngân sách Liên bang của Úc; tại ROC (Taiwan): Taxation Administration (Ministry of Finance), Bureau of Labor Insurance (Ministry of Labor), National Health Insurance Administration (Ministry of Health and Welfare), và Directorate-General of Budget, Accounting and Statistics (Executive Yuan); và tại Hồng Kông: Cục Thuế Hồng Kông (IRD), Cơ quan Quản lý Quỹ Dự phòng Bắt buộc (MPFA), Cục Thống kê Hồng Kông (C&SD) và Ngân sách Chính quyền Đặc khu Hồng Kông. Quy đổi sức mua lạm phát nhiều giai đoạn, quy đổi lương theo kỳ sang năm và nội suy thống kê (nội suy tuyến tính từng đoạn và đuôi phải Pareto) luôn tồn tại sai số làm tròn và thống kê hợp lý so với quyết toán cá nhân hoặc dữ liệu vi mô gốc.',
       ipTitle: 'Quyền Sở Hữu Trí Tuệ',
       ipBody:
         'Bản quyền dữ liệu công khai thuộc về chính phủ và cơ quan công quyền của từng quốc gia theo giấy phép mở tương ứng. Thiết kế giao diện, biểu đồ trực quan, mã nguồn tính toán và nội dung đa ngôn ngữ nguyên bản của PayGauge được bảo vệ theo luật bản quyền và không được sao chép thương mại khi chưa có sự đồng ý.',
@@ -615,6 +615,7 @@ export const vi = Object.freeze({
     toolsTitle: 'Công cụ',
     toolsAuGroup: 'Úc',
     toolsTwGroup: 'Đài Loan',
+    toolsHkGroup: 'Hồng Kông',
     toolSalaryDesc: 'Lương thực nhận, thuế, Medicare, MLS, HECS-HELP và Super.',
     toolInflationDesc: 'Sức mua và mức tăng lương thực tế (ABS CPI).',
     toolAllocationDesc: 'Thuế liên bang của bạn được chi vào 14 lĩnh vực nào.',
@@ -625,14 +626,21 @@ export const vi = Object.freeze({
     toolTwAllocationDesc: 'Phân bổ thuế thu nhập vào 9 lĩnh vực Tổng ngân sách chính quyền trung ương (2001–2027).',
     toolTwPercentileDesc: 'Xếp hạng phân vị tổng lương năm trong nhóm người lao động tại Đài Loan (DGBAS 2025).',
     toolTwTaxRatesDesc: 'Bậc thuế suất và khấu trừ 1990–2027, ngưỡng khấu trừ 6%/18% người không cư trú và mức trần bảo hiểm 2013–2027.',
+    toolHkSalaryDesc: 'Lương thực lĩnh 1989/90–2026/27, Thuế tiền lương hai cơ chế (lũy tiến vs. thuế suất tiêu chuẩn hai bậc 15%/16%), MPF, miễn thuế 60 ngày và radar ngưỡng thuế.',
+    toolHkInflationDesc: 'Quy đổi sức mua và kiểm tra tiền lương thực tế theo CPI tổng hợp & CPI loại A/B/C (C&SD Bảng 510-60001).',
+    toolHkAllocationDesc: 'Phân bổ Thuế tiền lương vào 10 nhóm lĩnh vực chính sách trong 8 năm tài chính (2015-16, 2020-21–2026-27).',
+    toolHkPercentileDesc: 'Xếp hạng phân vị thu nhập việc làm trong nhóm người có việc làm tại Hồng Kông (C&SD GHS 2026 Q1 & AEHS 2025).',
+    toolHkTaxRatesDesc: 'Pháp lệnh Thuế Chương 112 (1947/48–2026/27, Phụ lục 1, 2, 3A–3G, 4, 43) và 6 giai đoạn giới hạn MPF (EE/SEP).',
     promptsTitle: 'Thử hỏi',
     prompt1: 'Với mức lương $120,000, số tiền thực nhận sau thuế là bao nhiêu?',
     prompt2: 'Lương tôi tăng từ $80,000 năm 2021 lên $100,000 hiện tại, có thắng lạm phát không?',
     prompt3: 'Mức lương $100,000 nằm ở phân vị thu nhập nào và tiền thuế của tôi đi về đâu?',
     prompt4: 'Tại Đài Loan năm 2027, lương tháng NT$80,000 bảo đảm 14 tháng và tự nguyện đóng quỹ hưu trí 6% thì thực lĩnh năm và thuế thu nhập là bao nhiêu?',
     prompt5: 'Tổng lương năm NT$1,000,000 nằm ở phân vị nào của người lao động tại Đài Loan và thuế của tôi được phân bổ ra sao trong ngân sách 2027?',
+    prompt6: 'Tại Hồng Kông năm tính thuế 2026/27, lương tháng HK$45,000 kèm lương tháng 13 và đóng TVC $60,000 thì Thuế tiền lương, MPF và thực lĩnh là bao nhiêu?',
+    prompt7: 'Thu nhập tháng HK$30,000 nằm ở phân vị nào trong nhóm người có việc làm tại Hồng Kông (không gồm giúp việc nước ngoài) và thuế của tôi được phân bổ ra sao trong ngân sách 2026-27?',
     privacyTitle: 'Quyền riêng tư & nguồn',
     privacyStateless: 'Mỗi yêu cầu được tính và trả về ngay. Không ghi lại, không lưu trữ.',
-    privacySources: 'Dữ liệu: ATO, ABS CPI (6401.0), ABS Employee Earnings (6337.0), Ngân sách Úc 2026–27; Bộ Tài chính, Cục bảo hiểm lao động (BLI), Sở Bảo hiểm Y tế (NHIA), DGBAS. Chỉ là ước tính, không phải tư vấn thuế.',
+    privacySources: 'Dữ liệu: ATO, ABS CPI (6401.0), ABS Employee Earnings (6337.0), Ngân sách Úc 2026–27; Bộ Tài chính, Cục bảo hiểm lao động (BLI), Sở Bảo hiểm Y tế (NHIA), DGBAS; Cục Thuế Hồng Kông (IRD), MPFA, C&SD và Ngân sách Hồng Kông. Chỉ là ước tính, không phải tư vấn thuế.',
   }),
 });

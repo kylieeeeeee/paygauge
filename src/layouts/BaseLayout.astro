@@ -428,16 +428,28 @@ const headLocales = LOCALES.map((l) => ({
           }
         } catch (e) {}
 
-        // 1c. Same-module country switch scroll restoration (instant, single-use, before first paint)
+        // 1c. Same-module country & language switch scroll restoration (instant, single-use, before first paint)
         try {
+          var getScrollModuleKey = function (pathname) {
+            var clean = String(pathname || '').replace(/\/+$/, '') || '/';
+            var modMatch = clean.match(/\/(?:au|tw|hk)(\/.*)?$/);
+            if (modMatch) return modMatch[1] || '/salary';
+            for (var i = 0; i < headLocales.length; i++) {
+              var p = headLocales[i].prefix;
+              if (!p) continue;
+              if (clean === p) return '/';
+              if (clean.indexOf(p + '/') === 0) return clean.slice(p.length) || '/';
+            }
+            return clean;
+          };
+          window.__pgGetScrollModuleKey = getScrollModuleKey;
+
           var restoredCountryScroll = false;
           var scrollRaw = sessionStorage.getItem('paygauge-country-switch-scroll');
           if (scrollRaw) {
             sessionStorage.removeItem('paygauge-country-switch-scroll');
             var saved = JSON.parse(scrollRaw);
-            var curPath = window.location.pathname.replace(/\/+$/, '') || '/';
-            var curModMatch = curPath.match(/\/(?:au|tw)(\/.*)?$/);
-            var curMod = curModMatch ? (curModMatch[1] || '/salary') : '';
+            var curMod = getScrollModuleKey(window.location.pathname);
             if (
               saved &&
               typeof saved.y === 'number' &&
@@ -1738,6 +1750,7 @@ const headLocales = LOCALES.map((l) => ({
                       data-lang-switch={l.code}
                       data-native-label={l.nativeLabel}
                       data-short-label={l.shortLabel}
+                      data-astro-reload
                       aria-selected={active ? 'true' : 'false'}
                       aria-current={active ? 'page' : undefined}
                     >
@@ -1987,6 +2000,9 @@ const headLocales = LOCALES.map((l) => ({
                 </a>
                 <a href="https://www.ird.gov.hk/" target="_blank" rel="noopener">
                   ird.gov.hk ↗
+                </a>
+                <a href="https://www.censtatd.gov.hk/" target="_blank" rel="noopener">
+                  censtatd.gov.hk ↗
                 </a>
               </div>
             </>
@@ -2324,7 +2340,7 @@ const headLocales = LOCALES.map((l) => ({
           try {
             const currentParams = new URLSearchParams(window.location.search);
             const targetUrl = new URL(rawHref, window.location.origin);
-            if (/\/(au|tw)\/inflation\/?$/.test(targetUrl.pathname)) {
+            if (/\/(au|tw|hk)\/inflation\/?$/.test(targetUrl.pathname)) {
               const mode = currentParams.get('mode');
               if (mode === 'wage') {
                 targetUrl.searchParams.set('mode', 'wage');
@@ -2336,8 +2352,8 @@ const headLocales = LOCALES.map((l) => ({
             // Save scroll position only when switching between the same module across countries
             const curPath = window.location.pathname.replace(/\/+$/, '') || '/';
             const tgtPath = targetUrl.pathname.replace(/\/+$/, '') || '/';
-            const curMatch = curPath.match(/\/(?:au|tw)(\/.*)?$/);
-            const tgtMatch = tgtPath.match(/\/(?:au|tw)(\/.*)?$/);
+            const curMatch = curPath.match(/\/(?:au|tw|hk)(\/.*)?$/);
+            const tgtMatch = tgtPath.match(/\/(?:au|tw|hk)(\/.*)?$/);
             const curMod = curMatch ? (curMatch[1] || '/salary') : '';
             const tgtMod = tgtMatch ? (tgtMatch[1] || '/salary') : '';
             if (curMod && tgtMod && curMod === tgtMod) {
@@ -2406,11 +2422,12 @@ const headLocales = LOCALES.map((l) => ({
       }
 
       document.querySelectorAll('[data-lang-switch]').forEach((link) => {
+        if (link.dataset.langSwitchBound === 'true') return;
+        link.dataset.langSwitchBound = 'true';
         link.addEventListener('click', (e) => {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
           const nextLang = link.getAttribute('data-lang-switch');
           if (!nextLang) return;
-          e.preventDefault();
           closeAllTopDropdowns();
 
           // Always persist manual language preference (including explicit 'en')
@@ -2418,108 +2435,50 @@ const headLocales = LOCALES.map((l) => ({
             localStorage.setItem(langKey, nextLang);
           } catch {}
 
-          const meta = localeMetaMap[nextLang];
-          const nextHtmlLang = meta?.htmlLang || nextLang;
-          if (document.documentElement.lang === nextHtmlLang) return;
-          document.documentElement.lang = nextHtmlLang;
+          const rawHref = link.getAttribute('href');
+          if (!rawHref) return;
 
-          document.querySelectorAll('[data-lang-switch]').forEach((el) => {
-            const active = el.getAttribute('data-lang-switch') === nextLang;
-            el.classList.toggle('active', active);
-            el.setAttribute('aria-selected', active ? 'true' : 'false');
-            if (active) el.setAttribute('aria-current', 'page');
-            else el.removeAttribute('aria-current');
-          });
+          e.preventDefault();
+          try {
+            const targetUrl = new URL(rawHref, window.location.origin);
+            targetUrl.search = window.location.search;
+            targetUrl.hash = window.location.hash;
 
-          const langFull = document.querySelector('[data-lang-trigger-full]');
-          const langShort = document.querySelector('[data-lang-trigger-short]');
-          if (langFull) langFull.textContent = link.getAttribute('data-native-label') || '';
-          if (langShort) langShort.textContent = link.getAttribute('data-short-label') || '';
-
-          if (meta) {
-            const countryTriggerLabel = document.querySelector('[data-country-trigger-label]');
-            if (countryTriggerLabel && meta.countryName) {
-              countryTriggerLabel.textContent = meta.countryName;
+            const curNorm = (window.location.pathname.replace(/\/+$/, '') || '/') + window.location.search + window.location.hash;
+            const tgtNorm = (targetUrl.pathname.replace(/\/+$/, '') || '/') + targetUrl.search + targetUrl.hash;
+            if (link.classList.contains('active') && curNorm === tgtNorm) {
+              return;
             }
 
-            document.querySelectorAll('[data-country-option]').forEach((el) => {
-              const code = el.getAttribute('data-country-option');
-              const info = code ? meta.countries?.[code] : null;
-              if (info?.href) el.setAttribute('href', info.href);
-              else if (meta.homeHref) el.setAttribute('href', meta.homeHref);
-              const lblEl = el.querySelector('[data-country-opt-label]');
-              if (lblEl) lblEl.textContent = info?.name || meta.countryName || '';
-            });
+            const nextHref = targetUrl.pathname + targetUrl.search + targetUrl.hash;
+            link.setAttribute('href', nextHref);
 
-            document.querySelectorAll('[data-brand-link]').forEach((el) => {
-              if (meta.brandHomeHref) el.setAttribute('href', meta.brandHomeHref);
-            });
-
-            document.querySelectorAll('[data-sidebar-toggle]').forEach((el) => {
-              el.setAttribute('aria-label', meta.toggleSidebar);
-              el.setAttribute('title', meta.toggleSidebar);
-            });
-            document.querySelectorAll('[data-info-back]').forEach((el) => {
-              if (meta.goBack) {
-                el.setAttribute('aria-label', meta.goBack);
-                el.setAttribute('title', meta.goBack);
+            // Preserve scroll position on language switch using the existing scroll restoration key
+            try {
+              const curY = window.scrollY || 0;
+              if (curY > 0) {
+                const getKey = window.__pgGetScrollModuleKey;
+                const tgtKey =
+                  typeof getKey === 'function'
+                    ? getKey(targetUrl.pathname)
+                    : (() => {
+                        const p = targetUrl.pathname.replace(/\/+$/, '') || '/';
+                        const m = p.match(/\/(?:au|tw|hk)(\/.*)?$/);
+                        return m ? (m[1] || '/salary') : p;
+                      })();
+                sessionStorage.setItem(
+                  'paygauge-country-switch-scroll',
+                  JSON.stringify({ y: Math.max(0, curY), moduleKey: tgtKey })
+                );
+              } else {
+                sessionStorage.removeItem('paygauge-country-switch-scroll');
               }
-              if (meta.brandHomeHref) {
-                el.setAttribute('data-fallback-href', meta.brandHomeHref);
-              }
-            });
-            document
-              .querySelector('[data-top-dd="country"] [data-top-dd-trigger]')
-              ?.setAttribute('aria-label', meta.selectCountry);
-            document
-              .querySelector('[data-top-dd="lang"] [data-top-dd-trigger]')
-              ?.setAttribute('aria-label', meta.selectLanguage);
-            document.getElementById('app-sidebar')?.setAttribute('aria-label', meta.toolsNav);
-            document
-              .querySelector('#app-sidebar .sidebar-nav')
-              ?.setAttribute('aria-label', meta.calculatorsNav);
+            } catch {}
 
-            document.querySelectorAll('[data-nav-tool]').forEach((el) => {
-              const toolId = el.getAttribute('data-nav-tool');
-              const toolInfo = toolId ? meta.tools?.[toolId] : null;
-              if (!toolInfo) return;
-              const prevHref = el.getAttribute('href') || '';
-              const qIdx = prevHref.indexOf('?');
-              const existingQuery = qIdx >= 0 ? prevHref.slice(qIdx) : '';
-              el.setAttribute('href', `${toolInfo.href}${existingQuery}`);
-              const labelEl = el.querySelector('[data-nav-label]');
-              if (labelEl) labelEl.textContent = toolInfo.label;
-              else el.textContent = toolInfo.label;
-            });
-
-            if (meta.footer) {
-              document.querySelectorAll('[data-inflation-footer], [data-static-footer]').forEach((footerEl) => {
-                footerEl.textContent = meta.footer;
-              });
-            }
-
-            if (meta.legalLinks) {
-              document.querySelectorAll('[data-footer-legal]').forEach((el) => {
-                const key = el.getAttribute('data-footer-legal');
-                const info = key ? meta.legalLinks[key] : null;
-                if (!info) return;
-                el.setAttribute('href', info.href);
-                el.textContent = info.label;
-              });
-            }
+            window.location.assign(nextHref);
+          } catch {
+            window.location.assign(rawHref + window.location.search + window.location.hash);
           }
-
-          document.querySelectorAll('[data-lang-only]').forEach((el) => {
-            el.style.display = el.getAttribute('data-lang-only') === nextLang ? '' : 'none';
-          });
-
-          const targetHref = link.getAttribute('href');
-          if (targetHref && window.history?.replaceState) {
-            const nextUrl = targetHref + window.location.search + window.location.hash;
-            window.history.replaceState({ lang: nextLang }, '', nextUrl);
-          }
-
-          window.dispatchEvent(new CustomEvent('paygauge:langchange', { detail: { lang: nextLang } }));
         });
       });
     </script>

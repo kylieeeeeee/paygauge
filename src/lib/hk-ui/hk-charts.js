@@ -31,6 +31,7 @@ import {
   getHkCalcLabels,
   getHkPolicyAreaLabel,
 } from './hk-i18n.js';
+import { buildRoundedStepPath } from '../charts/tax-step-chart-animator.js';
 
 function round1(n) {
   return Math.round((n + Number.EPSILON) * 10) / 10;
@@ -190,7 +191,7 @@ export function buildHkTaxStepChartGeometry(res, { compact = false } = {}) {
     });
   }
 
-  const fullLinePath = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`).join(' ');
+  const fullLinePath = buildRoundedStepPath(pts, 4);
   const fullAreaPath = `${fullLinePath} L ${pts[pts.length - 1][0]} ${baseY} L ${pts[0][0]} ${baseY} Z`;
 
   const hasUserMarker = !isExempt && nci > 0;

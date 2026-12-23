@@ -36,7 +36,7 @@ const stdRows = buildHkStandardRateRows(lang, snapshot);
           {snapshot.bracketRows.map((row) => (
             <tr class={row.isCurrent ? 'is-current' : ''} data-bracket-idx={row.index}>
               <td class="t-range">
-                <span>{formatHkBracketRange(row.min, row.max)}</span>
+                <span>{formatHkBracketRange(row.min, row.max, lang)}</span>
                 <span class="tr-active-badge" aria-hidden={row.isCurrent ? 'false' : 'true'}>
                   {labels.badgeCurrent}
                 </span>
@@ -73,7 +73,7 @@ const stdRows = buildHkStandardRateRows(lang, snapshot);
           <tr>
             <th>{labels.colNetIncomeRange}</th>
             <th class="t-right">{labels.colStdRate}</th>
-            <th>{labels.colFormula}</th>
+            <th>{labels.colStdFormula}</th>
           </tr>
         </thead>
         <tbody data-tr="standard-tbody">
@@ -173,8 +173,21 @@ const stdRows = buildHkStandardRateRows(lang, snapshot);
     position: relative;
     z-index: 1;
     width: 100%;
+    table-layout: fixed;
     border-collapse: collapse;
     font-variant-numeric: tabular-nums;
+  }
+
+  .tr-table th:nth-child(1) {
+    width: 38%;
+  }
+
+  .tr-table th:nth-child(2) {
+    width: 18%;
+  }
+
+  .tr-table th:nth-child(3) {
+    width: 44%;
   }
 
   .tr-table th {

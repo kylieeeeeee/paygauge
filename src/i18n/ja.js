@@ -27,7 +27,7 @@ export const ja = Object.freeze({
     aboutDescription:
       '無料・登録不要・プライバシー重視で各国の公的データに基づく給与・税金・インフレ・所得パーセンタイル計算ツール PayGauge のご案内。',
     mcpDescription:
-      'Claude・ChatGPT・Gemini・Cursor から MCP で PayGauge のオーストラリア・台湾対応 10 種の給与・税金・インフレ・予算・所得パーセンタイルツールを直接使えます。',
+      'Claude・ChatGPT・Gemini・Cursor から MCP で PayGauge のオーストラリア・台湾・香港対応 15 種の給与・税金・インフレ・予算・所得パーセンタイルツールを直接使えます。',
     twSalaryDescription:
       '台湾の公式テーブルに基づき、月給・年収の手取り額、労働保険、全民健康保険（全民健保・被扶養者0〜3人・補充保険料）、労働者退職年金 (6%) 任意拠出の節税、183日未満非居住者源泉徴収を試算。',
     twTaxRatesDescription:
@@ -97,7 +97,7 @@ export const ja = Object.freeze({
     hkInflation:
       '出典: 香港政府統計処（C&SD）消費者物価指数（表 510-60001、1981–2025年平均／1974–2026年11月）、参考値です。',
     hkTaxAllocation:
-      '出典: 香港特別行政区政府 2026-27年度財政予算案付録B（2024-25–2026-27 政策分野別支出）、参考値です。',
+      '出典: 香港特別行政区政府財政予算案（2024-25〜2026-27年度 付録B）、政府統計処（C&SD）『香港統計年刊 2026年版』表10.5(A)（2015-16および2020-21〜2023-24年度の公共支出総額、2026-27政策分野別に再編）、税務局（IRD）給与所得税の算式。参考値です。',
     hkIncomePercentile:
       '出典: 香港政府統計処（C&SD）総合世帯調査（表 210-06318A/210-06318、2026 Q1）およびAEHS（表 220-23011、2025）、参考値です。',
     legal: Object.freeze({
@@ -366,7 +366,7 @@ export const ja = Object.freeze({
     ruleSuperTitle: '雇用主強制拠出年金・上限 (Super SG)',
     ruleHelpTitle: '高等教育拠出金制度 (HECS-HELP)',
     ruleStdDedTitle: '2026–27 標準職務控除',
-    reformTitle: '年度別税制改正の手取り比較 (2020–21 ～ 2026–27)',
+    reformTitle: '歴代所得税改正の比較（2020–21～2026–27）',
     reformSubPrefix: '同一の額面年収で各年度の所得税と手取りを比較',
     highlightStage3Label: 'Stage 2 → Stage 3 減税 (2023–24 → 2024–25)',
     highlight2627Label: 'Stage 3 → 2026–27 減税 (2025–26 → 2026–27)',
@@ -402,7 +402,7 @@ export const ja = Object.freeze({
     medicareToggleLabel: '2% メディケア税（Medicare Levy）を含める',
     sliderLabel: '年収を微調整',
     heroKickerIncomeOnly: '年間個人所得税（メディケア税除く）',
-    heroKickerWithMedicare: '個人所得税 + メディケア税',
+    heroKickerWithMedicare: '年間個人所得税（メディケア税含む）',
     statMonthly: '月あたりの税負担',
     statDaily: '日あたりの税負担',
     statEffectiveRate: '実効税率',
@@ -410,10 +410,10 @@ export const ja = Object.freeze({
     perWeekSuffix: '/ 週',
     perYearSuffix: '/ 年',
     effectiveTaxPrefix: '額面年収比',
-    chartTitle: '連邦政府の主な支出配分',
-    tableTitle: '主な政府支出の内訳',
+    chartTitle: '連邦支出機能別配分割合',
+    tableTitle: '連邦支出機能別内訳',
     colRank: '#',
-    colCategory: '政府支出分野',
+    colCategory: '連邦支出機能別',
     colShare: '割合',
     colAnnual: '年額',
     colMonthly: '月額',
@@ -491,7 +491,7 @@ export const ja = Object.freeze({
     meanLabel: '平均値',
     perWeekSuffix: '/ 週',
     perYearSuffix: '/ 年',
-    chartTitle: '全国の賃金分布カーブ',
+    chartTitle: '豪州雇用者の賃金分布カーブ',
     sliderLabel: '年収を微調整',
     legendYou: 'あなたの年収',
     legendMedian: '公式中央値 (P50)',
@@ -552,7 +552,7 @@ export const ja = Object.freeze({
         'PayGauge は独立したウェブサイトであり、いかなる政府機関、税務当局、公的組織とも提携・後援・承認関係にありません。本サイトおよび Remote MCP Server（/api/mcp）を通じて返されるすべての計算結果、税率表、グラフ、試算値は同様に本利用規約・免責事項の対象となり、一般的な情報提供および教育目的の参考値であって正式な税務、会計、法律、年金、または金融アドバイスを構成するものではありません。実際の確定申告や財務判断にあたっては、各国の登録税理士、公認会計士、または関係当局にご確認ください。',
       sourcesTitle: '公的データ出典および統計推計誤差に関する免責',
       sourcesBody:
-        '当サイトの計算は各国の公的データに基づいています（オーストラリアの ATO・ABS・連邦予算書、ならびに中華民国［ROC (Taiwan)］の財政部賦税署、勞動部勞工保險局、衛生福利部中央健康保險署、行政院主計總處の公開資料など）。期間間のインフレ換算、週給・月給の年額換算、区分線形補間や高所得帯の Pareto 推計には、個別の課税決定や元マイクロデータと比較して合理的な端数処理および統計誤差が含まれます。',
+        '当サイトの計算は各国・地域の公的データに基づいています（オーストラリアの ATO・ABS・連邦予算書、中華民国［ROC (Taiwan)］の財政部賦税署・勞動部勞工保險局・衛生福利部中央健康保險署・行政院主計總處、ならびに香港の香港税務局（IRD）・強制性公積金制度管理局（MPFA）・香港政府統計処（C&SD）・香港特別行政区政府財政予算案の公開資料など）。期間間のインフレ換算、週給・月給の年額換算、区分線形補間や高所得帯の Pareto 推計には、個別の課税決定や元マイクロデータと比較して合理的な端数処理および統計誤差が含まれます。',
       ipTitle: '知的財産権',
       ipBody:
         '公的政府データの著作権は各国の政府機関に帰属し、各公開ライセンスに基づき利用しています。PayGauge 独自の UI デザイン、チャート、計算コードおよび多言語テキストは著作権法で保護されており、無断での商業転載・複製を禁じます。',
@@ -615,6 +615,7 @@ export const ja = Object.freeze({
     toolsTitle: 'ツール',
     toolsAuGroup: 'オーストラリア',
     toolsTwGroup: '台湾',
+    toolsHkGroup: '香港',
     toolSalaryDesc: '手取り、所得税、Medicare、MLS、HECS-HELP、Super。',
     toolInflationDesc: '購買力の換算と実質賃金の変化（ABS CPI）。',
     toolAllocationDesc: '連邦税が14の予算分野にどう使われるか。',
@@ -625,14 +626,21 @@ export const ja = Object.freeze({
     toolTwAllocationDesc: '中央政府総予算の9つの機能別分野（2001–2027）への所得税配分。',
     toolTwPercentileDesc: '台湾の被雇用者における年間総給与パーセンタイルと中央値比較（主計総処 2025）。',
     toolTwTaxRatesDesc: '1990–2027 居住者総合所得税の税率区分・控除額、非居住者6%/18%源泉徴収基準および2013–2027社会保険上限。',
+    toolHkSalaryDesc: '1989/90–2026/27 香港手取り給与、給与所得税（累進税率 vs. 二段階標準税率 15%/16%）、MPF、60日訪問免税、税負担クリフレーダー。',
+    toolHkInflationDesc: '総合 CPI および甲・乙・丙類 CPI による購買力換算と実質賃金チェック（香港政府統計処 Table 510-60001）。',
+    toolHkAllocationDesc: '香港の8会計年度（2015-16、2020-21–2026-27）・10政策分野別の給与所得税配分。',
+    toolHkPercentileDesc: '香港就業者における月間・年間就業収入パーセンタイルと中央値比較（香港政府統計処 GHS 2026 Q1・AEHS 2025）。',
+    toolHkTaxRatesDesc: '1947/48–2026/27 第112章税務条例附表1・2・3A–3G・4・43、および MPFA 6段階の従業員・自営業者関連所得上限。',
     promptsTitle: '質問の例',
     prompt1: '年収 $120,000 の場合、税引き後の手取りはいくらですか？',
     prompt2: '2021年の $80,000 から現在 $100,000 に増えました。インフレに勝っていますか？',
     prompt3: '年収 $100,000 は全国で何パーセンタイルですか？納めた税金はどこに使われますか？',
     prompt4: '2027年の台湾で月給 NT$80,000（年間14か月保証）、退職年金任意拠出6%の場合、年間手取りと総合所得税はいくらですか？',
     prompt5: '年収 NT$1,000,000 は台湾の被雇用者で何パーセンタイルですか？納めた税金は2027年中央政府総予算にどう配分されますか？',
+    prompt6: '2026/27課税年度の香港で月給 HK$45,000（13ヶ月目給与あり）・TVC $60,000拠出の場合、給与所得税・MPF・手取りはいくらですか？',
+    prompt7: '月収 HK$30,000 は香港の就業者（外国人家庭内労働者を除く）で何パーセンタイルですか？納めた給与所得税は2026-27財政予算案にどう配分されますか？',
     privacyTitle: 'プライバシーと出典',
     privacyStateless: 'リクエストはその場で計算して返すだけで、記録・保存はしません。',
-    privacySources: 'データ：ATO、ABS CPI（6401.0）、ABS Employee Earnings（6337.0）、豪州 2026–27 連邦予算書；財政部、労働保険局（BLI）、健保署（NHIA）、行政院主計総処（DGBAS）。概算であり税務アドバイスではありません。',
+    privacySources: 'データ：ATO、ABS CPI（6401.0）、ABS Employee Earnings（6337.0）、豪州 2026–27 連邦予算書；財政部、労働保険局（BLI）、健保署（NHIA）、行政院主計総処（DGBAS）；香港税務局（IRD）、MPFA、香港政府統計処（C&SD）、香港財政予算案。概算であり税務アドバイスではありません。',
   }),
 });

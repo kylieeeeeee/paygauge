@@ -15,6 +15,7 @@ import {
   HK_BUDGET_SCOPES,
   HK_BUDGET_YEARS,
   calculateHkTaxAllocation,
+  resolveHkBudgetBasis,
 } from '../hk/hk-tax-allocation.js';
 import {
   HK_ALLOC_BAR_TONES,
@@ -150,7 +151,23 @@ export function initHkTaxAllocationExplorers() {
       } catch {}
     }
 
+    // Disable bases with no data for the selected year; auto-fall back to totalPublic.
+    function syncAvailableBases() {
+      const resolved = resolveHkBudgetBasis(state.year, state.scope);
+      if (resolved.basis !== state.scope) {
+        state.scope = resolved.basis;
+        ddBudgetScope.setValue(state.scope);
+      }
+      const menu = ddBudgetScope.wrapperEl?.querySelector('[data-pg-menu]');
+      menu?.querySelectorAll('[data-pg-option]').forEach((btn) => {
+        const ok = resolved.availableBases.includes(btn.getAttribute('data-pg-option'));
+        btn.disabled = !ok;
+        btn.setAttribute('aria-disabled', ok ? 'false' : 'true');
+      });
+    }
+
     function render() {
+      syncAvailableBases();
       updateModeTabs();
       const taxYear = state.year.replace('-', '/');
       const salaryRes = calculateHkSalary({

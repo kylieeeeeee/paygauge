@@ -57,7 +57,7 @@ const LABELS = Object.freeze({
     standardRateTwoTierNote: 'Two-tiered Standard Rate: 15% on first $5,000,000 of Net Income, 16% on remainder (lower of progressive vs. standard tax applies).',
     standardRateFlatNote: 'Standard Rate: {rate}% flat on Net Income (lower of progressive vs. standard tax applies).',
     preAllowanceNote: 'Schedule 4 personal allowances began in 1989/90. Historical Schedule 1 & 2 statutory rates are shown for reference.',
-    rulesTitle: 'Allowances, Concessionary Deductions & Statutory Thresholds',
+    rulesTitle: 'Allowances, MPF & Statutory Thresholds',
     mpfHistoryTitle: 'MPFA Historical Relevant Income Levels (EE & SEP, 2000–Present)',
     colMpfPeriod: 'Effective Period',
     colMpfEeMin: 'EE Min / Mo',
@@ -65,7 +65,7 @@ const LABELS = Object.freeze({
     colMpfSepMin: 'SEP Min / Yr',
     colMpfSepMax: 'SEP Max / Yr',
     colMpfCap: 'Max Contrib / Mo',
-    reformTitle: 'Historical Hong Kong Salaries Tax Milestones (1947/48–2026/27)',
+    reformTitle: 'Historical Salaries Tax Reform Comparison (1947/48–2026/27)',
     colYear: 'Tax Year',
     colMilestone: 'Key Policy Milestone',
     colTopProg: 'Top Prog. Rate',
@@ -96,8 +96,9 @@ const LABELS = Object.freeze({
     ruleNonHkDetail: 'Visits ≤ 60 days exempt; otherwise assessed on days-in-HK time-apportionment basis. MPF often exempt if covered by overseas scheme.',
     formulaFirst: '{rate}% on first {max}',
     formulaNext: '{base} + {rate}% on excess over {min}',
-    formulaTop: '{base} + {rate}% on remainder over {min}',
-    formulaRemainder: '{rate}% on remainder over {min}',
+    formulaTop: '{base} + {rate}% on excess over {min}',
+    formulaRemainder: '{rate}% on excess over {min}',
+    formulaFlat: 'Net total income × {rate}%',
     milestone2026: 'Basic allowance raised to $145k; Child $140k (2-yr newborn)',
     milestone2025: 'One-off reduction 100% up to $3,000',
     milestone2024: 'Two-tiered Standard Rate (15% / 16% > $5M); $1,500 reduction',
@@ -141,7 +142,7 @@ const LABELS = Object.freeze({
     standardRateTwoTierNote: '兩級制標準稅率：入息淨額首 $5,000,000 按 15%，餘額按 16%（與累進稅率雙軌取較低者）。',
     standardRateFlatNote: '標準稅率：入息淨額劃一按 {rate}% 計算（與累進稅率雙軌取較低者）。',
     preAllowanceNote: '附表 4 個人免稅額自 1989/90 課稅年度起訂立；此年度僅列示法定附表 1 及附表 2 歷史稅率。',
-    rulesTitle: '法定免稅額、特惠扣除上限與強積金門檻',
+    rulesTitle: '免稅額、強積金與法定門檻總覽',
     mpfHistoryTitle: '積金局（MPFA）歷年有關入息上下限（僱員 EE 與自僱人士 SEP）',
     colMpfPeriod: '生效期間',
     colMpfEeMin: '僱員月入下限',
@@ -149,7 +150,7 @@ const LABELS = Object.freeze({
     colMpfSepMin: '自僱年入下限',
     colMpfSepMax: '自僱年入上限',
     colMpfCap: '每月供款上限',
-    reformTitle: '香港歷年薪俸稅制關鍵里程碑（1947/48–2026/27）',
+    reformTitle: '歷年薪俸稅改革對照（1947/48–2026/27）',
     colYear: '課稅年度',
     colMilestone: '關鍵稅制變動',
     colTopProg: '最高累進稅率',
@@ -180,8 +181,9 @@ const LABELS = Object.freeze({
     ruleNonHkDetail: '年度到訪不逾 60 天獲豁免；否則按在港提供服務日數比例評稅，海外退休金成員常獲 MPF 豁免。',
     formulaFirst: '首 {max} × {rate}%',
     formulaNext: '{base} + 超過 {min} 部分 × {rate}%',
-    formulaTop: '{base} + 超過 {min} 餘額 × {rate}%',
-    formulaRemainder: '超過 {min} 餘額 × {rate}%',
+    formulaTop: '{base} + 超過 {min} 部分 × {rate}%',
+    formulaRemainder: '超過 {min} 部分 × {rate}%',
+    formulaFlat: '入息淨額 × {rate}%',
     milestone2026: '基本免稅額上調至 $14.5 萬；子女 $14 萬（新生兒額外延至 2 年）',
     milestone2025: '一次性稅款寬減 100%，上限 $3,000',
     milestone2024: '實施兩級制標準稅率（首 $5M 15%、餘額 16%）；寬減上限 $1,500',
@@ -225,7 +227,7 @@ const LABELS = Object.freeze({
     standardRateTwoTierNote: '两级制标准税率：入息净额首 $5,000,000 按 15%，余额按 16%（与累进税率双轨取较低者）。',
     standardRateFlatNote: '标准税率：入息净额统一按 {rate}% 计算（与累进税率双轨取较低者）。',
     preAllowanceNote: '附表 4 个人免税额自 1989/90 课税年度起订立；该年度仅列示法定附表 1 及附表 2 历史税率。',
-    rulesTitle: '法定免税额、特惠扣除上限与强积金门槛',
+    rulesTitle: '免税额、强积金与法定门槛总览',
     mpfHistoryTitle: '积金局（MPFA）历年有关入息上下限（雇员 EE 与自雇人士 SEP）',
     colMpfPeriod: '生效期间',
     colMpfEeMin: '雇员月入下限',
@@ -233,7 +235,7 @@ const LABELS = Object.freeze({
     colMpfSepMin: '自雇年入下限',
     colMpfSepMax: '自雇年入上限',
     colMpfCap: '每月供款上限',
-    reformTitle: '香港历年薪俸税制关键里程碑（1947/48–2026/27）',
+    reformTitle: '历年薪俸税改革对照（1947/48–2026/27）',
     colYear: '课税年度',
     colMilestone: '关键税制变动',
     colTopProg: '最高累进税率',
@@ -264,8 +266,9 @@ const LABELS = Object.freeze({
     ruleNonHkDetail: '年度到访不逾 60 天获豁免；否则按在港提供服务日数比例评税，海外退休金成员常获 MPF 豁免。',
     formulaFirst: '首 {max} × {rate}%',
     formulaNext: '{base} + 超过 {min} 部分 × {rate}%',
-    formulaTop: '{base} + 超过 {min} 余额 × {rate}%',
-    formulaRemainder: '超过 {min} 余额 × {rate}%',
+    formulaTop: '{base} + 超过 {min} 部分 × {rate}%',
+    formulaRemainder: '超过 {min} 部分 × {rate}%',
+    formulaFlat: '入息净额 × {rate}%',
     milestone2026: '基本免税额上调至 $14.5 万；子女 $14 万（新生儿额外延至 2 年）',
     milestone2025: '一次性税款宽减 100%，上限 $3,000',
     milestone2024: '实施两级制标准税率（首 $5M 15%、余额 16%）；宽减上限 $1,500',
@@ -309,7 +312,7 @@ const LABELS = Object.freeze({
     standardRateTwoTierNote: '2단계 표준세율: 순소득 $5,000,000까지 15%, 초과분 16% (누진세와 표준세 중 낮은 금액 적용).',
     standardRateFlatNote: '표준세율: 순소득의 {rate}% 단일 적용 (누진세와 표준세 중 낮은 금액 적용).',
     preAllowanceNote: '별표 4 인적공제는 1989/90 과세연도부터 시행되었습니다. 이전 연도는 법정 세율표만 표시됩니다.',
-    rulesTitle: '인적공제, 특별공제 한도 및 MPF 기준',
+    rulesTitle: '인적공제·MPF 및 법정 기준 요약',
     mpfHistoryTitle: 'MPFA 역대 관련 소득 기준 (근로자 EE 및 자영업자 SEP)',
     colMpfPeriod: '적용 기간',
     colMpfEeMin: '근로자 월 하한',
@@ -317,7 +320,7 @@ const LABELS = Object.freeze({
     colMpfSepMin: '자영업 연 하한',
     colMpfSepMax: '자영업 연 상한',
     colMpfCap: '월 납입 상한',
-    reformTitle: '홍콩 급여소득세 주요 개정 이력 (1947/48–2026/27)',
+    reformTitle: '역대 급여소득세 개편 비교 (1947/48–2026/27)',
     colYear: '과세연도',
     colMilestone: '주요 세제 변화',
     colTopProg: '최고 누진세율',
@@ -350,6 +353,7 @@ const LABELS = Object.freeze({
     formulaNext: '{base} + {min} 초과분 × {rate}%',
     formulaTop: '{base} + {min} 초과분 × {rate}%',
     formulaRemainder: '{min} 초과분 × {rate}%',
+    formulaFlat: '순소득 × {rate}%',
     milestone2026: '기본 공제 $145k 인상; 자녀 공제 $140k (신생아 2년)',
     milestone2025: '일회성 세액 감면 100% (최대 $3,000)',
     milestone2024: '2단계 표준세율 도입 (15% / $5M 초과 16%); 감면 $1,500',
@@ -393,7 +397,7 @@ const LABELS = Object.freeze({
     standardRateTwoTierNote: '二段階標準税率：純所得 $5,000,000 まで 15%、超過分 16%（累進税額との低い方を適用）。',
     standardRateFlatNote: '標準税率：純所得に対し一律 {rate}%（累進税額との低い方を適用）。',
     preAllowanceNote: '付表 4 基礎控除等は 1989/90 課税年度より規定されています。それ以前は法定税率表のみ表示します。',
-    rulesTitle: '各種控除・特別所得控除上限および MPF 基準',
+    rulesTitle: '各種控除・MPF・法定基準の概要',
     mpfHistoryTitle: 'MPFA 歴代関連所得上限・下限（従業員 EE・自営業者 SEP）',
     colMpfPeriod: '適用期間',
     colMpfEeMin: '従業員 月額下限',
@@ -401,7 +405,7 @@ const LABELS = Object.freeze({
     colMpfSepMin: '自営業 年額下限',
     colMpfSepMax: '自営業 年額上限',
     colMpfCap: '月額拠出上限',
-    reformTitle: '香港給与所得税（薪俸税）の主な改正履歴（1947/48–2026/27）',
+    reformTitle: '歴代給与所得税改正の比較（1947/48–2026/27）',
     colYear: '課税年度',
     colMilestone: '主な税制変更',
     colTopProg: '最高累進税率',
@@ -434,6 +438,7 @@ const LABELS = Object.freeze({
     formulaNext: '{base} + {min} 超過分 × {rate}%',
     formulaTop: '{base} + {min} 超過分 × {rate}%',
     formulaRemainder: '{min} 超過分 × {rate}%',
+    formulaFlat: '純所得 × {rate}%',
     milestone2026: '基礎控除 $14.5万・子女控除 $14万へ引上げ（新生児追加2年間）',
     milestone2025: '一時減税 100%（上限 $3,000）',
     milestone2024: '二段階標準税率導入（15%／$5M超 16%）；一時減税上限 $1,500',
@@ -477,7 +482,7 @@ const LABELS = Object.freeze({
     standardRateTwoTierNote: 'Tarifas estándar de dos niveles: 15% en los primeros $5,000,000 de ingreso neto y 16% en el resto (se aplica el menor monto).',
     standardRateFlatNote: 'Tarifa estándar fija del {rate}% sobre el ingreso neto (se aplica el menor monto).',
     preAllowanceNote: 'Las exenciones del Anexo 4 comenzaron en 1989/90. Se muestran las tasas históricas de los Anexos 1 y 2.',
-    rulesTitle: 'Exenciones, deducciones concesionales y límites MPFA',
+    rulesTitle: 'Exenciones, MPF y Umbrales Legales',
     mpfHistoryTitle: 'Niveles históricos de ingreso relevante MPFA (EE y SEP)',
     colMpfPeriod: 'Período vigente',
     colMpfEeMin: 'EE Mín/mes',
@@ -485,7 +490,7 @@ const LABELS = Object.freeze({
     colMpfSepMin: 'SEP Mín/año',
     colMpfSepMax: 'SEP Máx/año',
     colMpfCap: 'Aporte máx/mes',
-    reformTitle: 'Hitos históricos del Impuesto sobre Salarios (1947/48–2026/27)',
+    reformTitle: 'Comparativa histórica de reformas del impuesto sobre salarios (1947/48–2026/27)',
     colYear: 'Año fiscal',
     colMilestone: 'Cambio clave',
     colTopProg: 'Máx. progresiva',
@@ -516,8 +521,9 @@ const LABELS = Object.freeze({
     ruleNonHkDetail: 'Exento si permanece ≤ 60 días; si supera, tributa por días en HK. MPF suele estar exento con plan extranjero.',
     formulaFirst: '{rate}% sobre los primeros {max}',
     formulaNext: '{base} + {rate}% sobre el exceso de {min}',
-    formulaTop: '{base} + {rate}% sobre el resto de {min}',
-    formulaRemainder: '{rate}% sobre el resto de {min}',
+    formulaTop: '{base} + {rate}% sobre el exceso de {min}',
+    formulaRemainder: '{rate}% sobre el exceso de {min}',
+    formulaFlat: 'Ingreso neto × {rate}%',
     milestone2026: 'Exención básica a $145k; hijos $140k (recién nacido 2 años)',
     milestone2025: 'Reducción única 100% hasta $3,000',
     milestone2024: 'Tarifas estándar de dos niveles (15%/16% > $5M); reducción $1,500',
@@ -561,7 +567,7 @@ const LABELS = Object.freeze({
     standardRateTwoTierNote: 'Thuế suất tiêu chuẩn hai bậc: 15% cho $5,000,000 đầu tiên của thu nhập ròng, 16% phần vượt (áp dụng mức thấp hơn).',
     standardRateFlatNote: 'Thuế suất tiêu chuẩn {rate}% trên thu nhập ròng (áp dụng mức thấp hơn).',
     preAllowanceNote: 'Mức miễn trừ Phụ lục 4 bắt đầu từ năm 1989/90. Các năm trước hiển thị biểu thuế lịch sử.',
-    rulesTitle: 'Mức miễn trừ, khấu trừ ưu đãi & ngưỡng MPFA',
+    rulesTitle: 'Miễn Trừ, MPF & Ngưỡng Pháp Định',
     mpfHistoryTitle: 'Mức thu nhập liên quan MPFA qua các thời kỳ (EE & SEP)',
     colMpfPeriod: 'Giai đoạn hiệu lực',
     colMpfEeMin: 'EE Tối thiểu/tháng',
@@ -569,7 +575,7 @@ const LABELS = Object.freeze({
     colMpfSepMin: 'SEP Tối thiểu/năm',
     colMpfSepMax: 'SEP Tối đa/năm',
     colMpfCap: 'Trần đóng/tháng',
-    reformTitle: 'Các mốc lịch sử Thuế tiền lương Hồng Kông (1947/48–2026/27)',
+    reformTitle: 'So sánh cải cách thuế tiền lương qua các năm (1947/48–2026/27)',
     colYear: 'Năm thuế',
     colMilestone: 'Thay đổi chính',
     colTopProg: 'Lũy tiến cao nhất',
@@ -600,8 +606,9 @@ const LABELS = Object.freeze({
     ruleNonHkDetail: 'Miễn thuế nếu lưu trú ≤ 60 ngày; ngược lại tính theo tỷ lệ số ngày làm việc tại Hồng Kông.',
     formulaFirst: '{rate}% cho {max} đầu tiên',
     formulaNext: '{base} + {rate}% phần vượt {min}',
-    formulaTop: '{base} + {rate}% phần còn lại trên {min}',
-    formulaRemainder: '{rate}% phần còn lại trên {min}',
+    formulaTop: '{base} + {rate}% phần vượt {min}',
+    formulaRemainder: '{rate}% phần vượt {min}',
+    formulaFlat: 'Thu nhập ròng × {rate}%',
     milestone2026: 'Tăng miễn trừ cơ bản $145k; con cái $140k (sơ sinh 2 năm)',
     milestone2025: 'Giảm thuế 1 lần 100% tối đa $3,000',
     milestone2024: 'Áp dụng thuế suất tiêu chuẩn hai bậc (15%/16% > $5M); giảm $1,500',
@@ -645,7 +652,7 @@ const LABELS = Object.freeze({
     standardRateTwoTierNote: 'อัตราภาษีมาตรฐานสองขั้น: 15% สำหรับ $5,000,000 แรก และ 16% สำหรับส่วนเกิน (เทียบกับอัตราก้าวหน้าแล้วเลือกยอดต่ำกว่า)',
     standardRateFlatNote: 'อัตราภาษีมาตรฐาน {rate}% ของเงินได้สุทธิก่อนหักค่าลดหย่อน (เลือกยอดต่ำกว่า)',
     preAllowanceNote: 'ค่าลดหย่อนบุคคลธรรมดาตาราง 4 เริ่มใช้ในปี 1989/90 ปีก่อนหน้าแสดงเฉพาะตารางอัตราภาษีย้อนหลัง',
-    rulesTitle: 'ค่าลดหย่อนพื้นฐาน ค่าลดหย่อนพิเศษ และเกณฑ์ MPFA',
+    rulesTitle: 'ค่าลดหย่อน MPF และเกณฑ์ตามกฎหมาย',
     mpfHistoryTitle: 'ระดับรายได้ที่เกี่ยวข้อง MPFA ย้อนหลัง (ลูกจ้าง EE และอาชีพอิสระ SEP)',
     colMpfPeriod: 'ช่วงเวลามีผล',
     colMpfEeMin: 'EE ขั้นต่ำ/เดือน',
@@ -653,7 +660,7 @@ const LABELS = Object.freeze({
     colMpfSepMin: 'SEP ขั้นต่ำ/ปี',
     colMpfSepMax: 'SEP สูงสุด/ปี',
     colMpfCap: 'เพดานสมทบ/เดือน',
-    reformTitle: 'ประวัติการเปลี่ยนแปลงภาษีเงินเดือนฮ่องกง (1947/48–2026/27)',
+    reformTitle: 'เปรียบเทียบการปฏิรูปภาษีเงินเดือนย้อนหลัง (1947/48–2026/27)',
     colYear: 'ปีภาษี',
     colMilestone: 'การเปลี่ยนแปลงสำคัญ',
     colTopProg: 'ก้าวหน้าสูงสุด',
@@ -684,8 +691,9 @@ const LABELS = Object.freeze({
     ruleNonHkDetail: 'พำนักไม่เกิน 60 วันได้รับการยกเว้น หากเกินคำนวณตามสัดส่วนวันทำงานในฮ่องกง',
     formulaFirst: '{rate}% ของ {max} แรก',
     formulaNext: '{base} + {rate}% ของส่วนเกิน {min}',
-    formulaTop: '{base} + {rate}% ของส่วนที่เหลือเกิน {min}',
-    formulaRemainder: '{rate}% ของส่วนที่เหลือเกิน {min}',
+    formulaTop: '{base} + {rate}% ของส่วนเกิน {min}',
+    formulaRemainder: '{rate}% ของส่วนเกิน {min}',
+    formulaFlat: 'เงินได้สุทธิ × {rate}%',
     milestone2026: 'ปรับค่าลดหย่อนพื้นฐานเป็น $145k; บุตร $140k (แรกเกิด 2 ปี)',
     milestone2025: 'ลดหย่อนครั้งเดียว 100% สูงสุด $3,000',
     milestone2024: 'เริ่มอัตราภาษีมาตรฐานสองขั้น (15%/16% เกิน $5M); ลดหย่อน $1,500',
@@ -729,7 +737,7 @@ const LABELS = Object.freeze({
     standardRateTwoTierNote: 'Tarif Standar Dua Tingkat: 15% untuk $5,000,000 pertama Penghasilan Neto dan 16% sisanya (berlaku yang lebih rendah).',
     standardRateFlatNote: 'Tarif Standar tetap {rate}% atas Penghasilan Neto (berlaku yang lebih rendah).',
     preAllowanceNote: 'Tunjangan bebas pajak Lampiran 4 dimulai tahun 1989/90. Tahun sebelumnya menampilkan tarif historis.',
-    rulesTitle: 'Tunjangan, Pengurangan Konsesional & Batas MPFA',
+    rulesTitle: 'Tunjangan, MPF & Ambang Batas Resmi',
     mpfHistoryTitle: 'Riwayat Batas Penghasilan Relevan MPFA (EE & SEP)',
     colMpfPeriod: 'Periode Berlaku',
     colMpfEeMin: 'EE Min/Bln',
@@ -737,7 +745,7 @@ const LABELS = Object.freeze({
     colMpfSepMin: 'SEP Min/Thn',
     colMpfSepMax: 'SEP Maks/Thn',
     colMpfCap: 'Maks Iuran/Bln',
-    reformTitle: 'Tonggak Sejarah Pajak Gaji Hong Kong (1947/48–2026/27)',
+    reformTitle: 'Perbandingan Reformasi Pajak Gaji Historis (1947/48–2026/27)',
     colYear: 'Tahun Pajak',
     colMilestone: 'Perubahan Utama',
     colTopProg: 'Maks. Progresif',
@@ -768,8 +776,9 @@ const LABELS = Object.freeze({
     ruleNonHkDetail: 'Bebas pajak jika kunjungan ≤ 60 hari; selebihnya dihitung proporsional hari kerja di Hong Kong.',
     formulaFirst: '{rate}% atas {max} pertama',
     formulaNext: '{base} + {rate}% atas kelebihan {min}',
-    formulaTop: '{base} + {rate}% atas sisa di atas {min}',
-    formulaRemainder: '{rate}% atas sisa di atas {min}',
+    formulaTop: '{base} + {rate}% atas kelebihan {min}',
+    formulaRemainder: '{rate}% atas kelebihan {min}',
+    formulaFlat: 'Penghasilan neto × {rate}%',
     milestone2026: 'Tunjangan dasar naik ke $145k; anak $140k (bayi 2 tahun)',
     milestone2025: 'Pengurangan sekali pakai 100% hingga $3,000',
     milestone2024: 'Tarif Standar Dua Tingkat (15%/16% > $5M); pengurangan $1,500',
@@ -790,27 +799,27 @@ const LABELS = Object.freeze({
 });
 
 const PROGRESSIVE_TABLE_TITLES = Object.freeze({
-  en: 'Salaries Tax Progressive Brackets & Formula',
-  'zh-TW': '薪俸稅累進稅階與速算公式',
-  'zh-CN': '薪俸税累进税阶与速算公式',
-  ko: '급여세 누진 구간 및 간편 계산식',
-  ja: '給与所得税の累進税率区分と速算式',
-  es: 'Tramos progresivos del impuesto sobre salarios y fórmula',
-  vi: 'Bậc thuế lũy tiến thuế thu nhập từ lương & công thức',
-  th: 'ขั้นบันไดภาษีเงินเดือนและสูตรคำนวณ',
-  id: 'Lapisan Progresif Pajak Gaji & Rumus Cepat',
+  en: 'Salaries Tax Brackets & Formula',
+  'zh-TW': '薪俸稅稅階與累進速算公式',
+  'zh-CN': '薪俸税税阶与累进速算公式',
+  ko: '급여소득세 과세 구간 및 누진 계산 공식',
+  ja: '給与所得税（薪俸税）率区分と累進計算式',
+  es: 'Tramos del Impuesto sobre Salarios y Fórmulas',
+  vi: 'Bậc Thuế Tiền Lương (Salaries Tax) & Công Thức Tính',
+  th: 'ตารางขั้นภาษีเงินเดือน (Salaries Tax) และสูตรคำนวณ',
+  id: 'Lapisan Pajak Gaji (Salaries Tax) & Rumus Perhitungan',
 });
 
 const STANDARD_TABLE_META = Object.freeze({
-  en: { title: 'Standard Rate (Lower-of-Two Cap)', colRange: 'Net Income Band' },
-  'zh-TW': { title: '標準稅率（雙軌取較低者）', colRange: '入息淨額區間' },
-  'zh-CN': { title: '标准税率（双轨取较低者）', colRange: '入息净额区间' },
-  ko: { title: '표준세율 (누진세율과 비교해 낮은 세액 적용)', colRange: '순소득 구간' },
-  ja: { title: '標準税率（累進税率との低い方を適用）', colRange: '純所得区分' },
-  es: { title: 'Tasa estándar (límite menor de dos)', colRange: 'Tramo de ingreso neto' },
-  vi: { title: 'Thuế suất tiêu chuẩn (áp dụng mức thấp hơn)', colRange: 'Bậc thu nhập ròng' },
-  th: { title: 'อัตรามาตรฐาน (เลือกยอดภาษีที่ต่ำกว่า)', colRange: 'ช่วงรายได้สุทธิ' },
-  id: { title: 'Tarif Standar (Batas Lebih Rendah)', colRange: 'Rentang Penghasilan Neto' },
+  en: { title: 'Salaries Tax Standard Rates (Lower of Progressive or Standard)', colRange: 'Net Income Band', colFormula: 'Formula' },
+  'zh-TW': { title: '薪俸稅標準稅率（與累進稅階雙軌取較低者）', colRange: '入息淨額區間', colFormula: '計算公式' },
+  'zh-CN': { title: '薪俸税标准税率（与累进税阶双轨取较低者）', colRange: '入息净额区间', colFormula: '计算公式' },
+  ko: { title: '급여소득세 표준세율 (누진세율과 비교해 낮은 세액 적용)', colRange: '순소득 구간', colFormula: '계산식' },
+  ja: { title: '給与所得税（薪俸税）標準税率（累進税率との低い方を適用）', colRange: '純所得区分', colFormula: '計算式' },
+  es: { title: 'Tasa estándar del Impuesto sobre Salarios (la menor entre progresiva y estándar)', colRange: 'Tramo de ingreso neto', colFormula: 'Fórmula' },
+  vi: { title: 'Thuế suất tiêu chuẩn Thuế Tiền Lương (áp dụng mức thấp hơn)', colRange: 'Bậc thu nhập ròng', colFormula: 'Công thức' },
+  th: { title: 'อัตรามาตรฐานภาษีเงินเดือน (เลือกยอดภาษีที่ต่ำกว่า)', colRange: 'ช่วงรายได้สุทธิ', colFormula: 'สูตรคำนวณ' },
+  id: { title: 'Tarif Standar Pajak Gaji (Batas Lebih Rendah)', colRange: 'Rentang Penghasilan Neto', colFormula: 'Rumus' },
 });
 
 export function getHkTaxRatesLabels(lang = 'en') {
@@ -828,6 +837,7 @@ export function getHkTaxRatesLabels(lang = 'en') {
     badgeCurrent: auTr.badgeCurrent,
     standardRateTableTitle: stdMeta.title,
     colNetIncomeRange: stdMeta.colRange,
+    colStdFormula: stdMeta.colFormula,
   };
 }
 
@@ -843,16 +853,16 @@ export function buildHkStandardRateRows(lang, snapshot) {
     return [
       {
         index: 0,
-        range: formatHkBracketRange(0, limit),
+        range: formatHkBracketRange(0, limit, lang),
         ratePct: t1Pct,
-        formula: formatHkBracketFormula(lang, { min: 0, max: limit, ratePct: t1Pct, baseTax: 0 }),
+        formula: formatHkBracketFormula(lang, { index: 0, min: 0, max: limit, ratePct: t1Pct, baseTax: 0 }),
         isCurrent: used && netInc <= limit,
       },
       {
         index: 1,
-        range: formatHkBracketRange(limit, null),
+        range: formatHkBracketRange(limit, null, lang),
         ratePct: t2Pct,
-        formula: formatHkBracketFormula(lang, { min: limit, max: null, ratePct: t2Pct, baseTax }),
+        formula: formatHkBracketFormula(lang, { index: 1, min: limit, max: null, ratePct: t2Pct, baseTax }),
         isCurrent: used && netInc > limit,
       },
     ];
@@ -861,9 +871,9 @@ export function buildHkStandardRateRows(lang, snapshot) {
   return [
     {
       index: 0,
-      range: formatHkBracketRange(0, null),
+      range: formatHkBracketRange(0, null, lang),
       ratePct: flatPct,
-      formula: formatHkBracketFormula(lang, { min: 0, max: null, ratePct: flatPct, baseTax: 0 }),
+      formula: formatHkBracketFormula(lang, { flat: true, min: 0, max: null, ratePct: flatPct, baseTax: 0 }),
       isCurrent: used,
     },
   ];
@@ -887,9 +897,10 @@ export function formatHkCompactCurrency(val) {
   return `$${Math.round(n)}`;
 }
 
-export function formatHkBracketRange(min, max) {
+export function formatHkBracketRange(min, max, lang = 'en') {
   if (max === null || max === undefined) {
-    return `${formatHkdWhole(min + 1)}+`;
+    const tpl = getDictionary(normalizeLocale(lang)).taxRates.bracketOver;
+    return tpl.replace('{start}', formatHkdWhole(min + 1));
   }
   const lo = min === 0 ? 0 : min + 1;
   return `${formatHkdWhole(lo)} – ${formatHkdWhole(max)}`;
@@ -897,7 +908,10 @@ export function formatHkBracketRange(min, max) {
 
 export function formatHkBracketFormula(lang, row) {
   const l = getHkTaxRatesLabels(lang);
-  const rateStr = formatHkRatePct(row.rate);
+  const rateStr = row.ratePct ?? formatHkRatePct(row.rate);
+  if (row.flat) {
+    return l.formulaFlat.replace('{rate}', rateStr);
+  }
   if (row.index === 0) {
     return l.formulaFirst.replace('{rate}', rateStr).replace('{max}', formatHkdWhole(row.max));
   }

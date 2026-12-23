@@ -1,7 +1,7 @@
 // tests/mcp-server.test.mjs
 // Automated unit & integration test suite for PayGauge Remote MCP Server (/api/mcp).
-// Verifies JSON-RPC 2.0 compliance, tools/list returning exact 10 read-only tools (5 AU + 5 TW),
-// and tools/call output parity against src/lib/au/ and src/lib/tw/ calculation engines.
+// Verifies JSON-RPC 2.0 compliance, tools/list returning exact 15 read-only tools (5 AU + 5 TW + 5 HK),
+// and tools/call output parity against src/lib/au/, src/lib/tw/, and src/lib/hk/ calculation engines.
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -30,6 +30,11 @@ import {
 import { calculateTwIncomePercentile } from '../src/lib/tw/tw-income-percentile.js';
 import { getHistoricalTwTaxSchedule } from '../src/lib/tw/tw-historical-tax-data.js';
 import { getTwNonResWithholdingRuleForYear } from '../src/lib/tw/tw-nonres-withholding-history.js';
+import { calculateHkSalary } from '../src/lib/hk/hk-tax.js';
+import { calculateHkInflation, calculateHkRealSalary } from '../src/lib/hk/hk-inflation.js';
+import { calculateHkTaxAllocation } from '../src/lib/hk/hk-tax-allocation.js';
+import { calculateHkIncomePercentile } from '../src/lib/hk/hk-income-percentile.js';
+import { getHkTaxRatesSnapshot } from '../src/lib/hk/hk-tax-rates.js';
 
 const EXPECTED_TOOL_NAMES = [
   'calculate_au_salary',
@@ -42,6 +47,11 @@ const EXPECTED_TOOL_NAMES = [
   'calculate_tw_tax_allocation',
   'calculate_tw_income_percentile',
   'get_tw_tax_rates',
+  'calculate_hk_salary',
+  'calculate_hk_inflation',
+  'calculate_hk_tax_allocation',
+  'calculate_hk_income_percentile',
+  'get_hk_tax_rates',
 ];
 
 function callTool(name, args = {}) {
@@ -57,15 +67,15 @@ function callTool(name, args = {}) {
   return JSON.parse(res.result.content[0].text);
 }
 
-describe('PayGauge Remote MCP Server (/api/mcp — 10 read-only tools)', () => {
-  it('registers exact 10 read-only tools (5 AU + 5 TW) in tools/list', () => {
+describe('PayGauge Remote MCP Server (/api/mcp — 15 read-only tools)', () => {
+  it('registers exact 15 read-only tools (5 AU + 5 TW + 5 HK) in tools/list', () => {
     const res = handleMcpMessage({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
-    assert.equal(res.result.tools.length, 10);
+    assert.equal(res.result.tools.length, 15);
     assert.deepEqual(
       res.result.tools.map((t) => t.name),
       EXPECTED_TOOL_NAMES
     );
-    assert.equal(TOOLS.length, 10);
+    assert.equal(TOOLS.length, 15);
     for (const tool of res.result.tools) {
       assert.equal(tool.inputSchema.type, 'object');
       assert.equal(tool.annotations.readOnlyHint, true);
@@ -268,6 +278,210 @@ describe('PayGauge Remote MCP Server (/api/mcp — 10 read-only tools)', () => {
       id: 100,
       method: 'tools/call',
       params: { name: 'get_tw_tax_rates', arguments: { year: 1980 } },
+    });
+    assert.equal(badYear.result.isError, true);
+  });
+
+  it('calculate_hk_salary reconciles IRD example2627, nonHkEmployment 60-day exemption, MPF caps & Tax Cliff Radar', () => {
+    // IRD example2627 Example 1: Mr. Cheung ($380,000, single, mpfExempt)
+    const ex1_2526 = callTool('calculate_hk_salary', {
+      amount: 380000,
+      taxYear: '2025/26',
+      mpfExempt: true,
+    });
+    assert.equal(ex1_2526.currency, 'HKD');
+    assert.equal(ex1_2526.tax.netChargeableIncome, 248000);
+    assert.equal(ex1_2526.tax.oneOffTaxReduction, 3000);
+    assert.equal(ex1_2526.annual.salariesTax, 21160);
+
+    const ex1_2627 = callTool('calculate_hk_salary', {
+      amount: 380000,
+      taxYear: '2026/27',
+      mpfExempt: true,
+    });
+    assert.equal(ex1_2627.tax.netChargeableIncome, 235000);
+    assert.equal(ex1_2627.annual.salariesTax, 21950);
+    assert.ok(Array.isArray(ex1_2627.taxCliffRadar.insights));
+
+    // IRD example2627 Example 4: Mr. Ho ($5,300,000, married, two-tiered standard rate 15%/16%)
+    const ex4_2627 = callTool('calculate_hk_salary', {
+      amount: 5300000,
+      taxYear: '2026/27',
+      isMarried: true,
+      homeLoanInterest: 100000,
+      elderlyResidentialCare: 110000,
+      mpfExempt: true,
+    });
+    assert.equal(ex4_2627.tax.taxMethod, 'standard');
+    assert.equal(ex4_2627.tax.usedStandardRate, true);
+    assert.equal(ex4_2627.annual.salariesTax, 764400);
+
+    // Non-HK employment 60-day visit exemption vs 61 days time-apportionment
+    const nonHk60 = callTool('calculate_hk_salary', {
+      amount: 2000000,
+      taxYear: '2026/27',
+      employmentMode: 'nonHkEmployment',
+      daysInHk: 60,
+      mpfExempt: true,
+    });
+    assert.equal(nonHk60.applicable.isSixtyDayExempt, true);
+    assert.equal(nonHk60.annual.salariesTax, 0);
+    assert.equal(nonHk60.tax.taxMethod, 'exempt');
+
+    const nonHk61 = callTool('calculate_hk_salary', {
+      amount: 2000000,
+      taxYear: '2026/27',
+      employmentMode: 'nonHkEmployment',
+      daysInHk: 61,
+      mpfExempt: true,
+    });
+    const expNonHk61 = calculateHkSalary({
+      annualSalary: 2000000,
+      taxYear: '2026/27',
+      employmentMode: 'nonHkEmployment',
+      daysInHk: 61,
+      mpfExempt: true,
+    });
+    assert.equal(nonHk61.annual.salariesTax, expNonHk61.annual.salariesTax);
+    assert.ok(nonHk61.annual.salariesTax > 0);
+  });
+
+  it('calculate_hk_inflation matches src/lib/hk/hk-inflation.js for Composite and CPI(A)', () => {
+    const ppActual = callTool('calculate_hk_inflation', {
+      mode: 'purchasing_power',
+      amount: 100000,
+      fromPeriod: '2015',
+      toPeriod: '2026-11',
+      series: 'composite',
+    });
+    const ppExpected = calculateHkInflation({
+      amount: 100000,
+      startPeriod: '2015',
+      endPeriod: '2026-11',
+      series: 'composite',
+    });
+    assert.equal(ppActual.currency, 'HKD');
+    assert.equal(ppActual.adjustedAmount, ppExpected.adjustedAmount);
+    assert.equal(ppActual.cumulativeInflationPercent, ppExpected.cumulativeInflationPercent);
+
+    const rwActual = callTool('calculate_hk_inflation', {
+      mode: 'real_wage_check',
+      pastSalary: 25000,
+      currentSalary: 35000,
+      pastPeriod: '2015',
+      currentPeriod: '2025',
+      series: 'A',
+    });
+    const rwExpected = calculateHkRealSalary({
+      startSalary: 25000,
+      endSalary: 35000,
+      startPeriod: '2015',
+      endPeriod: '2025',
+      series: 'A',
+    });
+    assert.equal(rwActual.realChangePercent, rwExpected.realChangePercent);
+    assert.equal(rwActual.beatInflation, rwExpected.beatInflation);
+  });
+
+  it('calculate_hk_tax_allocation supports 8 fiscal years, 10 Policy Area Groups (incl. 衞生), and 2015-16 fallback', () => {
+    const alloc2627 = callTool('calculate_hk_tax_allocation', {
+      totalTaxAmount: 50000,
+      year: '2026-27',
+      scope: 'totalPublic',
+    });
+    assert.equal(alloc2627.currency, 'HKD');
+    assert.equal(alloc2627.totalBudgetMillionHkd, 904724);
+    assert.equal(alloc2627.items.length, 10);
+    assert.equal(alloc2627.items.find((i) => i.id === 'health').zhTW, '衞生');
+    assert.equal(alloc2627.totalAllocatedTax, 50000);
+
+    // Historical 2015-16 with non-totalPublic scope safely falls back to totalPublic
+    const alloc1516 = callTool('calculate_hk_tax_allocation', {
+      totalTaxAmount: 40000,
+      year: '2015-16',
+      scope: 'recurrentGovernment',
+    });
+    const exp1516 = calculateHkTaxAllocation({
+      annualTax: 40000,
+      year: '2015-16',
+      scope: 'recurrentGovernment',
+    });
+    assert.equal(alloc1516.scope, 'totalPublic');
+    assert.equal(alloc1516.basisFellBack, true);
+    assert.equal(alloc1516.totalBudgetMillionHkd, 468028);
+    assert.equal(alloc1516.totalAllocatedTax, exp1516.totalAllocatedTax);
+
+    // annualSalary mode
+    const fromSal = callTool('calculate_hk_tax_allocation', {
+      annualSalary: 600000,
+      year: '2026-27',
+    });
+    assert.ok(fromSal.salarySummary.salariesTax > 0);
+    assert.equal(fromSal.totalAllocatedTax, Math.round(fromSal.salarySummary.salariesTax));
+  });
+
+  it('calculate_hk_income_percentile matches src/lib/hk/hk-income-percentile.js with AEHS 2025 median', () => {
+    const excl = callTool('calculate_hk_income_percentile', {
+      amount: 30000,
+      inputMode: 'monthly',
+      cohort: 'exclFdh',
+    });
+    const expExcl = calculateHkIncomePercentile({
+      monthlyEarnings: 30000,
+      inputMode: 'monthly',
+      cohort: 'exclFdh',
+    });
+    assert.equal(excl.currency, 'HKD');
+    assert.equal(excl.percentile, expExcl.percentile);
+    assert.equal(excl.aehsBenchmark.year, '2025');
+    assert.equal(excl.aehsBenchmark.p50, 21200);
+    assert.equal(excl.aehsBenchmark.annualP50, 254400);
+
+    const annualRes = callTool('calculate_hk_income_percentile', {
+      amount: 360000,
+      inputMode: 'annual',
+      cohort: 'exclFdh',
+    });
+    assert.equal(annualRes.monthlyEarnings, 30000);
+    assert.equal(annualRes.percentile, excl.percentile);
+  });
+
+  it('get_hk_tax_rates returns 1947/48–2026/27 Cap. 112 schedules and 6 MPFA phases', () => {
+    const r2627 = callTool('get_hk_tax_rates', {
+      year: '2026/27',
+      includeMpfHistory: true,
+      includeTaxReductionHistory: true,
+    });
+    const exp2627 = getHkTaxRatesSnapshot('2026/27');
+    assert.equal(r2627.currency, 'HKD');
+    assert.equal(r2627.taxYear, '2026/27');
+    assert.equal(r2627.standardRate.type, 'twoTiered');
+    assert.equal(r2627.standardRate.tier1Limit, 5000000);
+    assert.equal(r2627.allowances.basic, exp2627.allowances.basic);
+    assert.equal(r2627.deductions.elderlyResidentialCare, 110000);
+    assert.equal(r2627.mpfHistory.length, 6);
+    assert.equal(r2627.taxReductionHistory['2025/26'].cap, 3000);
+
+    const r1947 = callTool('get_hk_tax_rates', { year: '1947/48', includeMpfHistory: false });
+    assert.equal(r1947.standardRate.rate, 0.1);
+    assert.equal(r1947.hasAllowances, false);
+    assert.equal(r1947.mpfHistory, undefined);
+  });
+
+  it('returns isError=true on invalid Hong Kong tool arguments', () => {
+    const badSal = handleMcpMessage({
+      jsonrpc: '2.0',
+      id: 101,
+      method: 'tools/call',
+      params: { name: 'calculate_hk_salary', arguments: { amount: -1 } },
+    });
+    assert.equal(badSal.result.isError, true);
+
+    const badYear = handleMcpMessage({
+      jsonrpc: '2.0',
+      id: 102,
+      method: 'tools/call',
+      params: { name: 'get_hk_tax_rates', arguments: { year: '1940/41' } },
     });
     assert.equal(badYear.result.isError, true);
   });

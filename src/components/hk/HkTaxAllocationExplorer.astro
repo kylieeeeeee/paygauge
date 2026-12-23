@@ -6,7 +6,6 @@ import {
   HK_BUDGET_SCOPES,
   HK_BUDGET_YEARS,
   calculateHkTaxAllocation,
-  getHkBudget,
 } from '../../lib/hk/hk-tax-allocation.js';
 import { formatNumberWithCommas } from '../../lib/format-number-input.js';
 import {
@@ -51,7 +50,7 @@ function splitEmpLabel(text: string) {
 const hkEmpParts = splitEmpLabel(hkCalcLabels.optHkEmployment);
 const nonHkEmpParts = splitEmpLabel(hkCalcLabels.optNonHkEmployment);
 
-const yearOptions = [...HK_BUDGET_YEARS].reverse().map((y) => {
+const yearOptions = [...HK_BUDGET_YEARS].map((y) => {
   const statusTag =
     y === '2026-27'
       ? labels.yearEstimate
@@ -61,13 +60,10 @@ const yearOptions = [...HK_BUDGET_YEARS].reverse().map((y) => {
   return { value: y, label: `${y} (${statusTag})` };
 });
 
-const scopeOptions = Object.keys(HK_BUDGET_SCOPES).map((scopeKey) => {
-  const b = getHkBudget(initialYear, scopeKey);
-  return {
-    value: scopeKey,
-    label: `${getHkScopeName(scopeKey, lang)} ($${b.totalMillionHkd.toLocaleString('en-US')}M)`,
-  };
-});
+const scopeOptions = Object.keys(HK_BUDGET_SCOPES).map((scopeKey) => ({
+  value: scopeKey,
+  label: getHkScopeName(scopeKey, lang),
+}));
 
 const initSalaryRes = calculateHkSalary({
   annualSalary: initialSalary,
@@ -600,6 +596,12 @@ const weeklyTotal = initAllocation.isZeroTax ? 0 : initAllocation.annualTax / 52
   .ta-chart-wrap {
     width: 100%;
     overflow-x: auto;
+  }
+
+  :global(.pg-dd-option:disabled) {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
   }
 
   .ta-svg {

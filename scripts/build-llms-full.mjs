@@ -60,6 +60,38 @@ import {
 import { getTwIncomeMilestones } from '../src/lib/tw/tw-income-percentile.js';
 import { TW_HISTORICAL_TAX_METADATA } from '../src/lib/tw/tw-historical-tax-data.js';
 import { getTwNonResWithholdingRuleForYear } from '../src/lib/tw/tw-nonres-withholding-history.js';
+import {
+  DEFAULT_HK_TAX_YEAR,
+  HK_CALC_SUPPORTED_YEARS,
+  HK_MPF_PHASES,
+  calculateHkSalary,
+  getHkTaxYearSchedule,
+} from '../src/lib/hk/hk-tax.js';
+import {
+  HK_HISTORICAL_TAX_YEARS,
+  HK_SCHEDULE_43_TAX_REDUCTIONS,
+} from '../src/lib/hk/hk-tax-rates.js';
+import {
+  HK_CPI_ANNUAL,
+  HK_CPI_METADATA,
+  HK_CPI_MONTHLY,
+  HK_CPI_MONTHS,
+  HK_CPI_YEARS,
+  calculateHkInflation,
+} from '../src/lib/hk/hk-inflation.js';
+import {
+  DEFAULT_HK_BUDGET_SCOPE,
+  DEFAULT_HK_BUDGET_YEAR,
+  HK_BUDGET_BY_SCOPE,
+  HK_BUDGET_METADATA,
+  HK_BUDGET_YEARS,
+  HK_POLICY_AREA_DEFS,
+} from '../src/lib/hk/hk-tax-allocation.js';
+import {
+  HK_INCOME_METADATA,
+  calculateHkIncomePercentile,
+  getHkAehsBenchmark,
+} from '../src/lib/hk/hk-income-percentile.js';
 import { TOOLS } from '../api/mcp.js';
 import { MCP_ENDPOINT_URL, SITE_CONTACT_EMAIL, SITE_URL } from '../src/lib/site-config.js';
 import { LOCALES } from '../src/i18n/locales.js';
@@ -72,8 +104,24 @@ function fmtTwd(n) {
   return `NT$${Math.round(n).toLocaleString('en-US')}`;
 }
 
+function fmtHkd(n) {
+  return `HK$${Math.round(n).toLocaleString('en-US')}`;
+}
+
 function fmtPct(rate, digits = 2) {
   return `${(rate * 100).toFixed(digits).replace(/\.00$/, '')}%`;
+}
+
+function formatHkBracketsTable(brackets) {
+  return brackets
+    .map((b, idx) => {
+      const range =
+        b.max === null
+          ? `Remainder (above ${fmtHkd(b.min)})`
+          : `${fmtHkd(b.min)} – ${fmtHkd(b.max)} (${fmtHkd(b.width)} band)`;
+      return `| ${idx + 1} | ${range} | ${fmtPct(b.rate, 0)} |`;
+    })
+    .join('\n');
 }
 
 function formatAuBracketsTable(brackets) {
@@ -130,6 +178,23 @@ export function generateLlmsFullMarkdown() {
   const twMilestonesAll = getTwIncomeMilestones('all');
   const twMilestonesFt = getTwIncomeMilestones('domesticFullTime');
 
+  const hkSched2627 = getHkTaxYearSchedule(DEFAULT_HK_TAX_YEAR);
+  const hkRed2526 = HK_SCHEDULE_43_TAX_REDUCTIONS['2025/26'];
+  const hkRed2627 = HK_SCHEDULE_43_TAX_REDUCTIONS['2026/27'];
+  const hkCpiFirstMonthVal = HK_CPI_MONTHLY[HK_CPI_METADATA.firstMonth];
+  const hkCpiLatestMonthVal = HK_CPI_MONTHLY[HK_CPI_METADATA.latestMonth];
+  const hkCpiFirstYearVal = HK_CPI_ANNUAL[HK_CPI_METADATA.firstFullYear];
+  const hkCpiLatestYearVal = HK_CPI_ANNUAL[HK_CPI_METADATA.latestFullYear];
+  const hkBudgetLatest = HK_BUDGET_BY_SCOPE[DEFAULT_HK_BUDGET_SCOPE][DEFAULT_HK_BUDGET_YEAR];
+  const hkBudgetSorted = HK_POLICY_AREA_DEFS.map((def) => ({
+    ...def,
+    amountMillion: hkBudgetLatest.categories[def.id],
+    pct: (hkBudgetLatest.categories[def.id] / hkBudgetLatest.totalMillionHkd) * 100,
+  })).sort((a, b) => b.amountMillion - a.amountMillion);
+  const hkPctExclFdh = calculateHkIncomePercentile({ monthlyEarnings: 30000, cohort: 'exclFdh' });
+  const hkPctAll = calculateHkIncomePercentile({ monthlyEarnings: 30000, cohort: 'all' });
+  const hkAehs2025 = getHkAehsBenchmark('2025', 'both');
+
   // Verified live sample outputs from the real engines
   const sampleAuSalary = calculateAuSalary({
     amount: 100000,
@@ -154,6 +219,18 @@ export function generateLlmsFullMarkdown() {
     fromPeriod: '2020',
     toPeriod: TW_CPI_METADATA.latestMonth,
   });
+  const sampleHkSalary = calculateHkSalary({
+    taxYear: DEFAULT_HK_TAX_YEAR,
+    annualSalary: 540000,
+    inputMode: 'annual',
+    employmentMode: 'hkEmployment',
+    tvc: 60000,
+  });
+  const sampleHkInfl = calculateHkInflation({
+    amount: 100000,
+    startPeriod: '2015',
+    endPeriod: HK_CPI_METADATA.latestMonth,
+  });
 
   const localeLines = LOCALES.map(
     (l) => `- \`${l.code}\` (\`hreflang="${l.hreflang}"\`): \`${l.prefix || '/'}\``
@@ -173,7 +250,7 @@ export function generateLlmsFullMarkdown() {
 
   return `# PayGauge — Full Structured Reference (\`llms-full.txt\`)
 
-> Authoritative, machine-verifiable dataset and formula reference for PayGauge (${SITE_URL}), generated directly from verified production calculation modules (\`src/lib/au/\`, \`src/lib/tw/\`, \`api/mcp.js\`).
+> Authoritative, machine-verifiable dataset and formula reference for PayGauge (${SITE_URL}), generated directly from verified production calculation modules (\`src/lib/au/\`, \`src/lib/tw/\`, \`src/lib/hk/\`, \`api/mcp.js\`).
 > Contact: ${SITE_CONTACT_EMAIL} · Summary index: ${SITE_URL}/llms.txt · Remote MCP: ${MCP_ENDPOINT_URL}
 
 ## Supported Locales (9)
@@ -321,7 +398,81 @@ ${twBudgetTop
 
 ---
 
-## 3. Remote MCP Server (${MCP_ENDPOINT_URL}) — All ${TOOLS.length} Read-Only Tools
+## 3. Hong Kong (HKD) — Official Statutory Parameters & Datasets
+
+### 3.1 Salaries Tax (${DEFAULT_HK_TAX_YEAR}, Cap. 112 Inland Revenue Ordinance)
+
+- **Historical Coverage**: Schedules 1 & 2 cover **${HK_HISTORICAL_TAX_YEARS.length} consecutive years** (${HK_HISTORICAL_TAX_YEARS[0]}–${HK_HISTORICAL_TAX_YEARS.at(-1)}); full Salaries Tax calculator covers **${HK_CALC_SUPPORTED_YEARS.length} years** (${HK_CALC_SUPPORTED_YEARS[0]}–${HK_CALC_SUPPORTED_YEARS.at(-1)}).
+- **Dual-Track Lower-of-Two Rule**: Salaries Tax payable is the lower of (a) **Progressive Rates** on Net Chargeable Income (\`Assessable Income − Deductions − Allowances\`) and (b) **Standard / Two-tiered Standard Rates** on Net Income (\`Assessable Income − Deductions\`, without Allowances).
+- **Two-tiered Standard Rates (Schedule 1, 2024/25+)**: First **${fmtHkd(hkSched2627.standardRate.tier1Limit)}** of Net Income at **${fmtPct(hkSched2627.standardRate.tier1Rate, 0)}**, remainder above ${fmtHkd(hkSched2627.standardRate.tier1Limit)} at **${fmtPct(hkSched2627.standardRate.tier2Rate, 0)}**.
+- **Schedule 43 One-Off Tax Reduction**:
+  - **2025/26**: **${fmtPct(hkRed2526.rate, 0)}** reduction capped at **${fmtHkd(hkRed2526.cap)}**.
+  - **2026/27**: **${hkRed2627.applicable ? fmtHkd(hkRed2627.cap) : 'None ($0; not applicable)'}**.
+
+#### Progressive Tax Brackets (Schedule 2, ${DEFAULT_HK_TAX_YEAR})
+| Band | Net Chargeable Income (HKD) | Marginal Rate |
+| :---: | :--- | ---: |
+${formatHkBracketsTable(hkSched2627.progressiveBrackets)}
+
+#### Schedule 4 Allowances (${DEFAULT_HK_TAX_YEAR})
+- Basic Allowance: **${fmtHkd(hkSched2627.allowances.basic)}** · Married Person's Allowance: **${fmtHkd(hkSched2627.allowances.married)}** · Single Parent Allowance: **${fmtHkd(hkSched2627.allowances.singleParent)}**
+- Child Allowance: **${fmtHkd(hkSched2627.allowances.childPerChild)}**/child (cap ${fmtHkd(hkSched2627.allowances.childCap)}) · Additional Newborn Child Allowance: **${fmtHkd(hkSched2627.allowances.childNewbornAdditional)}** (first ${hkSched2627.allowances.childNewbornYears} years from 2026/27)
+- Dependent Parent / Grandparent (60+): **${fmtHkd(hkSched2627.allowances.parent60)}** (+${fmtHkd(hkSched2627.allowances.parent60Additional)} residing) · Aged 55–59: **${fmtHkd(hkSched2627.allowances.parent55)}** (+${fmtHkd(hkSched2627.allowances.parent55Additional)} residing)
+- Dependent Brother/Sister: **${fmtHkd(hkSched2627.allowances.sibling)}** · Disabled Dependant: **${fmtHkd(hkSched2627.allowances.disabledDependant)}** · Personal Disability: **${fmtHkd(hkSched2627.allowances.personalDisability)}**
+
+#### Schedules 3A–3G Concessionary Deduction Caps (${DEFAULT_HK_TAX_YEAR})
+- Mandatory MPF Contributions (Schedule 3B): **${fmtHkd(hkSched2627.deductions.mpfMandatory)}**
+- Expenses of Self-Education (Schedule 3A): **${fmtHkd(hkSched2627.deductions.selfEducation)}**
+- Elderly Residential Care Expenses (Schedule 3C): **${fmtHkd(hkSched2627.deductions.elderlyResidentialCare)}**/parent
+- Home Loan Interest (Schedule 3D) / Domestic Rent (Schedule 3G) *(mutually exclusive)*: **${fmtHkd(hkSched2627.deductions.homeLoanInterestBasic)}** (+${fmtHkd(hkSched2627.deductions.homeLoanInterestAdditional)} with qualifying newborn)
+- Qualifying VHIS Premiums (Schedule 3E): **${fmtHkd(hkSched2627.deductions.vhisPerInsured)}**/insured person
+- QDAP + TVC Combined Ceiling (Schedule 3F): **${fmtHkd(hkSched2627.deductions.qdapTvcCombined)}**
+- Assisted Reproductive Service Expenses: **${fmtHkd(hkSched2627.deductions.assistedReproductiveService)}**
+- Approved Charitable Donations: ≥ ${fmtHkd(100)}, capped at **${fmtPct(hkSched2627.deductions.charitableDonationRate, 0)}** of assessable income
+
+### 3.2 Mandatory Provident Fund (MPF, MPFA — 6 Statutory Phases Since 2000-12-01)
+
+- **Current Rules (Phase 6, 2014-06-01 – Present)**: Rate **5%** employee + **5%** employer; Minimum Relevant Income **${fmtHkd(hkSched2627.mpf.minMonthly)}/mo** (asymmetric: below ${fmtHkd(hkSched2627.mpf.minMonthly)}, employee pays $0 while employer still pays 5%); Maximum Relevant Income **${fmtHkd(hkSched2627.mpf.maxMonthly)}/mo** (cap **${fmtHkd(hkSched2627.mpf.maxMonthlyContribution)}/mo** or **${fmtHkd(hkSched2627.mpf.maxAnnualContribution)}/yr**); double pay & bonuses are capped in the payout month.
+
+| Phase | Effective Period | EE Monthly Min / Max | EE Max Monthly Contribution | SEP Yearly Min / Max |
+| :---: | :--- | :---: | ---: | :---: |
+${HK_MPF_PHASES.map(
+  (p) =>
+    `| ${p.phase} | ${p.label} | ${fmtHkd(p.ee.minMonthly)} / ${fmtHkd(p.ee.maxMonthly)} | ${fmtHkd(p.ee.maxMonthlyContribution)} | ${fmtHkd(p.sep.minYearly)} / ${fmtHkd(p.sep.maxYearly)} |`
+).join('\n')}
+
+### 3.3 Consumer Price Index (C&SD ${HK_CPI_METADATA.tableId})
+
+- **Source**: ${HK_CPI_METADATA.source} — ${HK_CPI_METADATA.tableId} (Release Date: ${HK_CPI_METADATA.releaseDate})
+- **Index Base**: ${HK_CPI_METADATA.basePeriod}
+- **Composite CPI Coverage**: Annual \`${HK_CPI_METADATA.firstFullYear}\` (${hkCpiFirstYearVal}) to \`${HK_CPI_METADATA.latestFullYear}\` (${hkCpiLatestYearVal}) (${HK_CPI_YEARS.length} years); Monthly \`${HK_CPI_METADATA.firstMonth}\` (${hkCpiFirstMonthVal}) to \`${HK_CPI_METADATA.latestMonth}\` (${hkCpiLatestMonthVal}) (${HK_CPI_MONTHS.length} months).
+- **Sub-Series CPI(A) / CPI(B) / CPI(C)**: Annual \`${HK_CPI_METADATA.subSeriesFirstFullYear}\`–\`${HK_CPI_METADATA.subSeriesLatestFullYear}\`; Monthly \`${HK_CPI_METADATA.subSeriesFirstMonth}\`–\`${HK_CPI_METADATA.subSeriesLatestMonth}\`.
+
+### 3.4 Government Budget Tax Allocation (8 Fiscal Years: ${HK_BUDGET_YEARS.at(-1)}, ${HK_BUDGET_YEARS.slice(0, -1).reverse().join(', ')})
+
+- **Sources**: ${HK_BUDGET_METADATA?.source || 'HKSAR Government 2026-27 Budget Speech Appendix B (2024-25–2026-27 × 4 scopes: totalPublic, totalGovernment, recurrentPublic, recurrentGovernment) & C&SD Hong Kong Statistics Annual 2026 Table 10.5(A) (2015-16, 2020-21–2023-24 Total Public Expenditure)'}.
+- **${DEFAULT_HK_BUDGET_YEAR} Total Public Expenditure**: **${fmtHkd(hkBudgetLatest.totalMillionHkd)}M** across all **${HK_POLICY_AREA_DEFS.length}** statutory Policy Area Groups:
+${hkBudgetSorted
+  .map((f) => `  - **${f.en} (${f.zhTW})**: ${f.pct.toFixed(2)}% (${fmtHkd(f.amountMillion)}M)`)
+  .join('\n')}
+
+### 3.5 Employed Persons Earnings Distribution (C&SD GHS ${HK_INCOME_METADATA.defaultPeriod} & AEHS 2025)
+
+- **Source**: ${HK_INCOME_METADATA.source} — GHS ${HK_INCOME_METADATA.tables.exclFdh.tableId} (Employed persons excluding foreign domestic helpers, ${HK_INCOME_METADATA.tables.exclFdh.firstPeriod}–${HK_INCOME_METADATA.tables.exclFdh.latestPeriod}, default), GHS ${HK_INCOME_METADATA.tables.all.tableId} (All employed persons, ${HK_INCOME_METADATA.tables.all.firstPeriod}–${HK_INCOME_METADATA.tables.all.latestPeriod}), and AEHS ${HK_INCOME_METADATA.tables.aehs.tableId} (${HK_INCOME_METADATA.tables.aehs.firstYear}–${HK_INCOME_METADATA.tables.aehs.latestYear}).
+- **Population Note**: Statistics cover Hong Kong **employed persons** (aged 15+, including low-income earners below the tax threshold), NOT taxpayers. Monthly employment earnings exclude CNY bonus/double pay and are before MPF.
+- **Employed Persons (Excluding Foreign Domestic Helpers, ${HK_INCOME_METADATA.defaultPeriod})**:
+  - GHS Interpolated Median: **${fmtHkd(hkPctExclFdh.medianMonthly)}/mo** (${fmtHkd(hkPctExclFdh.medianMonthly * 12)}/yr equivalent) · Total: ${hkPctExclFdh.totalEmployedThousands.toLocaleString('en-US')}k persons
+  - Milestones (Monthly): ${hkPctExclFdh.milestones.map((m) => `P${m.percentile} ${fmtHkd(m.monthly)}`).join(' · ')}
+- **All Employed Persons (${HK_INCOME_METADATA.defaultPeriod})**:
+  - GHS Interpolated Median: **${fmtHkd(hkPctAll.medianMonthly)}/mo** (${fmtHkd(hkPctAll.medianMonthly * 12)}/yr equivalent) · Total: ${hkPctAll.totalEmployedThousands.toLocaleString('en-US')}k persons
+  - Milestones (Monthly): ${hkPctAll.milestones.map((m) => `P${m.percentile} ${fmtHkd(m.monthly)}`).join(' · ')}
+- **2025 AEHS Official Wage Calibration Anchors (Table 220-23011)**:
+  - All Employees Median (P50): **${fmtHkd(hkAehs2025.p50)}/mo** (Annualized: **${fmtHkd(hkAehs2025.annualP50)}/yr**; P25 ${fmtHkd(hkAehs2025.p25)}/mo · P75 ${fmtHkd(hkAehs2025.p75)}/mo)
+  - Full-Time Employees Median (P50): **${fmtHkd(hkAehs2025.fullTime.p50)}/mo** (Annualized: **${fmtHkd(hkAehs2025.fullTime.p50 * 12)}/yr**)
+
+---
+
+## 4. Remote MCP Server (${MCP_ENDPOINT_URL}) — All ${TOOLS.length} Read-Only Tools
 
 - **Transport**: Stateless Streamable HTTP (\`POST\`, JSON-RPC 2.0, CORS enabled, \`Cache-Control: no-store\`, zero data retention)
 - **Methods**: \`initialize\`, \`ping\`, \`tools/list\`, \`tools/call\`
@@ -338,6 +489,10 @@ ${mcpToolsDoc}
    - Annual Gross: **${fmtTwd(sampleTwSalary.annual.gross)}** · Annual Take-Home Pay: **${fmtTwd(sampleTwSalary.annual.netPay)}** · Individual Income Tax: **${fmtTwd(sampleTwSalary.annual.incomeTax)}** · Labor Insurance: **${fmtTwd(sampleTwSalary.annual.laborInsurance)}** · NHI (incl. Supplementary): **${fmtTwd(sampleTwSalary.annual.totalNhi)}** · Voluntary Pension Tax Saving: **${fmtTwd(sampleTwSalary.voluntaryPensionTaxSaving)}**.
 4. **ROC (Taiwan) CPI Purchasing Power (${fmtTwd(100000)} from 2020 to ${TW_CPI_METADATA.latestMonth})**:
    - Equivalent Amount: **${fmtTwd(sampleTwInfl.equivalentAmount)}** (Cumulative Inflation: **+${sampleTwInfl.cumulativeInflationPct}%**).
+5. **Hong Kong ${DEFAULT_HK_TAX_YEAR} Salaries Tax & MPF (${fmtHkd(540000)}/yr, single, ${fmtHkd(60000)} TVC)**:
+   - Annual Take-Home Pay: **${fmtHkd(sampleHkSalary.annual.netPay)}** · Salaries Tax: **${fmtHkd(sampleHkSalary.annual.salariesTax)}** (${sampleHkSalary.tax.taxMethod}) · Employee MPF: **${fmtHkd(sampleHkSalary.annual.mpfEmployee)}** · Employer MPF: **${fmtHkd(sampleHkSalary.annual.mpfEmployer)}** · Effective Tax Rate: **${sampleHkSalary.effectiveTaxRate}%**.
+6. **Hong Kong Composite CPI Purchasing Power (${fmtHkd(100000)} from 2015 to ${HK_CPI_METADATA.latestMonth})**:
+   - Adjusted Amount: **${fmtHkd(sampleHkInfl.adjustedAmount)}** (Cumulative Inflation: **+${sampleHkInfl.cumulativeInflationPercent}%**).
 
 ## Disclaimer
 

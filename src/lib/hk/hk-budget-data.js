@@ -5,7 +5,10 @@
 export const DEFAULT_HK_BUDGET_YEAR = '2026-27';
 export const DEFAULT_HK_BUDGET_SCOPE = 'totalPublic';
 
-export const HK_BUDGET_YEARS = Object.freeze(['2024-25', '2025-26', '2026-27']);
+export const HK_BUDGET_YEARS = Object.freeze(['2026-27', '2025-26', '2024-25', '2023-24', '2022-23', '2021-22', '2020-21', '2015-16']);
+
+// Years carrying only the Total Public Expenditure basis (C&SD Hong Kong Statistics Annual 2026 edition, Table 10.5(A), re-grouped to 2026-27 policy area groups).
+export const HK_BUDGET_TOTAL_PUBLIC_ONLY_YEARS = Object.freeze(['2023-24', '2022-23', '2021-22', '2020-21', '2015-16']);
 
 export const HK_BUDGET_SCOPES = Object.freeze({
   totalPublic: Object.freeze({
@@ -107,6 +110,7 @@ export const HK_BUDGET_BY_SCOPE = Object.freeze({
       "year": "2024-25",
       "status": "actual",
       "scope": "recurrentPublic",
+      "availableBases": ["totalPublic","totalGovernment","recurrentPublic","recurrentGovernment"],
       "totalMillionHkd": 583548,
       "categories": {
         "education": 105281,
@@ -125,6 +129,7 @@ export const HK_BUDGET_BY_SCOPE = Object.freeze({
       "year": "2025-26",
       "status": "revisedEstimate",
       "scope": "recurrentPublic",
+      "availableBases": ["totalPublic","totalGovernment","recurrentPublic","recurrentGovernment"],
       "totalMillionHkd": 596948,
       "categories": {
         "education": 101991,
@@ -143,6 +148,7 @@ export const HK_BUDGET_BY_SCOPE = Object.freeze({
       "year": "2026-27",
       "status": "estimate",
       "scope": "recurrentPublic",
+      "availableBases": ["totalPublic","totalGovernment","recurrentPublic","recurrentGovernment"],
       "totalMillionHkd": 625033,
       "categories": {
         "education": 102308,
@@ -163,6 +169,7 @@ export const HK_BUDGET_BY_SCOPE = Object.freeze({
       "year": "2024-25",
       "status": "actual",
       "scope": "recurrentGovernment",
+      "availableBases": ["totalPublic","totalGovernment","recurrentPublic","recurrentGovernment"],
       "totalMillionHkd": 560133,
       "categories": {
         "education": 105281,
@@ -181,6 +188,7 @@ export const HK_BUDGET_BY_SCOPE = Object.freeze({
       "year": "2025-26",
       "status": "revisedEstimate",
       "scope": "recurrentGovernment",
+      "availableBases": ["totalPublic","totalGovernment","recurrentPublic","recurrentGovernment"],
       "totalMillionHkd": 572369,
       "categories": {
         "education": 101991,
@@ -199,6 +207,7 @@ export const HK_BUDGET_BY_SCOPE = Object.freeze({
       "year": "2026-27",
       "status": "estimate",
       "scope": "recurrentGovernment",
+      "availableBases": ["totalPublic","totalGovernment","recurrentPublic","recurrentGovernment"],
       "totalMillionHkd": 599677,
       "categories": {
         "education": 102308,
@@ -215,10 +224,106 @@ export const HK_BUDGET_BY_SCOPE = Object.freeze({
     }
   },
   "totalPublic": {
+    "2023-24": {
+      "year": "2023-24",
+      "status": "actual",
+      "scope": "totalPublic",
+      "availableBases": ["totalPublic"],
+      "totalMillionHkd": 762460,
+      "categories": {
+        "communityAndExternalAffairs": 28987,
+        "economic": 74262,
+        "education": 113541,
+        "environmentAndFood": 42039,
+        "health": 119471,
+        "housing": 42965,
+        "infrastructure": 86339,
+        "security": 62868,
+        "socialWelfare": 115795,
+        "support": 76193
+      }
+    },
+    "2022-23": {
+      "year": "2022-23",
+      "status": "actual",
+      "scope": "totalPublic",
+      "availableBases": ["totalPublic"],
+      "totalMillionHkd": 847538,
+      "categories": {
+        "communityAndExternalAffairs": 26935,
+        "economic": 103103,
+        "education": 106833,
+        "environmentAndFood": 38296,
+        "health": 153659,
+        "housing": 35984,
+        "infrastructure": 89617,
+        "security": 65954,
+        "socialWelfare": 110194,
+        "support": 116963
+      }
+    },
+    "2021-22": {
+      "year": "2021-22",
+      "status": "actual",
+      "scope": "totalPublic",
+      "availableBases": ["totalPublic"],
+      "totalMillionHkd": 730988,
+      "categories": {
+        "communityAndExternalAffairs": 24216,
+        "economic": 71736,
+        "education": 106937,
+        "environmentAndFood": 33882,
+        "health": 114553,
+        "housing": 35727,
+        "infrastructure": 79495,
+        "security": 55763,
+        "socialWelfare": 103391,
+        "support": 105288
+      }
+    },
+    "2020-21": {
+      "year": "2020-21",
+      "status": "actual",
+      "scope": "totalPublic",
+      "availableBases": ["totalPublic"],
+      "totalMillionHkd": 854256,
+      "categories": {
+        "communityAndExternalAffairs": 22020,
+        "economic": 117727,
+        "education": 107040,
+        "environmentAndFood": 35311,
+        "health": 96999,
+        "housing": 35137,
+        "infrastructure": 77119,
+        "security": 64330,
+        "socialWelfare": 97927,
+        "support": 200646
+      }
+    },
+    "2015-16": {
+      "year": "2015-16",
+      "status": "actual",
+      "scope": "totalPublic",
+      "availableBases": ["totalPublic"],
+      "totalMillionHkd": 468028,
+      "categories": {
+        "communityAndExternalAffairs": 13556,
+        "economic": 19037,
+        "education": 78968,
+        "environmentAndFood": 20839,
+        "health": 70424,
+        "housing": 29405,
+        "infrastructure": 81021,
+        "security": 43108,
+        "socialWelfare": 64832,
+        "support": 46838
+      }
+    },
     "2024-25": {
       "year": "2024-25",
       "status": "actual",
       "scope": "totalPublic",
+      "availableBases": ["totalPublic","totalGovernment","recurrentPublic","recurrentGovernment"],
       "totalMillionHkd": 801223,
       "categories": {
         "education": 113783,
@@ -237,6 +342,7 @@ export const HK_BUDGET_BY_SCOPE = Object.freeze({
       "year": "2025-26",
       "status": "revisedEstimate",
       "scope": "totalPublic",
+      "availableBases": ["totalPublic","totalGovernment","recurrentPublic","recurrentGovernment"],
       "totalMillionHkd": 844217,
       "categories": {
         "education": 110904,
@@ -255,6 +361,7 @@ export const HK_BUDGET_BY_SCOPE = Object.freeze({
       "year": "2026-27",
       "status": "estimate",
       "scope": "totalPublic",
+      "availableBases": ["totalPublic","totalGovernment","recurrentPublic","recurrentGovernment"],
       "totalMillionHkd": 904724,
       "categories": {
         "education": 111975,
@@ -275,6 +382,7 @@ export const HK_BUDGET_BY_SCOPE = Object.freeze({
       "year": "2024-25",
       "status": "actual",
       "scope": "totalGovernment",
+      "availableBases": ["totalPublic","totalGovernment","recurrentPublic","recurrentGovernment"],
       "totalMillionHkd": 753220,
       "categories": {
         "education": 113783,
@@ -293,6 +401,7 @@ export const HK_BUDGET_BY_SCOPE = Object.freeze({
       "year": "2025-26",
       "status": "revisedEstimate",
       "scope": "totalGovernment",
+      "availableBases": ["totalPublic","totalGovernment","recurrentPublic","recurrentGovernment"],
       "totalMillionHkd": 789171,
       "categories": {
         "education": 110904,
@@ -311,6 +420,7 @@ export const HK_BUDGET_BY_SCOPE = Object.freeze({
       "year": "2026-27",
       "status": "estimate",
       "scope": "totalGovernment",
+      "availableBases": ["totalPublic","totalGovernment","recurrentPublic","recurrentGovernment"],
       "totalMillionHkd": 843416,
       "categories": {
         "education": 111975,

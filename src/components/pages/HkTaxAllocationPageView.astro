@@ -23,10 +23,11 @@ const datasetSchema = buildDatasetSchema({
   description: t('meta.hkTaxAllocationDescription'),
   url: `${SITE_URL}${canonicalPath}`,
   inLanguage: locale.htmlLang,
-  temporalCoverage: '2024/2027',
+  temporalCoverage: '2015/2027',
   spatialCoverage: 'Hong Kong',
   creators: [
     { name: 'The Budget of the HKSAR Government', url: 'https://www.budget.gov.hk/' },
+    { name: 'Census and Statistics Department (C&SD), HKSAR', url: 'https://www.censtatd.gov.hk/' },
     { name: 'Inland Revenue Department (IRD), HKSAR', url: 'https://www.ird.gov.hk/' },
   ],
 });

@@ -61,10 +61,10 @@ function extractH1(html) {
 }
 
 describe('Build output static HTML regression checks (dist/)', () => {
-  it('exists and contains global landing, AU 5-module, TW 5-module, and AU long-tail pages across all 9 locales', () => {
+  it('exists and contains global landing, AU/TW/HK 5-module, info, and AU long-tail pages across all 9 locales (exact 270 pages)', () => {
     assert.ok(fs.existsSync(DIST_DIR), 'dist/ directory must exist (run npm run build first)');
     const allHtml = walkHtmlFiles(DIST_DIR);
-    assert.ok(allHtml.length >= 180, `Expected >= 180 built HTML pages, found ${allHtml.length}`);
+    assert.equal(allHtml.length, 270, `Expected exact 270 built HTML pages, found ${allHtml.length}`);
 
     for (const loc of LOCALES) {
       const prefix = loc.slug ? `${loc.slug}/` : '';
@@ -80,6 +80,11 @@ describe('Build output static HTML regression checks (dist/)', () => {
         `${prefix}tw/tax-rates/index.html`,
         `${prefix}tw/tax-allocation/index.html`,
         `${prefix}tw/income-percentile/index.html`,
+        `${prefix}hk/index.html`,
+        `${prefix}hk/inflation/index.html`,
+        `${prefix}hk/tax-rates/index.html`,
+        `${prefix}hk/tax-allocation/index.html`,
+        `${prefix}hk/income-percentile/index.html`,
         `${prefix}salary/80000-after-tax-australia/index.html`,
       ]) {
         assert.ok(fs.existsSync(path.join(DIST_DIR, rel)), `Missing expected built page: dist/${rel}`);
@@ -87,13 +92,14 @@ describe('Build output static HTML regression checks (dist/)', () => {
     }
   });
 
-  it('verifies all 9 global landing pages render inline SVG flags, hide top-left logo & country switcher, and link to AU (AUD) and TW (TWD)', () => {
+  it('verifies all 9 global landing pages render inline SVG flags, hide top-left logo & country switcher, and link to AU (AUD), TW (TWD), and HK (HKD)', () => {
     for (const loc of LOCALES) {
       const rel = loc.slug ? `${loc.slug}/index.html` : 'index.html';
       const html = fs.readFileSync(path.join(DIST_DIR, rel), 'utf8');
       const title = extractTitle(html);
       const expectedAuHref = loc.prefix ? `${loc.prefix}/au` : '/au';
       const expectedTwHref = loc.prefix ? `${loc.prefix}/tw` : '/tw';
+      const expectedHkHref = loc.prefix ? `${loc.prefix}/hk` : '/hk';
 
       const headerMatch = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/i);
       const headerHtml = headerMatch ? headerMatch[0] : '';
@@ -108,8 +114,10 @@ describe('Build output static HTML regression checks (dist/)', () => {
       assert.ok(!headerHtml.includes('data-topbar-currency'), `${rel} global landing must not render topbar currency badge`);
       assert.ok(html.includes('>AUD<'), `${rel} global landing must display AUD under AU flag`);
       assert.ok(html.includes('>TWD<'), `${rel} global landing must display TWD under TW flag`);
+      assert.ok(html.includes('>HKD<'), `${rel} global landing must display HKD under HK flag`);
       assert.ok(html.includes(`href="${expectedAuHref}"`), `${rel} must link to ${expectedAuHref}`);
       assert.ok(html.includes(`href="${expectedTwHref}"`), `${rel} must link to ${expectedTwHref}`);
+      assert.ok(html.includes(`href="${expectedHkHref}"`), `${rel} must link to ${expectedHkHref}`);
     }
   });
 
@@ -235,7 +243,46 @@ describe('Build output static HTML regression checks (dist/)', () => {
     }
   });
 
-  it('verifies all 90 tool main pages (2 countries x 5 modules x 9 locales) have <title> strictly equal to "{country}(space?){rendered <h1>} | PayGauge"', () => {
+  it('verifies all 45 Hong Kong HTML pages have unified titles, dropdown HKD, zero NaN/undefined/range/× 0%, and exact HK gov footer links', () => {
+    const allHtml = walkHtmlFiles(DIST_DIR);
+    const hkFiles = allHtml.filter((f) => {
+      const rel = toRelPosix(f);
+      return rel.startsWith('hk/') || /^[^/]+\/hk\//.test(rel);
+    });
+
+    assert.equal(hkFiles.length, LOCALES.length * 5, `Expected ${LOCALES.length * 5} Hong Kong HTML pages, found ${hkFiles.length}`);
+
+    for (const full of hkFiles) {
+      const rel = toRelPosix(full);
+      const html = fs.readFileSync(full, 'utf8');
+      const title = extractTitle(html);
+
+      assert.ok(!html.includes('>undefined<'), `${rel} contains >undefined<`);
+      assert.ok(!/(?:>NaN<|NaN%|HK\$NaN|NT\$NaN|AU\$NaN)/.test(html), `${rel} contains NaN output`);
+      assert.ok(!html.includes('type="range"'), `${rel} must not render range slider`);
+      assert.ok(!html.includes('× 0%'), `${rel} must not contain × 0%`);
+      assert.ok(!html.includes('data-topbar-currency'), `${rel} must not render duplicate standalone topbar currency label`);
+      assert.ok(html.includes('class="top-dd-opt-code">HKD<'), `${rel} must keep HKD currency code inside country dropdown`);
+      assert.ok(title.endsWith(' | PayGauge'), `${rel} title must end with " | PayGauge", got "${title}"`);
+      assert.ok(!title.includes('undefined'), `${rel} title contains undefined: "${title}"`);
+      assert.ok(!title.includes('PayGauge | PayGauge'), `${rel} title duplicates PayGauge: "${title}"`);
+
+      if (rel.endsWith('/hk/index.html') || rel === 'hk/index.html') {
+        assert.ok(html.includes('ird.gov.hk'), `${rel} missing ird.gov.hk`);
+        assert.ok(html.includes('mpfa.org.hk'), `${rel} missing mpfa.org.hk`);
+      } else if (rel.includes('hk/tax-rates/')) {
+        assert.ok(html.includes('ird.gov.hk'), `${rel} missing ird.gov.hk`);
+        assert.ok(html.includes('mpfa.org.hk'), `${rel} missing mpfa.org.hk`);
+      } else if (rel.includes('hk/inflation/') || rel.includes('hk/income-percentile/')) {
+        assert.ok(html.includes('censtatd.gov.hk'), `${rel} missing censtatd.gov.hk`);
+      } else if (rel.includes('hk/tax-allocation/')) {
+        assert.ok(html.includes('budget.gov.hk'), `${rel} missing budget.gov.hk`);
+        assert.ok(html.includes('censtatd.gov.hk'), `${rel} missing censtatd.gov.hk`);
+      }
+    }
+  });
+
+  it('verifies all 135 tool main pages (3 countries x 5 modules x 9 locales) have <title> strictly equal to "{country}(space?){rendered <h1>} | PayGauge"', () => {
     const toolModules = ['', 'tax-rates/', 'inflation/', 'tax-allocation/', 'income-percentile/'];
     let checked = 0;
 
@@ -243,7 +290,7 @@ describe('Build output static HTML regression checks (dist/)', () => {
       const prefix = loc.slug ? `${loc.slug}/` : '';
       const sep = NO_SPACE_TITLE_LOCALES.has(loc.code) ? '' : ' ';
 
-      for (const countryCode of ['au', 'tw']) {
+      for (const countryCode of ['au', 'tw', 'hk']) {
         const countryName = getCountryNameForLocale(getCountryByCode(countryCode), loc.code);
 
         for (const mod of toolModules) {
@@ -267,10 +314,10 @@ describe('Build output static HTML regression checks (dist/)', () => {
       }
     }
 
-    assert.equal(checked, 90, `Expected to verify 90 tool main pages, verified ${checked}`);
+    assert.equal(checked, 135, `Expected to verify 135 tool main pages, verified ${checked}`);
   });
 
-  it('verifies all 4 global info pages (/about, /privacy, /terms, /mcp) across 9 locales have <title> strictly equal to "{rendered <h1>} | PayGauge"', () => {
+  it('verifies all 4 global info pages (/about, /privacy, /terms, /mcp) across 9 locales hide country switcher and match "{rendered <h1>} | PayGauge"', () => {
     const infoSlugs = ['about', 'privacy', 'terms', 'mcp'];
     let checked = 0;
 
@@ -285,8 +332,16 @@ describe('Build output static HTML regression checks (dist/)', () => {
         const html = fs.readFileSync(full, 'utf8');
         const title = extractTitle(html);
         const h1 = extractH1(html);
+        const headerMatch = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/i);
+        const headerHtml = headerMatch ? headerMatch[0] : '';
 
         assert.ok(h1.length > 0, `${rel} must render a non-empty <h1>`);
+        assert.ok(!headerHtml.includes('data-top-dd="country"'), `${rel} info page must hide topbar country switcher`);
+        assert.ok(headerHtml.includes('data-info-back'), `${rel} info page must include top-left back icon button`);
+        if (slug === 'mcp') {
+          assert.ok(html.includes('calculate_hk_salary'), `${rel} missing calculate_hk_salary`);
+          assert.ok(html.includes('get_hk_tax_rates'), `${rel} missing get_hk_tax_rates`);
+        }
         const expectedTitle = `${h1} | PayGauge`;
         assert.equal(
           title,

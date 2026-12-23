@@ -228,10 +228,16 @@ export function getHkAehsBenchmark(year = '2025', sex = HK_INCOME_SEX.BOTH) {
       `AEHS year "${cleanYear}" not found (${HK_AEHS_YEARS[0]} to ${HK_AEHS_YEARS.at(-1)}).`
     );
   }
+  const sexBench = row[cleanSex];
+  const primary = sexBench?.all ?? sexBench?.fullTime ?? null;
   return {
     year: cleanYear,
     sex: cleanSex,
-    ...row[cleanSex],
+    p25: primary?.p25 ?? null,
+    p50: primary?.p50 ?? null,
+    p75: primary?.p75 ?? null,
+    annualP50: primary?.p50 != null ? primary.p50 * 12 : null,
+    ...sexBench,
   };
 }
 

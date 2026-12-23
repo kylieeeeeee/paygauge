@@ -1,6 +1,6 @@
 // src/lib/site-nav.js
 // Data-driven multi-country, multi-language, per-country sidebar tool registry,
-// and context-preserving country switcher routing (AU <-> TW across all 5 modules).
+// and context-preserving country switcher routing (AU <-> TW <-> HK across all 5 modules).
 
 import { LOCALES, getDictionary, localizePath, normalizeLocale, stripLocalePrefix } from '../i18n/index.js';
 
@@ -266,20 +266,32 @@ export const CURRENCY_ANCHOR_LABELS = Object.freeze({
     id: 'Tahun Fiskal 2026–27 Australia · AUD',
   }),
   tw: Object.freeze({
-    en: '2026 Taiwan (ROC 115) · TWD',
+    en: '2026 ROC (Taiwan) (ROC 115) · TWD',
     'zh-TW': '2026 年度（民國 115 年）· TWD',
     'zh-CN': '2026 年度（民国 115 年）· TWD',
-    ko: '2026년 대만 (민국 115년) · TWD',
-    ja: '2026年 台湾（民国 115 年）· TWD',
-    es: '2026 Taiwán (ROC 115) · TWD',
-    vi: '2026 Đài Loan (ROC 115) · TWD',
-    th: '2026 ไต้หวัน (ROC 115) · TWD',
-    id: '2026 Taiwan (ROC 115) · TWD',
+    ko: '2026년 중화민국(대만) (민국 115년) · TWD',
+    ja: '2026年 中華民国（台湾）（民国 115 年）· TWD',
+    es: '2026 ROC (Taiwán) (ROC 115) · TWD',
+    vi: '2026 Trung Hoa Dân Quốc (Đài Loan) (ROC 115) · TWD',
+    th: '2026 สาธารณรัฐจีน (ไต้หวัน) (ROC 115) · TWD',
+    id: '2026 ROC (Taiwan) (ROC 115) · TWD',
+  }),
+  hk: Object.freeze({
+    en: '2026/27 Hong Kong · HKD',
+    'zh-TW': '2026/27 香港課稅年度 · HKD',
+    'zh-CN': '2026/27 香港课税年度 · HKD',
+    ko: '2026/27 홍콩 과세연도 · HKD',
+    ja: '2026/27 香港課税年度 · HKD',
+    es: '2026/27 Hong Kong · HKD',
+    vi: '2026/27 Hồng Kông · HKD',
+    th: '2026/27 ฮ่องกง · HKD',
+    id: '2026/27 Hong Kong · HKD',
   }),
 });
 
 export function getCurrencyAnchorLabel(countryCode = 'au', lang = 'en') {
-  const c = String(countryCode || 'au').toLowerCase() === 'tw' ? 'tw' : 'au';
+  const normalized = String(countryCode || 'au').toLowerCase();
+  const c = normalized === 'hk' ? 'hk' : normalized === 'tw' ? 'tw' : 'au';
   const map = CURRENCY_ANCHOR_LABELS[c];
   return map[lang] ?? map.en;
 }

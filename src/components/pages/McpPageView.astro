@@ -37,12 +37,22 @@ const twTools = [
   { name: 'get_tw_tax_rates', desc: t('mcp.toolTwTaxRatesDesc') },
 ];
 
+const hkTools = [
+  { name: 'calculate_hk_salary', desc: t('mcp.toolHkSalaryDesc') },
+  { name: 'calculate_hk_inflation', desc: t('mcp.toolHkInflationDesc') },
+  { name: 'calculate_hk_tax_allocation', desc: t('mcp.toolHkAllocationDesc') },
+  { name: 'calculate_hk_income_percentile', desc: t('mcp.toolHkPercentileDesc') },
+  { name: 'get_hk_tax_rates', desc: t('mcp.toolHkTaxRatesDesc') },
+];
+
 const examplePrompts = [
   t('mcp.prompt1'),
   t('mcp.prompt2'),
   t('mcp.prompt3'),
   t('mcp.prompt4'),
   t('mcp.prompt5'),
+  t('mcp.prompt6'),
+  t('mcp.prompt7'),
 ];
 
 const pageSchema = buildWebPageSchema({
@@ -91,7 +101,7 @@ const pageSchema = buildWebPageSchema({
       </div>
     </section>
 
-    <!-- Registered Tools Card (10 read-only tools: AU 5 + TW 5) -->
+    <!-- Registered Tools Card (15 read-only tools: AU 5 + TW 5 + HK 5) -->
     <section class="mcp-card" aria-labelledby="mcp-tools-heading">
       <h2 id="mcp-tools-heading">{t('mcp.toolsTitle')}</h2>
       <div class="tools-groups">
@@ -110,6 +120,17 @@ const pageSchema = buildWebPageSchema({
           <h3 class="tools-group-title">{t('mcp.toolsTwGroup')}</h3>
           <ul class="tools-list">
             {twTools.map((tool) => (
+              <li class="tool-row">
+                <code class="tool-name">{tool.name}</code>
+                <span class="tool-desc">{tool.desc}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="tools-group">
+          <h3 class="tools-group-title">{t('mcp.toolsHkGroup')}</h3>
+          <ul class="tools-list">
+            {hkTools.map((tool) => (
               <li class="tool-row">
                 <code class="tool-name">{tool.name}</code>
                 <span class="tool-desc">{tool.desc}</span>

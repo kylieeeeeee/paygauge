@@ -61,7 +61,7 @@ describe('GEO / AEO static assets (robots.txt, llms.txt, llms-full.txt, og-image
     }
   });
 
-  it('dist/llms.txt exists, lists all 10 MCP tools, and links to llms-full.txt', () => {
+  it('dist/llms.txt exists, lists all 15 MCP tools, and links to llms-full.txt', () => {
     const p = path.join(DIST_DIR, 'llms.txt');
     assert.ok(fs.existsSync(p), 'Missing dist/llms.txt');
     const txt = fs.readFileSync(p, 'utf8');
@@ -78,6 +78,11 @@ describe('GEO / AEO static assets (robots.txt, llms.txt, llms-full.txt, og-image
       'calculate_tw_tax_allocation',
       'calculate_tw_income_percentile',
       'get_tw_tax_rates',
+      'calculate_hk_salary',
+      'calculate_hk_inflation',
+      'calculate_hk_tax_allocation',
+      'calculate_hk_income_percentile',
+      'get_hk_tax_rates',
     ]) {
       assert.ok(txt.includes(tool), `llms.txt missing MCP tool "${tool}"`);
     }
@@ -103,9 +108,9 @@ describe('GEO / AEO static assets (robots.txt, llms.txt, llms-full.txt, og-image
 });
 
 describe('Full-site dist/ HTML SEO, JSON-LD, OG, canonical, hreflang & sitemap audit', () => {
-  it('validates every built HTML page across all 9 locales', () => {
+  it('validates every built HTML page across all 9 locales (270 pages)', () => {
     const allHtml = walkHtmlFiles(DIST_DIR);
-    assert.ok(allHtml.length >= 225, `Expected >= 225 HTML pages, found ${allHtml.length}`);
+    assert.equal(allHtml.length, 270, `Expected exact 270 HTML pages, found ${allHtml.length}`);
 
     const titlesByLocale = new Map();
     const expectedHreflangs = new Set([...LOCALES.map((l) => l.hreflang), 'x-default']);
@@ -178,7 +183,7 @@ describe('Full-site dist/ HTML SEO, JSON-LD, OG, canonical, hreflang & sitemap a
       }
 
       const isToolPage =
-        /(?:^|\/)(?:au|tw|salary)\//.test(rel);
+        /(?:^|\/)(?:au|tw|hk|salary)\//.test(rel);
       if (isToolPage) {
         assert.ok(schemaTypes.includes('WebApplication'), `${rel} missing WebApplication schema`);
         assert.ok(schemaTypes.includes('BreadcrumbList'), `${rel} missing BreadcrumbList schema`);
@@ -190,10 +195,11 @@ describe('Full-site dist/ HTML SEO, JSON-LD, OG, canonical, hreflang & sitemap a
         assert.ok(schemaTypes.includes('Dataset'), `${rel} missing Dataset schema`);
       }
 
-      // 7. Zero undefined, NaN, or range sliders
+      // 7. Zero undefined, NaN, range sliders, or × 0%
       assert.ok(!html.includes('>undefined<'), `${rel} contains >undefined<`);
-      assert.ok(!/(?:>NaN<|NaN%|NT\$NaN|AU\$NaN)/.test(html), `${rel} contains NaN`);
+      assert.ok(!/(?:>NaN<|NaN%|NT\$NaN|AU\$NaN|HK\$NaN)/.test(html), `${rel} contains NaN`);
       assert.ok(!html.includes('type="range"'), `${rel} contains type="range"`);
+      assert.ok(!html.includes('× 0%'), `${rel} contains × 0%`);
     }
   });
 
@@ -211,7 +217,7 @@ describe('Full-site dist/ HTML SEO, JSON-LD, OG, canonical, hreflang & sitemap a
     assert.equal(locs.size, allHtml.length, `Sitemap URL count (${locs.size}) must match built HTML count (${allHtml.length})`);
   });
 
-  it('verifies AU and TW all 5 main tool modules pre-render real calculated numbers in static HTML', () => {
+  it('verifies AU, TW, and HK all 5 main tool modules pre-render real calculated numbers in static HTML', () => {
     const auMedianStr = `$${AU_INCOME_COHORTS.all.officialMedianAnnual.toLocaleString('en-US')}`;
     const twMedianStr = `$${TW_INCOME_COHORTS.all.officialMedianAnnual.toLocaleString('en-US')}`;
     const checks = [
@@ -225,6 +231,11 @@ describe('Full-site dist/ HTML SEO, JSON-LD, OG, canonical, hreflang & sitemap a
       ['tw/inflation/index.html', /\$[0-9,]{3,}/, 0],
       ['tw/tax-allocation/index.html', /%<\/td>|%\s*</, 8],
       ['tw/income-percentile/index.html', new RegExp(twMedianStr.replace('$', '\\$')), 5],
+      ['hk/index.html', /\$[0-9,]{4,}/, 1],
+      ['hk/tax-rates/index.html', /\$145,000/, 5],
+      ['hk/inflation/index.html', /\$[0-9,]{3,}/, 0],
+      ['hk/tax-allocation/index.html', /%<\/td>|%\s*</, 10],
+      ['hk/income-percentile/index.html', /\+\$105,600/, 5],
     ];
 
     for (const [rel, pattern, minTr] of checks) {

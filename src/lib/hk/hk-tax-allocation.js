@@ -1,7 +1,8 @@
 // src/lib/hk/hk-tax-allocation.js
 // Pure calculation engine for Hong Kong "Where Your Tax Dollars Go" (/hk/tax-allocation).
 // Allocates annual Hong Kong Salaries Tax across the 10 statutory Policy Area Groups
-// from the HKSAR 2026-27 Budget Speech Appendix B (3 years x 4 expenditure scopes).
+// from the HKSAR 2026-27 Budget Speech Appendix B (3 years x 4 scopes) plus C&SD Hong Kong
+// Statistics Annual 2026 Table 10.5(A) (5 historical years, Total Public Expenditure only).
 // Default: 2026-27 Total Public Expenditure ($904,724M, incl. Housing Authority).
 
 import {
@@ -71,13 +72,34 @@ export function normalizeHkBudgetScope(scope = DEFAULT_HK_BUDGET_SCOPE) {
   );
 }
 
-export function getHkBudget(
+export function getHkAvailableBases(year = DEFAULT_HK_BUDGET_YEAR) {
+  const cleanYear = normalizeHkBudgetYear(year);
+  return [...HK_BUDGET_BY_SCOPE.totalPublic[cleanYear].availableBases];
+}
+
+/**
+ * Resolve the effective basis for a year: if the requested basis has no data for that year
+ * (2023-24 and earlier only carry `totalPublic`), safely fall back to `totalPublic`.
+ */
+export function resolveHkBudgetBasis(
   year = DEFAULT_HK_BUDGET_YEAR,
   scope = DEFAULT_HK_BUDGET_SCOPE
 ) {
   const cleanYear = normalizeHkBudgetYear(year);
-  const cleanScope = normalizeHkBudgetScope(scope);
-  return HK_BUDGET_BY_SCOPE[cleanScope][cleanYear];
+  const requested = normalizeHkBudgetScope(scope);
+  const availableBases = getHkAvailableBases(cleanYear);
+  const basis = availableBases.includes(requested) && HK_BUDGET_BY_SCOPE[requested]?.[cleanYear]
+    ? requested
+    : 'totalPublic';
+  return { year: cleanYear, requestedBasis: requested, basis, availableBases, fellBack: basis !== requested };
+}
+
+export function getHkBudget(
+  year = DEFAULT_HK_BUDGET_YEAR,
+  scope = DEFAULT_HK_BUDGET_SCOPE
+) {
+  const { year: cleanYear, basis } = resolveHkBudgetBasis(year, scope);
+  return HK_BUDGET_BY_SCOPE[basis][cleanYear];
 }
 
 /**
@@ -160,7 +182,8 @@ export function calculateHkTaxAllocation(inputOrAmount = {}, maybeOptions = {}) 
   }
 
   const year = normalizeHkBudgetYear(requestedYear);
-  const scope = normalizeHkBudgetScope(requestedScope);
+  const resolved = resolveHkBudgetBasis(year, requestedScope);
+  const scope = resolved.basis;
   const budget = HK_BUDGET_BY_SCOPE[scope][year];
   const annualTax = Math.round(sanitizeTaxAmount(rawTax));
   const isZeroTax = annualTax <= 0;
@@ -202,6 +225,10 @@ export function calculateHkTaxAllocation(inputOrAmount = {}, maybeOptions = {}) 
     year,
     status: budget.status,
     scope,
+    basis: scope,
+    requestedBasis: resolved.requestedBasis,
+    basisFellBack: resolved.fellBack,
+    availableBases: resolved.availableBases,
     scopeInfo: HK_BUDGET_SCOPES[scope],
     annualTax,
     monthlyTax: isZeroTax ? 0 : round2(annualTax / MONTHS_PER_YEAR),

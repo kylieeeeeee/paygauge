@@ -489,15 +489,15 @@ export function initHkInflationCalculators() {
       });
     });
 
-    // Tab B presets (3y, 5y, 10y back from 2025)
+    // Tab B presets (3y, 5y, 10y back from latest month 2026-11)
     qa('[data-rw-preset]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const yrs = Number(btn.getAttribute('data-rw-preset'));
         if (!Number.isFinite(yrs)) return;
-        state.rwCurrYear = 2025;
-        state.rwCurrMonth = 'annual';
-        state.rwPastYear = 2025 - yrs;
-        state.rwPastMonth = 'annual';
+        state.rwCurrYear = DEFAULT_HK_TO_YEAR;
+        state.rwCurrMonth = DEFAULT_HK_TO_MONTH;
+        state.rwPastYear = DEFAULT_HK_TO_YEAR - yrs;
+        state.rwPastMonth = DEFAULT_HK_TO_MONTH;
         ddRwPastYear.setValue(state.rwPastYear);
         state.rwPastMonth = ddRwPastMonth.setOptions(
           buildMonthOptionItems(getHkCpiMonthsForYear(state.rwPastYear, state.series), lang),

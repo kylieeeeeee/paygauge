@@ -4,6 +4,7 @@
 
 import { getDictionary, normalizeLocale } from '../../i18n/index.js';
 import { formatToolPageTitle, getToolsForCountry } from '../site-nav.js';
+import { formatTwMonthOptionLabel } from '../tw-ui/tw-inflation-i18n.js';
 
 function getHkToolHeading(toolId, lang) {
   const code = normalizeLocale(lang);
@@ -14,10 +15,10 @@ function getHkToolHeading(toolId, lang) {
 export const DEFAULT_HK_INFLATION_AMOUNT = 360000;
 export const DEFAULT_HK_PAST_SALARY = 300000;
 export const DEFAULT_HK_CURR_SALARY = 360000;
-export const DEFAULT_HK_FROM_YEAR = 2020;
-export const DEFAULT_HK_FROM_MONTH = 'annual';
-export const DEFAULT_HK_TO_YEAR = 2025;
-export const DEFAULT_HK_TO_MONTH = 'annual';
+export const DEFAULT_HK_FROM_YEAR = 2021;
+export const DEFAULT_HK_FROM_MONTH = '11';
+export const DEFAULT_HK_TO_YEAR = 2026;
+export const DEFAULT_HK_TO_MONTH = '11';
 
 export const HK_INFLATION_TITLES = Object.freeze({
   en: 'Hong Kong Inflation & Real Wage | PayGauge',
@@ -515,11 +516,44 @@ export function getHkInflationLabels(lang = 'en') {
   return {
     ...base,
     heading,
+    ppAmountLabel: auInf.ppAmountLabel,
+    ppFromLabel: auInf.ppFromLabel,
+    ppToLabel: auInf.ppToLabel,
+    ppSwapTitle: auInf.ppSwapTitle,
+    ppPresetLabel: auInf.ppPresetLabel,
+    ppPreset5y: auInf.ppPreset5y,
+    ppPreset10y: auInf.ppPreset10y,
+    ppPreset2015: auInf.ppPreset2015,
+    ppPreset2000: auInf.ppPreset2000,
+    ppResultEyebrow: auInf.ppResultEyebrow,
+    ppStatCumulative: auInf.ppStatCumulative,
+    ppStatCagr: auInf.ppStatCagr,
+    ppStatSpan: auInf.ppStatSpan,
+    ppPerYear: auInf.ppPerYear,
+    ppCpiFrom: auInf.ppCpiFrom,
+    ppCpiTo: auInf.ppCpiTo,
+    ppCpiRatio: auInf.ppCpiRatio,
     ppChartTitle: auInf.ppChartTitle,
     ppChartHoverHint: auInf.ppChartHoverHint,
+    rwPastSalaryLabel: auInf.rwPastSalaryLabel,
+    rwCurrSalaryLabel: auInf.rwCurrSalaryLabel,
+    rwPresetLabel: auInf.rwPresetLabel,
+    rwPreset3y: auInf.rwPreset3y,
+    rwPreset5y: auInf.rwPreset5y,
+    rwPreset10y: auInf.rwPreset10y,
+    rwResultEyebrow: auInf.rwResultEyebrow,
+    rwStatNominal: auInf.rwStatNominal,
+    rwStatInflation: auInf.rwStatInflation,
+    rwStatPastDollars: auInf.rwStatPastDollars,
+    rwBreakEvenPrefix: auInf.rwBreakEvenPrefix,
+    rwBreakEvenSuffix: auInf.rwBreakEvenSuffix,
+    rwGapAhead: auInf.rwGapAhead,
+    rwGapBehind: auInf.rwGapBehind,
+    rwGapMatched: auInf.rwGapMatched,
     rwChartTitle: auInf.rwChartTitle,
     rwLegendBreakEven: auInf.rwLegendBreakEven,
     rwLegendActual: auInf.rwLegendActual,
+    monthAnnual: auInf.quarterAnnual,
   };
 }
 
@@ -543,19 +577,14 @@ export function formatHkYearsSpan(lang, spanYears) {
 }
 
 export function formatHkMonthOptionLabel(lang, mo) {
-  const l = getHkInflationLabels(lang);
-  if (mo === 'annual') return l.monthAnnual;
-  const m = Number(mo);
-  return `${String(m).padStart(2, '0')}`;
+  return formatTwMonthOptionLabel(lang, mo);
 }
 
 export function formatHkRealWageGapNote(lang, res) {
   const l = getHkInflationLabels(lang);
-  if (!res || res.isInvalidSalary) return l.rwEvenNote;
+  if (!res || res.isInvalidSalary) return l.rwGapMatched;
   const gap = res.realChangeAmount;
-  if (Math.abs(gap) < 1) return l.rwEvenNote;
-  const tpl = gap > 0 ? l.rwAheadNote : l.rwBehindNote;
-  return tpl
-    .replace('{gap}', formatHkWhole(Math.abs(gap)))
-    .replace('{pct}', formatHkSignedPct(res.realChangePercent, 2));
+  if (Math.abs(gap) < 1) return l.rwGapMatched;
+  const tpl = gap > 0 ? l.rwGapAhead : l.rwGapBehind;
+  return tpl.replace('{amount}', formatHkWhole(Math.abs(gap)));
 }

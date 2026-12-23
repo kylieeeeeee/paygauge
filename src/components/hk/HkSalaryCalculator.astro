@@ -6,7 +6,7 @@ import {
   formatHkd,
 } from '../../lib/hk/hk-tax.js';
 import {
-  DEFAULT_HK_ANNUAL_SALARY,
+  DEFAULT_HK_MONTHLY_SALARY,
   getHkCalcLabels,
 } from '../../lib/hk-ui/hk-i18n.js';
 import { formatNumberWithCommas } from '../../lib/format-number-input.js';
@@ -33,8 +33,8 @@ interface Props {
 const {
   lang = 'en',
   initialYear = DEFAULT_HK_TAX_YEAR,
-  initialMode = 'annual',
-  initialAmount = DEFAULT_HK_ANNUAL_SALARY,
+  initialMode = 'monthly',
+  initialAmount = DEFAULT_HK_MONTHLY_SALARY,
   initialEmploymentMode = 'hkEmployment',
 } = Astro.props;
 

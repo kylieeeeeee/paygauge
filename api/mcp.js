@@ -1,7 +1,7 @@
 // api/mcp.js
 // PayGauge Remote MCP Server (Stateless Streamable HTTP over Vercel Serverless Function)
-// Exposes verified Australia (5 tools) and ROC (Taiwan) (5 tools) calculation engines
-// from `src/lib/` as 10 read-only MCP tools.
+// Exposes verified Australia (5 tools), ROC (Taiwan) (5 tools), and Hong Kong (5 tools)
+// calculation engines from `src/lib/` as 15 read-only MCP tools.
 // Zero data retention: no salary or financial inputs are logged, cached, or stored.
 
 import {
@@ -65,6 +65,38 @@ import {
   TW_NONRES_WITHHOLDING_HISTORY_METADATA,
   getTwNonResWithholdingRuleForYear,
 } from '../src/lib/tw/tw-nonres-withholding-history.js';
+import {
+  DEFAULT_HK_TAX_YEAR,
+  HK_CALC_SUPPORTED_YEARS,
+  HK_MPF_PHASES,
+  calculateHkSalary,
+  normalizeHkEmploymentMode,
+} from '../src/lib/hk/hk-tax.js';
+import {
+  HK_HISTORICAL_TAX_YEARS,
+  HK_SCHEDULE_43_TAX_REDUCTIONS,
+  getHkTaxRatesSnapshot,
+} from '../src/lib/hk/hk-tax-rates.js';
+import {
+  HK_CPI_METADATA,
+  calculateHkInflation,
+  calculateHkRealSalary,
+} from '../src/lib/hk/hk-inflation.js';
+import {
+  DEFAULT_HK_BUDGET_SCOPE,
+  DEFAULT_HK_BUDGET_YEAR,
+  HK_BUDGET_METADATA,
+  HK_BUDGET_SCOPES,
+  HK_BUDGET_YEARS,
+  calculateHkTaxAllocation,
+  normalizeHkBudgetYear,
+} from '../src/lib/hk/hk-tax-allocation.js';
+import {
+  HK_INCOME_COHORT,
+  HK_INCOME_METADATA,
+  HK_INCOME_SEX,
+  calculateHkIncomePercentile,
+} from '../src/lib/hk/hk-income-percentile.js';
 
 export const SUPPORTED_PROTOCOL_VERSIONS = Object.freeze([
   '2025-06-18',
@@ -75,12 +107,12 @@ export const LATEST_PROTOCOL_VERSION = SUPPORTED_PROTOCOL_VERSIONS[0];
 
 export const MCP_SERVER_INFO = Object.freeze({
   name: 'paygauge-au-mcp',
-  title: 'PayGauge Australia & ROC (Taiwan) Financial & Tax MCP Server',
-  version: '2.0.0',
+  title: 'PayGauge Australia, ROC (Taiwan) & Hong Kong Financial & Tax MCP Server',
+  version: '3.0.0',
 });
 
 const MCP_INSTRUCTIONS =
-  'Read-only Australia (AUD) and ROC (Taiwan) (TWD) salary, income tax, social insurance, CPI inflation, government budget tax allocation, national income percentile, and tax rate tools powered by official ATO, ABS, Australian Treasury, MOF, BLI, NHIA, and DGBAS public datasets. Stateless with zero data retention. Estimates are for informational purposes only and do not constitute tax, financial, or legal advice.';
+  'Read-only Australia (AUD), ROC (Taiwan) (TWD), and Hong Kong (HKD) salary, income/salaries tax, retirement/social insurance (Super, Labor Insurance/NHI/LP, MPF), CPI inflation, government budget tax allocation, income percentile, and historical tax rate tools powered by official ATO, ABS, Australian Treasury, MOF, BLI, NHIA, DGBAS, IRD (Cap. 112), MPFA, C&SD, and HKSAR Budget public datasets. Stateless with zero data retention. Estimates are for informational purposes only and do not constitute tax, financial, or legal advice.';
 
 const GENERAL_DISCLAIMER =
   'Estimates are for general informational and educational purposes only and do not constitute tax, accounting, financial, superannuation, or legal advice.';
@@ -94,6 +126,17 @@ const VALID_TW_INPUT_MODES = Object.freeze(['monthly', 'annual']);
 const VALID_TW_RESIDENCIES = Object.freeze(['resident', 'nonResident', 'non_resident']);
 const VALID_TW_FILING_STATUSES = Object.freeze(['single', 'married']);
 const VALID_TW_INCOME_BASES = Object.freeze([TW_INCOME_BASIS.ALL, TW_INCOME_BASIS.DOMESTIC_FULL_TIME]);
+const VALID_HK_INPUT_MODES = Object.freeze(['annual', 'monthly']);
+const VALID_HK_EMPLOYMENT_MODES = Object.freeze(['hkEmployment', 'nonHkEmployment', 'non_hk_employment']);
+const VALID_HK_CPI_SERIES = Object.freeze(['composite', 'A', 'B', 'C']);
+const VALID_HK_BUDGET_SCOPES = Object.freeze(Object.keys(HK_BUDGET_SCOPES));
+const VALID_HK_INCOME_COHORTS = Object.freeze([HK_INCOME_COHORT.EXCL_FDH, HK_INCOME_COHORT.ALL]);
+const VALID_HK_INCOME_SEXES = Object.freeze([HK_INCOME_SEX.BOTH, HK_INCOME_SEX.MALE, HK_INCOME_SEX.FEMALE]);
+
+const HK_TAX_SOURCES = Object.freeze({
+  ird: 'Inland Revenue Department (IRD), HKSAR Government — Cap. 112 Inland Revenue Ordinance (Schedules 1, 2, 3A–3G, 4, 43)',
+  mpfa: 'Mandatory Provident Fund Schemes Authority (MPFA) — Summary Tables of Legislative Amendment History (EE & SEP)',
+});
 
 const SALARY_INPUT_PROPERTIES = Object.freeze({
   amount: {
@@ -703,6 +746,434 @@ export const TOOLS = Object.freeze([
       },
     },
   },
+  {
+    name: 'calculate_hk_salary',
+    title: 'Hong Kong Salaries Tax, MPF & Tax Cliff Radar Calculator',
+    description:
+      'Calculate Hong Kong 1989/90–2026/27 take-home pay, dual-track Salaries Tax (lower of Schedule 2 Progressive Rates and Schedule 1 Standard / Two-tiered Standard Rates 15%/16% above $5M), Schedule 43 historical one-off tax reduction, Hong Kong Employment vs. Non-Hong Kong Employment (60-day visit exemption & days-in-HK time-apportionment), Mandatory Provident Fund (MPF asymmetric $7,100 lower threshold, payout-month $30,000 cap for 13th month pay / bonus, and 13-month expat exemption), Schedule 4 allowances, Schedule 3A–3G concessionary deductions, and Hong Kong Tax Cliff Radar. Data sources: Official IRD (Cap. 112) & MPFA.',
+    annotations: READ_ONLY_ANNOTATIONS,
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['amount'],
+      properties: {
+        amount: {
+          type: 'number',
+          minimum: 0,
+          description:
+            'Gross salary in HKD. Interpreted as annual salary when inputMode="annual" (default), or fixed monthly salary when inputMode="monthly".',
+        },
+        taxYear: {
+          oneOf: [{ type: 'string' }, { type: 'integer' }],
+          default: DEFAULT_HK_TAX_YEAR,
+          description: `Hong Kong Year of Assessment from ${HK_CALC_SUPPORTED_YEARS[0]} to ${DEFAULT_HK_TAX_YEAR} (or "latest"). Defaults to "${DEFAULT_HK_TAX_YEAR}".`,
+        },
+        inputMode: {
+          type: 'string',
+          enum: [...VALID_HK_INPUT_MODES],
+          default: 'annual',
+          description: 'Input pay basis: "annual" (default) or "monthly".',
+        },
+        employmentMode: {
+          type: 'string',
+          enum: [...VALID_HK_EMPLOYMENT_MODES],
+          default: 'hkEmployment',
+          description:
+            'Employment location: "hkEmployment" (default) or "nonHkEmployment" / "non_hk_employment" (enables 60-day visit exemption & days-in-HK time-apportionment).',
+        },
+        daysInHk: {
+          type: 'integer',
+          minimum: 0,
+          maximum: 366,
+          default: 365,
+          description:
+            'Days spent in Hong Kong during the Year of Assessment (used when employmentMode="nonHkEmployment"; <= 60 triggers full Salaries Tax exemption).',
+        },
+        daysInYear: {
+          type: 'integer',
+          minimum: 365,
+          maximum: 366,
+          default: 365,
+          description: 'Calendar days in the Year of Assessment (365 or 366 for leap years).',
+        },
+        doublePayMonths: {
+          type: 'number',
+          minimum: 0,
+          maximum: 24,
+          default: 0,
+          description:
+            'Additional guaranteed pay months (e.g. 1 for 13th month / double pay; assessed in payout month under the single-month $30,000 MPF cap).',
+        },
+        bonus: {
+          type: 'number',
+          minimum: 0,
+          default: 0,
+          description:
+            'Additional discretionary annual bonus in HKD (included in payout month Relevant Income for MPF cap).',
+        },
+        mpfExempt: {
+          type: 'boolean',
+          default: false,
+          description:
+            'Set true if exempt from statutory MPF (e.g. expat on 13-month exemption or overseas retirement scheme).',
+        },
+        isMarried: {
+          type: 'boolean',
+          default: false,
+          description: 'Set true to apply Married Person\'s Allowance instead of Basic Allowance.',
+        },
+        singleParent: {
+          type: 'boolean',
+          default: false,
+          description: 'Set true to claim Single Parent Allowance (requires unmarried & childrenCount >= 1).',
+        },
+        childrenCount: {
+          type: 'integer',
+          minimum: 0,
+          maximum: 9,
+          default: 0,
+          description: 'Number of qualifying children for Child Allowance (capped at 9).',
+        },
+        newbornChildrenCount: {
+          type: 'integer',
+          minimum: 0,
+          maximum: 9,
+          default: 0,
+          description:
+            'Number of qualifying newborn children eligible for Additional Child Allowance (birth year in 2007/08–2025/26; first 2 years from 2026/27).',
+        },
+        parents60PlusCount: {
+          type: 'integer',
+          minimum: 0,
+          maximum: 12,
+          default: 0,
+          description: 'Number of dependent parents/grandparents aged 60 or above.',
+        },
+        parents60PlusResidingCount: {
+          type: 'integer',
+          minimum: 0,
+          maximum: 12,
+          default: 0,
+          description: 'Number of those aged 60+ parents/grandparents residing continuously with the taxpayer.',
+        },
+        parents55to59Count: {
+          type: 'integer',
+          minimum: 0,
+          maximum: 12,
+          default: 0,
+          description: 'Number of dependent parents/grandparents aged 55–59.',
+        },
+        parents55to59ResidingCount: {
+          type: 'integer',
+          minimum: 0,
+          maximum: 12,
+          default: 0,
+          description: 'Number of those aged 55–59 parents/grandparents residing continuously with the taxpayer.',
+        },
+        dependentSiblingsCount: {
+          type: 'integer',
+          minimum: 0,
+          maximum: 12,
+          default: 0,
+          description: 'Number of dependent brothers or sisters.',
+        },
+        disabledDependantsCount: {
+          type: 'integer',
+          minimum: 0,
+          maximum: 12,
+          default: 0,
+          description: 'Number of qualifying disabled dependants.',
+        },
+        personalDisability: {
+          type: 'boolean',
+          default: false,
+          description: 'Set true if eligible for Personal Disability Allowance.',
+        },
+        vhis: {
+          type: 'number',
+          minimum: 0,
+          default: 0,
+          description: 'Qualifying Voluntary Health Insurance Scheme (VHIS) premiums in HKD (Schedule 3E).',
+        },
+        vhisInsuredCount: {
+          type: 'integer',
+          minimum: 1,
+          maximum: 20,
+          default: 1,
+          description: 'Number of insured persons under VHIS ($8,000 cap per insured person).',
+        },
+        qdap: {
+          type: 'number',
+          minimum: 0,
+          default: 0,
+          description: 'Qualifying Deferred Annuity Policy (QDAP) premiums in HKD (shares $60,000 combined cap with TVC).',
+        },
+        tvc: {
+          type: 'number',
+          minimum: 0,
+          default: 0,
+          description: 'Tax Deductible MPF Voluntary Contributions (TVC) in HKD (shares $60,000 combined cap with QDAP).',
+        },
+        homeLoanInterest: {
+          type: 'number',
+          minimum: 0,
+          default: 0,
+          description: 'Home Loan Interest (HLI) deduction in HKD (Schedule 3D; mutually exclusive with domesticRent).',
+        },
+        domesticRent: {
+          type: 'number',
+          minimum: 0,
+          default: 0,
+          description: 'Deduction for Domestic Rents in HKD (Schedule 3G; mutually exclusive with homeLoanInterest).',
+        },
+        hasQualifyingNewbornForHousing: {
+          type: 'boolean',
+          default: false,
+          description:
+            'Set true if eligible for the additional $20,000 housing deduction ceiling (HLI / Domestic Rent) for residing with a qualifying newborn child.',
+        },
+        elderlyResidentialCare: {
+          type: 'number',
+          minimum: 0,
+          default: 0,
+          description: 'Elderly Residential Care Expenses in HKD (Schedule 3C; $110,000 cap per parent in 2026/27).',
+        },
+        elderlyCareParentsCount: {
+          type: 'integer',
+          minimum: 1,
+          maximum: 8,
+          default: 1,
+          description: 'Number of qualifying parents/grandparents for Elderly Residential Care Expenses.',
+        },
+        selfEducation: {
+          type: 'number',
+          minimum: 0,
+          default: 0,
+          description: 'Expenses of Self-Education in HKD (Schedule 3A; $100,000 cap).',
+        },
+        assistedReproductiveService: {
+          type: 'number',
+          minimum: 0,
+          default: 0,
+          description: 'Qualifying Assisted Reproductive Service Expenses in HKD (2024/25+, $100,000 cap).',
+        },
+        charitableDonations: {
+          type: 'number',
+          minimum: 0,
+          default: 0,
+          description: 'Approved Charitable Donations in HKD (>= $100, capped at 35% of assessable income).',
+        },
+      },
+    },
+  },
+  {
+    name: 'calculate_hk_inflation',
+    title: 'Hong Kong CPI Inflation & Real Wage Calculator',
+    description:
+      'Calculate Hong Kong cross-period purchasing power equivalence ("purchasing_power" mode) or run a Nominal vs. Real Wage Check ("real_wage_check" mode) in HKD using Composite CPI (1981–2025 annual, 1980-10 to 2026-11 monthly) or CPI(A) / CPI(B) / CPI(C) sub-series (1975–2025 annual, 1974-07 to 2026-11 monthly). Data source: Official C&SD Table 510-60001 (Base: Oct 2019 – Sep 2020 = 100).',
+    annotations: READ_ONLY_ANNOTATIONS,
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        mode: {
+          type: 'string',
+          enum: [...VALID_INFLATION_MODES],
+          default: 'purchasing_power',
+          description:
+            '"purchasing_power" converts an HKD amount between two periods; "real_wage_check" compares pastSalary vs currentSalary against cumulative C&SD CPI inflation.',
+        },
+        series: {
+          type: 'string',
+          enum: [...VALID_HK_CPI_SERIES],
+          default: 'composite',
+          description: 'CPI series: "composite" (default Composite CPI), "A" (CPI(A)), "B" (CPI(B)), or "C" (CPI(C)).',
+        },
+        amount: {
+          type: 'number',
+          minimum: 0,
+          description: 'Required for mode="purchasing_power": original nominal HKD amount (>= 0).',
+        },
+        fromPeriod: {
+          oneOf: [{ type: 'string' }, { type: 'integer' }],
+          description:
+            'Required for mode="purchasing_power": start period — year (2015 or "2015"), year-month ("2020-01"), or alias ("latest", "latest-year").',
+        },
+        toPeriod: {
+          oneOf: [{ type: 'string' }, { type: 'integer' }],
+          default: 'latest',
+          description:
+            'Optional for mode="purchasing_power": end period (defaults to "latest", i.e. 2026-11).',
+        },
+        pastSalary: {
+          type: 'number',
+          exclusiveMinimum: 0,
+          description: 'Required for mode="real_wage_check": past nominal salary in HKD (> 0).',
+        },
+        currentSalary: {
+          type: 'number',
+          minimum: 0,
+          description: 'Required for mode="real_wage_check": current nominal salary in HKD (>= 0).',
+        },
+        pastPeriod: {
+          oneOf: [{ type: 'string' }, { type: 'integer' }],
+          description: 'Required for mode="real_wage_check": past salary period.',
+        },
+        currentPeriod: {
+          oneOf: [{ type: 'string' }, { type: 'integer' }],
+          default: 'latest',
+          description: 'Optional for mode="real_wage_check": current salary period (defaults to "latest").',
+        },
+      },
+    },
+  },
+  {
+    name: 'calculate_hk_tax_allocation',
+    title: 'Hong Kong Government Budget Tax Allocation Calculator',
+    description:
+      'Split an individual\'s annual Hong Kong Salaries Tax across all 10 statutory Policy Area Groups (Education, Social Welfare, Health / 衞生, Security, Infrastructure, Environment and Food, Economic, Housing, Community and External Affairs, Support) across 8 fiscal years: 2024-25 to 2026-27 (HKSAR Budget Appendix B, 4 scopes: totalPublic, totalGovernment, recurrentPublic, recurrentGovernment) and 2015-16, 2020-21 to 2023-24 (C&SD Hong Kong Statistics Annual 2026 Table 10.5(A), totalPublic only with automatic safe fallback). Provide either totalTaxAmount directly OR annualSalary to compute Salaries Tax via calculateHkSalary first.',
+    annotations: READ_ONLY_ANNOTATIONS,
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        totalTaxAmount: {
+          type: 'number',
+          minimum: 0,
+          description:
+            'Direct annual Hong Kong Salaries Tax in HKD (>= 0). Provide either totalTaxAmount or annualSalary.',
+        },
+        annualSalary: {
+          type: 'number',
+          minimum: 0,
+          description:
+            'Optional gross annual salary in HKD (>= 0). When provided instead of totalTaxAmount, Salaries Tax is computed via calculateHkSalary before allocation.',
+        },
+        year: {
+          type: 'string',
+          enum: [...HK_BUDGET_YEARS, 'latest'],
+          default: DEFAULT_HK_BUDGET_YEAR,
+          description: `Hong Kong fiscal year (${HK_BUDGET_YEARS.join(', ')}, or "latest"). Defaults to "${DEFAULT_HK_BUDGET_YEAR}".`,
+        },
+        scope: {
+          type: 'string',
+          enum: [...VALID_HK_BUDGET_SCOPES],
+          default: DEFAULT_HK_BUDGET_SCOPE,
+          description:
+            'Expenditure basis: "totalPublic" (default, $904,724M in 2026-27), "totalGovernment", "recurrentPublic", or "recurrentGovernment". Historical years (2023-24 and earlier) safely fall back to "totalPublic".',
+        },
+        taxYear: {
+          oneOf: [{ type: 'string' }, { type: 'integer' }],
+          description:
+            'Optional Salaries Tax Year of Assessment (only used when annualSalary is provided; defaults to the matching budget year, e.g. "2026/27").',
+        },
+        employmentMode: {
+          type: 'string',
+          enum: [...VALID_HK_EMPLOYMENT_MODES],
+          default: 'hkEmployment',
+          description: 'Employment location (only used when annualSalary is provided).',
+        },
+        daysInHk: {
+          type: 'integer',
+          minimum: 0,
+          maximum: 366,
+          default: 365,
+          description: 'Days in Hong Kong (only used when annualSalary is provided and employmentMode="nonHkEmployment").',
+        },
+        isMarried: {
+          type: 'boolean',
+          default: false,
+          description: 'Apply Married Person\'s Allowance (only used when annualSalary is provided).',
+        },
+        mpfExempt: {
+          type: 'boolean',
+          default: false,
+          description: 'MPF exemption flag (only used when annualSalary is provided).',
+        },
+        daysPerYear: {
+          type: 'number',
+          exclusiveMinimum: 0,
+          default: 365,
+          description: 'Divisor used for daily tax allocation figures (defaults to 365).',
+        },
+      },
+    },
+  },
+  {
+    name: 'calculate_hk_income_percentile',
+    title: 'Hong Kong Employed Persons Earnings Percentile Calculator',
+    description:
+      'Map monthly or annual employment earnings in HKD to a Hong Kong percentile rank among employed persons ("exclFdh" excluding foreign domestic helpers, default, Table 210-06318A; or "all" all employed persons, Table 210-06318), including Top X% rank, P10–P99 milestones, median ratio, and official 2025 AEHS Table 220-23011 P25/P50/P75 & annualized median calibration anchors. Data source: Official C&SD GHS (2026 Q1) & AEHS (2025).',
+    annotations: READ_ONLY_ANNOTATIONS,
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['amount'],
+      properties: {
+        amount: {
+          type: 'number',
+          minimum: 0,
+          description:
+            'Employment earnings in HKD (>= 0; excluding CNY bonus/double pay, before MPF). Interpreted as monthly earnings when inputMode="monthly" (default) or annual earnings divided by 12 when inputMode="annual".',
+        },
+        inputMode: {
+          type: 'string',
+          enum: [...VALID_HK_INPUT_MODES],
+          default: 'monthly',
+          description: 'Input earnings basis: "monthly" (default, native C&SD GHS basis) or "annual" (converted via annual / 12).',
+        },
+        cohort: {
+          type: 'string',
+          enum: [...VALID_HK_INCOME_COHORTS],
+          default: HK_INCOME_COHORT.EXCL_FDH,
+          description:
+            'Comparison population of employed persons: "exclFdh" (excluding foreign domestic helpers, default, Table 210-06318A) or "all" (all employed persons, Table 210-06318).',
+        },
+        period: {
+          type: 'string',
+          default: HK_INCOME_METADATA.defaultPeriod,
+          description:
+            'C&SD GHS quarter (e.g. "2026 Q1", "2025 Q1", or "latest"). Defaults to "2026 Q1".',
+        },
+        sex: {
+          type: 'string',
+          enum: [...VALID_HK_INCOME_SEXES],
+          default: HK_INCOME_SEX.BOTH,
+          description: 'Demographic filter: "both" (default), "male", or "female".',
+        },
+      },
+    },
+  },
+  {
+    name: 'get_hk_tax_rates',
+    title: 'Hong Kong Historical Salaries Tax Schedules & MPF Limits',
+    description:
+      'Retrieve Hong Kong statutory Cap. 112 Inland Revenue Ordinance schedules for any Year of Assessment from 1947/48 to 2026/27 (80 years): Schedule 1 Standard / Two-tiered Standard Rates (15%/16% above $5M from 2024/25), Schedule 2 Progressive Brackets, Schedule 4 Allowances (1989/90–2026/27), Schedules 3A–3G Concessionary Deduction caps (1996/97–2026/27), Schedule 43 One-off Tax Reductions, and MPFA Employee (EE) & Self-Employed Person (SEP) Relevant Income limits across all 6 statutory phases since 2000-12-01. Data sources: Official IRD (Cap. 112) & MPFA.',
+    annotations: READ_ONLY_ANNOTATIONS,
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        year: {
+          oneOf: [{ type: 'string' }, { type: 'integer' }],
+          default: DEFAULT_HK_TAX_YEAR,
+          description: `Hong Kong Year of Assessment from ${HK_HISTORICAL_TAX_YEARS[0]} to ${DEFAULT_HK_TAX_YEAR} (or "latest"). Defaults to "${DEFAULT_HK_TAX_YEAR}".`,
+        },
+        includeMpfHistory: {
+          type: 'boolean',
+          default: true,
+          description:
+            'Include all 6 MPFA Employee (EE) and Self-Employed Person (SEP) Relevant Income limit phases since 2000-12-01 (defaults to true).',
+        },
+        includeTaxReductionHistory: {
+          type: 'boolean',
+          default: false,
+          description:
+            'Set true to include the full Schedule 43 historical one-off tax reduction table (defaults to false).',
+        },
+      },
+    },
+  },
 ]);
 
 class ToolInputError extends Error {
@@ -1304,6 +1775,295 @@ function executeGetTwTaxRates(args) {
   return payload;
 }
 
+function assertOptionalInt(value, fieldName, { min = 0, max = Infinity } = {}) {
+  if (value === undefined) return undefined;
+  const n = assertFiniteNumber(value, fieldName, { min, max });
+  if (!Number.isInteger(n)) {
+    throw new ToolInputError(`${fieldName} must be an integer.`);
+  }
+  return n;
+}
+
+function assertOptionalNonNeg(value, fieldName, max = Infinity) {
+  if (value === undefined) return undefined;
+  return assertFiniteNumber(value, fieldName, { min: 0, max });
+}
+
+function executeCalculateHkSalary(args) {
+  const obj = assertObject(args);
+  assertFiniteNumber(obj.amount, 'amount', { min: 0 });
+
+  const inputMode = obj.inputMode ?? 'annual';
+  if (!VALID_HK_INPUT_MODES.includes(inputMode)) {
+    throw new ToolInputError(
+      `Unsupported inputMode "${inputMode}". Expected "annual" or "monthly".`
+    );
+  }
+
+  const rawEmpMode = obj.employmentMode ?? 'hkEmployment';
+  if (!VALID_HK_EMPLOYMENT_MODES.includes(rawEmpMode)) {
+    throw new ToolInputError(
+      `Unsupported employmentMode "${rawEmpMode}". Expected one of: ${VALID_HK_EMPLOYMENT_MODES.join(', ')}.`
+    );
+  }
+  const employmentMode = normalizeHkEmploymentMode(rawEmpMode);
+
+  const daysInHk = assertOptionalInt(obj.daysInHk, 'daysInHk', { min: 0, max: 366 });
+  const daysInYear = assertOptionalInt(obj.daysInYear, 'daysInYear', { min: 365, max: 366 });
+  const doublePayMonths = assertOptionalNonNeg(obj.doublePayMonths, 'doublePayMonths', 24);
+  const bonus = assertOptionalNonNeg(obj.bonus, 'bonus');
+
+  const childrenCount = assertOptionalInt(obj.childrenCount, 'childrenCount', { min: 0, max: 9 });
+  const newbornChildrenCount = assertOptionalInt(obj.newbornChildrenCount, 'newbornChildrenCount', { min: 0, max: 9 });
+  const parents60PlusCount = assertOptionalInt(obj.parents60PlusCount, 'parents60PlusCount', { min: 0, max: 12 });
+  const parents60PlusResidingCount = assertOptionalInt(obj.parents60PlusResidingCount, 'parents60PlusResidingCount', { min: 0, max: 12 });
+  const parents55to59Count = assertOptionalInt(obj.parents55to59Count, 'parents55to59Count', { min: 0, max: 12 });
+  const parents55to59ResidingCount = assertOptionalInt(obj.parents55to59ResidingCount, 'parents55to59ResidingCount', { min: 0, max: 12 });
+  const dependentSiblingsCount = assertOptionalInt(obj.dependentSiblingsCount, 'dependentSiblingsCount', { min: 0, max: 12 });
+  const disabledDependantsCount = assertOptionalInt(obj.disabledDependantsCount, 'disabledDependantsCount', { min: 0, max: 12 });
+  const vhisInsuredCount = assertOptionalInt(obj.vhisInsuredCount, 'vhisInsuredCount', { min: 1, max: 20 });
+  const elderlyCareParentsCount = assertOptionalInt(obj.elderlyCareParentsCount, 'elderlyCareParentsCount', { min: 1, max: 8 });
+
+  const vhis = assertOptionalNonNeg(obj.vhis, 'vhis');
+  const qdap = assertOptionalNonNeg(obj.qdap, 'qdap');
+  const tvc = assertOptionalNonNeg(obj.tvc, 'tvc');
+  const homeLoanInterest = assertOptionalNonNeg(obj.homeLoanInterest, 'homeLoanInterest');
+  const domesticRent = assertOptionalNonNeg(obj.domesticRent, 'domesticRent');
+  const elderlyResidentialCare = assertOptionalNonNeg(obj.elderlyResidentialCare, 'elderlyResidentialCare');
+  const selfEducation = assertOptionalNonNeg(obj.selfEducation, 'selfEducation');
+  const assistedReproductiveService = assertOptionalNonNeg(obj.assistedReproductiveService, 'assistedReproductiveService');
+  const charitableDonations = assertOptionalNonNeg(obj.charitableDonations, 'charitableDonations');
+
+  const calcInput = {
+    taxYear: obj.taxYear ?? DEFAULT_HK_TAX_YEAR,
+    inputMode,
+    ...(inputMode === 'monthly' ? { monthlySalary: obj.amount } : { annualSalary: obj.amount }),
+    employmentMode,
+    daysInHk: daysInHk ?? 365,
+    daysInYear: daysInYear ?? 365,
+    doublePayMonths: doublePayMonths ?? 0,
+    bonus: bonus ?? 0,
+    mpfExempt: Boolean(obj.mpfExempt),
+    isMarried: Boolean(obj.isMarried),
+    singleParent: Boolean(obj.singleParent),
+    childrenCount: childrenCount ?? 0,
+    newbornChildrenCount: newbornChildrenCount ?? 0,
+    parents60PlusCount: parents60PlusCount ?? 0,
+    parents60PlusResidingCount: parents60PlusResidingCount ?? 0,
+    parents55to59Count: parents55to59Count ?? 0,
+    parents55to59ResidingCount: parents55to59ResidingCount ?? 0,
+    dependentSiblingsCount: dependentSiblingsCount ?? 0,
+    disabledDependantsCount: disabledDependantsCount ?? 0,
+    personalDisability: Boolean(obj.personalDisability),
+    vhis: vhis ?? 0,
+    vhisInsuredCount: vhisInsuredCount ?? 1,
+    qdap: qdap ?? 0,
+    tvc: tvc ?? 0,
+    homeLoanInterest: homeLoanInterest ?? 0,
+    domesticRent: domesticRent ?? 0,
+    hasQualifyingNewbornForHousing: Boolean(obj.hasQualifyingNewbornForHousing),
+    elderlyResidentialCare: elderlyResidentialCare ?? 0,
+    elderlyCareParentsCount: elderlyCareParentsCount ?? 1,
+    selfEducation: selfEducation ?? 0,
+    assistedReproductiveService: assistedReproductiveService ?? 0,
+    charitableDonations: charitableDonations ?? 0,
+  };
+
+  const result = calculateHkSalary(calcInput);
+  return {
+    ...result,
+    currency: 'HKD',
+    sources: HK_TAX_SOURCES,
+    disclaimer: GENERAL_DISCLAIMER,
+  };
+}
+
+function executeCalculateHkInflation(args) {
+  const obj = assertObject(args);
+  const mode = obj.mode ?? 'purchasing_power';
+
+  if (!VALID_INFLATION_MODES.includes(mode)) {
+    throw new ToolInputError(
+      `Unsupported mode "${mode}". Expected "purchasing_power" or "real_wage_check".`
+    );
+  }
+
+  const series = obj.series ?? 'composite';
+  if (!VALID_HK_CPI_SERIES.includes(series)) {
+    throw new ToolInputError(
+      `Unsupported series "${series}". Expected one of: ${VALID_HK_CPI_SERIES.join(', ')}.`
+    );
+  }
+
+  if (mode === 'real_wage_check') {
+    assertFiniteNumber(obj.pastSalary, 'pastSalary', { exclusiveMin: 0 });
+    assertFiniteNumber(obj.currentSalary, 'currentSalary', { min: 0 });
+    if (obj.pastPeriod === undefined || obj.pastPeriod === null || obj.pastPeriod === '') {
+      throw new ToolInputError('pastPeriod is required when mode="real_wage_check".');
+    }
+    const result = calculateHkRealSalary({
+      startSalary: obj.pastSalary,
+      endSalary: obj.currentSalary,
+      startPeriod: obj.pastPeriod,
+      endPeriod: obj.currentPeriod ?? 'latest',
+      series,
+    });
+    return {
+      mode,
+      currency: 'HKD',
+      ...result,
+      source: HK_CPI_METADATA,
+      disclaimer: GENERAL_DISCLAIMER,
+    };
+  }
+
+  assertFiniteNumber(obj.amount, 'amount', { min: 0 });
+  if (obj.fromPeriod === undefined || obj.fromPeriod === null || obj.fromPeriod === '') {
+    throw new ToolInputError('fromPeriod is required when mode="purchasing_power".');
+  }
+  const result = calculateHkInflation({
+    amount: obj.amount,
+    startPeriod: obj.fromPeriod,
+    endPeriod: obj.toPeriod ?? 'latest',
+    series,
+  });
+  return {
+    mode,
+    currency: 'HKD',
+    ...result,
+    source: HK_CPI_METADATA,
+    disclaimer: GENERAL_DISCLAIMER,
+  };
+}
+
+function executeCalculateHkTaxAllocation(args) {
+  const obj = assertObject(args);
+  const hasDirectTax = obj.totalTaxAmount !== undefined && obj.totalTaxAmount !== null;
+  const hasSalary = obj.annualSalary !== undefined && obj.annualSalary !== null;
+
+  if (!hasDirectTax && !hasSalary) {
+    throw new ToolInputError('Provide either totalTaxAmount or annualSalary.');
+  }
+  if (hasDirectTax && hasSalary) {
+    throw new ToolInputError('Provide either totalTaxAmount or annualSalary, not both.');
+  }
+
+  const year = normalizeHkBudgetYear(obj.year ?? DEFAULT_HK_BUDGET_YEAR);
+  const scope = obj.scope ?? DEFAULT_HK_BUDGET_SCOPE;
+  if (!VALID_HK_BUDGET_SCOPES.includes(scope)) {
+    throw new ToolInputError(
+      `Unsupported scope "${scope}". Expected one of: ${VALID_HK_BUDGET_SCOPES.join(', ')}.`
+    );
+  }
+  const daysPerYear =
+    obj.daysPerYear !== undefined
+      ? assertFiniteNumber(obj.daysPerYear, 'daysPerYear', { exclusiveMin: 0 })
+      : 365;
+
+  let result;
+  let salarySummary = null;
+
+  if (hasSalary) {
+    assertFiniteNumber(obj.annualSalary, 'annualSalary', { min: 0 });
+    const rawEmpMode = obj.employmentMode ?? 'hkEmployment';
+    if (!VALID_HK_EMPLOYMENT_MODES.includes(rawEmpMode)) {
+      throw new ToolInputError(
+        `Unsupported employmentMode "${rawEmpMode}". Expected one of: ${VALID_HK_EMPLOYMENT_MODES.join(', ')}.`
+      );
+    }
+    const daysInHk = assertOptionalInt(obj.daysInHk, 'daysInHk', { min: 0, max: 366 });
+    const salaryResult = calculateHkSalary({
+      annualSalary: obj.annualSalary,
+      inputMode: 'annual',
+      taxYear: obj.taxYear ?? year.replace('-', '/'),
+      employmentMode: normalizeHkEmploymentMode(rawEmpMode),
+      daysInHk: daysInHk ?? 365,
+      isMarried: Boolean(obj.isMarried),
+      mpfExempt: Boolean(obj.mpfExempt),
+    });
+    result = calculateHkTaxAllocation(salaryResult, { year, scope, daysPerYear });
+    salarySummary = {
+      taxYear: salaryResult.taxYear,
+      annualGross: salaryResult.annual.gross,
+      salariesTax: salaryResult.annual.salariesTax,
+      taxMethod: salaryResult.tax.taxMethod,
+      effectiveTaxRate: salaryResult.effectiveTaxRate,
+    };
+  } else {
+    assertFiniteNumber(obj.totalTaxAmount, 'totalTaxAmount', { min: 0 });
+    result = calculateHkTaxAllocation({
+      annualTax: obj.totalTaxAmount,
+      year,
+      scope,
+      daysPerYear,
+    });
+  }
+
+  return {
+    ...result,
+    ...(salarySummary ? { salarySummary } : {}),
+    currency: 'HKD',
+    budgetSource: HK_BUDGET_METADATA,
+    disclaimer: GENERAL_DISCLAIMER,
+  };
+}
+
+function executeCalculateHkIncomePercentile(args) {
+  const obj = assertObject(args);
+  assertFiniteNumber(obj.amount, 'amount', { min: 0 });
+
+  const inputMode = obj.inputMode ?? 'monthly';
+  if (!VALID_HK_INPUT_MODES.includes(inputMode)) {
+    throw new ToolInputError(
+      `Unsupported inputMode "${inputMode}". Expected "monthly" or "annual".`
+    );
+  }
+
+  const cohort = obj.cohort ?? HK_INCOME_COHORT.EXCL_FDH;
+  if (!VALID_HK_INCOME_COHORTS.includes(cohort)) {
+    throw new ToolInputError(
+      `Unsupported cohort "${cohort}". Expected one of: ${VALID_HK_INCOME_COHORTS.join(', ')}.`
+    );
+  }
+
+  const sex = obj.sex ?? HK_INCOME_SEX.BOTH;
+  if (!VALID_HK_INCOME_SEXES.includes(sex)) {
+    throw new ToolInputError(
+      `Unsupported sex "${sex}". Expected one of: ${VALID_HK_INCOME_SEXES.join(', ')}.`
+    );
+  }
+
+  const result = calculateHkIncomePercentile({
+    inputMode,
+    ...(inputMode === 'annual' ? { annualEarnings: obj.amount } : { monthlyEarnings: obj.amount }),
+    cohort,
+    period: obj.period ?? HK_INCOME_METADATA.defaultPeriod,
+    sex,
+  });
+
+  return {
+    ...result,
+    currency: 'HKD',
+    source: HK_INCOME_METADATA,
+    disclaimer: GENERAL_DISCLAIMER,
+  };
+}
+
+function executeGetHkTaxRates(args) {
+  const obj = assertObject(args);
+  const snapshot = getHkTaxRatesSnapshot(obj.year ?? DEFAULT_HK_TAX_YEAR);
+  const includeMpfHistory = obj.includeMpfHistory === undefined ? true : Boolean(obj.includeMpfHistory);
+  const includeTaxReductionHistory = Boolean(obj.includeTaxReductionHistory);
+
+  return {
+    ...snapshot,
+    currency: 'HKD',
+    ...(includeMpfHistory ? { mpfHistory: HK_MPF_PHASES } : {}),
+    ...(includeTaxReductionHistory ? { taxReductionHistory: HK_SCHEDULE_43_TAX_REDUCTIONS } : {}),
+    disclaimer: GENERAL_DISCLAIMER,
+  };
+}
+
 const TOOL_HANDLERS = Object.freeze({
   calculate_au_salary: executeCalculateAuSalary,
   calculate_au_inflation: executeCalculateAuInflation,
@@ -1315,6 +2075,11 @@ const TOOL_HANDLERS = Object.freeze({
   calculate_tw_tax_allocation: executeCalculateTwTaxAllocation,
   calculate_tw_income_percentile: executeCalculateTwIncomePercentile,
   get_tw_tax_rates: executeGetTwTaxRates,
+  calculate_hk_salary: executeCalculateHkSalary,
+  calculate_hk_inflation: executeCalculateHkInflation,
+  calculate_hk_tax_allocation: executeCalculateHkTaxAllocation,
+  calculate_hk_income_percentile: executeCalculateHkIncomePercentile,
+  get_hk_tax_rates: executeGetHkTaxRates,
 });
 
 function jsonRpcResult(id, result) {

@@ -238,7 +238,7 @@ export function initHkTaxRatesExplorers() {
           .map(
             (row) =>
               `<tr class="${row.isCurrent ? 'is-current' : ''}" data-bracket-idx="${row.index}">` +
-              `<td class="t-range"><span>${escapeHtml(formatHkBracketRange(row.min, row.max))}</span>` +
+              `<td class="t-range"><span>${escapeHtml(formatHkBracketRange(row.min, row.max, lang))}</span>` +
               `<span class="tr-active-badge" aria-hidden="${row.isCurrent ? 'false' : 'true'}">${escapeHtml(labels.badgeCurrent)}</span></td>` +
               `<td class="t-right t-rate">${escapeHtml(row.ratePct)}%</td>` +
               `<td class="t-formula">${escapeHtml(formatHkBracketFormula(lang, row))}</td>` +

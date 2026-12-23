@@ -133,7 +133,8 @@ export function buildHkIncomeDistributionChartGeometry(
     ` L ${svgPoints[0].x.toFixed(2)} ${baseY.toFixed(2)} Z`;
 
   const medianAnnual = result.medianMonthly * 12;
-  const aehsMedianAnnual = (result.aehsBenchmark?.p50 ?? 0) * 12;
+  const aehsMonthlyP50 = result.aehsBenchmark?.all?.p50 ?? result.aehsBenchmark?.p50 ?? 0;
+  const aehsMedianAnnual = aehsMonthlyP50 * 12;
 
   const medianX = toX(medianAnnual);
   const aehsX = toX(aehsMedianAnnual);
