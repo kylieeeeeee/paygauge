@@ -391,13 +391,13 @@ export function buildHkTaxAllocationPreviewGeometry(annualTax, lang = 'en') {
   }
 
   const maxShare = Math.max(...items.map((x) => x.sharePct), 1);
-  const vbW = 460;
+  const vbW = 360;
   const rowH = 26;
-  const padT = 9;
-  const padB = 9;
+  const padT = 6;
+  const padB = 4;
   const widest = Math.max(...items.map((x) => estimateSvgLabelWidth(x.label, 10)), 0);
-  const barStartX = Math.max(106, Math.min(168, Math.ceil(widest + 12)));
-  const rightValuePad = 66;
+  const barStartX = Math.max(118, Math.min(152, Math.ceil(widest + 12)));
+  const rightValuePad = 68;
   const barMaxW = vbW - barStartX - rightValuePad;
   const barH = 9;
   const vbH = padT + items.length * rowH + padB;
