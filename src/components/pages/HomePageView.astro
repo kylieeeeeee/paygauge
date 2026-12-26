@@ -28,7 +28,6 @@ const clientI18n = Object.fromEntries(
       loc.code,
       {
         title: gt.title,
-        subtitle: gt.subtitle,
         chooseRegionAria: gt.chooseRegionAria,
         countries: Object.fromEntries(
           SITE_COUNTRIES.map((c) => [
@@ -60,7 +59,6 @@ const clientI18n = Object.fromEntries(
         <span class="sr-only">{dict.brand}</span>
         <BrandLogo brandName={dict.brand} height={84} maskId="pg-brand-mask-hero" />
       </h1>
-      <p class="global-subtitle" data-global-subtitle>{gText.subtitle}</p>
     </div>
 
     <nav class="flag-dock" data-global-flag-nav aria-label={gText.chooseRegionAria}>
@@ -95,8 +93,6 @@ const clientI18n = Object.fromEntries(
         const t = lang ? map[lang] : null;
         if (!t) return;
         document.title = t.title;
-        const sub = document.querySelector('[data-global-subtitle]');
-        if (sub) sub.textContent = t.subtitle;
         const nav = document.querySelector('[data-global-flag-nav]');
         if (nav && t.chooseRegionAria) nav.setAttribute('aria-label', t.chooseRegionAria);
 
@@ -157,15 +153,6 @@ const clientI18n = Object.fromEntries(
     border: 0;
   }
 
-  .global-subtitle {
-    font-size: 15px;
-    font-weight: 500;
-    color: var(--text-2);
-    line-height: 1.5;
-    max-width: 560px;
-    margin: 0;
-    text-wrap: balance;
-  }
 
   .flag-dock {
     display: flex;
@@ -241,10 +228,6 @@ const clientI18n = Object.fromEntries(
       height: 48px;
     }
 
-    .global-subtitle {
-      font-size: 13.5px;
-      padding: 0 8px;
-    }
 
     .flag-dock {
       gap: 32px;
