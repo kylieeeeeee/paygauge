@@ -533,7 +533,7 @@ export const ko = Object.freeze({
         'PayGauge는 자사 추적 쿠키나 IndexedDB를 사용하지 않으며 화면 상태와 편의 기능을 위해서만 브라우저 저장소를 사용합니다: (1) localStorage는 다크/라이트 테마 설정, 표시 언어, 사이드바 접힘 상태 및 기기 내 최근 계산 단축 기록을 기억하는 용도로만 사용됩니다; (2) sessionStorage는 동일 모듈 내 국가 전환 시 스크롤 위치를 임시 저장(읽은 즉시 삭제)하고, 안내 페이지에서 뒤로 가기 시 돌아갈 수 있도록 현재 탭에서 마지막으로 사용한 도구 페이지 주소를 기억하는 용도로만 사용됩니다. 브라우저 설정에서 언제든지 해당 데이터를 삭제할 수 있습니다.',
       adsAnalyticsTitle: '제3자 쿠키, 분석 및 광고 서비스 안내',
       adsAnalyticsBody:
-        'PayGauge는 현재 Google Analytics, Google AdSense, Vercel Analytics 또는 기타 제3자 추적·광고 스크립트를 설치하거나 활성화하지 않았습니다. 향후 무료 운영 유지와 익명 집계 트래픽 파악을 위해 Google Analytics 또는 Google AdSense 등을 도입할 경우, Google을 포함한 제3자 공급업체는 쿠키 또는 유사 식별자를 사용하여 집계 트래픽을 측정하고 이전 방문 기록을 바탕으로 광고를 게재할 수 있습니다.',
+        'PayGauge는 쿠키를 사용하지 않는 Vercel Web Analytics를 활성화하여 익명 집계 페이지뷰, 국가/지역, 유입 경로 및 기기 유형만 측정합니다. 조회 기록을 전송하기 전에 프론트엔드에서 URL 쿼리 파라미터(예: 급여 계산 파라미터)를 자동으로 제거하므로 개인 급여 수치는 분석 서비스로 전송되지 않습니다. PayGauge는 현재 Google Analytics (GA4) 또는 Google AdSense를 활성화하지 않았습니다. 향후 무료 운영 유지와 익명 집계 트래픽 파악을 위해 Google Analytics 또는 Google AdSense 등을 도입할 경우, Google을 포함한 제3자 공급업체는 쿠키 또는 유사 식별자를 사용하여 집계 트래픽을 측정하고 이전 방문 기록을 바탕으로 광고를 게재할 수 있습니다.',
       adsOptOutLead: 'Google 내 광고 센터(My Ad Center)에서 언제든지 맞춤 광고를 관리하거나 해제할 수 있습니다:',
       adsOptOutLinkText: 'Google 내 광고 센터 (myadcenter.google.com)',
       thirdPartyOptOutLead: '참여 제3자 광고 네트워크의 맞춤 광고를 거부하려면 아래 통합 선택 페이지를 방문하세요:',

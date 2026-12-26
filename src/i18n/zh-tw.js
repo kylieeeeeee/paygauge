@@ -532,7 +532,7 @@ export const zhTw = Object.freeze({
         '本站不使用追蹤 Cookie 或 IndexedDB，僅使用瀏覽器儲存空間保存介面狀態與快捷功能：（1）localStorage：僅用於記憶深／淺色主題偏好、顯示語言、側邊欄收合狀態與本機裝置上的近期試算快捷紀錄；（2）sessionStorage：僅用於同模組跨國切換時暫存捲動位置（讀取後立即清除），以及記錄目前分頁最後使用的工具頁網址，以便從資訊分頁按返回鍵時直接回到該工具頁。你可隨時透過瀏覽器設定清除這些資料。',
       adsAnalyticsTitle: '第三方 Cookie、分析與廣告服務揭露',
       adsAnalyticsBody:
-        'PayGauge 目前未安裝亦未啟用 Google Analytics、Google AdSense、Vercel Analytics 或其他第三方追蹤與廣告程式碼。若未來為維持免費營運及了解整體匿名流量趨勢而啟用 Google Analytics 或 Google AdSense 等服務，包括 Google 在內的第三方廠商可能會使用 Cookie 或類似識別技術，依你先前造訪本站或其他網站的紀錄進行彙總流量分析與放送相關廣告。',
+        'PayGauge 已啟用 Vercel Web Analytics（無 Cookie，僅彙總匿名造訪量、國家／地區、來源與裝置類型）。在送出任何瀏覽紀錄前，本站前端會自動清除網址中的查詢參數（例如試算薪資參數），絕不向分析服務傳送個人薪資數值。PayGauge 目前尚未啟用 Google Analytics (GA4) 或 Google AdSense。若未來為維持免費營運及了解整體匿名流量趨勢而啟用 Google Analytics 或 Google AdSense 等服務，包括 Google 在內的第三方廠商可能會使用 Cookie 或類似識別技術，依你先前造訪本站或其他網站的紀錄進行彙總流量分析與放送相關廣告。',
       adsOptOutLead: '你可隨時前往 Google「我的廣告中心」（My Ad Center）管理或停用個人化廣告：',
       adsOptOutLinkText: '前往 Google 我的廣告中心（myadcenter.google.com）',
       thirdPartyOptOutLead: '若欲退訂其他第三方廣告聯播網的個人化廣告，可前往通用退訂入口：',

@@ -533,7 +533,7 @@ export const zhCn = Object.freeze({
         '本站不使用跟踪 Cookie 或 IndexedDB，仅使用浏览器存储空间保存界面状态与快捷功能：（1）localStorage：仅用于记忆深／浅色主题偏好、显示语言、侧边栏收合状态与本地设备上的近期测算快捷记录；（2）sessionStorage：仅用于同模块跨国切换时暂存滚动位置（读取后立即清除），以及记录当前标签页最后使用的工具页网址，以便从信息分页面按返回键时直接回到该工具页。你可以随时通过浏览器设置清除这些数据。',
       adsAnalyticsTitle: '第三方 Cookie、分析与广告服务披露',
       adsAnalyticsBody:
-        'PayGauge 目前未安装亦未启用 Google Analytics、Google AdSense、Vercel Analytics 或其他第三方跟踪与广告代码。若未来为维持免费运营及了解整体匿名访问趋势而启用 Google Analytics 或 Google AdSense 等服务，包括 Google 在内的第三方供应商可能会使用 Cookie 或类似标识符，依据你此前访问本站或其他网站的记录进行汇总流量分析并展示相关广告。',
+        'PayGauge 已启用 Vercel Web Analytics（无 Cookie，仅汇总匿名访问量、国家／地区、来源与设备类型）。在发送任何浏览记录前，本站前端会自动清除网址中的查询参数（例如测算薪资参数），不向分析服务传输个人薪资数值。PayGauge 目前尚未启用 Google Analytics (GA4) 或 Google AdSense。若未来为维持免费运营及了解整体匿名访问趋势而启用 Google Analytics 或 Google AdSense 等服务，包括 Google 在内的第三方供应商可能会使用 Cookie 或类似标识符，依据你此前访问本站或其他网站的记录进行汇总流量分析并展示相关广告。',
       adsOptOutLead: '你可以随时前往 Google“我的广告中心”（My Ad Center）管理或停用个性化广告：',
       adsOptOutLinkText: '前往 Google 我的广告中心（myadcenter.google.com）',
       thirdPartyOptOutLead: '如需退订其他第三方广告网络的个性化广告，可前往通用退订入口：',

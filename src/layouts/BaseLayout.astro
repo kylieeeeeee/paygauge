@@ -2491,5 +2491,24 @@ const headLocales = LOCALES.map((l) => ({
         });
       });
     </script>
+    <script>
+      import { inject } from '@vercel/analytics';
+
+      inject({
+        beforeSend(event) {
+          try {
+            const url = new URL(event.url, window.location.origin);
+            url.search = '';
+            url.hash = '';
+            return {
+              ...event,
+              url: url.toString(),
+            };
+          } catch {
+            return event;
+          }
+        },
+      });
+    </script>
   </body>
 </html>

@@ -533,7 +533,7 @@ export const ja = Object.freeze({
         'PayGauge はファーストパーティの追跡 Cookie や IndexedDB を使用せず、表示状態と利便性のためにのみブラウザストレージを使用します：（1）localStorage：ダーク／ライトテーマ設定、表示言語、サイドバー開閉状態、および端末内の最近の試算ショートカット履歴の記憶にのみ使用；（2）sessionStorage：同一モジュール内での国切替時のスクロール位置の一時保存（読み込み直後に削除）、および案内ページの戻るボタンから直前のツールページへ戻れるよう現在のタブで最後に使用したツールページ URL の記憶にのみ使用。これらはブラウザの設定からいつでも消去できます。',
       adsAnalyticsTitle: 'サードパーティ Cookie、解析・広告サービスについて',
       adsAnalyticsBody:
-        'PayGauge は現在、Google Analytics、Google AdSense、Vercel Analytics その他のサードパーティ製トラッキング・広告スクリプトをインストールまたは有効化していません。将来、無料運営の維持や匿名トラフィックの把握のために Google Analytics や Google AdSense 等を導入する場合、Google を含む第三者配信事業者は Cookie または類似識別子を使用して集計トラフィックを計測し、過去の訪問情報に基づいて広告を配信することがあります。',
+        'PayGauge では Cookie を使用しない Vercel Web Analytics を有効にしており、匿名の集計閲覧数、国・地域、参照元、デバイス種別のみを計測しています。閲覧記録を送信する前に、フロントエンドで URL のクエリパラメータ（給与試算パラメータなど）を自動的に除去するため、個人の給与数値が解析サービスへ送信されることはありません。なお、PayGauge は現在 Google Analytics (GA4) および Google AdSense を有効化していません。将来、無料運営の維持や匿名トラフィックの把握のために Google Analytics や Google AdSense 等を導入する場合、Google を含む第三者配信事業者は Cookie または類似識別子を使用して集計トラフィックを計測し、過去の訪問情報に基づいて広告を配信することがあります。',
       adsOptOutLead:
         'パーソナライズ広告は、Google「マイ アド センター」（My Ad Center）からいつでも管理・無効化できます：',
       adsOptOutLinkText: 'Google マイ アド センター（myadcenter.google.com）',
